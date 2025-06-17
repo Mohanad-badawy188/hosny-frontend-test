@@ -1,0 +1,12 @@
+[
+  { "icon": "Calculator", "name": "الرياضيات", "color": "from-yellow-400 to-orange-500", "delay": 0 },
+  { "icon": "Atom", "name": "الفيزياء", "color": "from-blue-400 to-cyan-500", "delay": 0.1 },
+  { "icon": "Microscope", "name": "الكيمياء", "color": "from-green-400 to-emerald-500", "delay": 0.2 },
+  { "icon": "Globe", "name": "الجغرافيا", "color": "from-purple-400 to-pink-500", "delay": 0.3 },
+  { "icon": "BookOpen", "name": "التاريخ", "color": "from-red-400 to-rose-500", "delay": 0.4 },
+  { "icon": "Languages", "name": "اللغة العربية", "color": "from-indigo-400 to-purple-500", "delay": 0.5 },
+  { "icon": "Code", "name": "البرمجة", "color": "from-teal-400 to-cyan-500", "delay": 0.6 },
+  { "icon": "Palette", "name": "الفنون", "color": "from-pink-400 to-rose-500", "delay": 0.7 },
+  { "icon": "Music", "name": "الموسيقى", "color": "from-violet-400 to-purple-500", "delay": 0.8 },
+  { "icon": "PenTool", "name": "التصميم", "color": "from-amber-400 to-yellow-500", "delay": 0.9 }
+] 

@@ -1,0 +1,22 @@
+[
+  { "src": "/images/plus-symbol.png", "alt": "Plus", "size": "w-18 h-18", "delay": 0 },
+  { "src": "/images/minus-symbol.png", "alt": "Minus", "size": "w-24 h-12", "delay": 0.3 },
+  { "src": "/images/multiply-symbol.png", "alt": "Multiply", "size": "w-18 h-18", "delay": 0.6 },
+  { "src": "/images/division-symbol.png", "alt": "Division", "size": "w-18 h-24", "delay": 0.9 },
+  { "src": "/images/percent-symbol.png", "alt": "Percent", "size": "w-21 h-21", "delay": 1.2 },
+  { "src": "/images/infinity-symbol.png", "alt": "Infinity", "size": "w-24 h-15", "delay": 1.5 },
+  { "src": "/images/pi-symbol.png", "alt": "Pi", "size": "w-18 h-18", "delay": 1.8 },
+  { "src": "/images/plus-symbol.png", "alt": "Plus", "size": "w-15 h-15", "delay": 2.1 },
+  { "src": "/images/multiply-symbol.png", "alt": "Multiply", "size": "w-15 h-15", "delay": 0.5 },
+  { "src": "/images/division-symbol.png", "alt": "Division", "size": "w-15 h-21", "delay": 0.8 },
+  { "src": "/images/percent-symbol.png", "alt": "Percent", "size": "w-18 h-18", "delay": 1.1 },
+  { "src": "/images/infinity-symbol.png", "alt": "Infinity", "size": "w-21 h-12", "delay": 1.4 },
+  { "src": "/images/pi-symbol.png", "alt": "Pi", "size": "w-15 h-15", "delay": 1.7 },
+  { "src": "/images/minus-symbol.png", "alt": "Minus", "size": "w-21 h-9", "delay": 2.0 },
+  { "src": "/images/plus-symbol.png", "alt": "Plus", "size": "w-12 h-12", "delay": 2.3 },
+  { "src": "/images/multiply-symbol.png", "alt": "Multiply", "size": "w-12 h-12", "delay": 2.6 },
+  { "src": "/images/division-symbol.png", "alt": "Division", "size": "w-16 h-20", "delay": 2.9 },
+  { "src": "/images/percent-symbol.png", "alt": "Percent", "size": "w-14 h-14", "delay": 3.2 },
+  { "src": "/images/infinity-symbol.png", "alt": "Infinity", "size": "w-20 h-10", "delay": 3.5 },
+  { "src": "/images/pi-symbol.png", "alt": "Pi", "size": "w-14 h-14", "delay": 3.8 }
+] 

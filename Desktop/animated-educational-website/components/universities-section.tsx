@@ -1,0 +1,119 @@
+"use client"
+
+import { motion } from "framer-motion"
+import { useInView } from "framer-motion"
+import { useRef } from "react"
+
+export default function UniversitiesSection() {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true })
+
+  const universities = [
+    { name: "جامعة الأمير مقرن", logo: "أ", color: "from-blue-500 to-cyan-500" },
+    { name: "جامعة الملك سليمان", logo: "س", color: "from-purple-500 to-pink-500" },
+    { name: "جامعة الملك سعود", logo: "ع", color: "from-green-500 to-emerald-500" },
+    { name: "جامعة الملك فيصل", logo: "ف", color: "from-orange-500 to-red-500" },
+  ]
+
+  return (
+    <section ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50">
+      <div className="container mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+            <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              اختر جامعتك
+            </span>
+          </h2>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">نتعاون مع أفضل الجامعات لتوفير تعليم عالي الجودة</p>
+        </motion.div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {universities.map((university, index) => (
+            <motion.div
+              key={university.name}
+              initial={{ opacity: 0, scale: 0, rotate: -180 }}
+              animate={
+                isInView
+                  ? {
+                      opacity: 1,
+                      scale: 1,
+                      rotate: 0,
+                    }
+                  : {}
+              }
+              transition={{
+                duration: 0.8,
+                delay: index * 0.2,
+                type: "spring",
+                stiffness: 100,
+              }}
+              whileHover={{
+                scale: 1.05,
+                y: -10,
+                boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
+              }}
+              className="group cursor-pointer"
+            >
+              <div className="bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden">
+                {/* Background Gradient on Hover */}
+                <div
+                  className={`absolute inset-0 bg-gradient-to-br ${university.color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}
+                />
+
+                {/* Logo */}
+                <motion.div
+                  whileHover={{
+                    scale: 1.2,
+                    rotate: 360,
+                  }}
+                  transition={{ duration: 0.6 }}
+                  className={`w-20 h-20 rounded-full bg-gradient-to-br ${university.color} flex items-center justify-center mx-auto mb-6 shadow-lg`}
+                >
+                  <span className="text-white font-bold text-2xl">{university.logo}</span>
+                </motion.div>
+
+                {/* Name */}
+                <motion.h3
+                  className="text-lg font-bold text-gray-800 group-hover:text-gray-900 transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  {university.name}
+                </motion.h3>
+
+                {/* Decorative Element */}
+                <motion.div
+                  initial={{ scale: 0 }}
+                  whileHover={{ scale: 1 }}
+                  className="absolute top-4 right-4 w-2 h-2 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full"
+                />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 1 }}
+          className="text-center mt-12"
+        >
+          <motion.button
+            whileHover={{
+              scale: 1.05,
+              boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)",
+            }}
+            whileTap={{ scale: 0.95 }}
+            className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
+          >
+            اكتشف الجامعات
+          </motion.button>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
