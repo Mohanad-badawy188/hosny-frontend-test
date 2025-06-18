@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Play } from "lucide-react"
 import Image from "next/image"
@@ -79,6 +79,14 @@ export default function HeroSection() {
     ]
     return positions[index % positions.length]
   }
+
+  // Scroll to courses section
+  const handleScrollToCourses = useCallback(() => {
+    const el = document.getElementById("courses-section")
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" })
+    }
+  }, [])
 
   if (!heroContent) return null
 
@@ -280,6 +288,7 @@ export default function HeroSection() {
                 variant="outline"
                 size="lg"
                 className="border-2 border-purple-300 text-purple-600 hover:bg-purple-50 px-8 py-4 text-lg font-semibold relative overflow-hidden group"
+                onClick={handleScrollToCourses}
               >
                 <motion.div
                   className="absolute inset-0 bg-gradient-to-r from-purple-100 to-pink-100"
