@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   BookOpen,
   Play,
@@ -17,10 +17,48 @@ import {
   ShoppingCart,
   Award,
   TrendingUp,
-} from "lucide-react"
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function StudentDashboard() {
-  const [searchQuery, setSearchQuery] = useState("")
+  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    // Get user from cookies
+    const userCookie = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("user="))
+      ?.split("=")[1];
+
+    if (userCookie) {
+      try {
+        const userData = JSON.parse(decodeURIComponent(userCookie));
+        setUser(userData);
+      } catch (error) {
+        console.error("Error parsing user cookie:", error);
+        router.push("/login");
+      }
+    } else {
+      router.push("/login");
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    // Clear cookies
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    router.push("/login");
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600"></div>
+      </div>
+    );
+  }
 
   // Mock data - will be fetched from backend
   const enrolledCourses = [
@@ -42,7 +80,7 @@ export default function StudentDashboard() {
       completedLessons: 7,
       image: "/placeholder.svg?height=200&width=300&text=Course2",
     },
-  ]
+  ];
 
   const availableCourses = [
     {
@@ -63,10 +101,13 @@ export default function StudentDashboard() {
       students: "980",
       image: "/placeholder.svg?height=200&width=300&text=Course4",
     },
-  ]
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50" dir="rtl">
+    <div
+      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      dir="rtl"
+    >
       {/* Header */}
       <motion.header
         initial={{ y: -50, opacity: 0 }}
@@ -88,7 +129,7 @@ export default function StudentDashboard() {
                 <Settings className="w-4 h-4 ml-2" />
                 الإعدادات
               </Button>
-              <Button variant="outline" size="sm">
+              <Button onClick={handleLogout} variant="outline" size="sm">
                 <LogOut className="w-4 h-4 ml-2" />
                 تسجيل الخروج
               </Button>
@@ -99,13 +140,19 @@ export default function StudentDashboard() {
 
       <div className="container mx-auto px-4 py-8">
         {/* Welcome Section */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
           <Card className="bg-gradient-to-r from-pink-500 to-purple-600 text-white border-0">
             <CardContent className="p-8">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-3xl font-bold mb-2">مرحباً بك، أحمد!</h2>
-                  <p className="text-pink-100 text-lg">استمر في رحلتك التعليمية وحقق أهدافك</p>
+                  <p className="text-pink-100 text-lg">
+                    استمر في رحلتك التعليمية وحقق أهدافك
+                  </p>
                 </div>
                 <div className="text-center">
                   <div className="text-4xl font-bold">75%</div>
@@ -124,18 +171,44 @@ export default function StudentDashboard() {
           className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
         >
           {[
-            { icon: BookOpen, title: "الدورات المسجلة", value: "2", color: "from-blue-500 to-cyan-500" },
-            { icon: Award, title: "الشهادات", value: "1", color: "from-green-500 to-emerald-500" },
-            { icon: Clock, title: "ساعات التعلم", value: "45", color: "from-orange-500 to-red-500" },
-            { icon: TrendingUp, title: "معدل التقدم", value: "75%", color: "from-purple-500 to-pink-500" },
+            {
+              icon: BookOpen,
+              title: "الدورات المسجلة",
+              value: "2",
+              color: "from-blue-500 to-cyan-500",
+            },
+            {
+              icon: Award,
+              title: "الشهادات",
+              value: "1",
+              color: "from-green-500 to-emerald-500",
+            },
+            {
+              icon: Clock,
+              title: "ساعات التعلم",
+              value: "45",
+              color: "from-orange-500 to-red-500",
+            },
+            {
+              icon: TrendingUp,
+              title: "معدل التقدم",
+              value: "75%",
+              color: "from-purple-500 to-pink-500",
+            },
           ].map((stat, index) => (
-            <motion.div key={stat.title} whileHover={{ scale: 1.05 }} className="group cursor-pointer">
+            <motion.div
+              key={stat.title}
+              whileHover={{ scale: 1.05 }}
+              className="group cursor-pointer"
+            >
               <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-gray-600 text-sm">{stat.title}</p>
-                      <p className="text-2xl font-bold text-gray-800">{stat.value}</p>
+                      <p className="text-2xl font-bold text-gray-800">
+                        {stat.value}
+                      </p>
                     </div>
                     <div
                       className={`w-12 h-12 rounded-lg bg-gradient-to-r ${stat.color} flex items-center justify-center`}
@@ -174,18 +247,23 @@ export default function StudentDashboard() {
                       className="w-full h-48 object-cover"
                     />
                     <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                      <span className="text-sm font-bold text-purple-600">{course.progress}%</span>
+                      <span className="text-sm font-bold text-purple-600">
+                        {course.progress}%
+                      </span>
                     </div>
                   </div>
                   <CardContent className="p-6">
-                    <h4 className="text-xl font-bold text-gray-800 mb-2">{course.title}</h4>
+                    <h4 className="text-xl font-bold text-gray-800 mb-2">
+                      {course.title}
+                    </h4>
                     <p className="text-gray-600 mb-4">{course.instructor}</p>
 
                     {/* Progress Bar */}
                     <div className="mb-4">
                       <div className="flex justify-between text-sm text-gray-600 mb-2">
                         <span>
-                          {course.completedLessons} من {course.totalLessons} دروس
+                          {course.completedLessons} من {course.totalLessons}{" "}
+                          دروس
                         </span>
                         <span>{course.progress}%</span>
                       </div>
@@ -209,9 +287,15 @@ export default function StudentDashboard() {
         </motion.div>
 
         {/* Available Courses */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+        >
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-bold text-gray-800">الدورات المتاحة</h3>
+            <h3 className="text-2xl font-bold text-gray-800">
+              الدورات المتاحة
+            </h3>
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -246,19 +330,27 @@ export default function StudentDashboard() {
                       className="w-full h-48 object-cover"
                     />
                     <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                      <span className="text-sm font-bold text-green-600">{course.price}</span>
+                      <span className="text-sm font-bold text-green-600">
+                        {course.price}
+                      </span>
                     </div>
                   </div>
                   <CardContent className="p-6">
-                    <h4 className="text-xl font-bold text-gray-800 mb-2">{course.title}</h4>
+                    <h4 className="text-xl font-bold text-gray-800 mb-2">
+                      {course.title}
+                    </h4>
                     <p className="text-gray-600 mb-4">{course.instructor}</p>
 
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center space-x-2">
                         <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                        <span className="text-sm text-gray-600">{course.rating}</span>
+                        <span className="text-sm text-gray-600">
+                          {course.rating}
+                        </span>
                       </div>
-                      <span className="text-sm text-gray-600">{course.students} طالب</span>
+                      <span className="text-sm text-gray-600">
+                        {course.students} طالب
+                      </span>
                     </div>
 
                     <Button className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700">
@@ -273,5 +365,5 @@ export default function StudentDashboard() {
         </motion.div>
       </div>
     </div>
-  )
+  );
 }

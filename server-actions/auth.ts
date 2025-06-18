@@ -1,0 +1,203 @@
+"use server";
+
+import { api } from "@/lib/api";
+import { cookies } from "next/headers";
+
+// Types
+export interface RegisterDto {
+  email: string;
+  username: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+}
+
+export interface LoginDto {
+  email: string;
+  password: string;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  role: "STUDENT" | "TEACHER" | "ADMIN";
+}
+
+export interface LoginResponse {
+  access_token: string;
+  user: User;
+}
+
+export interface Teacher {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  createdAt: string;
+}
+
+// Registration Actions
+export async function registerStudent(data: RegisterDto) {
+  try {
+    const response = await api.post<{ message: string }>(
+      "/register/student",
+      data
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Registration failed",
+    };
+  }
+}
+
+export async function registerTeacher(data: RegisterDto) {
+  try {
+    const response = await api.post<{ message: string }>(
+      "/register/teacher",
+      data
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Registration failed",
+    };
+  }
+}
+
+// Login Action
+export async function login(data: LoginDto) {
+  try {
+    const response = await api.post<LoginResponse>("/login", data);
+    // The API response is wrapped, so we need to access the actual data
+    const cookieStore = await cookies();
+    if (response) {
+      cookieStore.set("token", response.access_token);
+      cookieStore.set("user", JSON.stringify(response.user));
+    }
+    return response;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// Email Verification
+export async function verifyEmail(token: string) {
+  try {
+    const response = await api.get<{ message: string }>(
+      `/verify-email/${token}`
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Email verification failed",
+    };
+  }
+}
+
+// Password Reset Actions
+export async function forgotPassword(email: string) {
+  try {
+    const response = await api.post<{ message: string }>("/forgot-password", {
+      email,
+    });
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Password reset request failed",
+    };
+  }
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  try {
+    const response = await api.post<{ message: string }>("/reset-password", {
+      token,
+      newPassword,
+    });
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Password reset failed",
+    };
+  }
+}
+
+// Resend Verification OTP
+export async function resendVerification(email: string) {
+  try {
+    const response = await api.post<{ message: string }>(
+      "/resend-verification",
+      { email }
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to resend verification",
+    };
+  }
+}
+
+// Admin Management Actions (Admin Only)
+export async function getPendingTeachers(token: string) {
+  try {
+    const response = await api.get<{ teachers: Teacher[] }>(
+      "/admin/pending-teachers"
+    );
+    return { success: true, data: response.data?.teachers || [] };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch pending teachers",
+    };
+  }
+}
+
+export async function activateTeacher(teacherId: string, token: string) {
+  try {
+    const response = await api.put<{ message: string }>(
+      `/admin/activate-teacher/${teacherId}`,
+      {}
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to activate teacher",
+    };
+  }
+}
+
+export async function deactivateTeacher(teacherId: string, token: string) {
+  try {
+    const response = await api.put<{ message: string }>(
+      `/admin/deactivate-teacher/${teacherId}`,
+      {}
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to deactivate teacher",
+    };
+  }
+}
