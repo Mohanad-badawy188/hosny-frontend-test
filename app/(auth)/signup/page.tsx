@@ -11,6 +11,7 @@ export default function SignupPage() {
     >
       <BackgroundAnimations />
       <MainSignupForm />
+      <div>test</div>
     </div>
   );
 }
