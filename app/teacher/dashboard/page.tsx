@@ -26,28 +26,7 @@ import { useRouter } from "next/navigation";
 
 export default function TeacherDashboard() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
   const [showCreateCourse, setShowCreateCourse] = useState(false);
-
-  useEffect(() => {
-    // Get user from cookies
-    const userCookie = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith("user="))
-      ?.split("=")[1];
-
-    if (userCookie) {
-      try {
-        const userData = JSON.parse(decodeURIComponent(userCookie));
-        setUser(userData);
-      } catch (error) {
-        console.error("Error parsing user cookie:", error);
-        router.push("/login");
-      }
-    } else {
-      router.push("/login");
-    }
-  }, [router]);
 
   const handleLogout = () => {
     // Clear cookies
@@ -56,13 +35,6 @@ export default function TeacherDashboard() {
     router.push("/login");
   };
 
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600"></div>
-      </div>
-    );
-  }
 
   // Mock data - will be fetched from backend
   const teacherCourses = [
@@ -132,7 +104,7 @@ export default function TeacherDashboard() {
                 <h1 className="text-2xl font-bold text-gray-900">
                   لوحة تحكم المدرس
                 </h1>
-                <p className="text-sm text-gray-500">مرحباً {user.email}</p>
+                <p className="text-sm text-gray-500">مرحباً {'ahmed'}</p>
               </div>
             </div>
             <Button

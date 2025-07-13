@@ -22,28 +22,7 @@ import { useRouter } from "next/navigation";
 
 export default function StudentDashboard() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    // Get user from cookies
-    const userCookie = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith("user="))
-      ?.split("=")[1];
-
-    if (userCookie) {
-      try {
-        const userData = JSON.parse(decodeURIComponent(userCookie));
-        setUser(userData);
-      } catch (error) {
-        console.error("Error parsing user cookie:", error);
-        router.push("/login");
-      }
-    } else {
-      router.push("/login");
-    }
-  }, [router]);
 
   const handleLogout = () => {
     // Clear cookies
@@ -51,14 +30,6 @@ export default function StudentDashboard() {
     document.cookie = "user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     router.push("/login");
   };
-
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600"></div>
-      </div>
-    );
-  }
 
   // Mock data - will be fetched from backend
   const enrolledCourses = [
