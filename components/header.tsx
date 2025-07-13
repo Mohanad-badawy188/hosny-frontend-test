@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import Image from "next/image"
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -46,24 +47,17 @@ export default function Header() {
             }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 800, damping: 25 }}
-            className="flex items-center space-x-2 cursor-pointer"
+            className="flex items-center cursor-pointer"
+            onClick={() => (window.location.href = "/")}
           >
-            <motion.div
-              className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg flex items-center justify-center relative overflow-hidden"
-              whileHover={{ rotate: 360 }}
-              transition={{ duration: 0.3 }}
-            >
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent"
-                initial={{ x: "-100%" }}
-                whileHover={{ x: "100%" }}
-                transition={{ duration: 0.4 }}
-              />
-              <span className="text-white font-bold text-xl relative z-10">ح</span>
-            </motion.div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
-              حسني
-            </span>
+            <Image
+              src="/13-02.png"
+              alt="Logo"
+              width={144}
+              height={144}
+              className="object-cover rounded-lg shadow-lg border border-white/40"
+              priority
+            />
           </motion.div>
 
           {/* Desktop Navigation */}
