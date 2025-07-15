@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter, useParams } from "next/navigation"
-import { ArrowRight, Edit3, Star, Users, BookOpen, Play, ChevronDown, ChevronUp, Plus, Trash2, Eye, Upload, X } from "lucide-react"
+import { ArrowRight, Edit3, Star, Users, BookOpen, Play, ChevronDown, ChevronUp, Plus, Trash2, Eye, Upload, X, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -238,6 +238,93 @@ export default function CoursePage() {
   })
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoPreview, setVideoPreview] = useState<string>("")
+  
+
+  
+  // Discussion state - comments per video
+  const [videoComments, setVideoComments] = useState<{[videoId: number]: any[]}>({
+    1: [
+      {
+        id: 1,
+        author: "أحمد علي",
+        content: "شرح ممتاز! هل يمكن توضيح المزيد حول الخوارزميات؟",
+        timestamp: "منذ ساعتين",
+        avatar: "/placeholder-user.jpg",
+        replies: [
+          {
+            id: 1,
+            author: "د. أحمد محمد",
+            content: "شكراً لك أحمد! سأقوم بإضافة درس مفصل عن الخوارزميات في الأسبوع القادم.",
+            timestamp: "منذ ساعة",
+            avatar: "/placeholder-user.jpg"
+          }
+        ]
+      },
+      {
+        id: 2,
+        author: "فاطمة محمد",
+        content: "درس مفيد جداً، شكراً لك دكتور!",
+        timestamp: "منذ 4 ساعات",
+        avatar: "/placeholder-user.jpg",
+        replies: []
+      },
+      {
+        id: 3,
+        author: "علي حسن",
+        content: "هل يمكن إضافة أمثلة عملية أكثر؟",
+        timestamp: "منذ 6 ساعات",
+        avatar: "/placeholder-user.jpg",
+        replies: []
+      }
+    ],
+    2: [
+      {
+        id: 1,
+        author: "محمد أحمد",
+        content: "هل يمكن شرح أنواع البيانات بشكل أكثر تفصيلاً؟",
+        timestamp: "منذ 3 ساعات",
+        avatar: "/placeholder-user.jpg",
+        replies: [
+          {
+            id: 1,
+            author: "د. أحمد محمد",
+            content: "بالطبع! سأقوم بإضافة درس مفصل عن أنواع البيانات في الأسبوع القادم.",
+            timestamp: "منذ ساعة",
+            avatar: "/placeholder-user.jpg"
+          }
+        ]
+      },
+      {
+        id: 2,
+        author: "نورا سعيد",
+        content: "الشرح واضح ومفيد جداً",
+        timestamp: "منذ 5 ساعات",
+        avatar: "/placeholder-user.jpg",
+        replies: []
+      }
+    ],
+    3: [
+      {
+        id: 1,
+        author: "سارة علي",
+        content: "ممتاز! المصفوفات أصبحت واضحة الآن",
+        timestamp: "منذ يوم",
+        avatar: "/placeholder-user.jpg",
+        replies: []
+      },
+      {
+        id: 2,
+        author: "خالد محمد",
+        content: "هل يمكن شرح القوائم المرتبطة؟",
+        timestamp: "منذ 12 ساعة",
+        avatar: "/placeholder-user.jpg",
+        replies: []
+      }
+    ]
+  })
+  const [newComment, setNewComment] = useState("")
+  const [replyText, setReplyText] = useState("")
+  const [replyingTo, setReplyingTo] = useState<number | null>(null)
 
   // Show loading state while course is being loaded
   if (!course) {
@@ -451,6 +538,8 @@ export default function CoursePage() {
     }
   }
 
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50" dir="rtl">
       {/* Header */}
@@ -649,19 +738,28 @@ export default function CoursePage() {
                               <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold text-sm">
                                 {lessonIndex + 1}
                               </div>
-                                                                <div className="w-12 h-12 bg-slate-200 rounded-lg flex items-center justify-center relative overflow-hidden">
-                                    <img
-                                      src="/placeholder.svg?height=48&width=48"
-                                      alt="فيديو"
-                                      className="w-full h-full object-cover"
-                                    />
-                                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                                      <Play className="w-4 h-4 text-white" />
-                                    </div>
-                                    <div className="absolute bottom-1 right-1 bg-black/70 text-white text-xs px-1 rounded">
-                                      {lesson.videoNumber}
-                                    </div>
+                              <div 
+                                className="w-12 h-12 bg-slate-200 rounded-lg flex items-center justify-center relative overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                                onClick={() => router.push(`/teacher/course/${courseId}/video/${lesson.id}`)}
+                              >
+                                <img
+                                  src="/placeholder.svg?height=48&width=48"
+                                  alt="فيديو"
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                                  <Play className="w-4 h-4 text-white" />
+                                </div>
+                                <div className="absolute bottom-1 right-1 bg-black/70 text-white text-xs px-1 rounded">
+                                  {lesson.videoNumber}
+                                </div>
+                                {/* Comment counter */}
+                                {(videoComments[lesson.id] || []).length > 0 && (
+                                  <div className="absolute top-1 left-1 bg-red-500 text-white text-xs px-1 rounded-full min-w-[16px] h-4 flex items-center justify-center">
+                                    {(videoComments[lesson.id] || []).length}
                                   </div>
+                                )}
+                              </div>
                             </div>
                             <div>
                               <h4 className="font-semibold text-slate-900">{lesson.title}</h4>
@@ -1124,7 +1222,7 @@ export default function CoursePage() {
               </div>
             </div>
           </div>
-        </div>
+                </div>
       )}
     </div>
   )

@@ -436,22 +436,22 @@ export default function TeacherDashboard() {
             </TabsList>
 
             <TabsContent value="all" className="mt-0">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {teacherCourses.map((course, index) => (
-                  <motion.div
-                    key={course.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.6 + index * 0.1 }}
-                    whileHover={{ scale: 1.02 }}
-                  >
-                    <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
-                      <div className="relative">
-                        <img
-                          src={course.image || "/placeholder.svg"}
-                          alt={course.title}
-                          className="w-full h-48 object-cover"
-                        />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {teacherCourses.map((course, index) => (
+              <motion.div
+                key={course.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.6 + index * 0.1 }}
+                whileHover={{ scale: 1.02 }}
+              >
+                <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
+                  <div className="relative">
+                    <img
+                      src={course.image || "/placeholder.svg"}
+                      alt={course.title}
+                      className="w-full h-48 object-cover"
+                    />
                         <div className={`absolute top-4 right-4 ${getStatusColor(course.status)} text-white rounded-full px-3 py-1 text-sm font-bold`}>
                           {course.status}
                         </div>
@@ -667,50 +667,50 @@ export default function TeacherDashboard() {
                             className="flex-1"
                             onClick={() => router.push(`/teacher/course/${course.id}`)}
                           >
-                            <Eye className="w-4 h-4 ml-1" />
-                            عرض
-                          </Button>
+                        <Eye className="w-4 h-4 ml-1" />
+                        عرض
+                      </Button>
                       <Button size="sm" variant="outline" className="flex-1">
-                            <Edit className="w-4 h-4 ml-1" />
-                            تعديل
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
+                        <Edit className="w-4 h-4 ml-1" />
+                        تعديل
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
 
-                {/* Add New Course Card */}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.8 }}
-                  whileHover={{ scale: 1.02 }}
+            {/* Add New Course Card */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.8 }}
+              whileHover={{ scale: 1.02 }}
                   onClick={handleCreateCourse}
-                  className="cursor-pointer"
-                >
-                  <Card className="border-2 border-dashed border-gray-300 hover:border-pink-500 transition-all duration-300 h-full flex items-center justify-center min-h-[400px]">
-                    <CardContent className="text-center p-6">
-                      <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Plus className="w-8 h-8 text-white" />
-                      </div>
-                      <h4 className="text-xl font-bold text-gray-800 mb-2">
-                        إنشاء دورة جديدة
-                      </h4>
-                      <p className="text-gray-600">
-                        ابدأ في إنشاء دورة تدريبية جديدة وشارك معرفتك
-                      </p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </div>
+              className="cursor-pointer"
+            >
+              <Card className="border-2 border-dashed border-gray-300 hover:border-pink-500 transition-all duration-300 h-full flex items-center justify-center min-h-[400px]">
+                <CardContent className="text-center p-6">
+                  <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Plus className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="text-xl font-bold text-gray-800 mb-2">
+                    إنشاء دورة جديدة
+                  </h4>
+                  <p className="text-gray-600">
+                    ابدأ في إنشاء دورة تدريبية جديدة وشارك معرفتك
+                  </p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
             </TabsContent>
 
             <TabsContent value="published-confirmed" className="mt-0">
