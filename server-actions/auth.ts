@@ -41,7 +41,7 @@ export interface Teacher {
 export async function registerStudent(data: RegisterDto) {
   try {
     const response = await api.post<{ message: string }>(
-      "/register/student",
+      "/auth/register/student",
       data
     );
     return { success: true, message: response.message };
@@ -56,7 +56,7 @@ export async function registerStudent(data: RegisterDto) {
 export async function registerTeacher(data: RegisterDto) {
   try {
     const response = await api.post<{ message: string }>(
-      "/register/teacher",
+      "/auth/register/teacher",
       data
     );
     return { success: true, message: response.message };
@@ -71,7 +71,7 @@ export async function registerTeacher(data: RegisterDto) {
 // Login Action
 export async function login(data: LoginDto) {
   try {
-    const response = await api.post<LoginResponse>("/login", data);
+    const response = await api.post<LoginResponse>("/auth/login", data);
     // The API response is wrapped, so we need to access the actual data
     const cookieStore = await cookies();
     if (response) {
@@ -88,7 +88,7 @@ export async function login(data: LoginDto) {
 export async function verifyEmail(token: string) {
   try {
     const response = await api.get<{ message: string }>(
-      `/verify-email/${token}`
+      `/auth/verify-email/${token}`
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -103,9 +103,12 @@ export async function verifyEmail(token: string) {
 // Password Reset Actions
 export async function forgotPassword(email: string) {
   try {
-    const response = await api.post<{ message: string }>("/forgot-password", {
-      email,
-    });
+    const response = await api.post<{ message: string }>(
+      "/auth/forgot-password",
+      {
+        email,
+      }
+    );
     return { success: true, message: response.message };
   } catch (error) {
     return {
@@ -120,10 +123,13 @@ export async function forgotPassword(email: string) {
 
 export async function resetPassword(token: string, newPassword: string) {
   try {
-    const response = await api.post<{ message: string }>("/reset-password", {
-      token,
-      newPassword,
-    });
+    const response = await api.post<{ message: string }>(
+      "/auth/reset-password",
+      {
+        token,
+        newPassword,
+      }
+    );
     return { success: true, message: response.message };
   } catch (error) {
     return {
@@ -137,7 +143,7 @@ export async function resetPassword(token: string, newPassword: string) {
 export async function resendVerification(email: string) {
   try {
     const response = await api.post<{ message: string }>(
-      "/resend-verification",
+      "/auth/resend-verification",
       { email }
     );
     return { success: true, message: response.message };
@@ -156,7 +162,7 @@ export async function resendVerification(email: string) {
 export async function getPendingTeachers(token: string) {
   try {
     const response = await api.get<{ teachers: Teacher[] }>(
-      "/admin/pending-teachers"
+      "/auth/admin/pending-teachers"
     );
     return { success: true, data: response.data?.teachers || [] };
   } catch (error) {
@@ -173,7 +179,7 @@ export async function getPendingTeachers(token: string) {
 export async function activateTeacher(teacherId: string, token: string) {
   try {
     const response = await api.put<{ message: string }>(
-      `/admin/activate-teacher/${teacherId}`,
+      `/auth/admin/activate-teacher/${teacherId}`,
       {}
     );
     return { success: true, message: response.message };
@@ -189,7 +195,7 @@ export async function activateTeacher(teacherId: string, token: string) {
 export async function deactivateTeacher(teacherId: string, token: string) {
   try {
     const response = await api.put<{ message: string }>(
-      `/admin/deactivate-teacher/${teacherId}`,
+      `/auth/admin/deactivate-teacher/${teacherId}`,
       {}
     );
     return { success: true, message: response.message };
