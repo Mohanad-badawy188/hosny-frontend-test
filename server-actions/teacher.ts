@@ -136,13 +136,14 @@ async function makeRequest(
 // Helper function to make multipart requests
 async function makeMultipartRequest(
   endpoint: string,
-  data: FormData
+  data: FormData,
+  method: string = "POST"
 ): Promise<any> {
   const token = await getAuthToken();
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
   const response = await fetch(`${baseUrl}${endpoint}`, {
-    method: "POST",
+    method: method,
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -204,7 +205,8 @@ export async function updateCourse(
 
   const course = await makeMultipartRequest(
     `/teacher/courses/${courseId}`,
-    formData
+    formData,
+    "PATCH"
   );
   revalidatePath("/teacher/dashboard");
   revalidatePath(`/teacher/course/${courseId}`);

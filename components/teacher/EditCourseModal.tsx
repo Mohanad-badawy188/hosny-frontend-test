@@ -1,11 +1,5 @@
 "use client";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { X, Loader2 } from "lucide-react";
 import { Course } from "@/server-actions/teacher";
 
 interface EditCourseModalProps {
@@ -27,6 +22,7 @@ interface EditCourseModalProps {
   onChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => void;
+  isSaving?: boolean;
 }
 
 export default function EditCourseModal({
@@ -35,95 +31,138 @@ export default function EditCourseModal({
   onClose,
   onSave,
   onChange,
+  isSaving = false,
 }: EditCourseModalProps) {
-  if (!courseData) return null;
+  if (!isOpen || !courseData) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px]" dir="rtl">
-        <DialogHeader>
-          <DialogTitle className="text-right">تعديل الدورة</DialogTitle>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="title" className="text-right">
-              عنوان الدورة
-            </Label>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div
+        className="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        dir="rtl"
+      >
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-2xl font-bold text-gray-800">تعديل الدورة</h3>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700"
+            disabled={isSaving}
+          >
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+        <div className="space-y-6">
+          <div>
+            <Label htmlFor="edit-title">عنوان الدورة *</Label>
             <Input
-              id="title"
+              id="edit-title"
               name="title"
               value={courseData.title}
               onChange={onChange}
-              className="col-span-3"
+              required
+              disabled={isSaving}
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right">
-              وصف الدورة
-            </Label>
+          <div>
+            <Label htmlFor="edit-description">وصف الدورة *</Label>
             <Textarea
-              id="description"
+              id="edit-description"
               name="description"
               value={courseData.description}
               onChange={onChange}
-              className="col-span-3"
-              rows={3}
+              required
+              disabled={isSaving}
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="price" className="text-right">
-              السعر
-            </Label>
-            <Input
-              id="price"
-              name="price"
-              type="number"
-              value={courseData.price}
-              onChange={onChange}
-              className="col-span-3"
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="edit-categories">التصنيفات *</Label>
+              <Input
+                id="edit-categories"
+                name="categories"
+                value={courseData.categories.join(", ")}
+                onChange={onChange}
+                placeholder="تصنيف 1, تصنيف 2, تصنيف 3"
+                required
+                disabled={isSaving}
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-duration">المدة (بالدقائق) *</Label>
+              <Input
+                id="edit-duration"
+                name="duration"
+                type="number"
+                value={courseData.duration}
+                onChange={onChange}
+                required
+                disabled={isSaving}
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="level" className="text-right">
-              المستوى
-            </Label>
-            <Select
-              value={courseData.level}
-              onValueChange={(value) => {
-                // Handle level change
-              }}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="edit-price">السعر *</Label>
+              <Input
+                id="edit-price"
+                name="price"
+                type="number"
+                value={courseData.price}
+                onChange={onChange}
+                required
+                disabled={isSaving}
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-level">المستوى *</Label>
+              <Select
+                value={courseData.level}
+                onValueChange={(value) => {
+                  // Create a synthetic event for the onChange handler
+                  const syntheticEvent = {
+                    target: {
+                      name: "level",
+                      value: value,
+                    },
+                  } as React.ChangeEvent<HTMLInputElement>;
+                  onChange(syntheticEvent);
+                }}
+                disabled={isSaving}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="اختر المستوى" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="BEGINNER">مبتدئ</SelectItem>
+                  <SelectItem value="INTERMEDIATE">متوسط</SelectItem>
+                  <SelectItem value="ADVANCED">متقدم</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="flex items-center space-x-3 space-x-reverse pt-4">
+            <Button
+              onClick={onSave}
+              className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] disabled:opacity-50"
+              disabled={isSaving}
             >
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="اختر المستوى" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="BEGINNER">مبتدئ</SelectItem>
-                <SelectItem value="INTERMEDIATE">متوسط</SelectItem>
-                <SelectItem value="ADVANCED">متقدم</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="duration" className="text-right">
-              المدة (بالساعات)
-            </Label>
-            <Input
-              id="duration"
-              name="duration"
-              type="number"
-              value={courseData.duration}
-              onChange={onChange}
-              className="col-span-3"
-            />
+              {isSaving ? (
+                <>
+                  <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                  جاري الحفظ...
+                </>
+              ) : (
+                "حفظ التعديلات"
+              )}
+            </Button>
+            <Button onClick={onClose} variant="outline" disabled={isSaving}>
+              إلغاء
+            </Button>
           </div>
         </div>
-        <div className="flex justify-end space-x-2 space-x-reverse">
-          <Button variant="outline" onClick={onClose}>
-            إلغاء
-          </Button>
-          <Button onClick={onSave}>حفظ التغييرات</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

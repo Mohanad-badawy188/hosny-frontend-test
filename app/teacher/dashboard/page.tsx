@@ -8,7 +8,12 @@ import CoursesSection from "@/components/teacher/CoursesSection";
 import CreateCourseModal from "@/components/teacher/CreateCourseModal";
 import EditCourseModal from "@/components/teacher/EditCourseModal";
 import DeleteConfirmDialog from "@/components/teacher/DeleteConfirmDialog";
-import { getMyCourses, Course, handleApiError } from "@/server-actions/teacher";
+import {
+  getMyCourses,
+  Course,
+  updateCourse,
+  deleteCourse,
+} from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 
 export default function TeacherDashboard() {
@@ -18,6 +23,7 @@ export default function TeacherDashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteCourseId, setDeleteCourseId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Real courses from backend
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
@@ -30,15 +36,8 @@ export default function TeacherDashboard() {
   const loadCourses = async () => {
     setIsLoading(true);
     try {
-      const result = await handleApiError(getMyCourses);
-      if (result.data) {
-        console.log(result.data);
-        setTeacherCourses(result.data);
-      } else if (result.error) {
-        toast.error("فشل في تحميل الدورات: " + result.error);
-        // Fallback to empty array
-        setTeacherCourses([]);
-      }
+      const courses = await getMyCourses();
+      setTeacherCourses(courses);
     } catch (error) {
       console.error("Error loading courses:", error);
       toast.error("حدث خطأ أثناء تحميل الدورات");
@@ -86,20 +85,52 @@ export default function TeacherDashboard() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     if (editCourseData) {
-      setEditCourseData({ ...editCourseData, [e.target.name]: e.target.value });
+      const { name, value } = e.target;
+
+      // Handle categories field specially
+      if (name === "categories") {
+        const categories = value
+          .split(",")
+          .map((cat) => cat.trim())
+          .filter((cat) => cat.length > 0);
+        setEditCourseData({ ...editCourseData, categories });
+      } else {
+        setEditCourseData({ ...editCourseData, [name]: value });
+      }
     }
   };
 
-  const handleEditCourseSave = () => {
-    if (editCourseData) {
+  const handleEditCourseSave = async () => {
+    if (!editCourseData) return;
+
+    setIsSaving(true);
+    try {
+      // Prepare the update data
+      const updateData = {
+        title: editCourseData.title,
+        description: editCourseData.description,
+        categories: editCourseData.categories,
+        price: editCourseData.price,
+        level: editCourseData.level,
+        duration: editCourseData.duration,
+      };
+
+      // Call the server action
+      const updatedCourse = await updateCourse(editCourseData.id, updateData);
+
+      // Update the course in state
       setTeacherCourses((prevCourses) =>
-        prevCourses.map((c) =>
-          c.id === editCourseData.id ? { ...c, ...editCourseData } : c
-        )
+        prevCourses.map((c) => (c.id === editCourseData.id ? updatedCourse : c))
       );
 
       setShowEditModal(false);
+      setEditCourseData(null);
       toast.success("تم تحديث الدورة بنجاح");
+    } catch (error) {
+      console.error("Error updating course:", error);
+      toast.error("حدث خطأ أثناء تحديث الدورة");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -109,8 +140,13 @@ export default function TeacherDashboard() {
     setShowDeleteConfirm(true);
   };
 
-  const confirmDeleteCourse = () => {
-    if (deleteCourseId) {
+  const confirmDeleteCourse = async () => {
+    if (!deleteCourseId) return;
+
+    try {
+      await deleteCourse(deleteCourseId);
+
+      // Remove the course from state
       setTeacherCourses((prevCourses) =>
         prevCourses.filter((c) => c.id !== deleteCourseId)
       );
@@ -118,6 +154,9 @@ export default function TeacherDashboard() {
       setShowDeleteConfirm(false);
       setDeleteCourseId(null);
       toast.success("تم حذف الدورة بنجاح");
+    } catch (error) {
+      console.error("Error deleting course:", error);
+      toast.error("حدث خطأ أثناء حذف الدورة");
     }
   };
 
@@ -163,9 +202,13 @@ export default function TeacherDashboard() {
       <EditCourseModal
         isOpen={showEditModal}
         courseData={editCourseData}
-        onClose={() => setShowEditModal(false)}
+        onClose={() => {
+          setShowEditModal(false);
+          setEditCourseData(null);
+        }}
         onSave={handleEditCourseSave}
         onChange={handleEditCourseChange}
+        isSaving={isSaving}
       />
 
       <DeleteConfirmDialog
