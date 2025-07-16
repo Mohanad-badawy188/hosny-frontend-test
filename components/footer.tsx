@@ -44,30 +44,27 @@ export default function Footer() {
         />
       </div>
 
-      <div className="container mx-auto px-4 py-16 relative z-10">
-        <div className="grid lg:grid-cols-4 gap-12">
+      <div className="container mx-auto px-4 pt-0 pb-4 relative z-10">
+        <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start">
           {/* Company Info */}
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
-            className="lg:col-span-1"
+            className="col-span-3 lg:col-span-1"
           >
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center space-x-3 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-xl">ح</span>
+            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center mb-1 mt-4">
+              <div className="w-32 h-32 flex items-center justify-center overflow-hidden">
+                <img src="/13-02.png" alt="Logo" className="w-full h-full object-contain" />
               </div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-                حسني
-              </span>
             </motion.div>
 
-            <p className="text-gray-400 leading-relaxed mb-6">
+            <p className="text-gray-400 leading-relaxed mb-2">
               منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق أهدافهم الأكاديمية والمهنية
             </p>
 
             {/* Contact Info */}
-            <div className="space-y-3">
+            <div className="space-y-1">
               <motion.div
                 whileHover={{ x: 5 }}
                 className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
@@ -99,9 +96,10 @@ export default function Footer() {
               initial={{ opacity: 0, y: 50 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.8, delay: (index + 1) * 0.2 }}
+              className="md:pt-24"
             >
-              <h3 className="text-xl font-bold mb-6 text-white">{section.title}</h3>
-              <ul className="space-y-3">
+              <h3 className="text-xl font-bold mb-2 text-white">{section.title}</h3>
+              <ul className="space-y-1">
                 {section.links.map((link, linkIndex) => (
                   <motion.li
                     key={link}
@@ -128,7 +126,7 @@ export default function Footer() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 1 }}
-          className="border-t border-gray-800 pt-8 mt-12"
+          className="border-t border-gray-800 pt-4 mt-4"
         >
           <div className="flex flex-col md:flex-row justify-between items-center">
             {/* Social Links */}
@@ -155,16 +153,14 @@ export default function Footer() {
 
             {/* Copyright */}
             <motion.div whileHover={{ scale: 1.05 }} className="text-gray-400 text-center md:text-right">
-              <p className="flex items-center justify-center md:justify-end">
-                جميع الحقوق محفوظة © 2024 منصة حسني التعليمية
-                <motion.span
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY }}
-                  className="mr-2"
-                >
-                  <Heart className="w-4 h-4 text-pink-500 fill-current" />
-                </motion.span>
-              </p>
+              <a 
+                href="https://gadaou.ai" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-pink-500 transition-colors duration-300"
+              >
+                Developed By Gadaou.AI
+              </a>
             </motion.div>
           </div>
         </motion.div>

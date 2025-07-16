@@ -91,7 +91,7 @@ export default function HeroSection() {
   if (!heroContent) return null
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-gradient-to-br from-purple-50 to-pink-50">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10">
       {/* Animated Background Circles */}
       <motion.div
         animate={{
@@ -103,7 +103,7 @@ export default function HeroSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute top-10 right-10 w-32 h-32 bg-gradient-to-r from-pink-200 to-purple-200 rounded-full opacity-30"
+        className="absolute top-10 right-10 w-32 h-32 bg-gradient-to-r from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full opacity-30"
       />
       <motion.div
         animate={{
@@ -115,7 +115,7 @@ export default function HeroSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute bottom-10 left-10 w-24 h-24 bg-gradient-to-r from-blue-200 to-cyan-200 rounded-full opacity-30"
+        className="absolute bottom-10 left-10 w-24 h-24 bg-gradient-to-r from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full opacity-30"
       />
       <motion.div
         animate={{
@@ -127,7 +127,7 @@ export default function HeroSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute top-1/2 left-1/4 w-16 h-16 bg-gradient-to-r from-green-200 to-emerald-200 rounded-full opacity-20"
+        className="absolute top-1/2 left-1/4 w-16 h-16 bg-gradient-to-r from-[#c44c6b]/15 to-[#ad445f]/15 rounded-full opacity-20"
       />
       <motion.div
         animate={{
@@ -139,7 +139,7 @@ export default function HeroSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute top-1/3 right-1/4 w-20 h-20 bg-gradient-to-r from-yellow-200 to-orange-200 rounded-full opacity-25"
+        className="absolute top-1/3 right-1/4 w-20 h-20 bg-gradient-to-r from-[#ad445f]/15 to-[#c44c6b]/15 rounded-full opacity-25"
       />
 
       {/* Enhanced Floating Mathematical Elements */}
@@ -186,7 +186,7 @@ export default function HeroSection() {
             className="text-5xl lg:text-7xl font-bold leading-tight"
           >
             <span className="relative inline-block">
-              <span className="bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 bg-clip-text text-transparent relative z-10">
+              <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent relative z-10">
                 {heroContent.headline1}
               </span>
               {/* Animated shine effect */}
@@ -254,7 +254,7 @@ export default function HeroSection() {
             <motion.div
               whileHover={{
                 scale: 1.05,
-                boxShadow: "0 25px 50px rgba(236, 72, 153, 0.4)",
+                boxShadow: "0 25px 50px rgba(196, 76, 107, 0.4)",
                 y: -5,
               }}
               whileTap={{ scale: 0.95 }}
@@ -262,7 +262,7 @@ export default function HeroSection() {
             >
               <Button
                 size="lg"
-                className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white px-8 py-4 text-lg font-semibold shadow-xl relative overflow-hidden group"
+                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 text-lg font-semibold shadow-xl relative overflow-hidden group"
               >
                 <motion.div
                   className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent"
@@ -278,7 +278,7 @@ export default function HeroSection() {
             <motion.div
               whileHover={{
                 scale: 1.05,
-                boxShadow: "0 20px 40px rgba(147, 51, 234, 0.3)",
+                boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
                 y: -5,
               }}
               whileTap={{ scale: 0.95 }}
@@ -287,11 +287,11 @@ export default function HeroSection() {
               <Button
                 variant="outline"
                 size="lg"
-                className="border-2 border-purple-300 text-purple-600 hover:bg-purple-50 px-8 py-4 text-lg font-semibold relative overflow-hidden group"
+                className="border-2 border-[#c44c6b]/30 text-[#c44c6b] hover:bg-[#c44c6b]/5 px-8 py-4 text-lg font-semibold relative overflow-hidden group"
                 onClick={handleScrollToCourses}
               >
                 <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-purple-100 to-pink-100"
+                  className="absolute inset-0 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10"
                   initial={{ scale: 0, opacity: 0 }}
                   whileHover={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.3 }}
@@ -312,12 +312,12 @@ export default function HeroSection() {
               whileHover={{
                 scale: 1.15,
                 y: -5,
-                boxShadow: "0 10px 25px rgba(236, 72, 153, 0.2)",
+                boxShadow: "0 10px 25px rgba(196, 76, 107, 0.2)",
               }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
               className="text-center cursor-pointer"
             >
-              <div className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+              <div className="text-2xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
                 {counts.students}K+
               </div>
               <div className="text-sm text-gray-600">طالب نشط</div>
@@ -327,12 +327,12 @@ export default function HeroSection() {
               whileHover={{
                 scale: 1.15,
                 y: -5,
-                boxShadow: "0 10px 25px rgba(236, 72, 153, 0.2)",
+                boxShadow: "0 10px 25px rgba(196, 76, 107, 0.2)",
               }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
               className="text-center cursor-pointer"
             >
-              <div className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+              <div className="text-2xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
                 {counts.successRate}%
               </div>
               <div className="text-sm text-gray-600">معدل النجاح</div>
@@ -342,12 +342,12 @@ export default function HeroSection() {
               whileHover={{
                 scale: 1.15,
                 y: -5,
-                boxShadow: "0 10px 25px rgba(236, 72, 153, 0.2)",
+                boxShadow: "0 10px 25px rgba(196, 76, 107, 0.2)",
               }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
               className="text-center cursor-pointer"
             >
-              <div className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+              <div className="text-2xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
                 {counts.teachers}+
               </div>
               <div className="text-sm text-gray-600">مدرس خبير</div>

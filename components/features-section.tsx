@@ -14,27 +14,27 @@ export default function FeaturesSection() {
       icon: Shield,
       title: "الشمولية",
       description: "منهجيات وتطبيقات شاملة تغطي جميع جوانب التعلم والتطوير المهني",
-      color: "from-pink-500 to-rose-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       delay: 0,
     },
     {
       icon: Users,
       title: "الضمان الذهبي",
       description: "ضمانة جودة تعليمية عالية مع أفضل المدربين المعتمدين في المملكة",
-      color: "from-purple-500 to-indigo-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       delay: 0.2,
     },
     {
       icon: Award,
       title: "سهولة الوصول",
       description: "تعلم بسهولة من أي مكان وفي أي وقت مع منصة تعليمية متطورة ومرنة",
-      color: "from-blue-500 to-cyan-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       delay: 0.4,
     },
   ]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
+    <section ref={ref} className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
       {/* Background Decorations */}
       <motion.div
         animate={{
@@ -46,7 +46,7 @@ export default function FeaturesSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute top-10 right-10 w-32 h-32 bg-gradient-to-r from-pink-200 to-purple-200 rounded-full opacity-30"
+        className="absolute top-10 right-10 w-32 h-32 bg-gradient-to-r from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full opacity-30"
       />
       <motion.div
         animate={{
@@ -58,7 +58,7 @@ export default function FeaturesSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute bottom-10 left-10 w-24 h-24 bg-gradient-to-r from-blue-200 to-cyan-200 rounded-full opacity-30"
+        className="absolute bottom-10 left-10 w-24 h-24 bg-gradient-to-r from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full opacity-30"
       />
 
       <div className="container mx-auto px-4">
@@ -69,7 +69,7 @@ export default function FeaturesSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               ما الذي يميز منصة حسني التعليمية؟
             </span>
           </h2>
@@ -140,7 +140,7 @@ export default function FeaturesSection() {
                 <motion.div
                   initial={{ scale: 0, opacity: 0 }}
                   whileHover={{ scale: 1, opacity: 1 }}
-                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full"
+                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full"
                 />
               </div>
             </motion.div>
