@@ -26,6 +26,10 @@ import { useRouter } from "next/navigation";
 export default function StudentDashboard() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+  const [showFilter, setShowFilter] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedLevel, setSelectedLevel] = useState("");
+  const [selectedYear, setSelectedYear] = useState("");
   const [showSettings, setShowSettings] = useState(false);
   const [profileSettings, setProfileSettings] = useState({
     firstName: "أحمد",
@@ -193,8 +197,60 @@ export default function StudentDashboard() {
     });
   };
 
-  // Get recommended courses
-  const recommendedCourses = getRecommendedCourses();
+  // Get all available categories, levels, and years for filter options
+  const getAllCategories = () => {
+    return [...new Set(availableCourses.map(course => course.category))];
+  };
+
+  const getAllLevels = () => {
+    return [...new Set(availableCourses.map(course => course.level))];
+  };
+
+  const getAllYears = () => {
+    return [...new Set(availableCourses.map(course => course.year))];
+  };
+
+  // Filter and search recommended courses
+  const getFilteredRecommendedCourses = () => {
+    let filtered = getRecommendedCourses();
+
+    // Search filter
+    if (searchQuery.trim()) {
+      filtered = filtered.filter(course =>
+        course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.instructor.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.category.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    // Category filter
+    if (selectedCategory) {
+      filtered = filtered.filter(course => course.category === selectedCategory);
+    }
+
+    // Level filter
+    if (selectedLevel) {
+      filtered = filtered.filter(course => course.level === selectedLevel);
+    }
+
+    // Year filter
+    if (selectedYear) {
+      filtered = filtered.filter(course => course.year === selectedYear);
+    }
+
+    return filtered;
+  };
+
+  // Get filtered recommended courses
+  const recommendedCourses = getFilteredRecommendedCourses();
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("");
+    setSelectedLevel("");
+    setSelectedYear("");
+  };
 
   return (
     <div
@@ -417,15 +473,44 @@ export default function StudentDashboard() {
                   className="pr-10 w-64"
                 />
               </div>
-              <Button variant="outline">
+              <Button 
+                variant="outline"
+                onClick={() => setShowFilter(true)}
+                className={selectedCategory || selectedLevel || selectedYear ? "border-[#c44c6b] text-[#c44c6b]" : ""}
+              >
                 <Filter className="w-4 h-4 ml-2" />
                 تصفية
+                {(selectedCategory || selectedLevel || selectedYear) && (
+                  <span className="mr-1 bg-[#c44c6b] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {(selectedCategory ? 1 : 0) + (selectedLevel ? 1 : 0) + (selectedYear ? 1 : 0)}
+                  </span>
+                )}
               </Button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recommendedCourses.map((course, index) => (
+            {recommendedCourses.length === 0 ? (
+              <div className="col-span-full text-center py-12">
+                <div className="text-gray-500 mb-4">
+                  <Search className="w-16 h-16 mx-auto text-gray-300" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                  لا توجد دورات مطابقة
+                </h3>
+                <p className="text-gray-500 mb-4">
+                  جرب تغيير معايير البحث أو التصفية
+                </p>
+                <Button 
+                  onClick={clearFilters}
+                  variant="outline"
+                  className="text-[#c44c6b] border-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+                >
+                  مسح جميع التصفية
+                </Button>
+              </div>
+            ) : (
+              recommendedCourses.map((course, index) => (
               <motion.div
                 key={course.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -490,12 +575,13 @@ export default function StudentDashboard() {
                       onClick={() => router.push(`/student/course/${course.id}`)}
                     >
                       <ShoppingCart className="w-4 h-4 ml-2" />
-                      عرض الدورة
+                      شراء الدورة
                     </Button>
                   </CardContent>
                 </Card>
               </motion.div>
-            ))}
+            ))
+            )}
           </div>
         </motion.div>
       </div>
@@ -639,6 +725,97 @@ export default function StudentDashboard() {
                 </Button>
                 <Button onClick={handleCancelSettings} variant="outline">
                   إلغاء
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Filter Modal */}
+      {showFilter && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full max-h-[90vh] overflow-y-auto" dir="rtl">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-2xl font-bold text-gray-800">
+                تصفية الدورات
+              </h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowFilter(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+
+            <div className="space-y-6">
+              {/* Category Filter */}
+              <div>
+                <Label className="block text-sm font-medium text-gray-700 mb-2">
+                  التخصص
+                </Label>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#c44c6b] focus:border-transparent"
+                >
+                  <option value="">جميع التخصصات</option>
+                  {getAllCategories().map(category => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Level Filter */}
+              <div>
+                <Label className="block text-sm font-medium text-gray-700 mb-2">
+                  المستوى
+                </Label>
+                <select
+                  value={selectedLevel}
+                  onChange={(e) => setSelectedLevel(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#c44c6b] focus:border-transparent"
+                >
+                  <option value="">جميع المستويات</option>
+                  {getAllLevels().map(level => (
+                    <option key={level} value={level}>{level}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Year Filter */}
+              <div>
+                <Label className="block text-sm font-medium text-gray-700 mb-2">
+                  السنة الدراسية
+                </Label>
+                <select
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#c44c6b] focus:border-transparent"
+                >
+                  <option value="">جميع السنوات</option>
+                  {getAllYears().map(year => (
+                    <option key={year} value={year}>{year}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center space-x-3 space-x-reverse pt-4">
+                <Button
+                  onClick={() => setShowFilter(false)}
+                  className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b]"
+                >
+                  تطبيق التصفية
+                </Button>
+                <Button 
+                  onClick={clearFilters}
+                  variant="outline"
+                  className="text-red-600 border-red-600 hover:bg-red-50"
+                >
+                  مسح التصفية
                 </Button>
               </div>
             </div>

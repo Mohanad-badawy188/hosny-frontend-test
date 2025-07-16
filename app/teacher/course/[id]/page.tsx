@@ -750,15 +750,6 @@ export default function CoursePage() {
                                 <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                                   <Play className="w-4 h-4 text-white" />
                                 </div>
-                                <div className="absolute bottom-1 right-1 bg-black/70 text-white text-xs px-1 rounded">
-                                  {lesson.videoNumber}
-                                </div>
-                                {/* Comment counter */}
-                                {(videoComments[lesson.id] || []).length > 0 && (
-                                  <div className="absolute top-1 left-1 bg-red-500 text-white text-xs px-1 rounded-full min-w-[16px] h-4 flex items-center justify-center">
-                                    {(videoComments[lesson.id] || []).length}
-                                  </div>
-                                )}
                               </div>
                             </div>
                             <div>
