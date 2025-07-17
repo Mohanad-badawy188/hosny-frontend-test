@@ -16,7 +16,55 @@ export default function UniversitiesSection() {
   ]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10">
+    <section ref={ref} className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
+      {/* Floating background elements */}
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-10 left-10 w-32 opacity-20 pointer-events-none select-none"
+        animate={{
+          y: [-10, 10, -10],
+          x: [-5, 5, -5],
+          rotate: [0, 5, 0],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-1/2 right-20 w-24 opacity-10 pointer-events-none select-none"
+        animate={{
+          y: [10, -10, 10],
+          x: [5, -5, 5],
+          rotate: [0, -5, 0],
+        }}
+        transition={{
+          duration: 10,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1,
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute bottom-10 left-1/3 w-40 opacity-15 pointer-events-none select-none"
+        animate={{
+          y: [-15, 15, -15],
+          x: [-8, 8, -8],
+          rotate: [0, 8, 0],
+        }}
+        transition={{
+          duration: 12,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 2,
+        }}
+      />
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 50 }}

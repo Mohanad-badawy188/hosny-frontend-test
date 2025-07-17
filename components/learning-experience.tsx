@@ -12,7 +12,7 @@ export default function LearningExperience() {
   const isInView = useInView(ref, { once: true, margin: "-100px" })
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
+    <section ref={ref} dir="rtl" className="py-20 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
       <div className="container mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Content */}
@@ -85,66 +85,6 @@ export default function LearningExperience() {
                   ابدأ رحلتك
                 </Button>
               </motion.div>
-            </motion.div>
-          </motion.div>
-
-          {/* Image */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="relative"
-          >
-            <motion.div
-              animate={{
-                y: [-10, 10, -10],
-                rotate: [-1, 1, -1],
-              }}
-              transition={{
-                duration: 6,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "easeInOut",
-              }}
-              className="relative z-10"
-            >
-              <Image
-                src="/images/learning-experience.png"
-                alt="Learning Experience"
-                width={600}
-                height={500}
-                className="w-full h-auto rounded-3xl shadow-2xl"
-              />
-            </motion.div>
-
-            {/* Floating Elements */}
-            <motion.div
-              animate={{
-                rotate: 360,
-                scale: [1, 1.1, 1],
-              }}
-              transition={{
-                duration: 8,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "linear",
-              }}
-              className="absolute -top-8 -right-8 w-16 h-16 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full opacity-80 flex items-center justify-center"
-            >
-              <span className="text-white font-bold text-xl">✨</span>
-            </motion.div>
-
-            <motion.div
-              animate={{
-                rotate: -360,
-                y: [-5, 5, -5],
-              }}
-              transition={{
-                duration: 10,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "linear",
-              }}
-              className="absolute -bottom-6 -left-6 w-12 h-12 bg-gradient-to-r from-green-400 to-blue-500 rounded-full opacity-80 flex items-center justify-center"
-            >
-              <span className="text-white font-bold">🎯</span>
             </motion.div>
           </motion.div>
         </div>

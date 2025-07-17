@@ -107,18 +107,6 @@ export default function HeroSection() {
       />
       <motion.div
         animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
-        }}
-        transition={{
-          duration: 40,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-        className="absolute bottom-10 left-10 w-24 h-24 bg-gradient-to-r from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full opacity-30"
-      />
-      <motion.div
-        animate={{
           rotate: 360,
           scale: [1, 1.2, 1],
         }}
@@ -129,21 +117,9 @@ export default function HeroSection() {
         }}
         className="absolute top-1/2 left-1/4 w-16 h-16 bg-gradient-to-r from-[#c44c6b]/15 to-[#ad445f]/15 rounded-full opacity-20"
       />
-      <motion.div
-        animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
-        }}
-        transition={{
-          duration: 45,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-        className="absolute top-1/3 right-1/4 w-20 h-20 bg-gradient-to-r from-[#ad445f]/15 to-[#c44c6b]/15 rounded-full opacity-25"
-      />
 
       {/* Enhanced Floating Mathematical Elements */}
-      {floatingElements.map((element, index) => (
+      {floatingElements.slice(0,10).map((element, index) => (
         <motion.div
           key={index}
           initial={{ opacity: 0, scale: 0 }}

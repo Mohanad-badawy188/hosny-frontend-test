@@ -167,29 +167,36 @@ export default function Footer() {
       </div>
 
       {/* Floating Elements */}
-      <motion.div
+      <motion.img
+        src="/float.png"
+        alt="float"
+        className="absolute top-20 right-20 w-20 opacity-20 pointer-events-none select-none"
         animate={{
-          rotate: 360,
-          scale: [1, 1.1, 1],
+          y: [-10, 10, -10],
+          x: [-5, 5, -5],
+          rotate: [0, 8, 0],
         }}
         transition={{
-          duration: 20,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
+          duration: 18,
+          repeat: Infinity,
+          ease: "easeInOut",
         }}
-        className="absolute top-20 right-20 w-16 h-16 bg-gradient-to-r from-pink-500/20 to-purple-500/20 rounded-full"
       />
-      <motion.div
+      <motion.img
+        src="/float.png"
+        alt="float"
+        className="absolute bottom-20 left-20 w-16 opacity-15 pointer-events-none select-none"
         animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
+          y: [8, -8, 8],
+          x: [4, -4, 4],
+          rotate: [0, -6, 0],
         }}
         transition={{
-          duration: 25,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
+          duration: 22,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 2,
         }}
-        className="absolute bottom-20 left-20 w-12 h-12 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-full"
       />
     </footer>
   )
