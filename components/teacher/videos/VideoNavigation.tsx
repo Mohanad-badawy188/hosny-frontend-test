@@ -1,0 +1,55 @@
+"use client";
+
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Module, Lesson } from "@/types/course";
+
+interface VideoNavigationProps {
+  modules: Module[];
+  currentLesson: Lesson | null;
+  onNextLesson: () => void;
+  onPreviousLesson: () => void;
+}
+
+export default function VideoNavigation({
+  modules,
+  currentLesson,
+  onNextLesson,
+  onPreviousLesson,
+}: VideoNavigationProps) {
+  const allLessons = modules.flatMap((m) => m.lessons);
+  const currentIndex = allLessons.findIndex(
+    (lesson) => lesson.id === currentLesson?.id
+  );
+  const hasNext = currentIndex < allLessons.length - 1;
+  const hasPrevious = currentIndex > 0;
+
+  return (
+    <div className="flex items-center justify-between flex-row-reverse mt-8 pt-6 border-t border-gray-200">
+      <Button
+        onClick={onNextLesson}
+        disabled={!hasNext}
+        className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        الدرس التالي
+        <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
+      </Button>
+
+      <div className="text-center">
+        <div className="text-sm text-gray-600 text-right">
+          الدرس {currentIndex + 1} من {allLessons.length}
+        </div>
+      </div>
+
+      <Button
+        onClick={onPreviousLesson}
+        variant="outline"
+        disabled={!hasPrevious}
+        className="border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <ArrowRight className="w-4 h-4 mr-1" />
+        الدرس السابق
+      </Button>
+    </div>
+  );
+}

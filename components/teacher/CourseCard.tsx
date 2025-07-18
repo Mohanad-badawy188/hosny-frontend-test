@@ -5,14 +5,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2, Eye, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Course } from "@/server-actions/teacher";
+import { Course } from "@/types/course";
 
 interface CourseCardProps {
   course: Course;
   index: number;
   onEdit: (course: Course) => void;
-  onDelete: (courseId: number) => void;
-  onSubmitForReview: (courseId: number) => void;
+  onDelete: (courseId: string) => void;
   statusDisplayName: string;
 }
 
@@ -21,7 +20,6 @@ export default function CourseCard({
   index,
   onEdit,
   onDelete,
-  onSubmitForReview,
   statusDisplayName,
 }: CourseCardProps) {
   const router = useRouter();
@@ -111,7 +109,7 @@ export default function CourseCard({
               <Button
                 size="sm"
                 className="w-full bg-gradient-to-r from-[#5c5c73] to-[#4a4a5c] hover:from-[#4a4a5c] hover:to-[#5c5c73] text-white"
-                onClick={() => onSubmitForReview(course.id)}
+                // onClick={() => onSubmitForReview(course.id)}
               >
                 <Upload className="w-4 h-4 ml-1" />
                 إرسال للمراجعة

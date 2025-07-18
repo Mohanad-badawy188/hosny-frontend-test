@@ -1,0 +1,10 @@
+export interface User {
+  id: string;
+  email: string;
+  role: "STUDENT" | "TEACHER" | "ADMIN";
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  createdAt: string;
+  updatedAt: string;
+}

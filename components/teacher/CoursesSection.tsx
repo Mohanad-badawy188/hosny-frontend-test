@@ -6,24 +6,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart3, Loader2 } from "lucide-react";
 import CourseCard from "./CourseCard";
 import AddCourseCard from "./AddCourseCard";
-import { Course } from "@/server-actions/teacher";
+import { Course } from "@/types/course";
 
 interface CoursesSectionProps {
   teacherCourses: Course[];
   onEdit: (course: Course) => void;
-  onDelete: (courseId: number) => void;
-  onSubmitForReview: (courseId: number) => void;
+  onDelete: (courseId: string) => void;
   onCreateCourse: () => void;
   isLoading?: boolean;
+  isLoadingMore?: boolean;
+  lastCourseElementRef?: (node: HTMLDivElement | null) => void;
+  hasMore?: boolean;
+  onStatusChange?: (
+    status: "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED"
+  ) => void;
+  currentStatus?: "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED";
 }
 
 export default function CoursesSection({
   teacherCourses,
   onEdit,
   onDelete,
-  onSubmitForReview,
   onCreateCourse,
   isLoading = false,
+  isLoadingMore = false,
+  lastCourseElementRef,
+  hasMore = false,
+  onStatusChange,
+  currentStatus = "ALL",
 }: CoursesSectionProps) {
   const getCoursesByStatus = (status: string) => {
     return teacherCourses.filter((course) => course.status === status);
@@ -83,7 +93,20 @@ export default function CoursesSection({
         </Button>
       </div>
 
-      <Tabs defaultValue="all" className="w-full" dir="rtl">
+      <Tabs
+        value={currentStatus === "ALL" ? "all" : currentStatus.toLowerCase()}
+        onValueChange={(value) => {
+          const statusMap = {
+            all: "ALL" as const,
+            draft: "DRAFT" as const,
+            "pending-review": "PENDING_REVIEW" as const,
+            published: "PUBLISHED" as const,
+          };
+          onStatusChange?.(statusMap[value as keyof typeof statusMap]);
+        }}
+        className="w-full"
+        dir="rtl"
+      >
         <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger value="all">جميع الدورات</TabsTrigger>
           <TabsTrigger value="draft">مسودة</TabsTrigger>
@@ -94,15 +117,22 @@ export default function CoursesSection({
         <TabsContent value="all" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {teacherCourses.map((course, index) => (
-              <CourseCard
+              <div
                 key={course.id}
-                course={course}
-                index={index}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onSubmitForReview={onSubmitForReview}
-                statusDisplayName={getStatusDisplayName(course.status)}
-              />
+                ref={
+                  index === teacherCourses.length - 1
+                    ? lastCourseElementRef
+                    : null
+                }
+              >
+                <CourseCard
+                  course={course}
+                  index={index}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  statusDisplayName={getStatusDisplayName(course.status)}
+                />
+              </div>
             ))}
             {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
@@ -121,15 +151,22 @@ export default function CoursesSection({
         <TabsContent value="draft" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {getCoursesByStatus("DRAFT").map((course, index) => (
-              <CourseCard
+              <div
                 key={course.id}
-                course={course}
-                index={index}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onSubmitForReview={onSubmitForReview}
-                statusDisplayName={getStatusDisplayName(course.status)}
-              />
+                ref={
+                  index === getCoursesByStatus("DRAFT").length - 1
+                    ? lastCourseElementRef
+                    : null
+                }
+              >
+                <CourseCard
+                  course={course}
+                  index={index}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  statusDisplayName={getStatusDisplayName(course.status)}
+                />
+              </div>
             ))}
             {getCoursesByStatus("DRAFT").length === 0 && (
               <div className="col-span-full text-center py-12">
@@ -142,15 +179,22 @@ export default function CoursesSection({
         <TabsContent value="pending-review" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {getCoursesByStatus("PENDING_REVIEW").map((course, index) => (
-              <CourseCard
+              <div
                 key={course.id}
-                course={course}
-                index={index}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onSubmitForReview={onSubmitForReview}
-                statusDisplayName={getStatusDisplayName(course.status)}
-              />
+                ref={
+                  index === getCoursesByStatus("PENDING_REVIEW").length - 1
+                    ? lastCourseElementRef
+                    : null
+                }
+              >
+                <CourseCard
+                  course={course}
+                  index={index}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  statusDisplayName={getStatusDisplayName(course.status)}
+                />
+              </div>
             ))}
             <AddCourseCard onClick={onCreateCourse} />
             {getCoursesByStatus("PENDING_REVIEW").length === 0 && (
@@ -166,15 +210,22 @@ export default function CoursesSection({
         <TabsContent value="published" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {getCoursesByStatus("PUBLISHED").map((course, index) => (
-              <CourseCard
+              <div
                 key={course.id}
-                course={course}
-                index={index}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onSubmitForReview={onSubmitForReview}
-                statusDisplayName={getStatusDisplayName(course.status)}
-              />
+                ref={
+                  index === getCoursesByStatus("PUBLISHED").length - 1
+                    ? lastCourseElementRef
+                    : null
+                }
+              >
+                <CourseCard
+                  course={course}
+                  index={index}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  statusDisplayName={getStatusDisplayName(course.status)}
+                />
+              </div>
             ))}
             {getCoursesByStatus("PUBLISHED").length === 0 && (
               <div className="col-span-full text-center py-12">
@@ -184,6 +235,13 @@ export default function CoursesSection({
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Loader for infinite scroll */}
+      {isLoadingMore && (
+        <div className="flex justify-center py-6">
+          <Loader2 className="w-8 h-8 animate-spin text-pink-500" />
+        </div>
+      )}
     </motion.div>
   );
 }

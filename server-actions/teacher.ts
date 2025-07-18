@@ -2,42 +2,8 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-
-// Types
-export interface Course {
-  id: number;
-  title: string;
-  description: string;
-  categories: string[];
-  price: number;
-  level: string;
-  duration: number;
-  thumbnail?: string;
-  status: "DRAFT" | "PUBLISHED" | "PENDING_REVIEW";
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Module {
-  id: number;
-  title: string;
-  order: number;
-  courseId: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Lesson {
-  id: number;
-  title: string;
-  notes: string;
-  order: number;
-  duration: number;
-  videoUrl?: string;
-  moduleId: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import { Course, Lesson } from "@/types/course";
+import { Module } from "@/types/course";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -180,28 +146,51 @@ export async function createCourse(data: CreateCourseData): Promise<Course> {
   return course;
 }
 
-export async function getMyCourses(): Promise<Course[]> {
-  return makeRequest("/teacher/courses");
+export async function getMyCourses(
+  status: "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED",
+  page: number = 1,
+  limit: number = 10
+): Promise<{
+  courses: Course[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
+}> {
+  const statusQuery = status === "ALL" ? "" : `&status=${status}`;
+  const paginationQuery = `?page=${page}&limit=${limit}`;
+  const query =
+    status === "ALL" ? paginationQuery : paginationQuery + statusQuery;
+  const response = await makeRequest(`/teacher/courses${query}`);
+  console.log(response);
+  return response;
 }
 
-export async function getCourse(courseId: number): Promise<Course> {
-  return makeRequest(`/teacher/courses/${courseId}`);
+export async function getCourse(courseId: string): Promise<Course> {
+  const course = await makeRequest(`/teacher/courses/${courseId}`);
+  console.log(course);
+  return course;
 }
 
 export async function updateCourse(
-  courseId: number,
-  data: UpdateCourseData
+  courseId: string,
+  data: UpdateCourseData,
+  thumbnail?: File
 ): Promise<Course> {
+  console.log(courseId);
   const formData = new FormData();
-
   if (data.title) formData.append("title", data.title);
   if (data.description) formData.append("description", data.description);
-  if (data.categories)
-    formData.append("categories", JSON.stringify(data.categories));
-  if (data.price) formData.append("price", data.price.toString());
+  if (data.categories) formData.append("categories", data.categories.join(","));
+  if (data.price !== undefined) formData.append("price", data.price.toString());
   if (data.level) formData.append("level", data.level);
-  if (data.duration) formData.append("duration", data.duration.toString());
-  if (data.thumbnail) formData.append("thumbnail", data.thumbnail);
+  if (data.duration !== undefined)
+    formData.append("duration", data.duration.toString());
+  if (thumbnail) formData.append("thumbnail", thumbnail);
 
   const course = await makeMultipartRequest(
     `/teacher/courses/${courseId}`,
@@ -213,14 +202,14 @@ export async function updateCourse(
   return course;
 }
 
-export async function deleteCourse(courseId: number): Promise<void> {
+export async function deleteCourse(courseId: string): Promise<void> {
   await makeRequest(`/teacher/courses/${courseId}`, { method: "DELETE" });
   revalidatePath("/teacher/dashboard");
 }
 
 // Module Management
 export async function createModule(
-  courseId: number,
+  courseId: string,
   data: CreateModuleData
 ): Promise<Module> {
   const module = await makeRequest(`/teacher/courses/${courseId}/modules`, {
@@ -236,7 +225,7 @@ export async function createModule(
 }
 
 export async function updateModule(
-  moduleId: number,
+  moduleId: string,
   data: UpdateModuleData
 ): Promise<Module> {
   const module = await makeRequest(`/teacher/modules/${moduleId}`, {
@@ -251,21 +240,20 @@ export async function updateModule(
   return module;
 }
 
-export async function deleteModule(moduleId: number): Promise<void> {
+export async function deleteModule(moduleId: string): Promise<void> {
   await makeRequest(`/teacher/modules/${moduleId}`, { method: "DELETE" });
   revalidatePath("/teacher/course/[id]");
 }
 
 // Lesson Management
 export async function createLesson(
-  moduleId: number,
+  moduleId: string,
   data: CreateLessonData
 ): Promise<Lesson> {
   const formData = new FormData();
   formData.append("title", data.title);
   formData.append("notes", data.notes);
   formData.append("order", data.order.toString());
-  formData.append("duration", data.duration.toString());
 
   if (data.video) {
     formData.append("video", data.video);
@@ -280,7 +268,7 @@ export async function createLesson(
 }
 
 export async function updateLesson(
-  lessonId: number,
+  lessonId: string,
   data: UpdateLessonData
 ): Promise<Lesson> {
   const formData = new FormData();
@@ -299,13 +287,13 @@ export async function updateLesson(
   return lesson;
 }
 
-export async function deleteLesson(lessonId: number): Promise<void> {
+export async function deleteLesson(lessonId: string): Promise<void> {
   await makeRequest(`/teacher/lessons/${lessonId}`, { method: "DELETE" });
   revalidatePath("/teacher/course/[id]");
 }
 
 // Video Management
-export async function getVideoStream(lessonId: number): Promise<Response> {
+export async function getVideoStream(lessonId: string): Promise<Response> {
   const token = await getAuthToken();
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
@@ -316,7 +304,7 @@ export async function getVideoStream(lessonId: number): Promise<Response> {
   });
 }
 
-export async function getVideoMetadata(lessonId: number): Promise<any> {
+export async function getVideoMetadata(lessonId: string): Promise<any> {
   return makeRequest(`/teacher/lessons/${lessonId}/video/metadata`);
 }
 
@@ -326,15 +314,15 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 }
 
 // Additional helper functions for the frontend
-export async function submitCourseForReview(courseId: number): Promise<Course> {
+export async function submitCourseForReview(courseId: string): Promise<Course> {
   return updateCourse(courseId, { status: "PENDING_REVIEW" });
 }
 
-export async function publishCourse(courseId: number): Promise<Course> {
+export async function publishCourse(courseId: string): Promise<Course> {
   return updateCourse(courseId, { status: "PUBLISHED" });
 }
 
-export async function unpublishCourse(courseId: number): Promise<Course> {
+export async function unpublishCourse(courseId: string): Promise<Course> {
   return updateCourse(courseId, { status: "DRAFT" });
 }
 
@@ -354,10 +342,11 @@ export async function handleApiError<T>(
 }
 
 // Batch operations for better performance
-export async function getCourseWithModules(courseId: number): Promise<{
+export async function getCourseWithModules(courseId: string): Promise<{
   course: Course;
   modules: Module[];
 }> {
+  console.log("courseId", courseId);
   const [course, modules] = await Promise.all([
     getCourse(courseId),
     makeRequest(`/teacher/courses/${courseId}/modules`),
@@ -366,7 +355,7 @@ export async function getCourseWithModules(courseId: number): Promise<{
   return { course, modules };
 }
 
-export async function getModuleWithLessons(moduleId: number): Promise<{
+export async function getModuleWithLessons(moduleId: string): Promise<{
   module: Module;
   lessons: Lesson[];
 }> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import TeacherHeader from "@/components/teacher/TeacherHeader";
 import WelcomeSection from "@/components/teacher/WelcomeSection";
 import StatsCards from "@/components/teacher/StatsCards";
@@ -10,69 +10,112 @@ import EditCourseModal from "@/components/teacher/EditCourseModal";
 import DeleteConfirmDialog from "@/components/teacher/DeleteConfirmDialog";
 import {
   getMyCourses,
-  Course,
   updateCourse,
   deleteCourse,
 } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
+import { Course, EditCourseData } from "@/types/course";
 
 export default function TeacherDashboard() {
   const [showCreateCourse, setShowCreateCourse] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editCourseData, setEditCourseData] = useState<Course | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteCourseId, setDeleteCourseId] = useState<number | null>(null);
+  const [deleteCourseId, setDeleteCourseId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [courseStatus, setCourseStatus] = useState<
+    "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED"
+  >("ALL");
 
-  // Real courses from backend
+  // Real courses from backend with pagination
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+
+  // Intersection observer ref for infinite scroll
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const lastCourseRef = useRef<HTMLDivElement | null>(null);
 
   // Load courses from backend on component mount
   useEffect(() => {
-    loadCourses();
-  }, []);
+    loadCourses(true);
+  }, [courseStatus]);
 
-  const loadCourses = async () => {
-    setIsLoading(true);
+  const loadCourses = async (reset: boolean = false) => {
+    if (reset) {
+      setIsLoading(true);
+      setTeacherCourses([]);
+      setPagination({
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      });
+      setHasMore(true);
+    } else {
+      setIsLoadingMore(true);
+    }
+
     try {
-      const courses = await getMyCourses();
-      setTeacherCourses(courses);
+      const currentPage = reset ? 1 : pagination.page + 1;
+      const response = await getMyCourses(courseStatus, currentPage);
+
+      if (reset) {
+        setTeacherCourses(response.courses);
+      } else {
+        setTeacherCourses((prev) => [...prev, ...response.courses]);
+      }
+
+      setPagination(response.pagination);
+      setHasMore(response.pagination.hasNextPage);
     } catch (error) {
       console.error("Error loading courses:", error);
       toast.error("حدث خطأ أثناء تحميل الدورات");
-      setTeacherCourses([]);
+      if (reset) {
+        setTeacherCourses([]);
+      }
     } finally {
       setIsLoading(false);
+      setIsLoadingMore(false);
     }
   };
+
+  // Intersection observer callback for infinite scroll
+  const lastCourseElementRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (isLoadingMore) return;
+
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+
+      observerRef.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          loadCourses(false);
+        }
+      });
+
+      if (node) {
+        observerRef.current.observe(node);
+        lastCourseRef.current = node;
+      }
+    },
+    [isLoadingMore, hasMore]
+  );
 
   const handleCreateCourse = () => {
     setShowCreateCourse(true);
-  };
-
-  const handleSubmitForReview = async (courseId: number) => {
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Update course status in state
-      setTeacherCourses((prevCourses) =>
-        prevCourses.map((course) =>
-          course.id === courseId
-            ? { ...course, status: "PENDING_REVIEW" }
-            : course
-        )
-      );
-
-      // Show success message
-      toast.success(
-        "تم إرسال الدورة للمراجعة بنجاح! ستتم مراجعتها من قبل الإدارة قريباً"
-      );
-    } catch (error) {
-      console.error("Error submitting course for review:", error);
-      toast.error("حدث خطأ أثناء إرسال الدورة للمراجعة");
-    }
   };
 
   // Edit course handlers
@@ -81,48 +124,26 @@ export default function TeacherDashboard() {
     setShowEditModal(true);
   };
 
-  const handleEditCourseChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    if (editCourseData) {
-      const { name, value } = e.target;
-
-      // Handle categories field specially
-      if (name === "categories") {
-        const categories = value
-          .split(",")
-          .map((cat) => cat.trim())
-          .filter((cat) => cat.length > 0);
-        setEditCourseData({ ...editCourseData, categories });
-      } else {
-        setEditCourseData({ ...editCourseData, [name]: value });
-      }
-    }
-  };
-
-  const handleEditCourseSave = async () => {
+  const handleEditCourseSave = async (data: EditCourseData) => {
     if (!editCourseData) return;
-
     setIsSaving(true);
     try {
-      // Prepare the update data
       const updateData = {
-        title: editCourseData.title,
-        description: editCourseData.description,
-        categories: editCourseData.categories,
-        price: editCourseData.price,
-        level: editCourseData.level,
-        duration: editCourseData.duration,
+        title: data.title,
+        description: data.description,
+        categories: data.categories,
+        price: data.price,
+        level: data.level,
+        duration: data.duration,
       };
-
-      // Call the server action
-      const updatedCourse = await updateCourse(editCourseData.id, updateData);
-
-      // Update the course in state
+      const updatedCourse = await updateCourse(
+        editCourseData.id,
+        updateData,
+        data.thumbnail
+      );
       setTeacherCourses((prevCourses) =>
         prevCourses.map((c) => (c.id === editCourseData.id ? updatedCourse : c))
       );
-
       setShowEditModal(false);
       setEditCourseData(null);
       toast.success("تم تحديث الدورة بنجاح");
@@ -135,7 +156,7 @@ export default function TeacherDashboard() {
   };
 
   // Delete course handlers
-  const handleDeleteCourse = (courseId: number) => {
+  const handleDeleteCourse = (courseId: string) => {
     setDeleteCourseId(courseId);
     setShowDeleteConfirm(true);
   };
@@ -162,7 +183,7 @@ export default function TeacherDashboard() {
 
   const handleCourseCreated = () => {
     // Reload courses after successful creation
-    loadCourses();
+    loadCourses(true);
   };
 
   return (
@@ -186,9 +207,13 @@ export default function TeacherDashboard() {
           teacherCourses={teacherCourses}
           onEdit={handleEditCourse}
           onDelete={handleDeleteCourse}
-          onSubmitForReview={handleSubmitForReview}
           onCreateCourse={handleCreateCourse}
           isLoading={isLoading}
+          isLoadingMore={isLoadingMore}
+          lastCourseElementRef={lastCourseElementRef}
+          hasMore={hasMore}
+          onStatusChange={(status) => setCourseStatus(status)}
+          currentStatus={courseStatus}
         />
       </div>
 
@@ -207,7 +232,6 @@ export default function TeacherDashboard() {
           setEditCourseData(null);
         }}
         onSave={handleEditCourseSave}
-        onChange={handleEditCourseChange}
         isSaving={isSaving}
       />
 
