@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { getUser } from "@/server-actions/auth";
 import { Plus, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -10,7 +11,6 @@ interface TeacherHeaderProps {
 
 export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
   const router = useRouter();
-
   const handleLogout = () => {
     // Clear cookies
     document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";

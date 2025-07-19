@@ -44,12 +44,14 @@ export default function LessonItem({
           >
             {lesson.title}
           </h5>
-          <div className="flex items-center justify-between mt-1">
-            <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
-              <Video className="w-3 h-3" />
-              <span>{lesson.duration}</span>
+          {lesson.duration && (
+            <div className="flex items-center justify-between mt-1">
+              <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
+                <Video className="w-3 h-3" />
+                <span>{lesson.duration}</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </button>

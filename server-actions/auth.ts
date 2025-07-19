@@ -22,6 +22,8 @@ export interface User {
   id: string;
   email: string;
   role: "STUDENT" | "TEACHER" | "ADMIN";
+  name: string;
+  phoneNumber: string | null;
 }
 
 export interface LoginResponse {
@@ -207,3 +209,8 @@ export async function deactivateTeacher(teacherId: string, token: string) {
     };
   }
 }
+export const getUser = async (): Promise<User | null> => {
+  const cookieStore = await cookies();
+  const user = cookieStore.get("user");
+  return user ? JSON.parse(user.value) : null;
+};

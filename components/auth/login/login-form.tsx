@@ -21,8 +21,8 @@ export default function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
-    email: "",
-    password: "",
+    email: "teacher@example.com",
+    password: "password123",
   });
   const [tab, setTab] = useState("login");
   const [resetEmail, setResetEmail] = useState("");
