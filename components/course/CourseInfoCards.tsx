@@ -20,7 +20,7 @@ export default function CourseInfoCards({ course }: CourseInfoCardsProps) {
           </div>
           <div>
             <div className="text-3xl font-bold text-slate-900 mb-2">
-              {course.lessonsCount || 0}
+              {course.totalLessons || 0}
             </div>
             <div className="text-slate-600">درس</div>
           </div>

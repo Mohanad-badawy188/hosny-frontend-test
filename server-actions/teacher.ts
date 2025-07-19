@@ -11,6 +11,8 @@ export interface DashboardStats {
   draftCourses: number;
   totalEnrollments: number;
   totalModules: number;
+  totalRevenue: number;
+  averageRating: number;
   totalLessons: number;
 }
 
@@ -88,6 +90,7 @@ async function makeRequest(
       ...options.headers,
     },
   });
+  console.log("response  123", response);
 
   if (!response.ok) {
     const error = await response
@@ -170,8 +173,15 @@ export async function getMyCourses(
   return response;
 }
 
-export async function getCourse(courseId: string): Promise<Course> {
-  const course = await makeRequest(`/teacher/courses/${courseId}`);
+export async function getCourse(
+  courseId: string,
+  status: string = "ALL"
+): Promise<Course> {
+  const course = await makeRequest(
+    status === "ALL"
+      ? `/teacher/courses/${courseId}`
+      : `/teacher/courses/${courseId}?status=${status}`
+  );
   console.log(course);
   return course;
 }
@@ -190,6 +200,8 @@ export async function updateCourse(
   if (data.level) formData.append("level", data.level);
   if (data.duration !== undefined)
     formData.append("duration", data.duration.toString());
+  if (data.status !== undefined)
+    formData.append("status", data.status.toString());
   if (thumbnail) formData.append("thumbnail", thumbnail);
 
   const course = await makeMultipartRequest(
@@ -292,16 +304,27 @@ export async function deleteLesson(lessonId: string): Promise<void> {
   revalidatePath("/teacher/course/[id]");
 }
 
-// Video Management
-export async function getVideoStream(lessonId: string): Promise<Response> {
-  const token = await getAuthToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-
-  return fetch(`${baseUrl}/teacher/lessons/${lessonId}/video`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+// Batch operations for better performance
+export async function getVideoUrl(lessonId: string): Promise<{
+  videoUrl: string;
+}> {
+  const response = await makeRequest(`/teacher/lessons/${lessonId}/video`, {
+    method: "GET",
   });
+  console.log("response", response);
+
+  // Handle both string and object responses
+  if (typeof response === "string") {
+    return { videoUrl: response };
+  } else if (
+    response &&
+    typeof response === "object" &&
+    "videoUrl" in response
+  ) {
+    return { videoUrl: response.videoUrl };
+  } else {
+    throw new Error("Invalid video URL response format");
+  }
 }
 
 export async function getVideoMetadata(lessonId: string): Promise<any> {

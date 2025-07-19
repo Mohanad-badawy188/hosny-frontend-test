@@ -38,9 +38,13 @@ export default function ModuleModal({
       setValue("description", moduleData.description);
       setValue("order", moduleData.order);
     } else {
-      reset();
+      reset({
+        title: "",
+        description: "",
+        order: 0,
+      });
     }
-  }, [moduleData]);
+  }, [moduleData, show]);
 
   const onAddModule = async (data: ModuleFormData) => {
     try {

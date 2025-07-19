@@ -12,11 +12,15 @@ export async function apiRequest<T = any>(
   const token = cookieStore.get("token")?.value;
 
   const url = `${API_BASE_URL}${endpoint}`;
-
+  console.log("url", url);
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
     ...(options.headers as Record<string, string>),
   };
+
+  // Only set Content-Type for JSON requests
+  if (!(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+  }
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -49,13 +53,13 @@ export const api = {
   post: <T = any>(endpoint: string, body: any) =>
     apiRequest<T>(endpoint, {
       method: "POST",
-      body: JSON.stringify(body),
+      body: body instanceof FormData ? body : JSON.stringify(body),
     }),
 
   put: <T = any>(endpoint: string, body: any) =>
     apiRequest<T>(endpoint, {
-      method: "PUT",
-      body: JSON.stringify(body),
+      method: "PATCH",
+      body: body instanceof FormData ? body : JSON.stringify(body),
     }),
 
   delete: <T = any>(endpoint: string) =>

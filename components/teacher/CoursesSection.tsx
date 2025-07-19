@@ -21,6 +21,7 @@ interface CoursesSectionProps {
     status: "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED"
   ) => void;
   currentStatus?: "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED";
+  refetch: () => void;
 }
 
 export default function CoursesSection({
@@ -32,13 +33,10 @@ export default function CoursesSection({
   isLoadingMore = false,
   lastCourseElementRef,
   hasMore = false,
+  refetch,
   onStatusChange,
   currentStatus = "ALL",
 }: CoursesSectionProps) {
-  const getCoursesByStatus = (status: string) => {
-    return teacherCourses.filter((course) => course.status === status);
-  };
-
   const getStatusDisplayName = (status: string) => {
     switch (status) {
       case "DRAFT":
@@ -94,12 +92,18 @@ export default function CoursesSection({
       </div>
 
       <Tabs
-        value={currentStatus === "ALL" ? "all" : currentStatus.toLowerCase()}
+        value={
+          currentStatus === "ALL"
+            ? "all"
+            : currentStatus === "PENDING_REVIEW"
+            ? "pendingReview"
+            : currentStatus.toLowerCase()
+        }
         onValueChange={(value) => {
           const statusMap = {
             all: "ALL" as const,
             draft: "DRAFT" as const,
-            "pending-review": "PENDING_REVIEW" as const,
+            pendingReview: "PENDING_REVIEW" as const,
             published: "PUBLISHED" as const,
           };
           onStatusChange?.(statusMap[value as keyof typeof statusMap]);
@@ -110,7 +114,7 @@ export default function CoursesSection({
         <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger value="all">جميع الدورات</TabsTrigger>
           <TabsTrigger value="draft">مسودة</TabsTrigger>
-          <TabsTrigger value="pending-review">منشور-غير مؤكد</TabsTrigger>
+          <TabsTrigger value="pendingReview">منشور-غير مؤكد</TabsTrigger>
           <TabsTrigger value="published">منشور-مؤكد</TabsTrigger>
         </TabsList>
 
@@ -131,6 +135,7 @@ export default function CoursesSection({
                   onEdit={onEdit}
                   onDelete={onDelete}
                   statusDisplayName={getStatusDisplayName(course.status)}
+                  refetch={refetch}
                 />
               </div>
             ))}
@@ -150,11 +155,11 @@ export default function CoursesSection({
 
         <TabsContent value="draft" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {getCoursesByStatus("DRAFT").map((course, index) => (
+            {teacherCourses.map((course, index) => (
               <div
                 key={course.id}
                 ref={
-                  index === getCoursesByStatus("DRAFT").length - 1
+                  index === teacherCourses.length - 1
                     ? lastCourseElementRef
                     : null
                 }
@@ -165,10 +170,11 @@ export default function CoursesSection({
                   onEdit={onEdit}
                   onDelete={onDelete}
                   statusDisplayName={getStatusDisplayName(course.status)}
+                  refetch={refetch}
                 />
               </div>
             ))}
-            {getCoursesByStatus("DRAFT").length === 0 && (
+            {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
                 <p className="text-gray-600">لا توجد دورات في المسودة</p>
               </div>
@@ -176,13 +182,13 @@ export default function CoursesSection({
           </div>
         </TabsContent>
 
-        <TabsContent value="pending-review" className="mt-0">
+        <TabsContent value="pendingReview" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {getCoursesByStatus("PENDING_REVIEW").map((course, index) => (
+            {teacherCourses.map((course, index) => (
               <div
                 key={course.id}
                 ref={
-                  index === getCoursesByStatus("PENDING_REVIEW").length - 1
+                  index === teacherCourses.length - 1
                     ? lastCourseElementRef
                     : null
                 }
@@ -193,11 +199,11 @@ export default function CoursesSection({
                   onEdit={onEdit}
                   onDelete={onDelete}
                   statusDisplayName={getStatusDisplayName(course.status)}
+                  refetch={refetch}
                 />
               </div>
             ))}
-            <AddCourseCard onClick={onCreateCourse} />
-            {getCoursesByStatus("PENDING_REVIEW").length === 0 && (
+            {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
                 <p className="text-gray-600">
                   لا توجد دورات في انتظار المراجعة
@@ -209,11 +215,11 @@ export default function CoursesSection({
 
         <TabsContent value="published" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {getCoursesByStatus("PUBLISHED").map((course, index) => (
+            {teacherCourses.map((course, index) => (
               <div
                 key={course.id}
                 ref={
-                  index === getCoursesByStatus("PUBLISHED").length - 1
+                  index === teacherCourses.length - 1
                     ? lastCourseElementRef
                     : null
                 }
@@ -224,10 +230,11 @@ export default function CoursesSection({
                   onEdit={onEdit}
                   onDelete={onDelete}
                   statusDisplayName={getStatusDisplayName(course.status)}
+                  refetch={refetch}
                 />
               </div>
             ))}
-            {getCoursesByStatus("PUBLISHED").length === 0 && (
+            {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
                 <p className="text-gray-600">لا توجد دورات منشورة</p>
               </div>

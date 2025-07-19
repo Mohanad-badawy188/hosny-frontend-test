@@ -14,12 +14,15 @@ export interface Course {
   updatedAt: string;
   teacher: User;
   modules: Module[];
+  totalLessons?: number;
+
   _count?: {
     enrollments?: number;
   };
   rating: number;
   ratingCount: number;
   lessonsCount: number;
+  comments: Comment[];
 }
 
 export interface Module {
@@ -48,6 +51,9 @@ export interface Lesson {
   completed?: boolean;
   type?: "video" | "document";
   thumbnail?: string;
+  _count?: {
+    comments: number;
+  };
 }
 
 export interface EditCourseData {
@@ -58,4 +64,25 @@ export interface EditCourseData {
   duration: number;
   level: string;
   thumbnail?: File;
+}
+
+export interface Comment {
+  id: string;
+  content: string;
+  lessonId: string;
+  userId: string;
+  parentCommentId?: string;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    profileImage?: string;
+  };
+  childrenComment?: Comment[];
+  _count?: {
+    childrenComment: number;
+  };
 }

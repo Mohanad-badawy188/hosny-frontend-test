@@ -49,10 +49,11 @@ export default function TeacherDashboard() {
   useEffect(() => {
     loadCourses(true);
   }, [courseStatus]);
-
-  const loadCourses = async (reset: boolean = false) => {
+  const loadCourses = async (reset: boolean = false, loading = true) => {
     if (reset) {
-      setIsLoading(true);
+      if (loading) {
+        setIsLoading(true);
+      }
       setTeacherCourses([]);
       setPagination({
         page: 1,
@@ -70,7 +71,7 @@ export default function TeacherDashboard() {
     try {
       const currentPage = reset ? 1 : pagination.page + 1;
       const response = await getMyCourses(courseStatus, currentPage);
-
+      console.log(courseStatus);
       if (reset) {
         setTeacherCourses(response.courses);
       } else {
@@ -185,7 +186,9 @@ export default function TeacherDashboard() {
     // Reload courses after successful creation
     loadCourses(true);
   };
-
+  const refetch = () => {
+    loadCourses(true, false);
+  };
   return (
     <div
       className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
@@ -214,6 +217,7 @@ export default function TeacherDashboard() {
           hasMore={hasMore}
           onStatusChange={(status) => setCourseStatus(status)}
           currentStatus={courseStatus}
+          refetch={refetch}
         />
       </div>
 

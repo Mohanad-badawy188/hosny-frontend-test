@@ -2,7 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Upload, X, Trash2, Play } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Upload, X, Trash2, Play, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { createLesson } from "@/server-actions/teacher";
@@ -24,7 +25,15 @@ export default function AddVideoModal({
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const { register, handleSubmit, reset } = useForm();
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
 
   const handleVideoDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -43,20 +52,118 @@ export default function AddVideoModal({
     }
   };
 
+  // Custom upload function with progress tracking
+  const uploadVideoWithProgress = async (formData: FormData): Promise<any> => {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+
+      // Get auth token from cookies
+      const getAuthToken = () => {
+        const cookies = document.cookie.split(";");
+        const tokenCookie = cookies.find((cookie) =>
+          cookie.trim().startsWith("token=")
+        );
+        return tokenCookie ? tokenCookie.split("=")[1] : null;
+      };
+
+      const token = getAuthToken();
+      if (!token) {
+        reject(new Error("Authentication required"));
+        return;
+      }
+
+      const baseUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+      const url = `${baseUrl}/teacher/modules/${moduleId}/lessons`;
+
+      xhr.open("POST", url, true);
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+
+      // Track upload progress
+      xhr.upload.addEventListener("progress", (event) => {
+        if (event.lengthComputable) {
+          // Only go up to 90% during upload, save 10% for processing
+          const uploadProgress = Math.round((event.loaded / event.total) * 90);
+          setUploadProgress(uploadProgress);
+
+          // When upload reaches 90%, switch to processing state
+          if (uploadProgress >= 90) {
+            setIsProcessing(true);
+          }
+        }
+      });
+
+      // Handle response
+      xhr.onload = () => {
+        // Set progress to 100% only when the entire request is complete
+        setUploadProgress(100);
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            const response = JSON.parse(xhr.responseText);
+            resolve(response);
+          } catch (error) {
+            resolve(xhr.responseText);
+          }
+        } else {
+          try {
+            const error = JSON.parse(xhr.responseText);
+            reject(
+              new Error(error.message || `HTTP error! status: ${xhr.status}`)
+            );
+          } catch (error) {
+            reject(new Error(`HTTP error! status: ${xhr.status}`));
+          }
+        }
+      };
+
+      // Handle errors
+      xhr.onerror = () => {
+        reject(new Error("Network error occurred"));
+      };
+
+      xhr.ontimeout = () => {
+        reject(new Error("Request timeout"));
+      };
+      console.log(formData);
+      // Send the request
+      xhr.send(formData);
+    });
+  };
+
   const onSubmit = async (data: any) => {
     try {
       setIsLoading(true);
-      const response = await createLesson(moduleId, {
-        ...data,
-        video: videoFile,
-      });
+      setIsUploading(true);
+      setIsProcessing(false);
+      setUploadProgress(0);
+
+      const formData = new FormData();
+      formData.append("title", data.title);
+      formData.append("description", data.description);
+      formData.append("order", data.order?.toString() || "1");
+      formData.append("duration", data.duration?.toString() || "0");
+
+      if (videoFile) {
+        formData.append("video", videoFile);
+      }
+
+      const response = await uploadVideoWithProgress(formData);
+
       toast.success("تم إضافة الفيديو بنجاح");
       reset();
+      setVideoFile(null);
+      setVideoPreview(null);
+      setUploadProgress(0);
       onClose();
+      refetchCourse();
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message || "حدث خطأ أثناء رفع الفيديو");
     } finally {
       setIsLoading(false);
+      setIsUploading(false);
+      setIsProcessing(false);
+      setUploadProgress(0);
     }
   };
 
@@ -74,6 +181,7 @@ export default function AddVideoModal({
             size="sm"
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700"
+            disabled={isUploading || isProcessing}
           >
             <X className="w-5 h-5" />
           </Button>
@@ -92,6 +200,7 @@ export default function AddVideoModal({
                 id="video-title"
                 placeholder="أدخل عنوان الفيديو"
                 required
+                disabled={isUploading || isProcessing}
               />
             </div>
             <div>
@@ -107,6 +216,7 @@ export default function AddVideoModal({
                 placeholder="أدخل وصف مفصل للفيديو"
                 rows={3}
                 required
+                disabled={isUploading || isProcessing}
               />
             </div>
             <div>
@@ -117,10 +227,53 @@ export default function AddVideoModal({
                 رقم الفيديو
               </Label>
               <Input
-                {...register("order", { valueAsNumber: true })}
+                {...register("order", {
+                  pattern: {
+                    value: /^[0-9]+$/,
+                    message: "يجب إدخال أرقام إنجليزية فقط",
+                  },
+                  required: "يجب إدخال أرقام إنجليزية فقط",
+                })}
                 id="video-number"
                 placeholder="مثال: 1"
+                disabled={isUploading || isProcessing}
+                onKeyPress={(e) => {
+                  const char = String.fromCharCode(e.which);
+                  if (!/[0-9]/.test(char)) {
+                    e.preventDefault();
+                  }
+                }}
               />
+              {errors.order && (
+                <p className="text-red-500 text-sm">
+                  {errors.order.message as string}
+                </p>
+              )}
+            </div>
+            <div>
+              <Label
+                htmlFor="video-number"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                مدة الفيديو
+              </Label>
+              <Input
+                {...register("duration", {
+                  pattern: {
+                    value: /^[0-9]+$/,
+                    message: "يجب إدخال أرقام إنجليزية فقط",
+                  },
+                  required: "يجب إدخال أرقام إنجليزية فقط",
+                })}
+                id="video-duration"
+                placeholder="مثال: 10"
+                disabled={isUploading || isProcessing}
+              />
+              {errors.duration && (
+                <p className="text-red-500 text-sm">
+                  {errors.duration.message as string}
+                </p>
+              )}
             </div>
           </div>
           <div>
@@ -153,6 +306,7 @@ export default function AddVideoModal({
                       variant="outline"
                       size="sm"
                       className="text-red-600 hover:text-red-700"
+                      disabled={isUploading || isProcessing}
                     >
                       <Trash2 className="w-4 h-4 ml-1" />
                       إزالة الفيديو
@@ -178,6 +332,7 @@ export default function AddVideoModal({
                       }
                       variant="outline"
                       className="bg-white hover:bg-gray-50"
+                      disabled={isUploading || isProcessing}
                     >
                       <Upload className="w-4 h-4 ml-2" />
                       اختيار ملف
@@ -191,18 +346,60 @@ export default function AddVideoModal({
                 accept="video/*"
                 onChange={handleVideoUpload}
                 className="hidden"
+                disabled={isUploading || isProcessing}
               />
             </div>
           </div>
+
+          {/* Upload Progress */}
+          {(isUploading || isProcessing) && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm text-gray-600">
+                <span>
+                  {isProcessing
+                    ? "جاري معالجة الفيديو..."
+                    : "جاري رفع الفيديو..."}
+                </span>
+                <span>{uploadProgress}%</span>
+              </div>
+              <div className="relative">
+                <Progress
+                  value={uploadProgress}
+                  className="h-2"
+                  indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
+                  rtl={true}
+                />
+                {isProcessing && uploadProgress === 100 && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center space-x-3 space-x-reverse pt-4">
             <Button
               type="submit"
-              disabled={!videoFile || isLoading}
+              disabled={!videoFile || isLoading || isUploading || isProcessing}
               className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] disabled:opacity-50"
             >
-              إضافة الفيديو
+              {isProcessing ? (
+                <>
+                  <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                  جاري المعالجة...
+                </>
+              ) : isUploading ? (
+                "جاري الرفع..."
+              ) : (
+                "إضافة الفيديو"
+              )}
             </Button>
-            <Button onClick={onClose} variant="outline">
+            <Button
+              onClick={onClose}
+              variant="outline"
+              disabled={isUploading || isProcessing}
+            >
               إلغاء
             </Button>
           </div>

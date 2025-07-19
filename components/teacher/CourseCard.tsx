@@ -3,9 +3,12 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Edit, Trash2, Eye, Upload } from "lucide-react";
+import { Edit, Trash2, Eye, Upload, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Course } from "@/types/course";
+import { submitCourseForReview } from "@/server-actions/teacher";
+import { toast } from "react-toastify";
+import { useState } from "react";
 
 interface CourseCardProps {
   course: Course;
@@ -13,6 +16,7 @@ interface CourseCardProps {
   onEdit: (course: Course) => void;
   onDelete: (courseId: string) => void;
   statusDisplayName: string;
+  refetch: () => void;
 }
 
 export default function CourseCard({
@@ -21,9 +25,10 @@ export default function CourseCard({
   onEdit,
   onDelete,
   statusDisplayName,
+  refetch,
 }: CourseCardProps) {
   const router = useRouter();
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const getStatusColor = (status: string) => {
     switch (status) {
       case "DRAFT":
@@ -38,13 +43,19 @@ export default function CourseCard({
   };
 
   // Mock data for display (since server doesn't provide these yet)
-  const mockData = {
-    students: 0,
-    revenue: "0 ريال",
-    rating: 0,
-    lessons: 0,
+  const onSubmitForReview = async (courseId: string) => {
+    try {
+      setIsSubmitting(true);
+      await submitCourseForReview(courseId);
+      toast.success("تم إرسال الدورة للمراجعة");
+      refetch();
+    } catch (error) {
+      console.error(error);
+      toast.error("حدث خطأ أثناء إرسال الدورة للمراجعة");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
-
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}
@@ -86,7 +97,7 @@ export default function CourseCard({
           <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
             <div>
               <span className="text-gray-600">الطلاب: </span>
-              <span className="font-bold">{mockData.students}</span>
+              <span className="font-bold">{course._count?.enrollments}</span>
             </div>
             <div>
               <span className="text-gray-600">المدة: </span>
@@ -94,12 +105,14 @@ export default function CourseCard({
             </div>
             <div>
               <span className="text-gray-600">التقييم: </span>
-              <span className="font-bold">{mockData.rating}</span>
+              <span className="font-bold">
+                {course.rating ? course.rating.toFixed(2) : (0).toFixed(2)}
+              </span>
             </div>
             <div>
               <span className="text-gray-600">الأرباح: </span>
               <span className="font-bold text-green-600">
-                {mockData.revenue}
+                {course.price} ريال
               </span>
             </div>
           </div>
@@ -109,10 +122,15 @@ export default function CourseCard({
               <Button
                 size="sm"
                 className="w-full bg-gradient-to-r from-[#5c5c73] to-[#4a4a5c] hover:from-[#4a4a5c] hover:to-[#5c5c73] text-white"
-                // onClick={() => onSubmitForReview(course.id)}
+                onClick={() => onSubmitForReview(course.id)}
+                disabled={isSubmitting}
               >
                 <Upload className="w-4 h-4 ml-1" />
-                إرسال للمراجعة
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 ml-1 animate-spin" />
+                ) : (
+                  "إرسال للمراجعة"
+                )}
               </Button>
             )}
             <div className="flex items-center space-x-2">

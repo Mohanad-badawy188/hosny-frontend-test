@@ -27,7 +27,7 @@ export default function CoursePage() {
   const fetchCourse = useCallback(async () => {
     try {
       setIsLoading(true);
-      const course = await getCourse(courseId);
+      const course = await getCourse(courseId, "ALL");
       if (course) {
         setCourseData(course);
       } else {
@@ -76,7 +76,7 @@ export default function CoursePage() {
       setIsEditing(false);
     }
   };
-
+  console.log(courseData);
   if (isLoading && !courseData) {
     return (
       <div
@@ -112,7 +112,7 @@ export default function CoursePage() {
         {/* Course Info */}
         <CourseInfoCards course={courseData} />
         {/* Course Statistics */}
-        <CourseStatistics />
+        {/* <CourseStatistics /> */}
         {/* Course Content Section */}
         <CourseContentSection
           modules={courseData?.modules}
