@@ -173,15 +173,8 @@ export async function getMyCourses(
   return response;
 }
 
-export async function getCourse(
-  courseId: string,
-  status: string = "ALL"
-): Promise<Course> {
-  const course = await makeRequest(
-    status === "ALL"
-      ? `/teacher/courses/${courseId}`
-      : `/teacher/courses/${courseId}?status=${status}`
-  );
+export async function getCourse(courseId: string): Promise<Course> {
+  const course = await makeRequest(`/teacher/courses/${courseId}`);
   console.log(course);
   return course;
 }

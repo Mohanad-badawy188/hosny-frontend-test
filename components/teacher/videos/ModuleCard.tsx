@@ -30,7 +30,7 @@ export default function ModuleCard({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
               <div className="w-6 h-6 me-3 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xs sm:text-sm font-bold text-white shadow-sm">
-                {moduleIndex + 1}
+                {module.order}
               </div>
               <div className="text-right">
                 <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1">

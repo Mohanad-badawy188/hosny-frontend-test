@@ -211,7 +211,7 @@ export default function VideoPlayer({
           ref={videoRef}
           className="w-full h-full"
           src={videoUrl}
-          key={videoUrl} // 👈 force re-render cleanly
+          key={videoUrl}
           onLoadedMetadata={() => {
             if (videoRef.current) {
               setDuration(videoRef.current.duration);

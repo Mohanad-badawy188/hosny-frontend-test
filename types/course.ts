@@ -51,6 +51,13 @@ export interface Lesson {
   completed?: boolean;
   type?: "video" | "document";
   thumbnail?: string;
+  userProgress: {
+    id: string;
+    userId: string;
+    lessonId: string;
+    progress: number;
+    isCompleted: boolean;
+  }[];
   _count?: {
     comments: number;
   };
@@ -85,4 +92,12 @@ export interface Comment {
   _count?: {
     childrenComment: number;
   };
+}
+export interface EnrolledCourse {
+  id: string;
+  course: Course;
+  progress: number;
+  completed: boolean;
+  createdAt: string;
+  updatedAt: string;
 }

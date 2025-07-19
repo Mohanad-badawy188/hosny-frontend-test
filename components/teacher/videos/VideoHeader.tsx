@@ -3,11 +3,12 @@
 import { ArrowRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Course } from "@/types/course";
+import { Course, EnrolledCourse } from "@/types/course";
 
 interface VideoHeaderProps {
-  course: Course;
+  course?: Course;
   courseId: string;
+  enrolledCourse?: EnrolledCourse;
   onBackToCourse: () => void;
   onLogout: () => void;
 }
@@ -16,8 +17,10 @@ export default function VideoHeader({
   course,
   courseId,
   onBackToCourse,
+  enrolledCourse,
   onLogout,
 }: VideoHeaderProps) {
+  console.log(course);
   return (
     <div className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -32,26 +35,36 @@ export default function VideoHeader({
             </div>
             <div className="mr-4">
               <h1 className="text-2xl font-bold text-gray-900">
-                {course.title}
+                {course ? course.title : enrolledCourse?.course.title}
               </h1>
               <p className="text-sm text-gray-600">
-                بواسطة {course.teacher.firstName} {course.teacher.lastName}
+                بواسطة{" "}
+                {course
+                  ? course.teacher.firstName
+                  : enrolledCourse?.course.teacher.firstName}{" "}
+                {course
+                  ? course.teacher.lastName
+                  : enrolledCourse?.course.teacher.lastName}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-center mr-4">
-              <div className="text-sm font-medium text-gray-900">
-                {/* {course.progress}% */}
-              </div>
-              <div className="text-xs text-gray-600">مكتمل</div>
-            </div>
-            <Progress
-              // value={course.progress}
-              className="w-24"
-              indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#ad445f]"
-              rtl={true}
-            />
+            {enrolledCourse && (
+              <>
+                <div className="text-center mr-4">
+                  <div className="text-sm font-medium text-gray-900">
+                    {enrolledCourse?.progress || 0}%
+                  </div>
+                  <div className="text-xs text-gray-600">مكتمل</div>
+                </div>
+                <Progress
+                  value={enrolledCourse?.progress || 0}
+                  className="w-24"
+                  indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#ad445f]"
+                  rtl={true}
+                />
+              </>
+            )}
             <Button
               variant="outline"
               className="text-gray-600 border-gray-600 hover:bg-gray-50"

@@ -89,17 +89,14 @@ export default function TeacherVideoPage() {
   };
 
   const toggleModule = (moduleId: string) => {
-    setModules(
-      modules.map((module) =>
-        module.id === moduleId
-          ? { ...module, isExpanded: !module.isExpanded }
-          : module
-      )
-    );
+    // This function is now handled locally in VideoSidebar
+    // We keep it for compatibility but it doesn't need to do anything
   };
 
   const handleProgressMilestone = (milestone: number) => {
     console.log("Progress milestone:", milestone);
+    console.log("lessonId", lessonId);
+    console.log("currentLesson", currentLesson);
   };
 
   const getNextLesson = () => {

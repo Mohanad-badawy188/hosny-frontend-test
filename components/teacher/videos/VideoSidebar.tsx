@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Module, Lesson } from "@/types/course";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ModuleCard from "./ModuleCard";
 
 interface VideoSidebarProps {
@@ -20,10 +20,38 @@ export default function VideoSidebar({
   onToggleModule,
 }: VideoSidebarProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(
+    new Set()
+  );
+
+  // Initialize expanded modules when modules change
+  useEffect(() => {
+    if (modules.length > 0 && expandedModules.size === 0) {
+      // Auto-expand the first module by default
+      setExpandedModules(new Set([modules[0].id]));
+    }
+  }, [modules, expandedModules.size]);
 
   const onToggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);
   };
+
+  const handleToggleModule = (moduleId: string) => {
+    const newExpandedModules = new Set(expandedModules);
+    if (newExpandedModules.has(moduleId)) {
+      newExpandedModules.delete(moduleId);
+    } else {
+      newExpandedModules.add(moduleId);
+    }
+    setExpandedModules(newExpandedModules);
+    onToggleModule(moduleId);
+  };
+
+  // Create modules with local expansion state
+  const modulesWithLocalState = modules.map((module) => ({
+    ...module,
+    isExpanded: expandedModules.has(module.id),
+  }));
 
   return (
     <div
@@ -63,13 +91,13 @@ export default function VideoSidebar({
       {!sidebarCollapsed && (
         <div className="flex-1 overflow-y-auto">
           <div className="p-1 sm:p-2 space-y-1 sm:space-y-2">
-            {modules.map((module, moduleIndex) => (
+            {modulesWithLocalState.map((module, moduleIndex) => (
               <ModuleCard
                 key={module.id}
                 module={module}
                 moduleIndex={moduleIndex}
                 currentLesson={currentLesson}
-                onToggleModule={onToggleModule}
+                onToggleModule={handleToggleModule}
                 onSelectLesson={onSelectLesson}
               />
             ))}

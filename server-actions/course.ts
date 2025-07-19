@@ -75,9 +75,66 @@ export async function deleteComment(commentId: string): Promise<void> {
 
 // ===== COURSE SERVER ACTIONS =====
 
-export async function getCourses(): Promise<Course[]> {
+export interface SearchCoursesParams {
+  search?: string;
+  categories?: string[];
+  level?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy?: "title" | "rating" | "price" | "createdAt" | "duration";
+  sortOrder?: "asc" | "desc";
+  page?: number;
+  limit?: number;
+}
+
+export async function getCourses(
+  params?: SearchCoursesParams
+): Promise<Course[]> {
   try {
-    const response = await api.get<Course[]>("/courses");
+    const queryParams = new URLSearchParams();
+
+    if (params?.search) {
+      queryParams.append("search", params.search);
+    }
+
+    if (params?.categories && params.categories.length > 0) {
+      params.categories.forEach((category) => {
+        queryParams.append("categories", category);
+      });
+    }
+
+    if (params?.level) {
+      queryParams.append("level", params.level);
+    }
+
+    if (params?.minPrice !== undefined) {
+      queryParams.append("minPrice", params.minPrice.toString());
+    }
+
+    if (params?.maxPrice !== undefined) {
+      queryParams.append("maxPrice", params.maxPrice.toString());
+    }
+
+    if (params?.sortBy) {
+      queryParams.append("sortBy", params.sortBy);
+    }
+
+    if (params?.sortOrder) {
+      queryParams.append("sortOrder", params.sortOrder);
+    }
+
+    if (params?.page) {
+      queryParams.append("page", params.page.toString());
+    }
+
+    if (params?.limit) {
+      queryParams.append("limit", params.limit.toString());
+    }
+
+    const url = `/courses${
+      queryParams.toString() ? `?${queryParams.toString()}` : ""
+    }`;
+    const response = await api.get<Course[]>(url);
     return response;
   } catch (error) {
     console.error("Error fetching courses:", error);
@@ -99,7 +156,7 @@ export async function getCourse(courseId: string): Promise<Course> {
 
 export async function enrollInCourse(courseId: string): Promise<void> {
   try {
-    await api.post(`/courses/${courseId}/enroll`, {});
+    await api.post(`/student/enroll`, { courseId });
     revalidatePath(`/student/course/${courseId}`);
     revalidatePath("/student/dashboard");
   } catch (error) {

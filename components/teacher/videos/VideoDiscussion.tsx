@@ -19,12 +19,12 @@ import { toast } from "react-toastify";
 
 interface VideoDiscussionProps {
   currentLesson: Lesson | null;
-  setCommentsCount: () => void;
+  onCommentsCountChange: (count: number) => void;
 }
 
 export default function VideoDiscussion({
   currentLesson,
-  setCommentsCount,
+  onCommentsCountChange,
 }: VideoDiscussionProps) {
   const [comments, setComments] = useState<CourseComment[]>([]);
   const [newComment, setNewComment] = useState("");
@@ -36,6 +36,20 @@ export default function VideoDiscussion({
   const [submitting, setSubmitting] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [commentToDelete, setCommentToDelete] = useState<string | null>(null);
+
+  // Calculate total comments count (including replies)
+  const calculateTotalComments = (commentsList: CourseComment[]) => {
+    return commentsList.reduce((total, comment) => {
+      return total + 1 + (comment.childrenComment?.length || 0);
+    }, 0);
+  };
+
+  // Update comments count whenever comments change
+  useEffect(() => {
+    const totalCount = calculateTotalComments(comments);
+    onCommentsCountChange(totalCount);
+  }, [comments, onCommentsCountChange]);
+
   // Fetch comments when lesson changes
   useEffect(() => {
     if (currentLesson?.id) {
@@ -69,7 +83,6 @@ export default function VideoDiscussion({
       const newCommentData = await createComment(currentLesson.id, commentData);
       setComments((prev) => [newCommentData, ...prev]);
       setNewComment("");
-      setCommentsCount();
       toast.success("تم إرسال التعليق بنجاح");
     } catch (error) {
       toast.error("فشل في إرسال التعليق");

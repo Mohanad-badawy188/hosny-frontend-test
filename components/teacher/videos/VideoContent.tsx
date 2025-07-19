@@ -11,13 +11,16 @@ interface VideoContentProps {
 
 export default function VideoContent({ currentLesson }: VideoContentProps) {
   const [commentsCount, setCommentsCount] = useState(0);
+
+  // Initialize comments count from lesson data
   useEffect(() => {
     setCommentsCount(currentLesson?._count?.comments || 0);
   }, [currentLesson]);
 
-  const addComment = () => {
-    setCommentsCount((prev) => prev + 1);
+  const handleCommentsCountChange = (count: number) => {
+    setCommentsCount(count);
   };
+
   if (!currentLesson) return null;
   console.log(currentLesson);
   return (
@@ -49,11 +52,9 @@ export default function VideoContent({ currentLesson }: VideoContentProps) {
           </div>
         </div>
 
-        {/* Tabs */}
-
         <VideoDiscussion
           currentLesson={currentLesson}
-          setCommentsCount={addComment}
+          onCommentsCountChange={handleCommentsCountChange}
         />
       </div>
     </div>

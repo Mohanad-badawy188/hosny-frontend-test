@@ -9,6 +9,7 @@ import { Course } from "@/types/course";
 import { submitCourseForReview } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import { useState } from "react";
+import { formatHours } from "../helpers/formatHours";
 
 interface CourseCardProps {
   course: Course;
@@ -101,7 +102,7 @@ export default function CourseCard({
             </div>
             <div>
               <span className="text-gray-600">المدة: </span>
-              <span className="font-bold">{course.duration} ساعة</span>
+              <span className="font-bold">{formatHours(course.duration)}</span>
             </div>
             <div>
               <span className="text-gray-600">التقييم: </span>

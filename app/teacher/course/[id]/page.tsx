@@ -27,7 +27,7 @@ export default function CoursePage() {
   const fetchCourse = useCallback(async () => {
     try {
       setIsLoading(true);
-      const course = await getCourse(courseId, "ALL");
+      const course = await getCourse(courseId);
       if (course) {
         setCourseData(course);
       } else {
