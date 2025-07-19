@@ -2,6 +2,7 @@
 
 import { api } from "@/lib/api";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 // Types
 export interface RegisterDto {
@@ -208,6 +209,12 @@ export async function deactivateTeacher(teacherId: string, token: string) {
         error instanceof Error ? error.message : "Failed to deactivate teacher",
     };
   }
+}
+export async function logout() {
+  const cookieStore = await cookies();
+  cookieStore.delete("token");
+  cookieStore.delete("user");
+  redirect("/login");
 }
 export const getUser = async (): Promise<User | null> => {
   const cookieStore = await cookies();

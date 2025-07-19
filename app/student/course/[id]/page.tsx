@@ -16,6 +16,7 @@ import {
   getVideoUrl,
   updateLessonProgress,
 } from "@/server-actions/student";
+import { logout } from "@/server-actions/auth";
 
 export default function StudentCoursePage() {
   const router = useRouter();
@@ -155,8 +156,8 @@ export default function StudentCoursePage() {
       <VideoHeader
         enrolledCourse={course}
         courseId={courseId}
-        onBackToCourse={() => router.push(`/student/course/${courseId}`)}
-        onLogout={() => router.push("/student/dashboard")}
+        onBackToCourse={() => router.push(`/student/dashboard`)}
+        onLogout={() => logout()}
       />
 
       <div className="flex flex-col lg:flex-row h-full min-h-[500px]">
