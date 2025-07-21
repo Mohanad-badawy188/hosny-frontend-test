@@ -3,6 +3,8 @@
 import { CheckCircle, Circle, Play, Video } from "lucide-react";
 import { Lesson } from "@/types/course";
 import { formatHours } from "@/components/helpers/formatHours";
+import { getUser, User } from "@/server-actions/auth";
+import { useEffect, useState } from "react";
 
 interface LessonItemProps {
   lesson: Lesson;
@@ -15,6 +17,17 @@ export default function LessonItem({
   currentLesson,
   onSelectLesson,
 }: LessonItemProps) {
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await getUser();
+      if (user) {
+        setUser(user);
+      }
+    };
+    fetchUser();
+  }, []);
+  console.log(user);
   console.log(currentLesson);
   return (
     <button
@@ -27,7 +40,7 @@ export default function LessonItem({
     >
       <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse ">
         <div className="flex-shrink-0 me-3">
-          {lesson.userProgress[0]?.isCompleted ? (
+          {user?.role === "STUDENT" && lesson.userProgress[0]?.isCompleted ? (
             <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
           ) : currentLesson?.id === lesson.id ? (
             <Play className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
