@@ -20,7 +20,7 @@ export default function CoursesSection() {
       students: "1.2k",
       duration: "8 ساعات",
       image: "/placeholder.svg?height=200&width=300",
-      color: "from-blue-500 to-cyan-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       title: "تطوير الحاسبات",
@@ -30,7 +30,7 @@ export default function CoursesSection() {
       students: "980",
       duration: "12 ساعة",
       image: "/placeholder.svg?height=200&width=300",
-      color: "from-purple-500 to-pink-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       title: "تطوير الحاسبات",
@@ -40,7 +40,7 @@ export default function CoursesSection() {
       students: "1.5k",
       duration: "10 ساعات",
       image: "/placeholder.svg?height=200&width=300",
-      color: "from-green-500 to-emerald-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       title: "تطوير الحاسبات",
@@ -50,46 +50,99 @@ export default function CoursesSection() {
       students: "850",
       duration: "6 ساعات",
       image: "/placeholder.svg?height=200&width=300",
-      color: "from-orange-500 to-red-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
+    },
+    {
+      title: "تطوير الحاسبات",
+      price: "220 ريال",
+      originalPrice: "320 ريال",
+      rating: 4.6,
+      students: "1.1k",
+      duration: "9 ساعات",
+      image: "/placeholder.svg?height=200&width=300",
+      color: "from-[#c44c6b] to-[#ad445f]",
+    },
+    {
+      title: "تطوير الحاسبات",
+      price: "220 ريال",
+      originalPrice: "320 ريال",
+      rating: 4.9,
+      students: "1.3k",
+      duration: "11 ساعة",
+      image: "/placeholder.svg?height=200&width=300",
+      color: "from-[#c44c6b] to-[#ad445f]",
+    },
+    {
+      title: "تطوير الحاسبات",
+      price: "220 ريال",
+      originalPrice: "320 ريال",
+      rating: 4.7,
+      students: "920",
+      duration: "7 ساعات",
+      image: "/placeholder.svg?height=200&width=300",
+      color: "from-[#c44c6b] to-[#ad445f]",
+    },
+    {
+      title: "تطوير الحاسبات",
+      price: "220 ريال",
+      originalPrice: "320 ريال",
+      rating: 4.8,
+      students: "1.4k",
+      duration: "13 ساعة",
+      image: "/placeholder.svg?height=200&width=300",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
   ]
 
   return (
-    <section id="courses-section" ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fillOpacity='0.1'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E")`,
-          }}
-        />
-      </div>
-
-      {/* Background Decorations */}
-      <motion.div
+    <section id="courses-section" ref={ref} dir="rtl" className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
+      {/* Floating background elements */}
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
         animate={{
-          rotate: 360,
-          scale: [1, 1.2, 1],
+          y: [-12, 12, -12],
+          x: [-6, 6, -6],
+          rotate: [0, 6, 0],
         }}
         transition={{
-          duration: 30,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
         }}
-        className="absolute top-20 right-10 w-32 h-32 bg-gradient-to-r from-pink-100 to-purple-100 rounded-full opacity-50"
       />
-      <motion.div
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
         animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
+          y: [8, -8, 8],
+          x: [4, -4, 4],
+          rotate: [0, 4, 0],
         }}
         transition={{
-          duration: 40,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
+          duration: 11,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1.5,
         }}
-        className="absolute bottom-20 left-10 w-24 h-24 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-full opacity-50"
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
+        animate={{
+          y: [-18, 18, -18],
+          x: [-9, 9, -9],
+          rotate: [0, 9, 0],
+        }}
+        transition={{
+          duration: 13,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 3,
+        }}
       />
 
       <div className="container mx-auto px-4">
@@ -100,7 +153,7 @@ export default function CoursesSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               الدورات الأكثر تقييماً
             </span>
           </h2>
@@ -109,7 +162,7 @@ export default function CoursesSection() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide">
           {courses.map((course, index) => (
             <motion.div
               key={index}
@@ -134,7 +187,7 @@ export default function CoursesSection() {
                 rotateY: 5,
                 boxShadow: "0 25px 50px rgba(0,0,0,0.15)",
               }}
-              className="group cursor-pointer perspective-1000"
+              className="group cursor-pointer perspective-1000 flex-shrink-0 w-80"
             >
               <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm">
                 <CardHeader className="p-0 relative overflow-hidden">
@@ -195,9 +248,10 @@ export default function CoursesSection() {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-2xl font-bold text-pink-600">{course.price}</span>
-                      <span className="text-sm text-gray-500 line-through mr-2">{course.originalPrice}</span>
+                    <div className="w-full flex flex-row-reverse items-baseline gap-2 justify-end">
+                      <span className="text-2xl font-bold text-[#c44c6b]">{course.price.split(' ')[0]}</span>
+                      <span className="text-base text-[#ad445f]">{course.price.split(' ')[1]}</span>
+                      <span className="text-sm text-gray-400 line-through mr-2">{course.originalPrice}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -225,10 +279,10 @@ export default function CoursesSection() {
           <motion.button
             whileHover={{
               scale: 1.05,
-              boxShadow: "0 20px 40px rgba(236, 72, 153, 0.3)",
+              boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
             }}
             whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
+            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
           >
             اعرض المزيد
           </motion.button>

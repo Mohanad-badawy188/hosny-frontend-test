@@ -35,6 +35,7 @@ export default function Header() {
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled ? "bg-white/95 backdrop-blur-lg shadow-xl border-b border-purple-100" : "bg-transparent"
       }`}
+      dir="rtl"
     >
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
@@ -61,7 +62,7 @@ export default function Header() {
           </motion.div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden md:flex items-center space-x-8 space-x-reverse">
             {navItems.map((item, index) => (
               <motion.a
                 key={item.name}
@@ -80,7 +81,7 @@ export default function Header() {
               >
                 {item.name}
                 <motion.div
-                  className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-pink-500 to-purple-500"
+                  className="absolute -bottom-1 right-0 w-0 h-0.5 bg-gradient-to-r from-pink-500 to-purple-500"
                   whileHover={{ width: "100%" }}
                   transition={{ duration: 0.15 }}
                 />
@@ -94,7 +95,7 @@ export default function Header() {
           </nav>
 
           {/* CTA Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-4 space-x-reverse">
             <motion.div
               whileHover={{
                 scale: 1.05,
@@ -106,11 +107,11 @@ export default function Header() {
             >
               <Button
                 variant="outline"
-                className="border-pink-300 text-pink-600 hover:bg-pink-50 transition-all duration-150 relative overflow-hidden group"
+                className="border-[#c44c6b]/30 text-[#c44c6b] hover:bg-[#c44c6b]/5 transition-all duration-150 relative overflow-hidden group"
                 onClick={() => (window.location.href = "/login")}
               >
                 <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-pink-50 to-purple-50"
+                  className="absolute inset-0 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10"
                   initial={{ scale: 0, opacity: 0 }}
                   whileHover={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.15 }}
@@ -128,7 +129,7 @@ export default function Header() {
               transition={{ type: "spring", stiffness: 800, damping: 25 }}
             >
               <Button
-                className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-150 relative overflow-hidden group"
+                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white shadow-lg hover:shadow-xl transition-all duration-150 relative overflow-hidden group"
                 onClick={() => (window.location.href = "/signup")}
               >
                 <motion.div
@@ -173,11 +174,11 @@ export default function Header() {
               <motion.a
                 key={item.name}
                 href={item.href}
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.05 }}
                 whileHover={{
-                  x: 10,
+                  x: -10,
                   color: "#ec4899",
                   backgroundColor: "rgba(236, 72, 153, 0.05)",
                 }}
@@ -187,11 +188,11 @@ export default function Header() {
                 {item.name}
               </motion.a>
             ))}
-            <div className="flex flex-col space-y-2 pt-4">
+            <div className="flex flex-col space-y-2 space-y-reverse pt-4">
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Button
                   variant="outline"
-                  className="border-pink-300 text-pink-600 w-full"
+                  className="border-[#c44c6b]/30 text-[#c44c6b] hover:bg-[#c44c6b]/5 w-full"
                   onClick={() => {
                     setIsMobileMenuOpen(false)
                     window.location.href = "/login"
@@ -202,7 +203,7 @@ export default function Header() {
               </motion.div>
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Button
-                  className="bg-gradient-to-r from-pink-500 to-purple-600 text-white w-full"
+                  className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white w-full"
                   onClick={() => {
                     setIsMobileMenuOpen(false)
                     window.location.href = "/signup"

@@ -9,14 +9,62 @@ export default function UniversitiesSection() {
   const isInView = useInView(ref, { once: true })
 
   const universities = [
-    { name: "جامعة الأمير مقرن", logo: "أ", color: "from-blue-500 to-cyan-500" },
-    { name: "جامعة الملك سليمان", logo: "س", color: "from-purple-500 to-pink-500" },
-    { name: "جامعة الملك سعود", logo: "ع", color: "from-green-500 to-emerald-500" },
-    { name: "جامعة الملك فيصل", logo: "ف", color: "from-orange-500 to-red-500" },
+    { name: "جامعة الأمير مقرن", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "جامعة الملك سليمان", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "جامعة الملك سعود", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "جامعة الملك فيصل", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
   ]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50">
+    <section ref={ref} className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
+      {/* Floating background elements */}
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-10 left-10 w-32 opacity-20 pointer-events-none select-none"
+        animate={{
+          y: [-10, 10, -10],
+          x: [-5, 5, -5],
+          rotate: [0, 5, 0],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-1/2 right-20 w-24 opacity-10 pointer-events-none select-none"
+        animate={{
+          y: [10, -10, 10],
+          x: [5, -5, 5],
+          rotate: [0, -5, 0],
+        }}
+        transition={{
+          duration: 10,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1,
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute bottom-10 left-1/3 w-40 opacity-15 pointer-events-none select-none"
+        animate={{
+          y: [-15, 15, -15],
+          x: [-8, 8, -8],
+          rotate: [0, 8, 0],
+        }}
+        transition={{
+          duration: 12,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 2,
+        }}
+      />
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -25,7 +73,7 @@ export default function UniversitiesSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               اختر جامعتك
             </span>
           </h2>
@@ -72,9 +120,13 @@ export default function UniversitiesSection() {
                     rotate: 360,
                   }}
                   transition={{ duration: 0.6 }}
-                  className={`w-20 h-20 rounded-full bg-gradient-to-br ${university.color} flex items-center justify-center mx-auto mb-6 shadow-lg`}
+                  className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-6 shadow-lg overflow-hidden"
                 >
-                  <span className="text-white font-bold text-2xl">{university.logo}</span>
+                  <img 
+                    src={university.logo} 
+                    alt={university.name} 
+                    className="w-16 h-16 object-contain"
+                  />
                 </motion.div>
 
                 {/* Name */}
@@ -89,7 +141,7 @@ export default function UniversitiesSection() {
                 <motion.div
                   initial={{ scale: 0 }}
                   whileHover={{ scale: 1 }}
-                  className="absolute top-4 right-4 w-2 h-2 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full"
+                  className="absolute top-4 right-4 w-2 h-2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full"
                 />
               </div>
             </motion.div>
@@ -108,7 +160,7 @@ export default function UniversitiesSection() {
               boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)",
             }}
             whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
+            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
           >
             اكتشف الجامعات
           </motion.button>
