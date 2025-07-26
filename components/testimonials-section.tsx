@@ -17,7 +17,7 @@ export default function TestimonialsSection() {
       content: "المنصة ساعدتني كثيراً في فهم المواد الصعبة. المدربون محترفون والمحتوى ممتاز",
       rating: 5,
       avatar: "أ",
-      color: "from-blue-500 to-cyan-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       name: "فاطمة أحمد",
@@ -25,7 +25,7 @@ export default function TestimonialsSection() {
       content: "تجربة تعليمية رائعة مع أساليب تدريس حديثة ومتطورة. أنصح بها بشدة",
       rating: 5,
       avatar: "ف",
-      color: "from-pink-500 to-rose-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       name: "محمد علي",
@@ -33,7 +33,7 @@ export default function TestimonialsSection() {
       content: "المحتوى التفاعلي والدعم المستمر جعل التعلم أسهل وأكثر متعة",
       rating: 5,
       avatar: "م",
-      color: "from-purple-500 to-indigo-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       name: "نورا سالم",
@@ -41,7 +41,7 @@ export default function TestimonialsSection() {
       content: "منصة متميزة بكل المقاييس. التنظيم والجودة في أعلى مستوياتها",
       rating: 5,
       avatar: "ن",
-      color: "from-green-500 to-emerald-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       name: "خالد يوسف",
@@ -49,7 +49,7 @@ export default function TestimonialsSection() {
       content: "الشرح واضح والأمثلة عملية. استفدت كثيراً من الدورات المتاحة",
       rating: 5,
       avatar: "خ",
-      color: "from-orange-500 to-red-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       name: "سارة أحمد",
@@ -57,7 +57,7 @@ export default function TestimonialsSection() {
       content: "أفضل منصة تعليمية جربتها. المدربون ودودون والمحتوى شامل",
       rating: 5,
       avatar: "س",
-      color: "from-teal-500 to-cyan-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
     },
   ]
 
@@ -66,31 +66,54 @@ export default function TestimonialsSection() {
   const secondRow = [...testimonials, ...testimonials]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
-      {/* Background Decorations */}
-      <motion.div
+    <section ref={ref} className="py-24 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
+      {/* Floating background elements */}
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
         animate={{
-          rotate: 360,
-          scale: [1, 1.2, 1],
+          y: [-12, 12, -12],
+          x: [-6, 6, -6],
+          rotate: [0, 6, 0],
         }}
         transition={{
-          duration: 30,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
         }}
-        className="absolute top-20 right-10 w-32 h-32 bg-gradient-to-r from-pink-100 to-purple-100 rounded-full opacity-50"
       />
-      <motion.div
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
         animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
+          y: [8, -8, 8],
+          x: [4, -4, 4],
+          rotate: [0, 4, 0],
         }}
         transition={{
-          duration: 40,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
+          duration: 11,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1.5,
         }}
-        className="absolute bottom-20 left-10 w-24 h-24 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-full opacity-50"
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
+        animate={{
+          y: [-18, 18, -18],
+          x: [-9, 9, -9],
+          rotate: [0, 9, 0],
+        }}
+        transition={{
+          duration: 13,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 3,
+        }}
       />
 
       <div className="container mx-auto px-4">
@@ -101,7 +124,7 @@ export default function TestimonialsSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               ماذا قال طلابنا عن المنصة؟
             </span>
           </h2>
@@ -110,114 +133,154 @@ export default function TestimonialsSection() {
           </p>
         </motion.div>
 
-        {/* Auto-scrolling testimonials */}
-        <div className="space-y-8">
+        {/* Enhanced Auto-scrolling testimonials */}
+        <div className="space-y-12 pb-8 overflow-hidden">
           {/* First row - Left to Right */}
-          <div className="overflow-hidden">
+          <div className="relative">
             <motion.div
-              className="flex gap-6"
+              className="flex gap-8"
               animate={{
                 x: ["-50%", "0%"],
               }}
               transition={{
-                duration: 30,
+                duration: 40,
                 repeat: Number.POSITIVE_INFINITY,
                 ease: "linear",
               }}
               style={{ width: "200%" }}
             >
               {firstRow.map((testimonial, index) => (
-                <div key={index} className="flex-shrink-0 w-80">
-                  <Card className="h-full border-0 shadow-xl bg-white relative overflow-hidden">
-                    {/* Background Gradient */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-5`} />
+                <motion.div 
+                  key={index} 
+                  className="flex-shrink-0 w-96"
+                  whileHover={{ 
+                    scale: 1.05,
+                    transition: { duration: 0.3 }
+                  }}
+                >
+                  <Card className="h-full border-0 shadow-2xl bg-white/80 backdrop-blur-sm relative overflow-hidden group hover:shadow-3xl transition-all duration-300">
+                    {/* Enhanced Background Gradient */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
+                    
+                    {/* Animated border gradient */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300 rounded-lg`} />
 
-                    <CardContent className="p-6 relative">
-                      {/* Quote Icon */}
-                      <div className="absolute top-4 right-4 opacity-20">
+                    <CardContent className="p-6 relative" dir="rtl">
+                      {/* Enhanced Quote Icon */}
+                      <motion.div 
+                        className="absolute top-4 left-4 opacity-20 group-hover:opacity-40 transition-opacity duration-300"
+                        animate={{
+                          scale: [1, 1.1, 1],
+                        }}
+                        transition={{
+                          duration: 3,
+                          repeat: Number.POSITIVE_INFINITY,
+                          ease: "easeInOut",
+                        }}
+                      >
                         <Quote className="w-6 h-6 text-gray-400" />
+                      </motion.div>
+
+                      {/* Author Info at Top */}
+                      <div className="mb-4">
+                        <h4 className="font-bold text-gray-800 text-base group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
+                        <p className="text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
                       </div>
 
-                      {/* Rating */}
-                      <div className="flex items-center space-x-1 mb-4">
+                      {/* Enhanced Rating */}
+                      <div className="flex items-center space-x-reverse space-x-1 mb-4">
                         {[...Array(testimonial.rating)].map((_, i) => (
-                          <Star key={i} className="w-4 h-4 text-yellow-500 fill-current" />
+                          <motion.div
+                            key={i}
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ delay: i * 0.1, duration: 0.3 }}
+                          >
+                            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                          </motion.div>
                         ))}
                       </div>
 
-                      {/* Content */}
-                      <p className="text-gray-700 mb-6 leading-relaxed text-sm">"{testimonial.content}"</p>
-
-                      {/* Author */}
-                      <div className="flex items-center space-x-3">
-                        <div
-                          className={`w-10 h-10 rounded-full bg-gradient-to-br ${testimonial.color} flex items-center justify-center shadow-lg`}
-                        >
-                          <span className="text-white font-bold text-sm">{testimonial.avatar}</span>
-                        </div>
-                        <div>
-                          <h4 className="font-bold text-gray-800 text-sm">{testimonial.name}</h4>
-                          <p className="text-xs text-gray-600">{testimonial.role}</p>
-                        </div>
-                      </div>
+                      {/* Enhanced Content */}
+                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300">"{testimonial.content}"</p>
                     </CardContent>
                   </Card>
-                </div>
+                </motion.div>
               ))}
             </motion.div>
           </div>
 
           {/* Second row - Right to Left */}
-          <div className="overflow-hidden">
+          <div className="relative">
             <motion.div
-              className="flex gap-6"
+              className="flex gap-8"
               animate={{
                 x: ["0%", "-50%"],
               }}
               transition={{
-                duration: 25,
+                duration: 35,
                 repeat: Number.POSITIVE_INFINITY,
                 ease: "linear",
               }}
               style={{ width: "200%" }}
             >
               {secondRow.map((testimonial, index) => (
-                <div key={index} className="flex-shrink-0 w-80">
-                  <Card className="h-full border-0 shadow-xl bg-white relative overflow-hidden">
-                    {/* Background Gradient */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-5`} />
+                <motion.div 
+                  key={index} 
+                  className="flex-shrink-0 w-96"
+                  whileHover={{ 
+                    scale: 1.05,
+                    transition: { duration: 0.3 }
+                  }}
+                >
+                  <Card className="h-full border-0 shadow-2xl bg-white/80 backdrop-blur-sm relative overflow-hidden group hover:shadow-3xl transition-all duration-300">
+                    {/* Enhanced Background Gradient */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
+                    
+                    {/* Animated border gradient */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300 rounded-lg`} />
 
-                    <CardContent className="p-6 relative">
-                      {/* Quote Icon */}
-                      <div className="absolute top-4 right-4 opacity-20">
+                    <CardContent className="p-6 relative" dir="rtl">
+                      {/* Enhanced Quote Icon */}
+                      <motion.div 
+                        className="absolute top-4 left-4 opacity-20 group-hover:opacity-40 transition-opacity duration-300"
+                        animate={{
+                          scale: [1, 1.1, 1],
+                        }}
+                        transition={{
+                          duration: 3,
+                          repeat: Number.POSITIVE_INFINITY,
+                          ease: "easeInOut",
+                        }}
+                      >
                         <Quote className="w-6 h-6 text-gray-400" />
+                      </motion.div>
+
+                      {/* Author Info at Top */}
+                      <div className="mb-4">
+                        <h4 className="font-bold text-gray-800 text-base group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
+                        <p className="text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
                       </div>
 
-                      {/* Rating */}
-                      <div className="flex items-center space-x-1 mb-4">
+                      {/* Enhanced Rating */}
+                      <div className="flex items-center space-x-reverse space-x-1 mb-4">
                         {[...Array(testimonial.rating)].map((_, i) => (
-                          <Star key={i} className="w-4 h-4 text-yellow-500 fill-current" />
+                          <motion.div
+                            key={i}
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ delay: i * 0.1, duration: 0.3 }}
+                          >
+                            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                          </motion.div>
                         ))}
                       </div>
 
-                      {/* Content */}
-                      <p className="text-gray-700 mb-6 leading-relaxed text-sm">"{testimonial.content}"</p>
-
-                      {/* Author */}
-                      <div className="flex items-center space-x-3">
-                        <div
-                          className={`w-10 h-10 rounded-full bg-gradient-to-br ${testimonial.color} flex items-center justify-center shadow-lg`}
-                        >
-                          <span className="text-white font-bold text-sm">{testimonial.avatar}</span>
-                        </div>
-                        <div>
-                          <h4 className="font-bold text-gray-800 text-sm">{testimonial.name}</h4>
-                          <p className="text-xs text-gray-600">{testimonial.role}</p>
-                        </div>
-                      </div>
+                      {/* Enhanced Content */}
+                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300">"{testimonial.content}"</p>
                     </CardContent>
                   </Card>
-                </div>
+                </motion.div>
               ))}
             </motion.div>
           </div>

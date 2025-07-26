@@ -23,7 +23,56 @@ export default function SubjectsSection() {
   ]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
+    <section ref={ref} className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden" dir="rtl">
+      {/* Floating background elements */}
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
+        animate={{
+          y: [-12, 12, -12],
+          x: [-6, 6, -6],
+          rotate: [0, 6, 0],
+        }}
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
+        animate={{
+          y: [8, -8, 8],
+          x: [4, -4, 4],
+          rotate: [0, 4, 0],
+        }}
+        transition={{
+          duration: 11,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1.5,
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
+        animate={{
+          y: [-18, 18, -18],
+          x: [-9, 9, -9],
+          rotate: [0, 9, 0],
+        }}
+        transition={{
+          duration: 13,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 3,
+        }}
+      />
+      
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div
@@ -42,7 +91,7 @@ export default function SubjectsSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               المواد الدراسية
             </span>
           </h2>
@@ -72,11 +121,16 @@ export default function SubjectsSection() {
                 stiffness: 100,
               }}
               whileHover={{
-                scale: 1.1,
-                rotate: 5,
+                scale: 1.05,
+                rotate: 2,
                 boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
               }}
               whileTap={{ scale: 0.95 }}
+              onClick={() => {
+                // Navigate to subject-specific courses or show subject details
+                console.log(`Clicked on ${subject.name}`);
+                // You can add navigation logic here
+              }}
               className="group cursor-pointer"
             >
               <div
@@ -143,12 +197,19 @@ export default function SubjectsSection() {
           className="text-center mt-16"
         >
           <motion.button
+            onClick={() => {
+              // Scroll to courses section or navigate to subjects page
+              const coursesSection = document.getElementById("courses-section");
+              if (coursesSection) {
+                coursesSection.scrollIntoView({ behavior: "smooth" });
+              }
+            }}
             whileHover={{
               scale: 1.05,
-              boxShadow: "0 20px 40px rgba(236, 72, 153, 0.3)",
+              boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
             }}
             whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
+            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer"
           >
             استكشف جميع المواد
           </motion.button>

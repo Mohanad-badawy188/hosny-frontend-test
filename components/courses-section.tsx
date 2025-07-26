@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Star, Clock, Users, Play } from "lucide-react"
@@ -10,6 +11,7 @@ import { Star, Clock, Users, Play } from "lucide-react"
 export default function CoursesSection() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const router = useRouter()
 
   const courses = [
     {
@@ -277,12 +279,13 @@ export default function CoursesSection() {
           className="text-center mt-16"
         >
           <motion.button
+            onClick={() => router.push('/all-courses')}
             whileHover={{
               scale: 1.05,
               boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
             }}
             whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
+            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer"
           >
             اعرض المزيد
           </motion.button>

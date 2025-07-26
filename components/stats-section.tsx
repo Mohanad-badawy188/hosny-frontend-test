@@ -54,25 +54,25 @@ export default function StatsSection() {
     {
       number: `+${counts.users}`,
       label: "مستخدم",
-      color: "from-pink-500 to-rose-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       icon: "👥",
     },
     {
       number: `${counts.successRate}%`,
       label: "معدل النجاح",
-      color: "from-green-500 to-emerald-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       icon: "📈",
     },
     {
       number: `+${counts.courses}`,
       label: "دورة تدريبية",
-      color: "from-blue-500 to-cyan-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       icon: "📚",
     },
     {
       number: `${counts.experts}+`,
       label: "خبير متخصص",
-      color: "from-purple-500 to-indigo-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       icon: "⭐",
     },
   ]
@@ -80,7 +80,7 @@ export default function StatsSection() {
   return (
     <section
       ref={ref}
-      className="py-20 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 relative overflow-hidden"
+      className="py-20 bg-gradient-to-br from-[#c44c6b]/8 to-[#ad445f]/8 relative overflow-hidden"
     >
       {/* Background Animations */}
       <motion.div
@@ -93,7 +93,7 @@ export default function StatsSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute top-10 left-10 w-20 h-20 bg-gradient-to-r from-pink-200 to-purple-200 rounded-full opacity-30"
+        className="absolute top-10 left-10 w-20 h-20 bg-gradient-to-r from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full opacity-30"
       />
       <motion.div
         animate={{
@@ -105,7 +105,7 @@ export default function StatsSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute bottom-10 right-10 w-16 h-16 bg-gradient-to-r from-blue-200 to-cyan-200 rounded-full opacity-30"
+        className="absolute bottom-10 right-10 w-16 h-16 bg-gradient-to-r from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full opacity-30"
       />
 
       <div className="container mx-auto px-4">
@@ -116,7 +116,7 @@ export default function StatsSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               أرقام وإحصائيات
             </span>
           </h2>
@@ -160,14 +160,13 @@ export default function StatsSection() {
 
                 {/* Icon */}
                 <motion.div
-                  animate={{
-                    rotate: [0, 10, -10, 0],
-                    scale: [1, 1.1, 1],
+                  whileHover={{
+                    y: -1,
+                    scale: 1.02,
                   }}
                   transition={{
-                    duration: 4,
-                    repeat: Number.POSITIVE_INFINITY,
-                    delay: index * 0.5,
+                    duration: 0.2,
+                    ease: "easeInOut",
                   }}
                   className="text-4xl mb-4"
                 >
@@ -194,12 +193,12 @@ export default function StatsSection() {
                 <motion.div
                   initial={{ scale: 0 }}
                   whileHover={{ scale: 1 }}
-                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full"
+                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full"
                 />
                 <motion.div
                   initial={{ scale: 0 }}
                   whileHover={{ scale: 1 }}
-                  className="absolute bottom-4 left-4 w-2 h-2 bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full"
+                  className="absolute bottom-4 left-4 w-2 h-2 bg-gradient-to-r from-[#ad445f] to-[#c44c6b] rounded-full"
                 />
               </div>
             </motion.div>
