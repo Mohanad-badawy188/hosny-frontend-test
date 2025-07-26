@@ -133,11 +133,16 @@ export default function LearningExperience() {
                     <div className="flex flex-col items-center">
                       <div className="relative mb-4">
                         {/* Animated Bar */}
-                        <div
-                          className="w-16 bg-gradient-to-t from-red-500 to-red-400 rounded-t-lg transition-all duration-2000 ease-out"
-                          style={{
-                            height: "80px",
-                            animation: "growBar 3s ease-out infinite alternate",
+                        <motion.div
+                          className="w-16 bg-gradient-to-t from-red-500 to-red-400 rounded-t-lg"
+                          initial={{ height: "60px" }}
+                          animate={{
+                            height: ["60px", "80px", "60px"]
+                          }}
+                          transition={{
+                            duration: 3,
+                            repeat: Infinity,
+                            ease: "easeInOut"
                           }}
                         />
                         {/* Grade Label */}
@@ -154,14 +159,19 @@ export default function LearningExperience() {
                     {/* Arrow Animation */}
                     <div className="flex flex-col items-center justify-center h-32">
                       <div className="relative">
-                        <div
-                          className="text-pink-500 text-3xl transform transition-all duration-1000"
-                          style={{
-                            animation: "pulse 2s ease-in-out infinite",
+                        <motion.div
+                          className="text-pink-500 text-3xl"
+                          animate={{
+                            scale: [1, 1.1, 1]
+                          }}
+                          transition={{
+                            duration: 2,
+                            repeat: Infinity,
+                            ease: "easeInOut"
                           }}
                         >
                           ➜
-                        </div>
+                        </motion.div>
                         <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-pink-400 text-xs whitespace-nowrap">
                           انضم للدورة
                         </div>
@@ -172,11 +182,16 @@ export default function LearningExperience() {
                     <div className="flex flex-col items-center">
                       <div className="relative mb-4">
                         {/* Animated Bar */}
-                        <div
-                          className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg transition-all duration-2000 ease-out"
-                          style={{
-                            height: "160px",
-                            animation: "growBarHigh 3s ease-out infinite alternate",
+                        <motion.div
+                          className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg"
+                          initial={{ height: "140px" }}
+                          animate={{
+                            height: ["140px", "160px", "140px"]
+                          }}
+                          transition={{
+                            duration: 3,
+                            repeat: Infinity,
+                            ease: "easeInOut"
                           }}
                         />
                         {/* Grade Label */}
@@ -185,14 +200,20 @@ export default function LearningExperience() {
                         </div>
                         {/* Success Sparkles */}
                         <div className="absolute -top-4 -right-2">
-                          <div
+                          <motion.div
                             className="text-yellow-400 text-lg"
-                            style={{
-                              animation: "sparkle 1.5s ease-in-out infinite",
+                            animate={{
+                              scale: [1, 1.2, 1],
+                              opacity: [0.5, 1, 0.5]
+                            }}
+                            transition={{
+                              duration: 1.5,
+                              repeat: Infinity,
+                              ease: "easeInOut"
                             }}
                           >
                             ✨
-                          </div>
+                          </motion.div>
                         </div>
                       </div>
                       <div className="text-center">
@@ -224,29 +245,6 @@ export default function LearningExperience() {
           </AnimatedText>
         </div>
       </div>
-
-      {/* CSS Animations */}
-      <style jsx>{`
-        @keyframes growBar {
-          0% { height: 60px; }
-          100% { height: 80px; }
-        }
-        
-        @keyframes growBarHigh {
-          0% { height: 140px; }
-          100% { height: 160px; }
-        }
-        
-        @keyframes sparkle {
-          0%, 100% { opacity: 0.5; transform: scale(1); }
-          50% { opacity: 1; transform: scale(1.2); }
-        }
-        
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.1); }
-        }
-      `}</style>
     </section>
   )
 }
