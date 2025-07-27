@@ -83,11 +83,38 @@ const config: Config = {
   				to: {
   					height: '0'
   				}
+  			},
+  			'spin-slow': {
+  				from: {
+  					transform: 'rotate(0deg)'
+  				},
+  				to: {
+  					transform: 'rotate(360deg)'
+  				}
+  			},
+  			'pendulum': {
+  				'0%': {
+  					transform: 'rotate(0deg)'
+  				},
+  				'25%': {
+  					transform: 'rotate(90deg)'
+  				},
+  				'50%': {
+  					transform: 'rotate(0deg)'
+  				},
+  				'75%': {
+  					transform: 'rotate(-90deg)'
+  				},
+  				'100%': {
+  					transform: 'rotate(0deg)'
+  				}
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
+  			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'spin-slow': 'spin-slow 9s linear infinite',
+  			'pendulum': 'pendulum 12s cubic-bezier(0.4, 0, 0.2, 1) infinite'
   		}
   	}
   },

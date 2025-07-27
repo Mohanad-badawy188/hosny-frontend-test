@@ -8,7 +8,6 @@ import Image from "next/image"
 
 export default function HeroSection() {
   const [heroContent, setHeroContent] = useState<any>(null)
-  const [floatingElements, setFloatingElements] = useState<any[]>([])
   const [counts, setCounts] = useState({
     students: 0,
     successRate: 0,
@@ -16,14 +15,12 @@ export default function HeroSection() {
   })
 
   useEffect(() => {
-    // Fetch hero content and floating elements from public/content
-    Promise.all([
-      fetch("/content/home-hero.json").then((res) => res.json()),
-      fetch("/content/home-hero-floating.json").then((res) => res.json()),
-    ]).then(([hero, floating]) => {
-      setHeroContent(hero)
-      setFloatingElements(floating)
-    })
+    // Fetch hero content from public/content
+    fetch("/content/home-hero.json")
+      .then((res) => res.json())
+      .then((hero) => {
+        setHeroContent(hero)
+      })
   }, [])
 
   useEffect(() => {
@@ -53,32 +50,7 @@ export default function HeroSection() {
     return () => intervals.forEach(clearInterval)
   }, [heroContent])
 
-  // Generate random positions for floating elements
-  const generateRandomPosition = (index: number) => {
-    const positions = [
-      "top-10 left-10",
-      "top-20 left-32",
-      "top-32 left-56",
-      "top-16 left-80",
-      "top-40 right-80",
-      "top-24 right-56",
-      "top-36 right-32",
-      "top-12 right-10",
-      "bottom-40 left-16",
-      "bottom-20 left-40",
-      "bottom-32 left-64",
-      "bottom-16 right-64",
-      "bottom-28 right-40",
-      "bottom-12 right-16",
-      "top-1/2 left-20",
-      "top-1/3 right-20",
-      "top-2/3 left-16",
-      "bottom-1/3 right-20",
-      "top-1/4 left-1/4",
-      "bottom-1/4 right-1/4",
-    ]
-    return positions[index % positions.length]
-  }
+
 
   // Scroll to courses section
   const handleScrollToCourses = useCallback(() => {
@@ -91,7 +63,7 @@ export default function HeroSection() {
   if (!heroContent) return null
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-2 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10">
       {/* Optimized Background Circles - Reduced to 1 instead of 2 */}
       <motion.div
         animate={{
@@ -106,36 +78,58 @@ export default function HeroSection() {
         className="absolute top-10 right-10 w-32 h-32 bg-gradient-to-r from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full opacity-30"
       />
 
-      {/* Optimized Floating Mathematical Elements - Reduced to 5 instead of 10 */}
-      {floatingElements.slice(0, 5).map((element, index) => (
-        <motion.div
-          key={index}
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{
-            opacity: [0.3, 0.6, 0.3],
-            scale: [1, 1.05, 1],
-            y: [-10, 10, -10],
-            x: [-3, 3, -3],
-          }}
-          transition={{
-            duration: 8 + Math.random() * 2,
-            repeat: Number.POSITIVE_INFINITY,
-            delay: element.delay,
-            ease: "easeInOut",
-          }}
-          className={`absolute ${generateRandomPosition(index)} select-none pointer-events-none`}
-        >
-          <Image
-            src={element.src || "/placeholder.svg"}
-            alt={element.alt}
-            width={96}
-            height={96}
-            className={`${element.size} object-contain drop-shadow-lg`}
-          />
-        </motion.div>
-      ))}
+      {/* Floating Background Logos */}
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
+        animate={{
+          y: [-12, 12, -12],
+          x: [-6, 6, -6],
+          rotate: [0, 6, 0],
+        }}
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
+        animate={{
+          y: [8, -8, 8],
+          x: [4, -4, 4],
+          rotate: [0, 4, 0],
+        }}
+        transition={{
+          duration: 11,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1.5,
+        }}
+      />
+      <motion.img 
+        src="/float.png" 
+        alt="float" 
+        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
+        animate={{
+          y: [-18, 18, -18],
+          x: [-9, 9, -9],
+          rotate: [0, 9, 0],
+        }}
+        transition={{
+          duration: 13,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 3,
+        }}
+      />
 
-      <div className="container mx-auto px-4 flex items-center justify-center">
+
+
+      <div className="container mx-auto px-4 flex items-start justify-center pt-16">
         {/* Content */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
@@ -143,6 +137,13 @@ export default function HeroSection() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-center space-y-8"
         >
+          {/* Logo Animation */}
+          <div className="mb-2 flex justify-center">
+            <div className="relative w-40 h-40 animate-pendulum">
+              <Image src="/logoo.png" alt="شعار فاخر" fill className="object-contain drop-shadow-2xl" />
+            </div>
+          </div>
+
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -248,6 +249,327 @@ export default function HeroSection() {
               </Button>
             </motion.div>
           </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Moving Line with Floating Elements */}
+      <div className="absolute bottom-0 left-0 w-full h-24 overflow-hidden">
+        <motion.div
+          className="flex items-center space-x-6 absolute bottom-0"
+          animate={{
+            x: ["-100%", "100%"],
+          }}
+          transition={{
+            duration: 40,
+            repeat: Number.POSITIVE_INFINITY,
+            ease: "linear",
+          }}
+        >
+          {/* First Set of Mathematical Symbols */}
+          <Image
+            src="/images/plus-symbol.png"
+            alt="Plus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/minus-symbol.png"
+            alt="Minus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/multiply-symbol.png"
+            alt="Multiply Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/division-symbol.png"
+            alt="Division Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/percent-symbol.png"
+            alt="Percent Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/pi-symbol.png"
+            alt="Pi Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/infinity-symbol.png"
+            alt="Infinity Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          
+          {/* Second Set of Mathematical Symbols */}
+          <Image
+            src="/images/plus-symbol.png"
+            alt="Plus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/minus-symbol.png"
+            alt="Minus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/multiply-symbol.png"
+            alt="Multiply Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/division-symbol.png"
+            alt="Division Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/percent-symbol.png"
+            alt="Percent Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/pi-symbol.png"
+            alt="Pi Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/infinity-symbol.png"
+            alt="Infinity Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+
+          {/* Third Set of Mathematical Symbols */}
+          <Image
+            src="/images/plus-symbol.png"
+            alt="Plus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/minus-symbol.png"
+            alt="Minus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/multiply-symbol.png"
+            alt="Multiply Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/division-symbol.png"
+            alt="Division Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/percent-symbol.png"
+            alt="Percent Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/pi-symbol.png"
+            alt="Pi Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/infinity-symbol.png"
+            alt="Infinity Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+
+          {/* Fourth Set of Mathematical Symbols */}
+          <Image
+            src="/images/plus-symbol.png"
+            alt="Plus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/minus-symbol.png"
+            alt="Minus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/multiply-symbol.png"
+            alt="Multiply Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/division-symbol.png"
+            alt="Division Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/percent-symbol.png"
+            alt="Percent Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/pi-symbol.png"
+            alt="Pi Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/infinity-symbol.png"
+            alt="Infinity Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+
+          {/* Fifth Set of Mathematical Symbols */}
+          <Image
+            src="/images/plus-symbol.png"
+            alt="Plus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/minus-symbol.png"
+            alt="Minus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/multiply-symbol.png"
+            alt="Multiply Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/division-symbol.png"
+            alt="Division Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/percent-symbol.png"
+            alt="Percent Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/pi-symbol.png"
+            alt="Pi Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/infinity-symbol.png"
+            alt="Infinity Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+
+          {/* Sixth Set of Mathematical Symbols */}
+          <Image
+            src="/images/plus-symbol.png"
+            alt="Plus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/minus-symbol.png"
+            alt="Minus Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/multiply-symbol.png"
+            alt="Multiply Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/division-symbol.png"
+            alt="Division Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/percent-symbol.png"
+            alt="Percent Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/pi-symbol.png"
+            alt="Pi Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
+          <Image
+            src="/images/infinity-symbol.png"
+            alt="Infinity Symbol"
+            width={60}
+            height={60}
+            className="object-contain opacity-60"
+          />
         </motion.div>
       </div>
     </section>

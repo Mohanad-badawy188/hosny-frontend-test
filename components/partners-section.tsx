@@ -13,37 +13,37 @@ export default function PartnersSection() {
     {
       name: "Kanba",
       logo: "K",
-      color: "from-blue-500 to-cyan-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       image: "/placeholder.svg?height=40&width=40&text=Kanba", // Add image support
     },
     {
       name: "Ideaa",
       logo: "I",
-      color: "from-purple-500 to-pink-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       image: "/placeholder.svg?height=40&width=40&text=Ideaa",
     },
     {
       name: "Treva",
       logo: "T",
-      color: "from-green-500 to-emerald-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       image: "/placeholder.svg?height=40&width=40&text=Treva",
     },
     {
       name: "Kyan",
       logo: "K",
-      color: "from-orange-500 to-red-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       image: "/placeholder.svg?height=40&width=40&text=Kyan",
     },
     {
       name: "Liua",
       logo: "L",
-      color: "from-indigo-500 to-purple-500",
+      color: "from-[#c44c6b] to-[#ad445f]",
       image: "/placeholder.svg?height=40&width=40&text=Liua",
     },
   ]
 
   return (
-    <section ref={ref} className="py-16 bg-gradient-to-br from-purple-50 to-pink-50 relative overflow-hidden">
+    <section ref={ref} className="py-16 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
       {/* Animated Background Elements */}
       <motion.div
         animate={{
@@ -56,7 +56,7 @@ export default function PartnersSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute top-10 right-20 w-24 h-24 bg-gradient-to-r from-pink-200 to-purple-200 rounded-full opacity-30"
+        className="absolute top-10 right-20 w-24 h-24 bg-gradient-to-r from-[#c44c6b]/30 to-[#ad445f]/30 rounded-full opacity-30"
       />
       <motion.div
         animate={{
@@ -69,14 +69,14 @@ export default function PartnersSection() {
           repeat: Number.POSITIVE_INFINITY,
           ease: "linear",
         }}
-        className="absolute bottom-10 left-20 w-20 h-20 bg-gradient-to-r from-blue-200 to-cyan-200 rounded-full opacity-30"
+        className="absolute bottom-10 left-20 w-20 h-20 bg-gradient-to-r from-[#c44c6b]/30 to-[#ad445f]/30 rounded-full opacity-30"
       />
 
       {/* Floating Particles */}
       {[...Array(8)].map((_, i) => (
         <motion.div
           key={i}
-          className="absolute w-2 h-2 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full opacity-40"
+          className="absolute w-2 h-2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full opacity-40"
           animate={{
             y: [0, -100, 0],
             x: [0, Math.random() * 100 - 50, 0],
@@ -104,12 +104,12 @@ export default function PartnersSection() {
           className="text-center mb-12"
         >
           <motion.h3
-            className="text-2xl font-bold text-gray-800 mb-4"
+            className="text-4xl lg:text-5xl font-bold text-gray-800 mb-6"
             initial={{ opacity: 0, scale: 0.5 }}
             animate={isInView ? { opacity: 1, scale: 1 } : {}}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
               شركاء النجاح
             </span>
           </motion.h3>
@@ -125,13 +125,14 @@ export default function PartnersSection() {
 
         {/* Partners Container with Perfect Circular Revolution */}
         <div className="relative flex justify-center items-center min-h-[300px]">
-          {/* Central Hub */}
+          {/* Central Hub Container - This will be the center point */}
           <motion.div
             initial={{ scale: 0, opacity: 0 }}
             animate={isInView ? { scale: 1, opacity: 1 } : {}}
             transition={{ duration: 1, delay: 0.6 }}
-            className="absolute z-10"
+            className="absolute z-10 left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2"
           >
+            {/* The ح character circle */}
             <motion.div
               animate={{
                 rotate: 360,
@@ -142,7 +143,7 @@ export default function PartnersSection() {
                 repeat: Number.POSITIVE_INFINITY,
                 ease: "linear",
               }}
-              className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-xl"
+              className="w-16 h-16 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full flex items-center justify-center shadow-xl"
             >
               <motion.span
                 animate={{
@@ -153,25 +154,24 @@ export default function PartnersSection() {
                   repeat: Number.POSITIVE_INFINITY,
                   ease: "linear",
                 }}
-                className="text-white font-bold text-xl"
+                className="text-white font-bold text-xl leading-none"
               >
                 ح
               </motion.span>
             </motion.div>
-          </motion.div>
 
-          {/* Revolving Partners in Perfect Circle */}
-          <motion.div
-            className="absolute"
-            animate={{
-              rotate: 360,
-            }}
-            transition={{
-              duration: 20,
-              repeat: Number.POSITIVE_INFINITY,
-              ease: "linear",
-            }}
-          >
+            {/* Revolving Partners - Positioned relative to the ح character */}
+            <motion.div
+              className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2"
+              animate={{
+                rotate: 360,
+              }}
+              transition={{
+                duration: 20,
+                repeat: Number.POSITIVE_INFINITY,
+                ease: "linear",
+              }}
+            >
             {partners.map((partner, index) => {
               const angle = (index * 360) / partners.length
               const radius = 120
@@ -274,7 +274,7 @@ export default function PartnersSection() {
                           </motion.div>
                         ) : (
                           <motion.span
-                            className="text-2xl font-bold text-gray-600 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-pink-600 group-hover:to-purple-600 group-hover:bg-clip-text transition-all duration-300 relative z-10"
+                            className="text-2xl font-bold text-gray-600 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:bg-clip-text transition-all duration-300 relative z-10"
                             whileHover={{
                               scale: 1.2,
                               rotate: [0, -10, 10, 0],
@@ -289,7 +289,7 @@ export default function PartnersSection() {
                         {[...Array(4)].map((_, i) => (
                           <motion.div
                             key={i}
-                            className="absolute w-1 h-1 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full opacity-0 group-hover:opacity-100"
+                            className="absolute w-1 h-1 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full opacity-0 group-hover:opacity-100"
                             style={{
                               top: `${20 + Math.random() * 60}%`,
                               left: `${20 + Math.random() * 60}%`,
@@ -317,7 +317,7 @@ export default function PartnersSection() {
                         transition={{ delay: 1 + index * 0.2 }}
                         whileHover={{
                           scale: 1.1,
-                          color: "#ec4899",
+                          color: "#c44c6b",
                           fontWeight: "bold",
                         }}
                       >
@@ -328,6 +328,7 @@ export default function PartnersSection() {
                 </motion.div>
               )
             })}
+            </motion.div>
           </motion.div>
 
           {/* Connection Lines */}
