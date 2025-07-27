@@ -73,7 +73,6 @@ export default function CourseOverviewPage() {
   const [activeTab, setActiveTab] = useState("overview")
   const [showFullDescription, setShowFullDescription] = useState(false)
 
-
   const course = {
     id: 1,
     title: "تطوير الحاسبات المتقدم",
@@ -131,7 +130,7 @@ export default function CourseOverviewPage() {
       "حل المشاكل البرمجية المعقدة",
       "تصميم أنظمة قابلة للتوسع",
       "العمل مع قواعد البيانات المتقدمة",
-      "تطوير واجه��ت برمجة التطبيقات (APIs)",
+      "تطوير واجهات برمجة التطبيقات (APIs)",
       "تطبيق مبادئ الأمان السيبراني",
       "نشر التطبيقات على السحابة",
     ],
@@ -252,8 +251,6 @@ export default function CourseOverviewPage() {
     },
   ]
 
-
-
   const handleEnrollNow = () => {
     console.log("Enrolling in course:", courseId)
     router.push(`/checkout/${courseId}`)
@@ -268,48 +265,57 @@ export default function CourseOverviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5" dir="rtl">
       {/* Subtle Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-100/30 to-purple-100/30 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-100/30 to-teal-100/30 rounded-full blur-3xl"></div>
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
       </div>
 
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4 space-x-reverse">
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center">
               <Button
                 onClick={() => router.back()}
                 variant="ghost"
                 size="sm"
-                className="hover:bg-gray-100 text-gray-700 transition-all duration-300"
+                className="hover:bg-gray-100 text-gray-700 transition-all duration-300 ml-4"
               >
                 <ArrowRight className="w-4 h-4 ml-1" />
                 العودة للدورات
               </Button>
-              <div className="w-8 h-8 relative">
-                <Image src="/images/cube-logo.png" alt="شعار" fill className="object-contain" />
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
+                <img
+                  src="/logoo.png"
+                  alt="Logo"
+                  className="w-full h-full object-cover scale-150"
+                />
+              </div>
+              <div className="mr-4">
+                <h1 className="text-2xl font-bold text-gray-900">
+                  {course.title}
+                </h1>
               </div>
             </div>
-            <div className="flex items-center space-x-2 space-x-reverse">
+            <div className="flex items-center gap-3">
               <Button
                 onClick={handleAddToWishlist}
                 variant="outline"
-                size="sm"
                 className={`border-gray-300 transition-all duration-300 ${
                   isWishlisted ? "bg-red-50 text-red-600 border-red-300 shadow-sm" : "bg-white hover:bg-gray-50"
                 }`}
               >
-                <Heart className={`w-4 h-4 ${isWishlisted ? "fill-current" : ""}`} />
+                <Heart className={`w-4 h-4 ml-2 ${isWishlisted ? "fill-current" : ""}`} />
+                {isWishlisted ? "إزالة من المفضلة" : "إضافة للمفضلة"}
               </Button>
               <Button
                 variant="outline"
-                size="sm"
                 className="border-gray-300 bg-white hover:bg-gray-50 transition-all duration-300"
               >
-                <Share2 className="w-4 h-4" />
+                <Share2 className="w-4 h-4 ml-2" />
+                مشاركة
               </Button>
             </div>
           </div>
@@ -334,18 +340,18 @@ export default function CourseOverviewPage() {
               {/* Badges */}
               <div className="flex flex-wrap gap-2 mb-6">
                 {course.isBestseller && (
-                  <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 shadow-sm animate-pulse">
+                  <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-3 py-1 shadow-sm animate-pulse">
                     <Award className="w-3 h-3 ml-1" />
                     الأكثر مبيعاً
                   </Badge>
                 )}
                 {course.isPopular && (
-                  <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-3 py-1 shadow-sm">
+                  <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-3 py-1 shadow-sm">
                     <TrendingUp className="w-3 h-3 ml-1" />
                     شائع
                   </Badge>
                 )}
-                <Badge className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 py-1 shadow-sm">
+                <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-3 py-1 shadow-sm">
                   {course.level}
                 </Badge>
               </div>
@@ -358,10 +364,10 @@ export default function CourseOverviewPage() {
 
               {/* Stats */}
               <div className="flex flex-wrap items-center gap-6 text-sm mb-6">
-                <div className="flex items-center space-x-1 space-x-reverse bg-amber-50 px-3 py-2 rounded-full border border-amber-200">
-                  <Star className="w-4 h-4 text-amber-500 fill-current" />
-                  <span className="font-bold text-amber-700">{course.rating}</span>
-                  <span className="text-amber-600">({course.reviewsCount.toLocaleString()} تقييم)</span>
+                <div className="flex items-center space-x-1 space-x-reverse bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 px-3 py-2 rounded-full border border-[#c44c6b]/20">
+                  <Star className="w-4 h-4 text-[#c44c6b] fill-current" />
+                  <span className="font-bold text-[#c44c6b]">{course.rating}</span>
+                  <span className="text-[#ad445f]">({course.reviewsCount.toLocaleString()} تقييم)</span>
                 </div>
                 <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
                   <Users className="w-4 h-4" />
@@ -385,7 +391,7 @@ export default function CourseOverviewPage() {
               <div className="flex items-center space-x-3 space-x-reverse bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                 <Avatar className="w-12 h-12">
                   <AvatarImage src={course.instructor.avatar || "/placeholder.svg"} />
-                  <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                  <AvatarFallback className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white">
                     د.أ
                   </AvatarFallback>
                 </Avatar>
@@ -393,6 +399,275 @@ export default function CourseOverviewPage() {
                   <p className="font-semibold text-gray-900">{course.instructor.name}</p>
                   <p className="text-sm text-gray-600">{course.instructor.title}</p>
                 </div>
+              </div>
+
+              {/* Tabs Section - Moved up right after instructor */}
+              <div className="mt-8">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                  <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border border-[#c44c6b]/20 rounded-lg p-1" dir="rtl">
+                    <TabsTrigger value="overview" className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right">
+                      نظرة عامة
+                    </TabsTrigger>
+                    <TabsTrigger value="curriculum" className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right">
+                      المنهج
+                    </TabsTrigger>
+                    <TabsTrigger value="reviews" className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right">
+                      التقييمات
+                    </TabsTrigger>
+                    <TabsTrigger value="faq" className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right">
+                      الأسئلة
+                    </TabsTrigger>
+                  </TabsList>
+
+                  {/* Overview Tab */}
+                  <TabsContent value="overview" className="mt-8 space-y-8">
+                    {/* What You'll Learn */}
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardHeader className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20" dir="rtl">
+                        <CardTitle className="flex items-center space-x-2 space-x-reverse text-xl text-gray-900 text-right">
+                          <Target className="w-5 h-5 text-[#c44c6b]" />
+                          <span>ما ستتعلمه في هذه الدورة</span>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6" dir="rtl">
+                        <div className="grid md:grid-cols-2 gap-4">
+                          {course.whatYouWillLearn.map((item, index) => (
+                                                      <div
+                            key={index}
+                            className="flex items-start space-x-3 space-x-reverse p-3 rounded-lg hover:bg-gradient-to-r hover:from-[#c44c6b]/5 hover:to-[#ad445f]/5 transition-colors duration-300"
+                            dir="rtl"
+                          >
+                            <CheckCircle className="w-5 h-5 text-[#c44c6b] mt-0.5 flex-shrink-0" />
+                            <span className="text-gray-700 text-right leading-relaxed">{item}</span>
+                          </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Course Description */}
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardHeader dir="rtl">
+                        <CardTitle className="text-xl text-gray-900 text-right">وصف الدورة</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6" dir="rtl">
+                        <div className="prose prose-gray max-w-none">
+                          <p className="text-gray-700 leading-relaxed whitespace-pre-line text-right">
+                            {showFullDescription ? course.description : course.description.substring(0, 500) + "..."}
+                          </p>
+                                                  <Button
+                          variant="ghost"
+                          onClick={() => setShowFullDescription(!showFullDescription)}
+                          className="mt-4 p-0 h-auto text-[#c44c6b] hover:text-[#ad445f] transition-colors duration-300 text-right"
+                        >
+                          {showFullDescription ? "عرض أقل" : "عرض المزيد"}
+                        </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Requirements */}
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardHeader dir="rtl">
+                        <CardTitle className="text-xl text-gray-900 text-right">المتطلبات</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6" dir="rtl">
+                        <ul className="space-y-3">
+                          {course.requirements.map((requirement, index) => (
+                                                    <li key={index} className="flex items-start space-x-3 space-x-reverse" dir="rtl">
+                          <div className="w-2 h-2 bg-[#c44c6b] rounded-full mt-2 flex-shrink-0"></div>
+                          <span className="text-gray-700 text-right leading-relaxed">{requirement}</span>
+                        </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+
+                    {/* Target Audience */}
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardHeader dir="rtl">
+                        <CardTitle className="text-xl text-gray-900 text-right">الجمهور المستهدف</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6" dir="rtl">
+                        <ul className="space-y-3">
+                          {course.targetAudience.map((audience, index) => (
+                                                    <li key={index} className="flex items-start space-x-3 space-x-reverse" dir="rtl">
+                          <Users className="w-5 h-5 text-[#ad445f] mt-0.5 flex-shrink-0" />
+                          <span className="text-gray-700 text-right leading-relaxed">{audience}</span>
+                        </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  {/* Curriculum Tab */}
+                  <TabsContent value="curriculum" className="mt-8">
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardHeader className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20" dir="rtl">
+                        <div className="flex items-center justify-between">
+                          <div className="text-right">
+                            <CardTitle className="text-xl text-gray-900">محتوى الدورة</CardTitle>
+                            <p className="text-gray-600">
+                              {modules.length} وحدات • {course.lessons} درس • {course.duration} من المحتوى
+                            </p>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6 space-y-4" dir="rtl">
+                        {modules.map((module, index) => (
+                          <div
+                            key={module.id}
+                            className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300"
+                            dir="rtl"
+                          >
+                            <div className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between" dir="rtl">
+                              <div className="flex items-center space-x-3 space-x-reverse" dir="rtl">
+                                <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center text-sm font-bold">
+                                  {index + 1}
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold text-gray-900 leading-relaxed text-lg">{module.title}</h4>
+                                  <p className="text-sm text-gray-600 leading-relaxed mt-1">
+                                    {module.lessons} دروس • {module.duration}
+                                  </p>
+                                </div>
+                              </div>
+                              {module.isPreview && (
+                                <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
+                                  <Play className="w-3 h-3 ml-1" />
+                                  معاينة مجانية
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="p-4">
+                              <p className="text-gray-700 text-sm leading-relaxed">{module.description}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  {/* Reviews Tab */}
+                  <TabsContent value="reviews" className="mt-8 space-y-6">
+                    {/* Reviews Summary */}
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardContent className="p-8" dir="rtl">
+                        <div className="grid md:grid-cols-2 gap-8">
+                          <div className="text-center" dir="rtl">
+                            <div className="text-5xl font-bold text-gray-900 mb-2">{course.rating}</div>
+                            <div className="flex items-center justify-center space-x-1 space-x-reverse mb-2">
+                              {[...Array(5)].map((_, i) => (
+                                <Star key={i} className="w-5 h-5 text-amber-400 fill-current" />
+                              ))}
+                            </div>
+                            <p className="text-gray-600 text-right">{course.reviewsCount.toLocaleString()} تقييم</p>
+                          </div>
+                          <div className="space-y-2" dir="rtl">
+                            {[5, 4, 3, 2, 1].map((stars) => (
+                              <div key={stars} className="flex items-center space-x-3 space-x-reverse" dir="rtl">
+                                <span className="text-sm text-gray-600 w-8 text-right">{stars} نجوم</span>
+                                <Progress value={stars === 5 ? 85 : stars === 4 ? 12 : 3} className="flex-1" />
+                                <span className="text-sm text-gray-600 w-8 text-right">
+                                  {stars === 5 ? "85%" : stars === 4 ? "12%" : "3%"}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Individual Reviews */}
+                    <div className="space-y-6" dir="rtl">
+                      {reviews.map((review, index) => (
+                        <Card
+                          key={review.id}
+                          className="shadow-md border-gray-200 bg-white hover:shadow-lg transition-all duration-300"
+                        >
+                          <CardContent className="p-6" dir="rtl">
+                            <div className="flex items-start space-x-4 space-x-reverse" dir="rtl">
+                              <Avatar>
+                                <AvatarImage src={review.avatar || "/placeholder.svg"} />
+                                <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                                  {review.user.charAt(0)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1" dir="rtl">
+                                <div className="flex items-center justify-between mb-2" dir="rtl">
+                                  <div dir="rtl">
+                                    <h4 className="font-semibold text-gray-900 text-right">{review.user}</h4>
+                                    <div className="flex items-center space-x-1 space-x-reverse" dir="rtl">
+                                      {[...Array(5)].map((_, i) => (
+                                        <Star
+                                          key={i}
+                                          className={`w-4 h-4 ${
+                                            i < review.rating ? "text-amber-400 fill-current" : "text-gray-300"
+                                          }`}
+                                        />
+                                      ))}
+                                      <span className="text-sm text-gray-500 ml-2 text-right">{review.date}</span>
+                                    </div>
+                                  </div>
+                                  <Button variant="ghost" size="sm">
+                                    <MoreHorizontal className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                                <p className="text-gray-700 mb-3 leading-relaxed text-right" dir="rtl">{review.comment}</p>
+                                <div className="flex items-center space-x-4 space-x-reverse text-sm text-gray-500" dir="rtl">
+                                  <Button variant="ghost" size="sm" className="p-0 h-auto hover:text-blue-600 text-right">
+                                    <ThumbsUp className="w-4 h-4 mr-1" />
+                                    مفيد ({review.helpful})
+                                  </Button>
+                                  <Button variant="ghost" size="sm" className="p-0 h-auto hover:text-blue-600 text-right">
+                                    <MessageSquare className="w-4 h-4 mr-1" />
+                                    رد
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </TabsContent>
+
+                  {/* FAQ Tab */}
+                  <TabsContent value="faq" className="mt-8">
+                    <Card className="shadow-lg border-gray-200 bg-white">
+                      <CardHeader className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20" dir="rtl">
+                        <CardTitle className="text-xl text-gray-900 text-right">الأسئلة الشائعة</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6 space-y-6" dir="rtl">
+                        {[
+                          {
+                            question: "هل يمكنني الوصول للدورة مدى الحياة؟",
+                            answer:
+                              "نعم، بمجرد شرائك للدورة ستحصل على وصول مدى الحياة لجميع المحتويات والتحديثات المستقبلية.",
+                          },
+                          {
+                            question: "هل هناك شهادة إتمام؟",
+                            answer: "نعم، ستحصل على شهادة إتمام معتمدة بمجرد إنهائك لجميع دروس الدورة بنجاح.",
+                          },
+                          {
+                            question: "ما هي سياسة الاسترداد؟",
+                            answer: "نوفر ضمان استرداد المال لمدة 30 يوم من تاريخ الشراء إذا لم تكن راضياً عن المحتوى.",
+                          },
+                          {
+                            question: "هل يمكنني تحميل المحتوى للمشاهدة بدون إنترنت؟",
+                            answer: "نعم، يمكنك تحميل جميع الفيديوهات والمواد للمشاهدة بدون اتصال بالإنترنت.",
+                          },
+                        ].map((faq, index) => (
+                          <div key={index} className="border-b border-gray-200 pb-4 last:border-b-0 text-right" dir="rtl">
+                            <h4 className="font-semibold text-gray-900 mb-2 text-right leading-relaxed">{faq.question}</h4>
+                            <p className="text-gray-700 text-right leading-relaxed">{faq.answer}</p>
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
               </div>
             </div>
 
@@ -447,7 +722,7 @@ export default function CourseOverviewPage() {
                     <div className="space-y-3 mb-6">
                       <Button
                         onClick={handleEnrollNow}
-                        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                        className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                       >
                         <Zap className="w-4 h-4 ml-2" />
                         اشترك الآن
@@ -465,372 +740,119 @@ export default function CourseOverviewPage() {
                     {/* Course Features */}
                     <div className="space-y-3 text-sm">
                       <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                        <Infinity className="w-4 h-4 text-blue-600" />
+                        <Infinity className="w-4 h-4 text-[#c44c6b]" />
                         <span>وصول مدى الحياة</span>
                       </div>
                       <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                        <Smartphone className="w-4 h-4 text-purple-600" />
+                        <Smartphone className="w-4 h-4 text-[#ad445f]" />
                         <span>متاح على الجوال والكمبيوتر</span>
                       </div>
                       <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                        <Certificate className="w-4 h-4 text-emerald-600" />
+                        <Certificate className="w-4 h-4 text-[#c44c6b]" />
                         <span>شهادة إتمام معتمدة</span>
                       </div>
                       <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                        <Shield className="w-4 h-4 text-amber-600" />
+                        <Shield className="w-4 h-4 text-[#ad445f]" />
                         <span>ضمان استرداد المال لمدة 30 يوم</span>
                       </div>
                     </div>
                   </CardContent>
                 </div>
               </Card>
+
+              {/* Additional Course Cards - Moved from sidebar */}
+              <div className="mt-8 space-y-6">
+                {/* Course Features */}
+                <Card className="shadow-lg border-gray-200 bg-white">
+                  <CardHeader className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20">
+                    <CardTitle className="text-xl text-gray-900 font-bold text-center">مميزات الدورة</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 space-y-4">
+                    {course.features && course.features.length > 0 ? (
+                      course.features.map((feature, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center space-x-2 space-x-reverse text-sm text-gray-700 hover:text-gray-900 transition-colors duration-300"
+                        >
+                          <CheckCircle className="w-4 h-4 text-[#c44c6b] flex-shrink-0" />
+                          <span>{feature}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-gray-500 text-center">لا توجد مميزات متاحة</div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Course Info */}
+                <Card className="shadow-lg border-gray-200 bg-white">
+                  <CardHeader className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20">
+                    <CardTitle className="text-lg text-gray-900">معلومات الدورة</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 space-y-4 text-sm">
+                                    <div className="flex items-center justify-between">
+                  <span className="text-gray-600">المستوى</span>
+                  <span className="font-medium text-[#c44c6b]">{course.level}</span>
+                </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">اللغة</span>
+                      <span className="font-medium">{course.language}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">عدد الدروس</span>
+                      <span className="font-medium">{course.lessons} درس</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">المدة الإجمالية</span>
+                      <span className="font-medium">{course.duration}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">آخر تحديث</span>
+                      <span className="font-medium">{course.lastUpdated}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">تاريخ الإنشاء</span>
+                      <span className="font-medium">{course.createdDate}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Tags */}
+                <Card className="shadow-lg border-gray-200 bg-white">
+                  <CardHeader className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20">
+                    <CardTitle className="text-lg text-gray-900">العلامات</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4">
+                    <div className="flex flex-wrap gap-2">
+                      {course.tags.map((tag, index) => (
+                        <Badge
+                          key={index}
+                          variant="outline"
+                          className="border-gray-300 hover:bg-gray-50 transition-colors duration-300"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 pb-12 relative z-10">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Main Content */}
           <div className="lg:col-span-2">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-gray-100 border border-gray-200 rounded-lg p-1" dir="rtl">
-                <TabsTrigger value="overview" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right">
-                  نظرة عامة
-                </TabsTrigger>
-                <TabsTrigger value="curriculum" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right">
-                  المنهج
-                </TabsTrigger>
-                <TabsTrigger value="reviews" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right">
-                  التقييمات
-                </TabsTrigger>
-                <TabsTrigger value="faq" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right">
-                  الأسئلة
-                </TabsTrigger>
-              </TabsList>
-
-              {/* Overview Tab */}
-              <TabsContent value="overview" className="mt-8 space-y-8">
-                {/* What You'll Learn */}
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-200" dir="rtl">
-                    <CardTitle className="flex items-center space-x-2 space-x-reverse text-xl text-gray-900 text-right">
-                      <Target className="w-5 h-5 text-blue-600" />
-                      <span>ما ستتعلمه في هذه الدورة</span>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6" dir="rtl">
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {course.whatYouWillLearn.map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex items-start space-x-3 space-x-reverse p-3 rounded-lg hover:bg-emerald-50 transition-colors duration-300"
-                          dir="rtl"
-                        >
-                          <CheckCircle className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
-                          <span className="text-gray-700 text-right leading-relaxed">{item}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Course Description */}
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardHeader dir="rtl">
-                    <CardTitle className="text-xl text-gray-900 text-right">وصف الدورة</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6" dir="rtl">
-                    <div className="prose prose-gray max-w-none">
-                      <p className="text-gray-700 leading-relaxed whitespace-pre-line text-right">
-                        {showFullDescription ? course.description : course.description.substring(0, 500) + "..."}
-                      </p>
-                      <Button
-                        variant="ghost"
-                        onClick={() => setShowFullDescription(!showFullDescription)}
-                        className="mt-4 p-0 h-auto text-blue-600 hover:text-blue-700 transition-colors duration-300 text-right"
-                      >
-                        {showFullDescription ? "عرض أقل" : "عرض المزيد"}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Requirements */}
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardHeader dir="rtl">
-                    <CardTitle className="text-xl text-gray-900 text-right">المتطلبات</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6" dir="rtl">
-                    <ul className="space-y-3">
-                      {course.requirements.map((requirement, index) => (
-                        <li key={index} className="flex items-start space-x-3 space-x-reverse" dir="rtl">
-                          <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
-                          <span className="text-gray-700 text-right leading-relaxed">{requirement}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-
-                {/* Target Audience */}
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardHeader dir="rtl">
-                    <CardTitle className="text-xl text-gray-900 text-right">الجمهور المستهدف</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6" dir="rtl">
-                    <ul className="space-y-3">
-                      {course.targetAudience.map((audience, index) => (
-                        <li key={index} className="flex items-start space-x-3 space-x-reverse" dir="rtl">
-                          <Users className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
-                          <span className="text-gray-700 text-right leading-relaxed">{audience}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              {/* Curriculum Tab */}
-              <TabsContent value="curriculum" className="mt-8">
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardHeader className="bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200" dir="rtl">
-                    <CardTitle className="text-xl text-gray-900 text-right">محتوى الدورة</CardTitle>
-                    <p className="text-gray-600 text-right">
-                      {modules.length} وحدات • {course.lessons} درس • {course.duration} من المحتوى
-                    </p>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-4" dir="rtl">
-                    {modules.map((module, index) => (
-                      <div
-                        key={module.id}
-                        className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300 text-right"
-                        dir="rtl"
-                      >
-                        <div className="p-4 bg-gray-50 border-b border-gray-200 flex flex-row-reverse items-center justify-between" dir="rtl">
-                          <div className="flex items-center space-x-3 space-x-reverse flex-row-reverse" dir="rtl">
-                            <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center text-sm font-bold" dir="rtl">
-                              {index + 1}
-                            </div>
-                            <div className="text-right" dir="rtl">
-                              <h4 className="font-semibold text-gray-900 text-right leading-relaxed text-lg" dir="rtl">{module.title}</h4>
-                              <p className="text-sm text-gray-600 text-right leading-relaxed mt-1" dir="rtl">
-                                {module.lessons} دروس • {module.duration}
-                              </p>
-                            </div>
-                          </div>
-                          {module.isPreview && (
-                            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 text-right" dir="rtl">
-                              <Play className="w-3 h-3 ml-1" />
-                              معاينة مجانية
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="p-4 text-right" dir="rtl">
-                          <p className="text-gray-700 text-sm text-right leading-relaxed" dir="rtl">{module.description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-
-
-              {/* Reviews Tab */}
-              <TabsContent value="reviews" className="mt-8 space-y-6">
-                {/* Reviews Summary */}
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardContent className="p-8" dir="rtl">
-                    <div className="grid md:grid-cols-2 gap-8">
-                      <div className="text-center" dir="rtl">
-                        <div className="text-5xl font-bold text-gray-900 mb-2">{course.rating}</div>
-                        <div className="flex items-center justify-center space-x-1 space-x-reverse mb-2">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-5 h-5 text-amber-400 fill-current" />
-                          ))}
-                        </div>
-                        <p className="text-gray-600 text-right">{course.reviewsCount.toLocaleString()} تقييم</p>
-                      </div>
-                      <div className="space-y-2" dir="rtl">
-                        {[5, 4, 3, 2, 1].map((stars) => (
-                          <div key={stars} className="flex items-center space-x-3 space-x-reverse" dir="rtl">
-                            <span className="text-sm text-gray-600 w-8 text-right">{stars} نجوم</span>
-                            <Progress value={stars === 5 ? 85 : stars === 4 ? 12 : 3} className="flex-1" />
-                            <span className="text-sm text-gray-600 w-8 text-right">
-                              {stars === 5 ? "85%" : stars === 4 ? "12%" : "3%"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Individual Reviews */}
-                <div className="space-y-6" dir="rtl">
-                  {reviews.map((review, index) => (
-                    <Card
-                      key={review.id}
-                      className="shadow-md border-gray-200 bg-white hover:shadow-lg transition-all duration-300"
-                    >
-                      <CardContent className="p-6" dir="rtl">
-                        <div className="flex items-start space-x-4 space-x-reverse" dir="rtl">
-                          <Avatar>
-                            <AvatarImage src={review.avatar || "/placeholder.svg"} />
-                            <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                              {review.user.charAt(0)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1" dir="rtl">
-                            <div className="flex items-center justify-between mb-2" dir="rtl">
-                              <div dir="rtl">
-                                <h4 className="font-semibold text-gray-900 text-right">{review.user}</h4>
-                                <div className="flex items-center space-x-1 space-x-reverse" dir="rtl">
-                                  {[...Array(5)].map((_, i) => (
-                                    <Star
-                                      key={i}
-                                      className={`w-4 h-4 ${
-                                        i < review.rating ? "text-amber-400 fill-current" : "text-gray-300"
-                                      }`}
-                                    />
-                                  ))}
-                                  <span className="text-sm text-gray-500 ml-2 text-right">{review.date}</span>
-                                </div>
-                              </div>
-                              <Button variant="ghost" size="sm">
-                                <MoreHorizontal className="w-4 h-4" />
-                              </Button>
-                            </div>
-                            <p className="text-gray-700 mb-3 leading-relaxed text-right" dir="rtl">{review.comment}</p>
-                            <div className="flex items-center space-x-4 space-x-reverse text-sm text-gray-500" dir="rtl">
-                              <Button variant="ghost" size="sm" className="p-0 h-auto hover:text-blue-600 text-right">
-                                <ThumbsUp className="w-4 h-4 mr-1" />
-                                مفيد ({review.helpful})
-                              </Button>
-                              <Button variant="ghost" size="sm" className="p-0 h-auto hover:text-blue-600 text-right">
-                                <MessageSquare className="w-4 h-4 mr-1" />
-                                رد
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </TabsContent>
-
-              {/* FAQ Tab */}
-              <TabsContent value="faq" className="mt-8">
-                <Card className="shadow-lg border-gray-200 bg-white">
-                  <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50 border-b border-gray-200" dir="rtl">
-                    <CardTitle className="text-xl text-gray-900 text-right">الأسئلة الشائعة</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-6" dir="rtl">
-                    {[
-                      {
-                        question: "هل يمكنني الوصول للدورة مدى الحياة؟",
-                        answer:
-                          "نعم، بمجرد شرائك للدورة ستحصل على وصول مدى الحياة لجميع المحتويات والتحديثات المستقبلية.",
-                      },
-                      {
-                        question: "هل هناك شهادة إتمام؟",
-                        answer: "نعم، ستحصل على شهادة إتمام معتمدة بمجرد إنهائك لجميع دروس الدورة بنجاح.",
-                      },
-                      {
-                        question: "ما هي سياسة الاسترداد؟",
-                        answer: "نوفر ضمان استرداد المال لمدة 30 يوم من تاريخ الشراء إذا لم تكن راضياً عن المحتوى.",
-                      },
-                      {
-                        question: "هل يمكنني تحميل المحتوى للمشاهدة بدون إنترنت؟",
-                        answer: "نعم، يمكنك تحميل جميع الفيديوهات والمواد للمشاهدة بدون اتصال بالإنترنت.",
-                      },
-                    ].map((faq, index) => (
-                      <div key={index} className="border-b border-gray-200 pb-4 last:border-b-0 text-right" dir="rtl">
-                        <h4 className="font-semibold text-gray-900 mb-2 text-right leading-relaxed">{faq.question}</h4>
-                        <p className="text-gray-700 text-right leading-relaxed">{faq.answer}</p>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
+            {/* Content moved to tabs section above */}
           </div>
 
-          {/* Sidebar */}
+          {/* Sidebar - Now empty since cards moved above */}
           <div className="space-y-8">
-            {/* Course Features */}
-            <Card className="shadow-lg border-gray-200 bg-white">
-              <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-gray-200">
-                <CardTitle className="text-lg text-gray-900">مميزات الدورة</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-4">
-                {course.features.map((feature, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center space-x-2 space-x-reverse text-sm text-gray-700 hover:text-gray-900 transition-colors duration-300"
-                  >
-                    <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Course Info */}
-            <Card className="shadow-lg border-gray-200 bg-white">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-200">
-                <CardTitle className="text-lg text-gray-900">معلومات الدورة</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-4 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">المستوى</span>
-                  <span className="font-medium text-purple-600">{course.level}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">اللغة</span>
-                  <span className="font-medium">{course.language}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">عدد الدروس</span>
-                  <span className="font-medium">{course.lessons} درس</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">المدة الإجمالية</span>
-                  <span className="font-medium">{course.duration}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">آخر تحديث</span>
-                  <span className="font-medium">{course.lastUpdated}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">تاريخ الإنشاء</span>
-                  <span className="font-medium">{course.createdDate}</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Tags */}
-            <Card className="shadow-lg border-gray-200 bg-white">
-              <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b border-gray-200">
-                <CardTitle className="text-lg text-gray-900">العلامات</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4">
-                <div className="flex flex-wrap gap-2">
-                  {course.tags.map((tag, index) => (
-                    <Badge
-                      key={index}
-                      variant="outline"
-                      className="border-gray-300 hover:bg-gray-50 transition-colors duration-300"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            {/* Sidebar content moved to above the pricing card */}
           </div>
         </div>
 
@@ -858,7 +880,7 @@ export default function CourseOverviewPage() {
                   <p className="text-sm text-gray-600 mb-3">{relatedCourse.instructor}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-1 space-x-reverse">
-                      <Star className="w-4 h-4 text-amber-500 fill-current" />
+                      <Star className="w-4 h-4 text-[#c44c6b] fill-current" />
                       <span className="text-sm font-medium">{relatedCourse.rating}</span>
                     </div>
                     <span className="text-lg font-bold text-gray-900">{relatedCourse.price} ريال</span>
@@ -869,8 +891,6 @@ export default function CourseOverviewPage() {
           </div>
         </section>
       </div>
-
-
     </div>
   )
 }

@@ -8,75 +8,76 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Play, CheckCircle, Users, Star, BookOpen, TrendingUp, Award, Brain, Zap, Target, Heart } from "lucide-react"
 
-// Animated Text Component
+// Optimized Animated Text Component with reduced motion
 const AnimatedText = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30 }}
+    initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.8, delay }}
+    transition={{ duration: 0.6, delay, ease: "easeOut" }}
   >
     {children}
   </motion.div>
 )
 
-// Animated Counter Component
-const AnimatedCounter = ({ end, suffix = "" }: { end: number; suffix?: string }) => {
-  const [count, setCount] = useState(0)
-  const [hasAnimated, setHasAnimated] = useState(false)
-
-  useEffect(() => {
-    if (!hasAnimated) {
-      const duration = 2000
-      const steps = 60
-      const increment = end / steps
-      let current = 0
-
-      const timer = setInterval(() => {
-        current += increment
-        if (current >= end) {
-          setCount(end)
-          setHasAnimated(true)
-          clearInterval(timer)
-        } else {
-          setCount(Math.floor(current))
-        }
-      }, duration / steps)
-
-      return () => clearInterval(timer)
-    }
-  }, [end, hasAnimated])
-
-  return <span>{count}{suffix}</span>
-}
+// Optimized Floating Element Component
+const FloatingElement = ({ 
+  src, 
+  className, 
+  duration = 8, 
+  delay = 0 
+}: { 
+  src: string; 
+  className: string; 
+  duration?: number; 
+  delay?: number; 
+}) => (
+  <motion.img
+    src={src}
+    alt="float"
+    className={className}
+    animate={{ 
+      y: [-8, 8, -8], 
+      x: [-4, 4, -4], 
+      rotate: [0, 3, 0] 
+    }}
+    transition={{ 
+      duration, 
+      repeat: Infinity, 
+      ease: "easeInOut", 
+      delay 
+    }}
+  />
+)
 
 export default function LearningExperience() {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const isInView = useInView(ref, { once: true, margin: "-50px" })
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  useEffect(() => {
+    // Load animations immediately when component mounts
+    const timer = setTimeout(() => setIsLoaded(true), 200)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
-    <section ref={ref} dir="rtl" className="relative py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
-      {/* Floating Background Elements */}
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
-        animate={{ y: [-12, 12, -12], x: [-6, 6, -6], rotate: [0, 6, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
-        animate={{ y: [8, -8, 8], x: [4, -4, 4], rotate: [0, 4, 0] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-      />
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
-        animate={{ y: [-18, 18, -18], x: [-9, 9, -9], rotate: [0, 9, 0] }}
-        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 3 }}
-      />
+    <section ref={ref} dir="rtl" className="relative py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 overflow-hidden">
+      {/* Optimized Floating Background Elements - Reduced to 2 instead of 3 */}
+      {isLoaded && (
+        <>
+          <FloatingElement
+            src="/float.png"
+            className="absolute top-16 left-16 w-24 opacity-15 pointer-events-none select-none"
+            duration={10}
+          />
+          <FloatingElement
+            src="/float.png"
+            className="absolute bottom-12 right-1/4 w-32 opacity-10 pointer-events-none select-none"
+            duration={12}
+            delay={2}
+          />
+        </>
+      )}
 
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -116,10 +117,10 @@ export default function LearningExperience() {
             </div>
           </AnimatedText>
 
-          <AnimatedText delay={300}>
+          <AnimatedText delay={200}>
             <div className="relative">
-              {/* Animated Grade Progress Illustration */}
-              <div className="h-[500px] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-xl border border-white/20 p-8">
+              {/* Optimized Grade Progress Illustration - Reduced backdrop blur and simplified animations */}
+              <div className="h-[500px] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 border border-white/20 p-8">
                 <div className="h-full flex flex-col justify-center">
                   {/* Title */}
                   <div className="text-center mb-8">
@@ -127,24 +128,20 @@ export default function LearningExperience() {
                     <p className="text-gray-300 text-sm">شاهد كيف تتحسن درجاتك مع دوراتنا</p>
                   </div>
 
-                  {/* Animated Progress Chart */}
+                  {/* Optimized Progress Chart - Simplified animations */}
                   <div className="relative flex-1 flex items-end justify-center space-x-4 space-x-reverse px-4">
                     {/* Before Course */}
                     <div className="flex flex-col items-center">
                       <div className="relative mb-4">
-                        {/* Animated Bar */}
-                        <motion.div
-                          className="w-16 bg-gradient-to-t from-red-500 to-red-400 rounded-t-lg"
-                          initial={{ height: "60px" }}
-                          animate={{
-                            height: ["60px", "80px", "60px"]
-                          }}
-                          transition={{
-                            duration: 3,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                          }}
-                        />
+                        {/* Simplified Bar Animation */}
+                        {isLoaded && (
+                          <motion.div
+                            className="w-16 bg-gradient-to-t from-red-500 to-red-400 rounded-t-lg"
+                            initial={{ height: "60px" }}
+                            animate={{ height: "70px" }}
+                            transition={{ duration: 2, ease: "easeOut" }}
+                          />
+                        )}
                         {/* Grade Label */}
                         <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-2 py-1 rounded text-sm font-bold">
                           65%
@@ -156,22 +153,19 @@ export default function LearningExperience() {
                       </div>
                     </div>
 
-                    {/* Arrow Animation */}
+                    {/* Simplified Arrow */}
                     <div className="flex flex-col items-center justify-center h-32">
                       <div className="relative">
-                        <motion.div
-                          className="text-pink-500 text-3xl"
-                          animate={{
-                            scale: [1, 1.1, 1]
-                          }}
-                          transition={{
-                            duration: 2,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                          }}
-                        >
-                          ➜
-                        </motion.div>
+                        {isLoaded && (
+                          <motion.div
+                            className="text-pink-500 text-3xl"
+                            initial={{ scale: 0.8, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 1, delay: 0.5 }}
+                          >
+                            ➜
+                          </motion.div>
+                        )}
                         <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-pink-400 text-xs whitespace-nowrap">
                           انضم للدورة
                         </div>
@@ -181,40 +175,30 @@ export default function LearningExperience() {
                     {/* After Course */}
                     <div className="flex flex-col items-center">
                       <div className="relative mb-4">
-                        {/* Animated Bar */}
-                        <motion.div
-                          className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg"
-                          initial={{ height: "140px" }}
-                          animate={{
-                            height: ["140px", "160px", "140px"]
-                          }}
-                          transition={{
-                            duration: 3,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                          }}
-                        />
+                        {/* Simplified Bar Animation */}
+                        {isLoaded && (
+                          <motion.div
+                            className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg"
+                            initial={{ height: "140px" }}
+                            animate={{ height: "150px" }}
+                            transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
+                          />
+                        )}
                         {/* Grade Label */}
                         <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-2 py-1 rounded text-sm font-bold">
                           95%
                         </div>
-                        {/* Success Sparkles */}
-                        <div className="absolute -top-4 -right-2">
+                        {/* Simplified Success Sparkles */}
+                        {isLoaded && (
                           <motion.div
-                            className="text-yellow-400 text-lg"
-                            animate={{
-                              scale: [1, 1.2, 1],
-                              opacity: [0.5, 1, 0.5]
-                            }}
-                            transition={{
-                              duration: 1.5,
-                              repeat: Infinity,
-                              ease: "easeInOut"
-                            }}
+                            className="absolute -top-4 -right-2 text-yellow-400 text-lg"
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.8, delay: 1 }}
                           >
                             ✨
                           </motion.div>
-                        </div>
+                        )}
                       </div>
                       <div className="text-center">
                         <div className="text-white font-semibold text-sm">بعد الدورة</div>
@@ -230,13 +214,16 @@ export default function LearningExperience() {
                       { value: "97%", label: "معدل النجاح" },
                       { value: "2x", label: "سرعة التعلم" },
                     ].map((stat, index) => (
-                      <div
+                      <motion.div
                         key={stat.label}
-                        className="bg-slate-800/50 backdrop-blur-sm rounded-lg p-3 text-center border border-white/10"
+                        className="bg-slate-800/50 rounded-lg p-3 text-center border border-white/10"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={isLoaded ? { opacity: 1, y: 0 } : {}}
+                        transition={{ duration: 0.6, delay: 1.2 + index * 0.1 }}
                       >
                         <div className="text-white font-bold text-lg">{stat.value}</div>
                         <div className="text-gray-400 text-xs">{stat.label}</div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
