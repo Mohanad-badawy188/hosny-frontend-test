@@ -7,7 +7,6 @@ import { redirect } from "next/navigation";
 // Types
 export interface RegisterDto {
   email: string;
-  username: string;
   password: string;
   firstName: string;
   lastName: string;

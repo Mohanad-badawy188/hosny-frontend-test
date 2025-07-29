@@ -80,7 +80,6 @@ export function MainSignupForm() {
     try {
       const registerData = {
         email: formData.email,
-        username: formData.email, // Use email as username
         password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName,
