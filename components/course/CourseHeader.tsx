@@ -7,15 +7,9 @@ import { Course } from "@/types/course";
 
 interface CourseHeaderProps {
   course: Course;
-  isWishlisted: boolean;
-  onAddToWishlist: () => void;
 }
 
-export default function CourseHeader({
-  course,
-  isWishlisted,
-  onAddToWishlist,
-}: CourseHeaderProps) {
+export default function CourseHeader({ course }: CourseHeaderProps) {
   const router = useRouter();
 
   return (
@@ -46,20 +40,6 @@ export default function CourseHeader({
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button
-              onClick={onAddToWishlist}
-              variant="outline"
-              className={`border-gray-300 transition-all duration-300 ${
-                isWishlisted
-                  ? "bg-red-50 text-red-600 border-red-300 shadow-sm"
-                  : "bg-white hover:bg-gray-50"
-              }`}
-            >
-              <Heart
-                className={`w-4 h-4 ml-2 ${isWishlisted ? "fill-current" : ""}`}
-              />
-              {isWishlisted ? "إزالة من المفضلة" : "إضافة للمفضلة"}
-            </Button>
             <Button
               variant="outline"
               className="border-gray-300 bg-white hover:bg-gray-50 transition-all duration-300"

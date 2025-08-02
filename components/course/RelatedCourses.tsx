@@ -3,18 +3,10 @@
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Star } from "lucide-react";
-
-interface RelatedCourse {
-  id: number;
-  title: string;
-  instructor: string;
-  rating: number;
-  price: number;
-  image: string;
-}
+import { Course } from "@/types/course";
 
 interface RelatedCoursesProps {
-  courses: RelatedCourse[];
+  courses: Course[];
 }
 
 export default function RelatedCourses({ courses }: RelatedCoursesProps) {
@@ -32,7 +24,11 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
           >
             <div className="aspect-video bg-gray-100 overflow-hidden">
               <img
-                src={relatedCourse.image || "/placeholder.svg"}
+                src={
+                  relatedCourse.thumbnail ||
+                  relatedCourse.image ||
+                  "/placeholder.svg"
+                }
                 alt={relatedCourse.title}
                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
               />
@@ -42,7 +38,10 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                 {relatedCourse.title}
               </h3>
               <p className="text-sm text-gray-600 mb-3">
-                {relatedCourse.instructor}
+                {relatedCourse.teacher?.firstName &&
+                relatedCourse.teacher?.lastName
+                  ? `${relatedCourse.teacher.firstName} ${relatedCourse.teacher.lastName}`
+                  : relatedCourse.instructor?.name || "مدرس غير محدد"}
               </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-1 space-x-reverse">

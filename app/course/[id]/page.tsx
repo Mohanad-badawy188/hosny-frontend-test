@@ -9,37 +9,9 @@ import {
   CourseHeader,
   RelatedCourses,
 } from "@/components/course";
-import { getCourse, enrollInCourse } from "@/server-actions/course";
+import { getCourse, enrollInCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-
-interface CourseModule {
-  id: number;
-  title: string;
-  lessons: number;
-  duration: string;
-  description: string;
-  isPreview: boolean;
-}
-
-interface Review {
-  id: number;
-  user: string;
-  avatar: string;
-  rating: number;
-  date: string;
-  comment: string;
-  helpful: number;
-}
-
-interface RelatedCourse {
-  id: number;
-  title: string;
-  instructor: string;
-  rating: number;
-  price: number;
-  image: string;
-}
 
 export default function CourseOverviewPage() {
   const router = useRouter();
@@ -47,114 +19,11 @@ export default function CourseOverviewPage() {
   const courseId = params.id as string;
 
   const [course, setCourse] = useState<Course | null>(null);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Mock data for modules and reviews (in real app, these would come from API)
-  const modules: CourseModule[] = [
-    {
-      id: 1,
-      title: "مقدمة في البرمجة المتقدمة",
-      lessons: 8,
-      duration: "2.5 ساعة",
-      description: "نظرة شاملة على مفاهيم البرمجة المتقدمة والأدوات الحديثة",
-      isPreview: true,
-    },
-    {
-      id: 2,
-      title: "هندسة البرمجيات وأنماط التصميم",
-      lessons: 12,
-      duration: "3.2 ساعة",
-      description:
-        "تعلم أنماط التصميم الأساسية وكيفية تطبيقها في المشاريع الحقيقية",
-      isPreview: false,
-    },
-    {
-      id: 3,
-      title: "قواعد البيانات المتقدمة",
-      lessons: 10,
-      duration: "2.8 ساعة",
-      description: "العمل مع قواعد البيانات المعقدة والاستعلامات المتقدمة",
-      isPreview: false,
-    },
-    {
-      id: 4,
-      title: "تطوير واجهات برمجة التطبيقات",
-      lessons: 9,
-      duration: "2.1 ساعة",
-      description: "بناء وتصميم APIs قوية وقابلة للتوسع",
-      isPreview: true,
-    },
-    {
-      id: 5,
-      title: "الأمان السيبراني في التطبيقات",
-      lessons: 6,
-      duration: "1.4 ساعة",
-      description: "تطبيق مبادئ الأمان وحماية التطبيقات من التهديدات",
-      isPreview: false,
-    },
-  ];
-
-  const reviews: Review[] = [
-    {
-      id: 1,
-      user: "محمد أحمد",
-      avatar: "/placeholder.svg?height=50&width=50&text=م.أ",
-      rating: 5,
-      date: "منذ أسبوعين",
-      comment:
-        "دورة ممتازة جداً! المحتوى غني ومفصل، والمدرب يشرح بطريقة واضحة ومفهومة. استفدت كثيراً من المشاريع العملية.",
-      helpful: 24,
-    },
-    {
-      id: 2,
-      user: "فاطمة علي",
-      avatar: "/placeholder.svg?height=50&width=50&text=ف.ع",
-      rating: 5,
-      date: "منذ شهر",
-      comment:
-        "أفضل دورة تطوير حضرتها على الإطلاق. المحتوى محدث ويواكب أحدث التقنيات في السوق. أنصح بها بشدة!",
-      helpful: 18,
-    },
-    {
-      id: 3,
-      user: "عبدالله محمد",
-      avatar: "/placeholder.svg?height=50&width=50&text=ع.م",
-      rating: 4,
-      date: "منذ شهرين",
-      comment:
-        "دورة جيدة جداً، لكن أتمنى لو كان هناك المزيد من التمارين العملية. بشكل عام راضي عن المحتوى والجودة.",
-      helpful: 12,
-    },
-  ];
-
-  const relatedCourses: RelatedCourse[] = [
-    {
-      id: 2,
-      title: "أساسيات الذكاء الاصطناعي",
-      instructor: "د. فاطمة علي",
-      rating: 4.8,
-      price: 249,
-      image: "/placeholder.svg?height=200&width=300&text=الذكاء+الاصطناعي",
-    },
-    {
-      id: 3,
-      title: "تصميم واجهات المستخدم",
-      instructor: "أ. سارة أحمد",
-      rating: 4.7,
-      price: 199,
-      image: "/placeholder.svg?height=200&width=300&text=تصميم+واجهات",
-    },
-    {
-      id: 4,
-      title: "أمن المعلومات والحماية",
-      instructor: "د. محمد حسن",
-      rating: 4.9,
-      price: 349,
-      image: "/placeholder.svg?height=200&width=300&text=أمن+المعلومات",
-    },
-  ];
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -162,6 +31,24 @@ export default function CourseOverviewPage() {
         setIsLoading(true);
         const courseData = await getCourse(courseId);
         setCourse(courseData);
+
+        // Fetch related courses based on categories
+        if (courseData.categories && courseData.categories.length > 0) {
+          const categoryIds = courseData.categories.map((cat) => cat.id);
+          const relatedCoursesData = await getCourses({
+            categories: categoryIds,
+            limit: 3,
+            sortBy: "rating",
+            sortOrder: "desc",
+          });
+
+          // Filter out the current course and take only 3 courses
+          const filteredRelatedCourses = relatedCoursesData.courses
+            .filter((c) => c.id !== courseId)
+            .slice(0, 3);
+
+          setRelatedCourses(filteredRelatedCourses);
+        }
       } catch (err) {
         console.error("Error fetching course:", err);
         setError("حدث خطأ في تحميل بيانات الدورة");
@@ -175,7 +62,7 @@ export default function CourseOverviewPage() {
       fetchCourse();
     }
   }, [courseId]);
-
+  console.log(course);
   const handleEnrollNow = async () => {
     try {
       await enrollInCourse(courseId);
@@ -185,13 +72,6 @@ export default function CourseOverviewPage() {
       console.error("Error enrolling in course:", err);
       toast.error("حدث خطأ في التسجيل في الدورة");
     }
-  };
-
-  const handleAddToWishlist = () => {
-    setIsWishlisted(!isWishlisted);
-    toast.success(
-      isWishlisted ? "تم إزالة الدورة من المفضلة" : "تم إضافة الدورة للمفضلة"
-    );
   };
 
   if (isLoading) {
@@ -236,46 +116,35 @@ export default function CourseOverviewPage() {
       </div>
 
       {/* Header */}
-      <CourseHeader
-        course={course}
-        isWishlisted={isWishlisted}
-        onAddToWishlist={handleAddToWishlist}
-      />
-
-      {/* Hero Section */}
-      <section className="relative py-16 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="grid lg:grid-cols-3 gap-12 items-start">
-            {/* Course Info */}
-            <CourseOverview course={course} />
-
-            {/* Course Preview Card */}
-            <CoursePreviewCard
-              course={course}
-              onEnroll={handleEnrollNow}
-              onAddToWishlist={handleAddToWishlist}
-              isWishlisted={isWishlisted}
-            />
-          </div>
-        </div>
-      </section>
+      <CourseHeader course={course} />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 pb-12 relative z-10">
-        <div className="grid lg:grid-cols-3 gap-12">
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            <CourseTabs course={course} modules={modules} reviews={reviews} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
+        {/* Main Layout Grid */}
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
+          {/* Left Column - Course Overview and Tabs */}
+          <div className="lg:col-span-2 order-2 lg:order-1">
+            {/* Course Overview */}
+            <CourseOverview course={course} />
+
+            {/* Course Tabs - Directly under overview */}
+            <div className="mt-8">
+              <CourseTabs course={course} />
+            </div>
           </div>
 
-          {/* Sidebar - Empty since cards moved above */}
-          <div className="space-y-8">
-            {/* Sidebar content moved to above the pricing card */}
+          {/* Right Column - Course Preview Card */}
+          <div className="lg:col-span-1 order-1 lg:order-2">
+            <CoursePreviewCard course={course} onEnroll={handleEnrollNow} />
           </div>
         </div>
 
         {/* Related Courses */}
-        <RelatedCourses courses={relatedCourses} />
+        {relatedCourses.length > 0 && (
+          <section className="mt-12">
+            <RelatedCourses courses={relatedCourses} />
+          </section>
+        )}
       </div>
     </div>
   );

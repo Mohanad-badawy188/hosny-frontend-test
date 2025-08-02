@@ -19,44 +19,19 @@ import {
 } from "lucide-react";
 import { Course } from "@/types/course";
 
-interface CourseModule {
-  id: number;
-  title: string;
-  lessons: number;
-  duration: string;
-  description: string;
-  isPreview: boolean;
-}
-
-interface Review {
-  id: number;
-  user: string;
-  avatar: string;
-  rating: number;
-  date: string;
-  comment: string;
-  helpful: number;
-}
-
 interface CourseTabsProps {
   course: Course;
-  modules: CourseModule[];
-  reviews: Review[];
 }
 
-export default function CourseTabs({
-  course,
-  modules,
-  reviews,
-}: CourseTabsProps) {
+export default function CourseTabs({ course }: CourseTabsProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const [showFullDescription, setShowFullDescription] = useState(false);
 
   return (
-    <div className="mt-8">
+    <div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList
-          className="grid w-full grid-cols-4 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border border-[#c44c6b]/20 rounded-lg p-1"
+          className="grid w-full grid-cols-3 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border border-[#c44c6b]/20 rounded-lg p-1"
           dir="rtl"
         >
           <TabsTrigger
@@ -72,12 +47,6 @@ export default function CourseTabs({
             المنهج
           </TabsTrigger>
           <TabsTrigger
-            value="reviews"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right"
-          >
-            التقييمات
-          </TabsTrigger>
-          <TabsTrigger
             value="faq"
             className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right"
           >
@@ -87,6 +56,35 @@ export default function CourseTabs({
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="mt-8 space-y-8">
+          {/* Course Rating */}
+          <Card className="shadow-lg border-gray-200 bg-white">
+            <CardHeader dir="rtl">
+              <CardTitle className="text-xl text-gray-900 text-right">
+                تقييم الدورة
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6" dir="rtl">
+              <div className="flex items-center justify-center space-x-4 space-x-reverse">
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-gray-900 mb-2">
+                    {course.rating}
+                  </div>
+                  <div className="flex items-center justify-center space-x-1 space-x-reverse mb-2">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className="w-5 h-5 text-amber-400 fill-current"
+                      />
+                    ))}
+                  </div>
+                  <p className="text-gray-600 text-center">
+                    {course.ratingCount} تقييم
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* What You'll Learn */}
           <Card className="shadow-lg border-gray-200 bg-white">
             <CardHeader
@@ -100,7 +98,7 @@ export default function CourseTabs({
             </CardHeader>
             <CardContent className="p-6" dir="rtl">
               <div className="grid md:grid-cols-2 gap-4">
-                {course.whatYouWillLearn?.map((item, index) => (
+                {course.learningPoints?.map((item, index) => (
                   <div
                     key={index}
                     className="flex items-start space-x-3 space-x-reverse p-3 rounded-lg hover:bg-gradient-to-r hover:from-[#c44c6b]/5 hover:to-[#ad445f]/5 transition-colors duration-300"
@@ -205,14 +203,14 @@ export default function CourseTabs({
                     محتوى الدورة
                   </CardTitle>
                   <p className="text-gray-600">
-                    {modules.length} وحدات • {course.lessons} درس •{" "}
+                    {course.modules.length} وحدات • {course.lessonsCount} درس •{" "}
                     {course.duration} من المحتوى
                   </p>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-4" dir="rtl">
-              {modules.map((module, index) => (
+              {course.modules.map((module, index) => (
                 <div
                   key={module.id}
                   className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300"
@@ -234,16 +232,10 @@ export default function CourseTabs({
                           {module.title}
                         </h4>
                         <p className="text-sm text-gray-600 leading-relaxed mt-1">
-                          {module.lessons} دروس • {module.duration}
+                          {module.lessons.length} دروس
                         </p>
                       </div>
                     </div>
-                    {module.isPreview && (
-                      <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
-                        <Play className="w-3 h-3 ml-1" />
-                        معاينة مجانية
-                      </Badge>
-                    )}
                   </div>
                   <div className="p-4">
                     <p className="text-gray-700 text-sm leading-relaxed">
@@ -254,137 +246,6 @@ export default function CourseTabs({
               ))}
             </CardContent>
           </Card>
-        </TabsContent>
-
-        {/* Reviews Tab */}
-        <TabsContent value="reviews" className="mt-8 space-y-6">
-          {/* Reviews Summary */}
-          <Card className="shadow-lg border-gray-200 bg-white">
-            <CardContent className="p-8" dir="rtl">
-              <div className="grid md:grid-cols-2 gap-8">
-                <div className="text-center" dir="rtl">
-                  <div className="text-5xl font-bold text-gray-900 mb-2">
-                    {course.rating}
-                  </div>
-                  <div className="flex items-center justify-center space-x-1 space-x-reverse mb-2">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="w-5 h-5 text-amber-400 fill-current"
-                      />
-                    ))}
-                  </div>
-                  <p className="text-gray-600 text-right">
-                    {course.reviewsCount?.toLocaleString()} تقييم
-                  </p>
-                </div>
-                <div className="space-y-2" dir="rtl">
-                  {[5, 4, 3, 2, 1].map((stars) => (
-                    <div
-                      key={stars}
-                      className="flex items-center space-x-3 space-x-reverse"
-                      dir="rtl"
-                    >
-                      <span className="text-sm text-gray-600 w-8 text-right">
-                        {stars} نجوم
-                      </span>
-                      <Progress
-                        value={stars === 5 ? 85 : stars === 4 ? 12 : 3}
-                        className="flex-1"
-                      />
-                      <span className="text-sm text-gray-600 w-8 text-right">
-                        {stars === 5 ? "85%" : stars === 4 ? "12%" : "3%"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Individual Reviews */}
-          <div className="space-y-6" dir="rtl">
-            {reviews.map((review, index) => (
-              <Card
-                key={review.id}
-                className="shadow-md border-gray-200 bg-white hover:shadow-lg transition-all duration-300"
-              >
-                <CardContent className="p-6" dir="rtl">
-                  <div
-                    className="flex items-start space-x-4 space-x-reverse"
-                    dir="rtl"
-                  >
-                    <Avatar>
-                      <AvatarImage src={review.avatar || "/placeholder.svg"} />
-                      <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                        {review.user.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1" dir="rtl">
-                      <div
-                        className="flex items-center justify-between mb-2"
-                        dir="rtl"
-                      >
-                        <div dir="rtl">
-                          <h4 className="font-semibold text-gray-900 text-right">
-                            {review.user}
-                          </h4>
-                          <div
-                            className="flex items-center space-x-1 space-x-reverse"
-                            dir="rtl"
-                          >
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-4 h-4 ${
-                                  i < review.rating
-                                    ? "text-amber-400 fill-current"
-                                    : "text-gray-300"
-                                }`}
-                              />
-                            ))}
-                            <span className="text-sm text-gray-500 ml-2 text-right">
-                              {review.date}
-                            </span>
-                          </div>
-                        </div>
-                        <Button variant="ghost" size="sm">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      <p
-                        className="text-gray-700 mb-3 leading-relaxed text-right"
-                        dir="rtl"
-                      >
-                        {review.comment}
-                      </p>
-                      <div
-                        className="flex items-center space-x-4 space-x-reverse text-sm text-gray-500"
-                        dir="rtl"
-                      >
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="p-0 h-auto hover:text-blue-600 text-right"
-                        >
-                          <ThumbsUp className="w-4 h-4 mr-1" />
-                          مفيد ({review.helpful})
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="p-0 h-auto hover:text-blue-600 text-right"
-                        >
-                          <MessageSquare className="w-4 h-4 mr-1" />
-                          رد
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </TabsContent>
 
         {/* FAQ Tab */}
@@ -415,11 +276,7 @@ export default function CourseTabs({
                   answer:
                     "نوفر ضمان استرداد المال لمدة 30 يوم من تاريخ الشراء إذا لم تكن راضياً عن المحتوى.",
                 },
-                {
-                  question: "هل يمكنني تحميل المحتوى للمشاهدة بدون إنترنت؟",
-                  answer:
-                    "نعم، يمكنك تحميل جميع الفيديوهات والمواد للمشاهدة بدون اتصال بالإنترنت.",
-                },
+                ...(course.faqs || []),
               ].map((faq, index) => (
                 <div
                   key={index}

@@ -36,6 +36,7 @@ export interface Course {
   discount?: number; // For backward compatibility
   _count?: {
     enrollments?: number;
+    lessons?: number;
   };
   rating: number;
   ratingCount: number;
