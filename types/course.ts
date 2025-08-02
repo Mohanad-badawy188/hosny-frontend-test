@@ -3,26 +3,65 @@ import { User } from "./user";
 export interface Course {
   id: string;
   title: string;
+  subtitle?: string;
   description: string;
-  categories: string[];
+  categories: Category[];
+  category?: string; // For backward compatibility
   price: number;
+  originalPrice?: number;
   level: string;
   duration: number;
+  lessons?: number; // For backward compatibility
   thumbnail?: string;
+  image?: string; // For backward compatibility
   status: "DRAFT" | "PUBLISHED" | "PENDING_REVIEW";
   createdAt: string;
   updatedAt: string;
   teacher: User;
+  instructor?:
+    | User
+    | {
+        name: string;
+        title: string;
+        avatar: string;
+        bio: string;
+        students: number;
+        courses: number;
+        rating: number;
+        experience: string;
+      }; // For backward compatibility
   modules: Module[];
   totalLessons?: number;
-
+  discountPercentage?: number;
+  discount?: number; // For backward compatibility
   _count?: {
     enrollments?: number;
   };
   rating: number;
   ratingCount: number;
+  reviewsCount?: number; // For backward compatibility
+  students?: number; // For backward compatibility
   lessonsCount: number;
   comments: Comment[];
+  language?: string;
+  requirements?: string[];
+  learningPoints?: string[];
+  whatYouWillLearn?: string[]; // For backward compatibility
+  targetAudience?: string[];
+  faqs?: Array<{ question: string; answer: string }>;
+  features?: string[]; // For backward compatibility
+  tags?: string[]; // For backward compatibility
+  lastUpdated?: string; // For backward compatibility
+  createdDate?: string; // For backward compatibility
+  hasSubtitles?: boolean; // For backward compatibility
+  hasCertificate?: boolean; // For backward compatibility
+  hasLifetimeAccess?: boolean; // For backward compatibility
+  hasMoneyBackGuarantee?: boolean; // For backward compatibility
+
+  // Additional fields for UI
+  isPopular?: boolean;
+  isBestseller?: boolean;
+  isNew?: boolean;
 }
 
 export interface Module {
@@ -98,6 +137,17 @@ export interface EnrolledCourse {
   course: Course;
   progress: number;
   completed: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  icon?: string; // For UI display
+  count?: number; // For UI display
   createdAt: string;
   updatedAt: string;
 }

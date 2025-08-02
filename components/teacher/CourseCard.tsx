@@ -111,7 +111,7 @@ export default function CourseCard({
               </span>
             </div>
             <div>
-              <span className="text-gray-600">الأرباح: </span>
+              <span className="text-gray-600">السعر: </span>
               <span className="font-bold text-green-600">
                 {course.price} ريال
               </span>

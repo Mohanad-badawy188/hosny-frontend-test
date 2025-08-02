@@ -10,8 +10,6 @@ import CourseStatistics from "@/components/course/CourseStatistics";
 import CourseContentSection from "@/components/course/CourseContentSection";
 import { getCourse, updateCourse } from "@/server-actions/teacher";
 import { Course, EditCourseData } from "@/types/course";
-import EditCourseModal from "@/components/teacher/EditCourseModal";
-import { toast } from "react-toastify";
 
 export default function CoursePage() {
   const router = useRouter();
@@ -20,9 +18,6 @@ export default function CoursePage() {
 
   const [courseData, setCourseData] = useState<Course | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
-
-  const [showEditCourse, setShowEditCourse] = useState(false);
 
   const fetchCourse = useCallback(async () => {
     try {
@@ -48,34 +43,6 @@ export default function CoursePage() {
 
   // handle edit course
 
-  const handleEditCourse = async (data: EditCourseData) => {
-    if (!data || !courseId) return;
-    setIsEditing(true);
-    try {
-      const updateData = {
-        title: data.title,
-        description: data.description,
-        categories: data.categories,
-        price: data.price,
-        level: data.level,
-        duration: data.duration,
-      };
-      const updatedCourse = await updateCourse(
-        courseId,
-        updateData,
-        data.thumbnail
-      );
-      setCourseData(updatedCourse);
-      setIsEditing(false);
-      setShowEditCourse(false);
-      toast.success("تم تحديث الدورة بنجاح");
-    } catch (error) {
-      console.error("Error updating course:", error);
-      toast.error("حدث خطأ أثناء تحديث الدورة");
-    } finally {
-      setIsEditing(false);
-    }
-  };
   console.log(courseData);
   if (isLoading && !courseData) {
     return (
@@ -105,7 +72,11 @@ export default function CoursePage() {
       dir="rtl"
     >
       {/* Header */}
-      <CourseHeader onEditCourse={() => setShowEditCourse(true)} />
+      <CourseHeader
+        onEditCourse={() => {
+          router.push(`/teacher/edit-course/${courseId}`);
+        }}
+      />
       {/* Course Banner */}
       <CourseBanner course={courseData} />
       <div className="max-w-7xl mx-auto px-6 py-8">
@@ -120,15 +91,6 @@ export default function CoursePage() {
           refetchCourse={fetchCourse}
         />
       </div>
-
-      {/* Edit Course Modal */}
-      <EditCourseModal
-        isOpen={showEditCourse}
-        onClose={() => setShowEditCourse(false)}
-        courseData={courseData}
-        onSave={handleEditCourse}
-        isSaving={isEditing}
-      />
     </div>
   );
 }

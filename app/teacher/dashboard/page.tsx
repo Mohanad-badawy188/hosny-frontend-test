@@ -15,6 +15,7 @@ import {
 } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import { Course, EditCourseData } from "@/types/course";
+import { useRouter } from "next/navigation";
 
 export default function TeacherDashboard() {
   const [showCreateCourse, setShowCreateCourse] = useState(false);
@@ -27,7 +28,7 @@ export default function TeacherDashboard() {
   const [courseStatus, setCourseStatus] = useState<
     "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED"
   >("ALL");
-
+  const router = useRouter();
   // Real courses from backend with pagination
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
   const [pagination, setPagination] = useState({
@@ -70,8 +71,16 @@ export default function TeacherDashboard() {
 
     try {
       const currentPage = reset ? 1 : pagination.page + 1;
-      const response = await getMyCourses(courseStatus, currentPage);
-      console.log(courseStatus);
+      const response = await getMyCourses({
+        status: courseStatus as
+          | "DRAFT"
+          | "PENDING_REVIEW"
+          | "PUBLISHED"
+          | "ALL",
+        page: currentPage,
+        limit: pagination.limit,
+      });
+      console.log(response);
       if (reset) {
         setTeacherCourses(response.courses);
       } else {
@@ -116,44 +125,12 @@ export default function TeacherDashboard() {
   );
 
   const handleCreateCourse = () => {
-    setShowCreateCourse(true);
+    router.push("/teacher/create-course");
   };
 
   // Edit course handlers
   const handleEditCourse = (course: Course) => {
-    setEditCourseData({ ...course });
-    setShowEditModal(true);
-  };
-
-  const handleEditCourseSave = async (data: EditCourseData) => {
-    if (!editCourseData) return;
-    setIsSaving(true);
-    try {
-      const updateData = {
-        title: data.title,
-        description: data.description,
-        categories: data.categories,
-        price: data.price,
-        level: data.level,
-        duration: data.duration,
-      };
-      const updatedCourse = await updateCourse(
-        editCourseData.id,
-        updateData,
-        data.thumbnail
-      );
-      setTeacherCourses((prevCourses) =>
-        prevCourses.map((c) => (c.id === editCourseData.id ? updatedCourse : c))
-      );
-      setShowEditModal(false);
-      setEditCourseData(null);
-      toast.success("تم تحديث الدورة بنجاح");
-    } catch (error) {
-      console.error("Error updating course:", error);
-      toast.error("حدث خطأ أثناء تحديث الدورة");
-    } finally {
-      setIsSaving(false);
-    }
+    router.push(`/teacher/edit-course/${course.id}`);
   };
 
   // Delete course handlers
@@ -182,10 +159,6 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleCourseCreated = () => {
-    // Reload courses after successful creation
-    loadCourses(true);
-  };
   const refetch = () => {
     loadCourses(true, false);
   };
@@ -220,24 +193,6 @@ export default function TeacherDashboard() {
           refetch={refetch}
         />
       </div>
-
-      {/* Modals */}
-      <CreateCourseModal
-        isOpen={showCreateCourse}
-        onClose={() => setShowCreateCourse(false)}
-        onSuccess={handleCourseCreated}
-      />
-
-      <EditCourseModal
-        isOpen={showEditModal}
-        courseData={editCourseData}
-        onClose={() => {
-          setShowEditModal(false);
-          setEditCourseData(null);
-        }}
-        onSave={handleEditCourseSave}
-        isSaving={isSaving}
-      />
 
       <DeleteConfirmDialog
         isOpen={showDeleteConfirm}

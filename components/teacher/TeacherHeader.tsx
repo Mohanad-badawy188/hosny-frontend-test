@@ -1,23 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { getUser } from "@/server-actions/auth";
+import { logout } from "@/server-actions/auth";
 import { Plus, LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 interface TeacherHeaderProps {
   onCreateCourse: () => void;
 }
 
 export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
-  const router = useRouter();
-  const handleLogout = () => {
-    // Clear cookies
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    document.cookie = "user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    router.push("/login");
-  };
-
   return (
     <div className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,7 +36,7 @@ export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
               إنشاء دورة جديدة
             </Button>
             <Button
-              onClick={handleLogout}
+              onClick={() => logout()}
               variant="outline"
               className="text-red-600 border-red-600 hover:bg-red-50"
             >
