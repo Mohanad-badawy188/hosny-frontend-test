@@ -67,31 +67,6 @@ export function formatMoneyCustom(
 }
 
 /**
- * Formats price with discount calculation
- * @param originalPrice - Original price
- * @param currentPrice - Current price
- * @param showOriginal - Whether to show original price
- * @returns Object with formatted prices and discount percentage
- */
-export function formatPriceWithDiscount(
-  originalPrice: number,
-  currentPrice: number,
-  showOriginal: boolean = true
-) {
-  const discountPercentage = Math.round(
-    ((originalPrice - currentPrice) / originalPrice) * 100
-  );
-
-  return {
-    originalPrice: formatMoney(originalPrice),
-    currentPrice: formatMoney(currentPrice),
-    discountPercentage,
-    discountText: `وفر ${discountPercentage}%`,
-    showOriginal,
-  };
-}
-
-/**
  * Formats price with provided discount percentage
  * @param originalPrice - Original price
  * @param discountPercentage - Discount percentage from backend
@@ -103,9 +78,10 @@ export function formatPriceWithDiscountPercentage(
   discountPercentage: number,
   showOriginal: boolean = true
 ) {
+  console.log(originalPrice, discountPercentage);
   const currentPrice =
     originalPrice - (originalPrice * discountPercentage) / 100;
-
+  console.log("currentPrice", currentPrice);
   return {
     originalPrice: formatMoney(originalPrice),
     currentPrice: formatMoney(currentPrice),

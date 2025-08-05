@@ -55,3 +55,28 @@ export function formatHoursDecimal(
   const hours = minutes / 60;
   return `${hours.toFixed(decimals)} ساعة`;
 }
+
+/**
+ * Formats decimal minutes where decimal represents percentage of a minute
+ * @param decimalMinutes - The decimal minutes (e.g., 4.9 means 4 minutes and 90% of a minute)
+ * @returns Formatted string in Arabic (e.g., "4 دقيقة و 54 ثانية")
+ */
+export function formatLessonDuration(decimalMinutes: number): string {
+  if (decimalMinutes < 0) {
+    return "0 دقيقة";
+  }
+
+  const wholeMinutes = Math.floor(decimalMinutes);
+  const decimalPart = decimalMinutes - wholeMinutes;
+  const seconds = Math.round(decimalPart * 60);
+
+  if (wholeMinutes === 0) {
+    return `${seconds} ثانية`;
+  }
+
+  if (seconds === 0) {
+    return `${wholeMinutes} دقيقة`;
+  }
+
+  return `${wholeMinutes} دقيقة و ${seconds} ثانية`;
+}

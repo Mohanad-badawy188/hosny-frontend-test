@@ -116,6 +116,7 @@ export default function ModuleCard({
                 lesson={lesson}
                 courseId={courseId}
                 moduleId={module.id}
+                refetchCourse={refetchCourse}
               />
             ))}
           </div>

@@ -280,7 +280,6 @@ export async function createLesson(
   formData.append("title", data.title);
   formData.append("description", data.description);
   formData.append("order", data.order.toString());
-  formData.append("duration", data.duration.toString());
 
   if (data.video) {
     formData.append("video", data.video);
@@ -303,7 +302,6 @@ export async function updateLesson(
   if (data.title) formData.append("title", data.title);
   if (data.description) formData.append("description", data.description);
   if (data.order) formData.append("order", data.order.toString());
-  if (data.duration) formData.append("duration", data.duration.toString());
   if (data.video) formData.append("video", data.video);
 
   const lesson = await makeMultipartRequest(

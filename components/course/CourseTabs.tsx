@@ -16,6 +16,10 @@ import {
   MoreHorizontal,
   ThumbsUp,
   MessageSquare,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Lock,
 } from "lucide-react";
 import { Course } from "@/types/course";
 
@@ -26,6 +30,28 @@ interface CourseTabsProps {
 export default function CourseTabs({ course }: CourseTabsProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(
+    new Set()
+  );
+
+  const toggleModule = (moduleId: string) => {
+    const newExpandedModules = new Set(expandedModules);
+    if (newExpandedModules.has(moduleId)) {
+      newExpandedModules.delete(moduleId);
+    } else {
+      newExpandedModules.add(moduleId);
+    }
+    setExpandedModules(newExpandedModules);
+  };
+
+  const formatDuration = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hours > 0) {
+      return `${hours}س ${mins}د`;
+    }
+    return `${mins}د`;
+  };
 
   return (
     <div>
@@ -217,31 +243,88 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                   dir="rtl"
                 >
                   <div
-                    className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between"
+                    className="p-4 bg-gray-50 border-b border-gray-200"
                     dir="rtl"
                   >
-                    <div
-                      className="flex items-center space-x-3 space-x-reverse"
-                      dir="rtl"
-                    >
-                      <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center text-sm font-bold">
-                        {index + 1}
+                    <div className="flex items-center justify-between">
+                      <div
+                        className="flex items-center space-x-3 space-x-reverse flex-1 cursor-pointer"
+                        onClick={() => toggleModule(module.id)}
+                        dir="rtl"
+                      >
+                        <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center text-sm font-bold">
+                          {index + 1}
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 leading-relaxed text-lg">
+                            {module.title}
+                          </h4>
+                          <p className="text-sm text-gray-600 leading-relaxed mt-1">
+                            {module.lessons.length} دروس
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900 leading-relaxed text-lg">
-                          {module.title}
-                        </h4>
-                        <p className="text-sm text-gray-600 leading-relaxed mt-1">
-                          {module.lessons.length} دروس
-                        </p>
-                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => toggleModule(module.id)}
+                        className="p-2 hover:bg-gray-100 transition-colors duration-200"
+                      >
+                        {expandedModules.has(module.id) ? (
+                          <ChevronUp className="w-5 h-5 text-gray-600" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-gray-600" />
+                        )}
+                      </Button>
                     </div>
                   </div>
-                  <div className="p-4">
+
+                  {/* Module Description */}
+                  <div className="p-4 border-b border-gray-100">
                     <p className="text-gray-700 text-sm leading-relaxed">
                       {module.description}
                     </p>
                   </div>
+
+                  {/* Lessons Section */}
+                  {expandedModules.has(module.id) && (
+                    <div className="bg-gray-50">
+                      <div className="p-4 space-y-3">
+                        {module.lessons.map((lesson, lessonIndex) => (
+                          <div
+                            key={lesson.id}
+                            className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 hover:border-[#c44c6b]/30 transition-all duration-200"
+                            dir="rtl"
+                          >
+                            <div className="flex items-center space-x-3 space-x-reverse flex-1">
+                              <div className="w-6 h-6 bg-gray-200 text-gray-600 rounded-full flex items-center justify-center text-xs font-medium">
+                                {lessonIndex + 1}
+                              </div>
+                              <div className="flex-1">
+                                <h5 className="font-medium text-gray-900 text-sm leading-relaxed">
+                                  {lesson.title}
+                                </h5>
+                                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                                  {lesson.description}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2 space-x-reverse">
+                              <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
+                                <Clock className="w-3 h-3" />
+                                <span>
+                                  {formatDuration(
+                                    Math.round(lesson.duration * 60)
+                                  )}
+                                </span>
+                              </div>
+                              <Lock className="w-4 h-4 text-gray-400" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </CardContent>

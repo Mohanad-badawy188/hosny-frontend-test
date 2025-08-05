@@ -203,7 +203,7 @@ export default function VideoPlayer({
       dir="ltr"
       key={videoUrl}
       ref={containerRef}
-      className="relative w-full bg-black rounded-lg overflow-hidden h-[400px] sm:h-[500px] lg:h-[700px]"
+      className="relative w-full bg-black rounded-lg overflow-hidden "
     >
       {/* Video Element */}
       {!isLoading && videoUrl && (

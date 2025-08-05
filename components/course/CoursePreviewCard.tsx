@@ -22,6 +22,7 @@ import {
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
 import { formatDate } from "../helpers/formatDate";
+import { formatLessonDuration } from "../helpers/formatHours";
 
 interface CoursePreviewCardProps {
   course: Course;
@@ -172,11 +173,15 @@ export default function CoursePreviewCard({
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">عدد الدروس</span>
-                <span className="font-medium">{course.lessons} درس</span>
+                <span className="font-medium">
+                  {course.totalLessons || 0} دروس
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">المدة الإجمالية</span>
-                <span className="font-medium">{course.duration}</span>
+                <span className="font-medium">
+                  {formatLessonDuration(course.duration)}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">آخر تحديث</span>
