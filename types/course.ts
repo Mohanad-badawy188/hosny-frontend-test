@@ -3,6 +3,8 @@ import { User } from "./user";
 export interface Course {
   id: string;
   title: string;
+  isEnrolled?: boolean;
+  isOwner?: boolean;
   subtitle?: string;
   description: string;
   categories: Category[];

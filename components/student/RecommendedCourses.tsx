@@ -4,7 +4,15 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, ShoppingCart, Star, Loader2 } from "lucide-react";
+import {
+  Search,
+  Filter,
+  ShoppingCart,
+  Star,
+  Loader2,
+  Eye,
+  Play,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback } from "react";
 import { Course } from "@/types/course";
@@ -15,6 +23,7 @@ import {
 } from "@/server-actions/student";
 import { toast } from "react-toastify";
 import { enrollInCourse } from "@/server-actions/course";
+import { formatLessonDuration } from "../helpers/formatHours";
 
 export default function RecommendedCourses() {
   const [recommendedCourses, setRecommendedCourses] = useState<
@@ -141,7 +150,7 @@ export default function RecommendedCourses() {
       setIsEnrolling(false);
     }
   };
-
+  console.log(filteredCourses);
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -206,8 +215,8 @@ export default function RecommendedCourses() {
                   </div>
                   {/* Recommendation Badge */}
                   <div className="absolute top-4 left-4">
-                    <span className="bg-[#a4a4ac] text-white text-xs px-2 py-1 rounded-full mt-1 block">
-                      {course.categories[0] || "عام"}
+                    <span className="bg-[#595967f7] text-white text-xs px-2 py-1 rounded-full mt-1 block">
+                      {course?.level || "عام"}
                     </span>
                   </div>
                 </div>
@@ -220,11 +229,27 @@ export default function RecommendedCourses() {
                   </p>
                   <div className="flex items-center space-x-2 space-x-reverse mb-4">
                     <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                      {course.totalDuration} ساعة
+                      {formatLessonDuration(course.totalDuration)}
                     </span>
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                      {course.level}
-                    </span>
+                    {course.categories && course.categories.length > 0 && (
+                      <>
+                        {course.categories
+                          .slice(0, 2)
+                          .map((category, index) => (
+                            <span
+                              key={category.id}
+                              className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded"
+                            >
+                              {category.name}
+                            </span>
+                          ))}
+                        {course.categories.length > 2 && (
+                          <span className="text-xs bg-gray-200 text-gray-500 px-2 py-1 rounded">
+                            +{course.categories.length - 2} أكثر
+                          </span>
+                        )}
+                      </>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between mb-4">
@@ -239,20 +264,30 @@ export default function RecommendedCourses() {
                     </span>
                   </div>
 
-                  <Button
-                    disabled={isEnrolling}
-                    className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b]"
-                    onClick={() => enrollCourse(course.id)}
-                  >
-                    {isEnrolling ? (
-                      <Loader2 className="animate-spin h-4 w-4 ml-2" />
-                    ) : (
-                      <>
-                        <ShoppingCart className="w-4 h-4 ml-2" />
-                        شراء الدورة
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      disabled={isEnrolling}
+                      className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b]"
+                      onClick={() => router.push(`/course/${course.id}`)}
+                    >
+                      {isEnrolling ? (
+                        <Loader2 className="animate-spin h-4 w-4 ml-2" />
+                      ) : (
+                        <>
+                          <Eye className="w-4 h-4 ml-2" />
+                          عرض الدورة
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      disabled={isEnrolling}
+                      className="w-full bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] hover:from-[#7c3aed] hover:to-[#8b5cf6]"
+                      onClick={() => enrollCourse(course.id)}
+                    >
+                      <ShoppingCart className="w-4 h-4 ml-2" />
+                      شراء الدورة
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </motion.div>

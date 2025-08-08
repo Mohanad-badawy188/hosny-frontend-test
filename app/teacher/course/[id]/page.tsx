@@ -105,7 +105,7 @@ export default function CoursePage() {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex justify-end">
           <button
-            onClick={() => router.push(`/teacher/course/${courseId}/view`)}
+            onClick={() => router.push(`/course/${courseId}`)}
             className="bg-[#c44c6b] text-white px-6 py-3 rounded-lg hover:bg-[#ad445f] transition-colors font-medium flex items-center gap-2"
           >
             <svg

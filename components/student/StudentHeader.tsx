@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { logout } from "@/server-actions/auth";
 import { Settings, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -11,11 +12,8 @@ interface StudentHeaderProps {
 export default function StudentHeader({ onSettingsClick }: StudentHeaderProps) {
   const router = useRouter();
 
-  const handleLogout = () => {
-    // Clear cookies
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    document.cookie = "user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    router.push("/login");
+  const handleLogout = async () => {
+    await logout();
   };
 
   return (
@@ -37,14 +35,14 @@ export default function StudentHeader({ onSettingsClick }: StudentHeaderProps) {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button
+            {/* <Button
               variant="outline"
               className="text-gray-600 border-gray-600 hover:bg-gray-50"
               onClick={onSettingsClick}
             >
               <Settings className="w-4 h-4 ml-2" />
               الإعدادات
-            </Button>
+            </Button> */}
             <Button
               variant="outline"
               className="text-red-600 border-red-600 hover:bg-red-50"

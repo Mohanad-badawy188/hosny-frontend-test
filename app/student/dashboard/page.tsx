@@ -20,9 +20,6 @@ export default function StudentDashboard() {
     useState(false);
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
 
-  const handleCancelSettings = () => {
-    setShowSettings(false);
-  };
   useEffect(() => {
     const fetchEnrolledCourses = async () => {
       try {
