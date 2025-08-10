@@ -26,7 +26,7 @@ export default function StatsCards() {
     {
       icon: Users,
       title: "إجمالي الطلاب",
-      value: statsData?.totalEnrollments,
+      value: statsData?.totalStudents,
       color: "from-[#c44c6b] to-[#ad445f]",
     },
     {

@@ -24,13 +24,24 @@ export default function VideoSidebar({
     new Set()
   );
 
-  // Initialize expanded modules when modules change
+  // Initialize expanded modules when modules change or when currentLesson changes
   useEffect(() => {
     if (modules.length > 0 && expandedModules.size === 0) {
-      // Auto-expand the first module by default
-      setExpandedModules(new Set([modules[0].id]));
+      let moduleToExpand = modules[0].id; // Default to first module
+
+      // If there's a current lesson, find its module and expand it
+      if (currentLesson) {
+        const moduleWithCurrentLesson = modules.find((module) =>
+          module.lessons.some((lesson) => lesson.id === currentLesson.id)
+        );
+        if (moduleWithCurrentLesson) {
+          moduleToExpand = moduleWithCurrentLesson.id;
+        }
+      }
+
+      setExpandedModules(new Set([moduleToExpand]));
     }
-  }, [modules, expandedModules.size]);
+  }, [modules, currentLesson]);
 
   const onToggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);

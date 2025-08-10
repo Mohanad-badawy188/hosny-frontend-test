@@ -1,7 +1,7 @@
 "use server";
 
 import { api } from "@/lib/api";
-import { EnrolledCourse as EnrolledCourseType } from "@/types/course";
+import { Category, EnrolledCourse as EnrolledCourseType } from "@/types/course";
 
 // Types for student statistics
 export interface StudentStats {
@@ -16,6 +16,7 @@ export interface StudentStats {
 export interface EnrolledCourse {
   id: string;
   enrolledAt: string;
+  courseId: string;
   progress: number;
   course: {
     id: string;
@@ -98,7 +99,7 @@ export interface RecommendedCourse {
   title: string;
   description: string;
   thumbnail?: string;
-  categories: string[];
+  categories: Category[];
   level: string;
   price: number;
   rating: number;

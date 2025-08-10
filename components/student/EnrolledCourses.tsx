@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Play } from "lucide-react";
+import { Eye, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { EnrolledCourse } from "@/server-actions/student";
 
@@ -69,16 +69,24 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                     />
                   </div>
                 </div>
-
-                <Button
-                  className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b]"
-                  onClick={() =>
-                    router.push(`/student/course/${course.course.id}`)
-                  }
-                >
-                  <Play className="w-4 h-4 ml-2" />
-                  متابعة التعلم
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b]"
+                    onClick={() =>
+                      router.push(`/student/course/${course.courseId}`)
+                    }
+                  >
+                    <Play className="w-4 h-4 ml-2" />
+                    متابعة التعلم
+                  </Button>
+                  <Button
+                    className="w-full bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] hover:from-[#7c3aed] hover:to-[#8b5cf6]"
+                    onClick={() => router.push(`/course/${course.courseId}`)}
+                  >
+                    <Eye className="w-4 h-4 ml-2" />
+                    عرض الدورة
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </motion.div>

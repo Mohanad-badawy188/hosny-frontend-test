@@ -203,7 +203,7 @@ export default function VideoPlayer({
       dir="ltr"
       key={videoUrl}
       ref={containerRef}
-      className="relative w-full bg-black rounded-lg overflow-hidden h-[400px] sm:h-[500px] lg:h-[700px]"
+      className="relative w-full bg-black rounded-lg overflow-hidden "
     >
       {/* Video Element */}
       {!isLoading && videoUrl && (
@@ -285,7 +285,7 @@ export default function VideoPlayer({
           onClick={handleProgressClick}
         >
           <div
-            className="h-full bg-blue-500 rounded-full transition-all"
+            className="h-full bg-gradient-to-r from-[#e11d48] to-[#be185d] rounded-full transition-all"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
@@ -354,14 +354,14 @@ export default function VideoPlayer({
           width: 12px;
           height: 12px;
           border-radius: 50%;
-          background: #3b82f6;
+          background: #c44c6b;
           cursor: pointer;
         }
         .slider::-moz-range-thumb {
           width: 12px;
           height: 12px;
           border-radius: 50%;
-          background: #3b82f6;
+          background: #c44c6b;
           cursor: pointer;
           border: none;
         }

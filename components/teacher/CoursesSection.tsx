@@ -60,10 +60,6 @@ export default function CoursesSection({
       >
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-2xl font-bold text-gray-800">دوراتي</h3>
-          <Button variant="outline" disabled>
-            <BarChart3 className="w-4 h-4 ml-2" />
-            عرض التحليلات
-          </Button>
         </div>
 
         <div className="flex items-center justify-center py-12">
@@ -85,10 +81,6 @@ export default function CoursesSection({
     >
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-2xl font-bold text-gray-800">دوراتي</h3>
-        <Button variant="outline">
-          <BarChart3 className="w-4 h-4 ml-2" />
-          عرض التحليلات
-        </Button>
       </div>
 
       <Tabs

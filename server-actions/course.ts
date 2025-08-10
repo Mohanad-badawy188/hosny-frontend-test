@@ -1,7 +1,7 @@
 "use server";
 
 import { api } from "@/lib/api";
-import { Course } from "@/types/course";
+import { Category, Course } from "@/types/course";
 import { revalidatePath } from "next/cache";
 
 // Types for comments
@@ -89,7 +89,7 @@ export interface SearchCoursesParams {
 
 export async function getCourses(
   params?: SearchCoursesParams
-): Promise<Course[]> {
+): Promise<{ courses: Course[]; total: number }> {
   try {
     const queryParams = new URLSearchParams();
 
@@ -98,9 +98,7 @@ export async function getCourses(
     }
 
     if (params?.categories && params.categories.length > 0) {
-      params.categories.forEach((category) => {
-        queryParams.append("categories", category);
-      });
+      queryParams.append("categories", params.categories.join(","));
     }
 
     if (params?.level) {
@@ -135,6 +133,7 @@ export async function getCourses(
       queryParams.toString() ? `?${queryParams.toString()}` : ""
     }`;
     const response = await api.get<Course[]>(url);
+    console.log(response);
     return response;
   } catch (error) {
     console.error("Error fetching courses:", error);
@@ -144,10 +143,56 @@ export async function getCourses(
 
 export async function getCourse(courseId: string): Promise<Course> {
   try {
+    console.log(courseId);
     const response = await api.get<Course>(`/courses/${courseId}`);
+    console.log(response);
     return response;
   } catch (error) {
     console.error("Error fetching course:", error);
+    throw error;
+  }
+}
+
+export async function getCategories(): Promise<Category[]> {
+  try {
+    const response = await api.get<Category[]>(`/courses/categories`);
+    return response;
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+    throw error;
+  }
+}
+
+// ===== WISHLIST SERVER ACTIONS =====
+
+export async function addToWishlist(courseId: string): Promise<void> {
+  try {
+    await api.post(`/wishlist/${courseId}`, {
+      courseId,
+    });
+    revalidatePath(`/course/${courseId}`);
+  } catch (error) {
+    console.error("Error adding to wishlist:", error);
+    throw error;
+  }
+}
+
+export async function removeFromWishlist(courseId: string): Promise<void> {
+  try {
+    await api.delete(`/wishlist/${courseId}`);
+    revalidatePath(`/course/${courseId}`);
+  } catch (error) {
+    console.error("Error removing from wishlist:", error);
+    throw error;
+  }
+}
+
+export async function getWishlist(): Promise<Course[]> {
+  try {
+    const response = await api.get<Course[]>("/wishlist");
+    return response;
+  } catch (error) {
+    console.error("Error fetching wishlist:", error);
     throw error;
   }
 }

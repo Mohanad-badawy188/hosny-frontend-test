@@ -142,7 +142,6 @@ export default function AddVideoModal({
       formData.append("title", data.title);
       formData.append("description", data.description);
       formData.append("order", data.order?.toString() || "1");
-      formData.append("duration", data.duration?.toString() || "0");
 
       if (videoFile) {
         formData.append("video", videoFile);
@@ -247,31 +246,6 @@ export default function AddVideoModal({
               {errors.order && (
                 <p className="text-red-500 text-sm">
                   {errors.order.message as string}
-                </p>
-              )}
-            </div>
-            <div>
-              <Label
-                htmlFor="video-number"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                مدة الفيديو
-              </Label>
-              <Input
-                {...register("duration", {
-                  pattern: {
-                    value: /^[0-9]+$/,
-                    message: "يجب إدخال أرقام إنجليزية فقط",
-                  },
-                  required: "يجب إدخال أرقام إنجليزية فقط",
-                })}
-                id="video-duration"
-                placeholder="مثال: 10"
-                disabled={isUploading || isProcessing}
-              />
-              {errors.duration && (
-                <p className="text-red-500 text-sm">
-                  {errors.duration.message as string}
                 </p>
               )}
             </div>

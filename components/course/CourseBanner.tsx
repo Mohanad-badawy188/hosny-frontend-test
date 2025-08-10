@@ -23,7 +23,7 @@ export default function CourseBanner({ course }: CourseBannerProps) {
                 key={index}
                 className="px-3 py-1 bg-white/20 backdrop-blur-sm text-white rounded-full text-sm border border-white/30"
               >
-                {category}
+                {category.name}
               </span>
             ))}
             <span

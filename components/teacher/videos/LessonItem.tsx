@@ -2,7 +2,10 @@
 
 import { CheckCircle, Circle, Play, Video } from "lucide-react";
 import { Lesson } from "@/types/course";
-import { formatHours } from "@/components/helpers/formatHours";
+import {
+  formatHours,
+  formatLessonDuration,
+} from "@/components/helpers/formatHours";
 import { getUser, User } from "@/server-actions/auth";
 import { useEffect, useState } from "react";
 
@@ -62,7 +65,7 @@ export default function LessonItem({
             <div className="flex items-center justify-between mt-1">
               <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
                 <Video className="w-3 h-3" />
-                <span>{formatHours(lesson.duration)}</span>
+                <span>{formatLessonDuration(lesson.duration)}</span>
               </div>
             </div>
           )}

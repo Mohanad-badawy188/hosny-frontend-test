@@ -9,47 +9,58 @@ export interface DashboardStats {
   totalCourses: number;
   publishedCourses: number;
   draftCourses: number;
-  totalEnrollments: number;
-  totalModules: number;
+  totalStudents: number;
   totalRevenue: number;
   averageRating: number;
-  totalLessons: number;
 }
 
 export interface CreateCourseData {
+  level: string;
   title: string;
   description: string;
-  categories: string[];
   price: number;
-  level: string;
-  duration: number;
-  thumbnail?: File;
+  categories: string[];
+  status?: "DRAFT" | "PUBLISHED" | "PENDING_REVIEW";
+  language?: string;
+  requirements?: string[];
+  learningPoints?: string[];
+  targetAudience?: string[];
+  discountPercentage?: number;
+  thumbnail?: string; // URL string, not File
+  faqs?: Array<{ question: string; answer: string }>;
 }
 
 export interface UpdateCourseData {
+  level?: string;
   title?: string;
   description?: string;
-  categories?: string[];
   price?: number;
-  level?: string;
-  duration?: number;
-  thumbnail?: File;
+  categories?: string[];
   status?: "DRAFT" | "PUBLISHED" | "PENDING_REVIEW";
+  language?: string;
+  requirements?: string[];
+  learningPoints?: string[];
+  targetAudience?: string[];
+  discountPercentage?: number;
+  thumbnail?: string; // URL string, not File
+  faqs?: Array<{ question: string; answer: string }>;
 }
 
 export interface CreateModuleData {
   title: string;
+  description: string;
   order: number;
 }
 
 export interface UpdateModuleData {
   title?: string;
+  description?: string;
   order?: number;
 }
 
 export interface CreateLessonData {
   title: string;
-  notes: string;
+  description: string;
   order: number;
   duration: number;
   video?: File;
@@ -57,10 +68,20 @@ export interface CreateLessonData {
 
 export interface UpdateLessonData {
   title?: string;
-  notes?: string;
+  description?: string;
   order?: number;
   duration?: number;
   video?: File;
+}
+
+export interface CourseSearchParams {
+  search?: string;
+  status?: "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "ALL";
+  category?: string;
+  sortBy?: "createdAt" | "title" | "price";
+  sortOrder?: "asc" | "desc";
+  page?: number;
+  limit?: number;
 }
 
 // Helper function to get auth token
@@ -90,7 +111,6 @@ async function makeRequest(
       ...options.headers,
     },
   });
-  console.log("response  123", response);
 
   if (!response.ok) {
     const error = await response
@@ -129,31 +149,35 @@ async function makeMultipartRequest(
   return response.json();
 }
 
+// Thumbnail Management
+export async function uploadThumbnail(
+  thumbnail: File
+): Promise<{ thumbnailUrl: string }> {
+  const formData = new FormData();
+  formData.append("thumbnail", thumbnail);
+
+  const response = await makeMultipartRequest(
+    "/teacher/courses/thumbnail",
+    formData
+  );
+  return response;
+}
+
 // Course Management
 export async function createCourse(data: CreateCourseData): Promise<Course> {
-  const formData = new FormData();
-  formData.append("title", data.title);
-  formData.append("description", data.description);
-  formData.append("categories", data.categories.join(","));
-  formData.append("price", data.price.toString());
-  formData.append("level", data.level);
-  formData.append("duration", data.duration.toString());
+  const course = await makeRequest("/teacher/courses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
 
-  if (data.thumbnail) {
-    formData.append("thumbnail", data.thumbnail);
-  }
-  console.log(formData);
-
-  const course = await makeMultipartRequest("/teacher/courses", formData);
   revalidatePath("/teacher/dashboard");
   return course;
 }
 
-export async function getMyCourses(
-  status: "ALL" | "DRAFT" | "PENDING_REVIEW" | "PUBLISHED",
-  page: number = 1,
-  limit: number = 10
-): Promise<{
+export async function getMyCourses(params: CourseSearchParams = {}): Promise<{
   courses: Course[];
   pagination: {
     page: number;
@@ -164,44 +188,41 @@ export async function getMyCourses(
     hasPreviousPage: boolean;
   };
 }> {
-  const statusQuery = status === "ALL" ? "" : `&status=${status}`;
-  const paginationQuery = `?page=${page}&limit=${limit}`;
-  const query =
-    status === "ALL" ? paginationQuery : paginationQuery + statusQuery;
-  const response = await makeRequest(`/teacher/courses${query}`);
-  console.log(response);
+  const searchParams = new URLSearchParams();
+
+  if (params.search) searchParams.append("search", params.search);
+  if (params.status && params.status !== "ALL")
+    searchParams.append("status", params.status);
+  if (params.category) searchParams.append("category", params.category);
+  if (params.sortBy) searchParams.append("sortBy", params.sortBy);
+  if (params.sortOrder) searchParams.append("sortOrder", params.sortOrder);
+  if (params.page) searchParams.append("page", params.page.toString());
+  if (params.limit) searchParams.append("limit", params.limit.toString());
+
+  const query = searchParams.toString();
+  const endpoint = query ? `/teacher/courses?${query}` : "/teacher/courses";
+
+  const response = await makeRequest(endpoint);
   return response;
 }
 
 export async function getCourse(courseId: string): Promise<Course> {
   const course = await makeRequest(`/teacher/courses/${courseId}`);
-  console.log(course);
   return course;
 }
 
 export async function updateCourse(
   courseId: string,
-  data: UpdateCourseData,
-  thumbnail?: File
+  data: UpdateCourseData
 ): Promise<Course> {
-  console.log(courseId);
-  const formData = new FormData();
-  if (data.title) formData.append("title", data.title);
-  if (data.description) formData.append("description", data.description);
-  if (data.categories) formData.append("categories", data.categories.join(","));
-  if (data.price !== undefined) formData.append("price", data.price.toString());
-  if (data.level) formData.append("level", data.level);
-  if (data.duration !== undefined)
-    formData.append("duration", data.duration.toString());
-  if (data.status !== undefined)
-    formData.append("status", data.status.toString());
-  if (thumbnail) formData.append("thumbnail", thumbnail);
+  const course = await makeRequest(`/teacher/courses/${courseId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
 
-  const course = await makeMultipartRequest(
-    `/teacher/courses/${courseId}`,
-    formData,
-    "PATCH"
-  );
   revalidatePath("/teacher/dashboard");
   revalidatePath(`/teacher/course/${courseId}`);
   return course;
@@ -257,7 +278,7 @@ export async function createLesson(
 ): Promise<Lesson> {
   const formData = new FormData();
   formData.append("title", data.title);
-  formData.append("notes", data.notes);
+  formData.append("description", data.description);
   formData.append("order", data.order.toString());
 
   if (data.video) {
@@ -279,14 +300,14 @@ export async function updateLesson(
   const formData = new FormData();
 
   if (data.title) formData.append("title", data.title);
-  if (data.notes) formData.append("notes", data.notes);
+  if (data.description) formData.append("description", data.description);
   if (data.order) formData.append("order", data.order.toString());
-  if (data.duration) formData.append("duration", data.duration.toString());
   if (data.video) formData.append("video", data.video);
 
   const lesson = await makeMultipartRequest(
     `/teacher/lessons/${lessonId}`,
-    formData
+    formData,
+    "PATCH"
   );
   revalidatePath("/teacher/course/[id]");
   return lesson;
@@ -297,14 +318,11 @@ export async function deleteLesson(lessonId: string): Promise<void> {
   revalidatePath("/teacher/course/[id]");
 }
 
-// Batch operations for better performance
+// Video Management
 export async function getVideoUrl(lessonId: string): Promise<{
   videoUrl: string;
 }> {
-  const response = await makeRequest(`/teacher/lessons/${lessonId}/video`, {
-    method: "GET",
-  });
-  console.log("response", response);
+  const response = await makeRequest(`/teacher/lessons/${lessonId}/video`);
 
   // Handle both string and object responses
   if (typeof response === "string") {
@@ -324,12 +342,20 @@ export async function getVideoMetadata(lessonId: string): Promise<any> {
   return makeRequest(`/teacher/lessons/${lessonId}/video/metadata`);
 }
 
-// Dashboard
+// Dashboard & Analytics
 export async function getDashboardStats(): Promise<DashboardStats> {
   return makeRequest("/teacher/dashboard/stats");
 }
 
-// Additional helper functions for the frontend
+export async function getCourseRatings(courseId: string): Promise<any> {
+  return makeRequest(`/teacher/courses/${courseId}/ratings`);
+}
+
+export async function getCourseRatingStats(courseId: string): Promise<any> {
+  return makeRequest(`/teacher/courses/${courseId}/rating-stats`);
+}
+
+// Course Status Management
 export async function submitCourseForReview(courseId: string): Promise<Course> {
   return updateCourse(courseId, { status: "PENDING_REVIEW" });
 }
@@ -362,7 +388,6 @@ export async function getCourseWithModules(courseId: string): Promise<{
   course: Course;
   modules: Module[];
 }> {
-  console.log("courseId", courseId);
   const [course, modules] = await Promise.all([
     getCourse(courseId),
     makeRequest(`/teacher/courses/${courseId}/modules`),
