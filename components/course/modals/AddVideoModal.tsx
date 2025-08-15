@@ -15,83 +15,41 @@ interface AddVideoModalProps {
   refetchCourse: () => void;
 }
 
-// Chunked uploader class for handling large video files
-class ChunkedUploader {
+// Direct S3 uploader class for handling video uploads
+class DirectS3Uploader {
   private baseUrl: string;
   private authToken: string;
-  private chunkSize: number;
   private onProgress?: (percentage: number, stage: string) => void;
 
-  constructor(
-    baseUrl: string,
-    authToken: string,
-    chunkSize: number = 5 * 1024 * 1024
-  ) {
+  constructor(baseUrl: string, authToken: string) {
     this.baseUrl = baseUrl;
     this.authToken = authToken;
-    this.chunkSize = chunkSize; // 5MB default
   }
 
   setProgressCallback(callback: (percentage: number, stage: string) => void) {
     this.onProgress = callback;
   }
 
-  async uploadFile(
-    file: File,
-    fileExtension: string,
-    mimeType: string
-  ): Promise<string> {
-    let uploadId: string | null = null;
-
+  async uploadVideo(file: File): Promise<string> {
     try {
-      // Step 1: Initialize upload
-      this.onProgress?.(0, "initializing");
-      const initResponse = await this.initializeUpload(file, fileExtension);
-      const { uploadId: id, totalChunks } = initResponse;
-      uploadId = id;
+      // Step 1: Generate signed URL
+      this.onProgress?.(10, "generating-url");
+      const { signedUrl, s3Key } = await this.generateSignedUrl(file);
 
-      // Step 2: Upload chunks
-      this.onProgress?.(5, "uploading");
-      for (let i = 0; i < totalChunks; i++) {
-        const start = i * this.chunkSize;
-        const end = Math.min(start + this.chunkSize, file.size);
-        const chunk = file.slice(start, end);
+      // Step 2: Upload video directly to S3
+      this.onProgress?.(30, "uploading-to-s3");
+      await this.uploadToS3(signedUrl, file);
 
-        // Create a new blob with application/octet-stream for chunks
-        const chunkBlob = new Blob([chunk], {
-          type: "application/octet-stream",
-        });
-
-        console.log(
-          `Uploading chunk ${i}/${totalChunks - 1} (size: ${
-            chunkBlob.size
-          } bytes, type: ${chunkBlob.type})`
-        );
-        await this.uploadChunk(uploadId!, i, chunkBlob);
-
-        // Update progress (5% to 90%)
-        const uploadProgress = 5 + ((i + 1) / totalChunks) * 85;
-        this.onProgress?.(uploadProgress, "uploading");
-      }
-
-      // Step 3: Return uploadId for lesson creation (don't complete upload here)
+      // Step 3: Return S3 key for lesson creation
       this.onProgress?.(100, "completed");
-      return uploadId!;
+      return s3Key;
     } catch (error) {
-      // Abort upload on error
-      if (uploadId) {
-        try {
-          await this.abortUpload(uploadId);
-        } catch (abortError) {
-          console.error("Failed to abort upload:", abortError);
-        }
-      }
       throw error;
     }
   }
 
-  private async initializeUpload(file: File, fileExtension: string) {
-    const response = await fetch(`${this.baseUrl}/teacher/upload/initialize`, {
+  private async generateSignedUrl(file: File) {
+    const response = await fetch(`${this.baseUrl}/teacher/videos/signed-url`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${this.authToken}`,
@@ -99,85 +57,30 @@ class ChunkedUploader {
       },
       body: JSON.stringify({
         fileName: file.name,
-        contentType: fileExtension, // Send just the extension (mp4, avi, etc.)
-        totalSize: file.size,
-        chunkSize: this.chunkSize,
+        contentType: file.type,
       }),
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to initialize upload");
+      throw new Error(errorData.message || "Failed to generate signed URL");
     }
 
     return response.json();
   }
 
-  private async uploadChunk(
-    uploadId: string,
-    chunkNumber: number,
-    chunk: Blob
-  ) {
-    const formData = new FormData();
-    // Send all three pieces of information in FormData body: uploadId, chunkNumber, and chunk
-    formData.append("uploadId", uploadId);
-    formData.append("chunkNumber", chunkNumber.toString());
-
-    // Append the chunk directly without modifying its MIME type
-    // The server will validate the chunk's natural type
-    formData.append("chunk", chunk);
-
-    // Use clean URL without query parameters - server expects data in FormData body
-    const url = `${this.baseUrl}/teacher/upload/chunk`;
-
-    console.log(`Uploading chunk ${chunkNumber} to URL: ${url}`);
-    console.log(
-      `FormData contains: uploadId=${uploadId}, chunkNumber=${chunkNumber}, chunk size=${chunk.size} bytes`
-    );
-
-    const response = await fetch(url, {
-      method: "POST",
+  private async uploadToS3(signedUrl: string, file: File): Promise<void> {
+    const response = await fetch(signedUrl, {
+      method: "PUT",
+      body: file,
       headers: {
-        Authorization: `Bearer ${this.authToken}`,
+        "Content-Type": file.type,
       },
-      body: formData,
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message || `Failed to upload chunk ${chunkNumber}`
-      );
+      throw new Error("Failed to upload video to S3");
     }
-
-    return response.json();
-  }
-
-  private async completeUpload(uploadId: string) {
-    const response = await fetch(`${this.baseUrl}/teacher/upload/complete`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.authToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ uploadId }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to complete upload");
-    }
-
-    return response.json();
-  }
-
-  private async abortUpload(uploadId: string) {
-    await fetch(`${this.baseUrl}/teacher/upload/abort/${uploadId}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${this.authToken}`,
-      },
-    });
   }
 }
 
@@ -194,13 +97,19 @@ export default function AddVideoModal({
   const [uploadStage, setUploadStage] = useState<string>("");
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDetectingDuration, setIsDetectingDuration] = useState(false);
 
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm();
+
+  // Watch the duration field to display it in the UI
+  const durationValue = watch("duration");
 
   // Get auth token from cookies
   const getAuthToken = useCallback(() => {
@@ -211,70 +120,79 @@ export default function AddVideoModal({
     return tokenCookie ? tokenCookie.split("=")[1] : null;
   }, []);
 
-  // Helper function to get file extension
-  const getFileExtension = (fileName: string): string => {
-    const extension = fileName.toLowerCase().split(".").pop();
-    return extension || "";
-  };
+  // Helper function to get video duration from file
+  const getVideoDuration = useCallback((file: File): Promise<number> => {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      video.preload = "metadata";
 
-  // Helper function to detect video MIME type from file extension
-  const getVideoMimeType = (fileName: string): string => {
-    const extension = fileName.toLowerCase().split(".").pop();
-    const mimeTypes: { [key: string]: string } = {
-      mp4: "video/mp4",
-      avi: "video/x-msvideo",
-      mov: "video/quicktime",
-      wmv: "video/x-ms-wmv",
-      flv: "video/x-flv",
-      webm: "video/webm",
-      mkv: "video/x-matroska",
-      "3gp": "video/3gpp",
-      ogv: "video/ogg",
-    };
-    return mimeTypes[extension || ""] || "video/mp4"; // default to mp4
-  };
+      video.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(video.src);
+        // Convert seconds to minutes with 2 decimal places
+        const durationInMinutes = Math.round((video.duration / 60) * 100) / 100;
+        resolve(durationInMinutes);
+      };
+
+      video.onerror = () => {
+        window.URL.revokeObjectURL(video.src);
+        reject(new Error("Failed to load video metadata"));
+      };
+
+      video.src = URL.createObjectURL(file);
+    });
+  }, []);
 
   // Helper function to validate video file
   const isValidVideoFile = (file: File): boolean => {
-    const validExtensions = [
-      "mp4",
-      "avi",
-      "mov",
-      "wmv",
-      "flv",
-      "webm",
-      "mkv",
-      "3gp",
-      "ogv",
+    const validTypes = [
+      "video/mp4",
+      "video/avi",
+      "video/mov",
+      "video/wmv",
+      "video/flv",
+      "video/webm",
     ];
+
+    // Check by MIME type
+    if (validTypes.includes(file.type)) {
+      return true;
+    }
+
+    // Fallback: check by file extension
+    const validExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm"];
     const extension = file.name.toLowerCase().split(".").pop();
+    return extension ? validExtensions.includes(extension) : false;
+  };
 
-    // Check by extension first
-    if (!extension || !validExtensions.includes(extension)) {
-      return false;
+  // Function to handle video file selection and duration detection
+  const handleVideoFileSelection = async (file: File) => {
+    if (file && isValidVideoFile(file)) {
+      setVideoFile(file);
+      setVideoPreview(URL.createObjectURL(file));
+      setUploadError(null);
+
+      // Auto-detect duration
+      setIsDetectingDuration(true);
+      try {
+        const duration = await getVideoDuration(file);
+        setValue("duration", duration.toString());
+        toast.success(`تم اكتشاف مدة الفيديو: ${duration} دقيقة`);
+      } catch (error) {
+        console.warn("Could not detect video duration:", error);
+        // Don't show error toast, just continue without duration
+      } finally {
+        setIsDetectingDuration(false);
+      }
+    } else {
+      toast.error("يرجى اختيار ملف فيديو صحيح (MP4, AVI, MOV, WMV, FLV, WebM)");
     }
-
-    // Check by MIME type (if available)
-    if (
-      file.type &&
-      !file.type.startsWith("video/") &&
-      file.type !== "application/octet-stream"
-    ) {
-      return false;
-    }
-
-    return true;
   };
 
   const handleVideoDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file && isValidVideoFile(file)) {
-      setVideoFile(file);
-      setVideoPreview(URL.createObjectURL(file));
-      setUploadError(null);
-    } else {
-      toast.error("يرجى اختيار ملف فيديو صحيح (MP4, AVI, MOV, WMV, FLV, WebM)");
+    if (file) {
+      handleVideoFileSelection(file);
     }
   };
 
@@ -284,23 +202,19 @@ export default function AddVideoModal({
 
   const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && isValidVideoFile(file)) {
-      setVideoFile(file);
-      setVideoPreview(URL.createObjectURL(file));
-      setUploadError(null);
-    } else {
-      toast.error("يرجى اختيار ملف فيديو صحيح (MP4, AVI, MOV, WMV, FLV, WebM)");
+    if (file) {
+      handleVideoFileSelection(file);
     }
   };
 
-  const uploadVideoWithChunks = async (formData: FormData): Promise<any> => {
+  const uploadVideoDirectly = async (formData: FormData): Promise<any> => {
     const token = getAuthToken();
     if (!token) {
       throw new Error("Authentication required");
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-    const uploader = new ChunkedUploader(baseUrl, token);
+    const uploader = new DirectS3Uploader(baseUrl, token);
 
     // Set progress callback
     uploader.setProgressCallback((percentage, stage) => {
@@ -314,29 +228,21 @@ export default function AddVideoModal({
       throw new Error("No video file provided");
     }
 
-    // Get the file extension and MIME type
-    const fileExtension = getFileExtension(videoFile.name);
-    const correctMimeType = getVideoMimeType(videoFile.name);
-    console.log(
-      `File: ${videoFile.name}, Extension: ${fileExtension}, Original MIME: ${videoFile.type}, Corrected MIME: ${correctMimeType}`
-    );
+    // Upload video to S3 and get S3 key
+    const s3Key = await uploader.uploadVideo(videoFile);
 
-    const uploadId = await uploader.uploadFile(
-      videoFile,
-      fileExtension,
-      correctMimeType
-    );
-
-    // Now create the lesson with the uploadId using the new chunked endpoint
+    // Now create the lesson with the S3 key
     const lessonData = {
       title: formData.get("title"),
       description: formData.get("description"),
       order: formData.get("order"),
-      uploadId: uploadId, // Send uploadId instead of videoUrl
+      notes: formData.get("notes") || "",
+      duration: formData.get("duration") || "",
+      videoUrl: s3Key, // Use the S3 key from the upload
     };
 
     const lessonResponse = await fetch(
-      `${baseUrl}/teacher/modules/${moduleId}/lessons/chunked`,
+      `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
         method: "POST",
         headers: {
@@ -367,12 +273,14 @@ export default function AddVideoModal({
       formData.append("title", data.title);
       formData.append("description", data.description);
       formData.append("order", data.order?.toString() || "1");
+      formData.append("notes", data.notes || "");
+      formData.append("duration", data.duration || "");
 
       if (videoFile) {
         formData.append("video", videoFile);
       }
 
-      await uploadVideoWithChunks(formData);
+      await uploadVideoDirectly(formData);
 
       toast.success("تم إضافة الفيديو بنجاح");
       reset();
@@ -394,16 +302,30 @@ export default function AddVideoModal({
 
   const getStageText = (stage: string) => {
     switch (stage) {
-      case "initializing":
-        return "جاري تهيئة الرفع...";
-      case "uploading":
+      case "generating-url":
+        return "جاري إنشاء رابط الرفع...";
+      case "uploading-to-s3":
         return "جاري رفع الفيديو...";
-      case "processing":
-        return "جاري معالجة الفيديو...";
       case "completed":
         return "تم الرفع بنجاح!";
       default:
         return "جاري الرفع...";
+    }
+  };
+
+  // Format duration for display
+  const formatDuration = (duration: string | number): string => {
+    if (!duration) return "";
+    const num = parseFloat(duration.toString());
+    if (isNaN(num)) return "";
+
+    const minutes = Math.floor(num);
+    const seconds = Math.round((num - minutes) * 60);
+
+    if (seconds === 0) {
+      return `${minutes} دقيقة`;
+    } else {
+      return `${minutes}:${seconds.toString().padStart(2, "0")}`;
     }
   };
 
@@ -436,7 +358,7 @@ export default function AddVideoModal({
               <div className="text-sm text-blue-800">
                 <p className="font-medium">ملف كبير</p>
                 <p>
-                  سيتم رفع هذا الملف على مراحل لضمان الاستقرار. حجم الملف:{" "}
+                  سيتم رفع هذا الملف مباشرة إلى التخزين السحابي. حجم الملف:{" "}
                   {(videoFile.size / (1024 * 1024)).toFixed(1)} MB
                 </p>
               </div>
@@ -508,6 +430,65 @@ export default function AddVideoModal({
                 </p>
               )}
             </div>
+            <div>
+              <Label
+                htmlFor="video-notes"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                ملاحظات إضافية
+              </Label>
+              <Textarea
+                {...register("notes")}
+                id="video-notes"
+                placeholder="ملاحظات إضافية للدرس (اختياري)"
+                rows={2}
+                disabled={isUploading}
+              />
+            </div>
+            <div>
+              <Label
+                htmlFor="video-duration"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                مدة الفيديو (بالدقائق) *
+              </Label>
+              <div className="relative">
+                <Input
+                  {...register("duration", {
+                    required: "مدة الفيديو مطلوبة",
+                    min: {
+                      value: 0.1,
+                      message: "يجب أن تكون المدة أكبر من 0",
+                    },
+                  })}
+                  id="video-duration"
+                  placeholder="مثال: 15.5"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  disabled={isUploading}
+                  className="pr-12"
+                />
+                {isDetectingDuration && (
+                  <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+                    <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />
+                  </div>
+                )}
+                {durationValue && !isDetectingDuration && (
+                  <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                    {formatDuration(durationValue)}
+                  </div>
+                )}
+              </div>
+              {errors.duration && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.duration.message as string}
+                </p>
+              )}
+              <p className="text-xs text-gray-500 mt-1">
+                سيتم اكتشاف المدة تلقائياً عند رفع الفيديو
+              </p>
+            </div>
           </div>
 
           <div>
@@ -539,6 +520,10 @@ export default function AddVideoModal({
                         : 0}{" "}
                       MB
                     </p>
+                    <p>النوع: {videoFile?.type}</p>
+                    {durationValue && (
+                      <p>المدة: {formatDuration(durationValue)}</p>
+                    )}
                   </div>
                   <div className="flex items-center justify-center space-x-2 space-x-reverse">
                     <Button
@@ -547,6 +532,7 @@ export default function AddVideoModal({
                         setVideoFile(null);
                         setVideoPreview("");
                         setUploadError(null);
+                        setValue("duration", "");
                       }}
                       variant="outline"
                       size="sm"
@@ -570,11 +556,9 @@ export default function AddVideoModal({
                     <p className="text-gray-600 mb-2">
                       أو انقر لاختيار ملف من جهازك
                     </p>
-                    <p className="text-sm text-gray-500 mb-2">
-                      يدعم الملفات الكبيرة (1GB+) مع رفع تدريجي
-                    </p>
+                    <p className="text-sm text-gray-500 mb-2"></p>
                     <p className="text-xs text-gray-400 mb-4">
-                      الصيغ المدعومة: MP4, AVI, MOV, WMV, FLV, WebM, MKV
+                      الصيغ المدعومة: MP4, AVI, MOV, WMV, FLV, WebM
                     </p>
                     <Button
                       type="button"
@@ -594,7 +578,7 @@ export default function AddVideoModal({
               <input
                 id="video-upload"
                 type="file"
-                accept=".mp4,.avi,.mov,.wmv,.flv,.webm,.mkv,.3gp,.ogv,video/*"
+                accept=".mp4,.avi,.mov,.wmv,.flv,.webm,video/*"
                 onChange={handleVideoUpload}
                 className="hidden"
                 disabled={isUploading}
@@ -616,7 +600,7 @@ export default function AddVideoModal({
                   indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
                   rtl={true}
                 />
-                {uploadStage === "processing" && uploadProgress >= 95 && (
+                {uploadStage === "uploading-to-s3" && uploadProgress >= 80 && (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
                   </div>
@@ -627,19 +611,14 @@ export default function AddVideoModal({
               <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    uploadStage === "initializing"
+                    uploadStage === "generating-url"
                       ? "bg-[#c44c6b]"
                       : "bg-gray-300"
                   }`}
                 ></div>
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    uploadStage === "uploading" ? "bg-[#c44c6b]" : "bg-gray-300"
-                  }`}
-                ></div>
-                <div
-                  className={`w-2 h-2 rounded-full ${
-                    uploadStage === "processing"
+                    uploadStage === "uploading-to-s3"
                       ? "bg-[#c44c6b]"
                       : "bg-gray-300"
                   }`}
@@ -666,7 +645,9 @@ export default function AddVideoModal({
           <div className="flex items-center space-x-3 space-x-reverse pt-4">
             <Button
               type="submit"
-              disabled={!videoFile || isLoading || isUploading}
+              disabled={
+                !videoFile || isLoading || isUploading || !durationValue
+              }
               className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] disabled:opacity-50"
             >
               {isUploading ? (
