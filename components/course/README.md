@@ -2,6 +2,8 @@
 
 This directory contains reusable components for the course-related pages in the application.
 
+<!-- Last updated: $(date) -->
+
 ## Components
 
 ### AllCoursesHeader
