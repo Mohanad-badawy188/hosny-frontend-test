@@ -2,10 +2,9 @@
 
 import { motion } from "framer-motion"
 import { Suspense, lazy } from "react"
-import Header from "@/components/header"
 import HeroSection from "@/components/hero-section"
+import ServicesSection from "@/components/services-section"
 import SubjectsSection from "@/components/subjects-section"
-import PartnersSection from "@/components/partners-section"
 import FeaturesSection from "@/components/features-section"
 import LearningExperience from "@/components/learning-experience"
 
@@ -39,10 +38,9 @@ export default function Home() {
       transition={{ duration: 0.6 }}
       className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
     >
-      <Header />
       <HeroSection />
+      <ServicesSection />
       <SubjectsSection />
-      <PartnersSection />
       <FeaturesSection />
       <LearningExperience />
       

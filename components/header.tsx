@@ -18,7 +18,7 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  // Update the navItems array to include proper links to the new pages
+  // Navigation items for the burger menu
   const navItems = [
     { name: "الرئيسية", href: "/" },
     { name: "المواد", href: "#subjects" },
@@ -60,39 +60,6 @@ export default function Header() {
               priority
             />
           </motion.div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8 space-x-reverse">
-            {navItems.map((item, index) => (
-              <motion.a
-                key={item.name}
-                href={item.href}
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 + 0.15 }}
-                whileHover={{
-                  scale: 1.1,
-                  color: "#ec4899",
-                  y: -2,
-                }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 800, damping: 25 }}
-                className="text-gray-700 hover:text-pink-500 font-medium transition-all duration-150 relative group cursor-pointer"
-              >
-                {item.name}
-                <motion.div
-                  className="absolute -bottom-1 right-0 w-0 h-0.5 bg-gradient-to-r from-pink-500 to-purple-500"
-                  whileHover={{ width: "100%" }}
-                  transition={{ duration: 0.15 }}
-                />
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-pink-100 to-purple-100 rounded-lg opacity-0"
-                  whileHover={{ opacity: 0.2, scale: 1.1 }}
-                  transition={{ duration: 0.1 }}
-                />
-              </motion.a>
-            ))}
-          </nav>
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center space-x-4 space-x-reverse">
@@ -143,7 +110,7 @@ export default function Header() {
             </motion.div>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Burger Menu Button */}
           <motion.button
             whileTap={{ scale: 0.95 }}
             whileHover={{
@@ -151,7 +118,7 @@ export default function Header() {
               backgroundColor: "rgba(236, 72, 153, 0.1)",
             }}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
           >
             <motion.div animate={{ rotate: isMobileMenuOpen ? 180 : 0 }} transition={{ duration: 0.15 }}>
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -159,17 +126,18 @@ export default function Header() {
           </motion.button>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Burger Menu Overlay */}
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{
             opacity: isMobileMenuOpen ? 1 : 0,
             height: isMobileMenuOpen ? "auto" : 0,
           }}
-          transition={{ duration: 0.15 }}
-          className="md:hidden overflow-hidden"
+          transition={{ duration: 0.3 }}
+          className="overflow-hidden"
         >
           <div className="py-4 space-y-4">
+            {/* Navigation Items */}
             {navItems.map((item, index) => (
               <motion.a
                 key={item.name}
@@ -188,6 +156,8 @@ export default function Header() {
                 {item.name}
               </motion.a>
             ))}
+            
+            {/* CTA Buttons for Mobile */}
             <div className="flex flex-col space-y-2 space-y-reverse pt-4">
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Button

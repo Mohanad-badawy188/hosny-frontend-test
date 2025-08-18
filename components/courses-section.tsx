@@ -74,8 +74,46 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden"
+        className="py-20 bg-white relative overflow-hidden"
       >
+        {/* Corner Gradient Fades */}
+        <div className="absolute inset-0 overflow-hidden">
+          {/* Top-left corner fade - curved */}
+          <div 
+            className="absolute top-0 left-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
+              opacity: 0.18
+            }}
+          />
+          
+          {/* Top-right corner fade - curved */}
+          <div 
+            className="absolute top-0 right-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
+              opacity: 0.18
+            }}
+          />
+          
+          {/* Bottom-left corner fade - curved */}
+          <div 
+            className="absolute bottom-0 left-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
+              opacity: 0.15
+            }}
+          />
+          
+          {/* Bottom-right corner fade - curved */}
+          <div 
+            className="absolute bottom-0 right-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
+              opacity: 0.15
+            }}
+          />
+        </div>
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
@@ -112,8 +150,46 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden"
+        className="py-20 bg-white relative overflow-hidden"
       >
+        {/* Corner Gradient Fades */}
+        <div className="absolute inset-0 overflow-hidden">
+          {/* Top-left corner fade - curved */}
+          <div 
+            className="absolute top-0 left-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
+              opacity: 0.18
+            }}
+          />
+          
+          {/* Top-right corner fade - curved */}
+          <div 
+            className="absolute top-0 right-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
+              opacity: 0.18
+            }}
+          />
+          
+          {/* Bottom-left corner fade - curved */}
+          <div 
+            className="absolute bottom-0 left-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
+              opacity: 0.15
+            }}
+          />
+          
+          {/* Bottom-right corner fade - curved */}
+          <div 
+            className="absolute bottom-0 right-0 w-96 h-96"
+            style={{
+              background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
+              opacity: 0.15
+            }}
+          />
+        </div>
         <div className="container mx-auto px-4">
           <div className="text-center">
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
@@ -129,60 +205,46 @@ export default function CoursesSection() {
   }
 
   return (
-    <section
-      id="courses-section"
-      ref={ref}
-      dir="rtl"
-      className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden"
-    >
-      {/* Floating background elements */}
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
-        animate={{
-          y: [-12, 12, -12],
-          x: [-6, 6, -6],
-          rotate: [0, 6, 0],
-        }}
-        transition={{
-          duration: 9,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
-        animate={{
-          y: [8, -8, 8],
-          x: [4, -4, 4],
-          rotate: [0, 4, 0],
-        }}
-        transition={{
-          duration: 11,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1.5,
-        }}
-      />
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
-        animate={{
-          y: [-18, 18, -18],
-          x: [-9, 9, -9],
-          rotate: [0, 9, 0],
-        }}
-        transition={{
-          duration: 13,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 3,
-        }}
-      />
+    <section id="courses-section" ref={ref} dir="rtl" className="py-20 bg-white relative overflow-hidden">
+      {/* Corner Gradient Fades */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Top-left corner fade - curved */}
+        <div 
+          className="absolute top-0 left-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
+            opacity: 0.18
+          }}
+        />
+        
+        {/* Top-right corner fade - curved */}
+        <div 
+          className="absolute top-0 right-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
+            opacity: 0.18
+          }}
+        />
+        
+        {/* Bottom-left corner fade - curved */}
+        <div 
+          className="absolute bottom-0 left-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
+            opacity: 0.15
+          }}
+        />
+        
+        {/* Bottom-right corner fade - curved */}
+        <div 
+          className="absolute bottom-0 right-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
+            opacity: 0.15
+          }}
+        />
+      </div>
+
 
       <div className="container mx-auto px-4">
         <motion.div
