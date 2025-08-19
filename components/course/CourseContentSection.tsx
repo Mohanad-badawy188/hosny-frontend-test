@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, FileText } from "lucide-react";
 import ModuleCard from "./ModuleCard";
 import { Module } from "@/types/course";
 import ModuleModal from "./modals/ModuleModal";
+import QuizModal from "./modals/QuizModal";
 import { useState } from "react";
 
 interface CourseContentSectionProps {
@@ -17,6 +18,7 @@ export default function CourseContentSection({
   refetchCourse,
 }: CourseContentSectionProps) {
   const [showAddModule, setShowAddModule] = useState(false);
+  const [showAddQuiz, setShowAddQuiz] = useState(false);
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-6">
@@ -35,6 +37,14 @@ export default function CourseContentSection({
               فيديو
             </span>
           </div>
+          <Button
+            onClick={() => setShowAddQuiz(true)}
+            variant="outline"
+            className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+          >
+            <FileText className="w-4 h-4 ml-2" />
+            إضافة اختبار جديد
+          </Button>
           <Button
             onClick={() => setShowAddModule(true)}
             className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] text-white"
@@ -61,6 +71,15 @@ export default function CourseContentSection({
         onClose={() => setShowAddModule(false)}
         courseId={courseId}
       />
+      
+      {/* Add Quiz Modal */}
+      <QuizModal
+        refetchCourse={refetchCourse}
+        show={showAddQuiz}
+        onClose={() => setShowAddQuiz(false)}
+        courseId={courseId}
+      />
+      
       {/* Add Video Modal */}
 
       {/* Edit Video Modal */}

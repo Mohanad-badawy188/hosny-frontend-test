@@ -17,6 +17,7 @@ import {
   updateLessonProgress,
 } from "@/server-actions/student";
 import { logout } from "@/server-actions/auth";
+import { QuizTakingInterface } from "@/components/student/quiz-taking-interface";
 
 export default function StudentCoursePage() {
   const router = useRouter();
@@ -30,6 +31,53 @@ export default function StudentCoursePage() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [userProgress, setUserProgress] = useState<number | null>(null);
+  const [currentQuiz, setCurrentQuiz] = useState<any>(null);
+  const [takingQuiz, setTakingQuiz] = useState(false);
+
+  // Mock quiz data - replace with actual API calls
+  const mockQuizzes = [
+    {
+      id: "quiz-1",
+      title: "اختبار المتغيرات وأنواع البيانات",
+      description: "اختبر فهمك للمتغيرات وأنواع البيانات في JavaScript",
+      courseTitle: "أساسيات JavaScript",
+      timeLimit: 30,
+      maxAttempts: 2,
+      passingScore: 70,
+      totalQuestions: 4,
+      totalPoints: 8,
+      isPublished: true,
+      order: 1.5, // After first lesson
+      attempts: [
+        {
+          id: "a1",
+          attemptNumber: 1,
+          score: 6,
+          maxScore: 8,
+          percentage: 75,
+          isPassed: true,
+          status: "completed",
+          startedAt: "2024-01-15T10:00:00Z",
+          completedAt: "2024-01-15T10:25:00Z",
+          timeSpent: 1500,
+        },
+      ],
+    },
+    {
+      id: "quiz-2",
+      title: "اختبار الدوال والنطاق",
+      description: "اختبر معرفتك بدوال JavaScript والنطاق",
+      courseTitle: "أساسيات JavaScript",
+      timeLimit: 45,
+      maxAttempts: 1,
+      passingScore: 75,
+      totalQuestions: 2,
+      totalPoints: 7,
+      isPublished: true,
+      order: 3.5, // After third lesson
+      attempts: [],
+    },
+  ];
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -135,6 +183,29 @@ export default function StudentCoursePage() {
     if (prev) selectLesson(prev);
   };
 
+  const handleStartQuiz = (quiz: any) => {
+    setCurrentQuiz(quiz);
+    setTakingQuiz(true);
+  };
+
+  const handleQuizComplete = () => {
+    setTakingQuiz(false);
+    setCurrentQuiz(null);
+    // Refresh quiz data
+  };
+
+  if (takingQuiz && currentQuiz) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50" dir="rtl">
+        <QuizTakingInterface 
+          quiz={currentQuiz} 
+          onComplete={handleQuizComplete} 
+          onExit={handleQuizComplete} 
+        />
+      </div>
+    );
+  }
+
   if (!course || isLoading)
     return (
       <div
@@ -162,9 +233,18 @@ export default function StudentCoursePage() {
 
       <div className="flex flex-col lg:flex-row h-full min-h-[500px]">
         <VideoSidebar
-          modules={modules}
+          modules={modules.map(module => ({
+            ...module,
+            quizzes: mockQuizzes.filter(quiz => 
+              quiz.order && 
+              quiz.order >= module.order && 
+              quiz.order < (module.order + 1)
+            )
+          }))}
           currentLesson={currentLesson}
+          currentQuiz={currentQuiz}
           onSelectLesson={selectLesson}
+          onStartQuiz={handleStartQuiz}
           onToggleModule={toggleModule}
         />
 

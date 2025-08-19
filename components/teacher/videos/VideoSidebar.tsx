@@ -6,17 +6,47 @@ import { Module, Lesson } from "@/types/course";
 import { useState, useEffect } from "react";
 import ModuleCard from "./ModuleCard";
 
+interface Quiz {
+  id: string;
+  title: string;
+  description: string;
+  timeLimit?: number;
+  maxAttempts: number;
+  passingScore?: number;
+  totalQuestions: number;
+  totalPoints: number;
+  isPublished: boolean;
+  attempts: QuizAttempt[];
+}
+
+interface QuizAttempt {
+  id: string;
+  attemptNumber: number;
+  score?: number;
+  maxScore?: number;
+  percentage?: number;
+  isPassed?: boolean;
+  status: "in_progress" | "completed" | "abandoned" | "timed_out";
+  startedAt: string;
+  completedAt?: string;
+  timeSpent?: number;
+}
+
 interface VideoSidebarProps {
-  modules: Module[];
+  modules: (Module & { quizzes?: Quiz[] })[];
   currentLesson: Lesson | null;
+  currentQuiz?: Quiz | null;
   onSelectLesson: (lesson: Lesson) => void;
+  onStartQuiz: (quiz: Quiz) => void;
   onToggleModule: (moduleId: string) => void;
 }
 
 export default function VideoSidebar({
   modules,
   currentLesson,
+  currentQuiz,
   onSelectLesson,
+  onStartQuiz,
   onToggleModule,
 }: VideoSidebarProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -108,8 +138,10 @@ export default function VideoSidebar({
                 module={module}
                 moduleIndex={moduleIndex}
                 currentLesson={currentLesson}
+                currentQuiz={currentQuiz}
                 onToggleModule={handleToggleModule}
                 onSelectLesson={onSelectLesson}
+                onStartQuiz={onStartQuiz}
               />
             ))}
           </div>
