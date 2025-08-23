@@ -1,6 +1,17 @@
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Lesson } from "@/types/course";
-import { Play, Edit3, Trash2 } from "lucide-react";
+import {
+  Play,
+  Edit3,
+  Trash2,
+  FileQuestion,
+  Download,
+  FileText,
+  Radio,
+  Clock,
+  Award,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "../helpers/formatDate";
 import { useState } from "react";
@@ -27,21 +38,104 @@ export default function LessonItem({
   console.log(lesson);
 
   const handleDelete = async () => {
-    if (!confirm("هل أنت متأكد من حذف هذا الفيديو؟")) {
+    const lessonTypeArabic = getLessonTypeArabic(lesson.type);
+    if (!confirm(`هل أنت متأكد من حذف هذا ${lessonTypeArabic}؟`)) {
       return;
     }
 
     try {
       setIsDeleting(true);
       await deleteLesson(lesson.id);
-      toast.success("تم حذف الفيديو بنجاح");
+      toast.success(`تم حذف ${lessonTypeArabic} بنجاح`);
       refetchCourse();
     } catch (error: any) {
-      toast.error(error.message || "حدث خطأ أثناء حذف الفيديو");
+      toast.error(error.message || `حدث خطأ أثناء حذف ${lessonTypeArabic}`);
     } finally {
       setIsDeleting(false);
     }
   };
+
+  const getLessonTypeArabic = (type: string) => {
+    switch (type) {
+      case "VIDEO":
+        return "الفيديو";
+      case "QUIZ":
+        return "الاختبار";
+      case "ATTACHMENT":
+        return "المرفق";
+      case "DOCUMENT":
+        return "المستند";
+      case "LIVE_SESSION":
+        return "الجلسة المباشرة";
+      default:
+        return "الدرس";
+    }
+  };
+
+  const getLessonIcon = (type: string) => {
+    switch (type) {
+      case "VIDEO":
+        return Play;
+      case "QUIZ":
+        return FileQuestion;
+      case "ATTACHMENT":
+        return Download;
+      case "DOCUMENT":
+        return FileText;
+      case "LIVE_SESSION":
+        return Radio;
+      default:
+        return Play;
+    }
+  };
+
+  const getLessonIconColor = (type: string) => {
+    switch (type) {
+      case "VIDEO":
+        return "text-blue-600";
+      case "QUIZ":
+        return "text-purple-600";
+      case "ATTACHMENT":
+        return "text-green-600";
+      case "DOCUMENT":
+        return "text-orange-600";
+      case "LIVE_SESSION":
+        return "text-red-600";
+      default:
+        return "text-blue-600";
+    }
+  };
+
+  const getLessonBadgeColor = (type: string) => {
+    switch (type) {
+      case "VIDEO":
+        return "bg-blue-50 text-blue-700 border-blue-200";
+      case "QUIZ":
+        return "bg-purple-50 text-purple-700 border-purple-200";
+      case "ATTACHMENT":
+        return "bg-green-50 text-green-700 border-green-200";
+      case "DOCUMENT":
+        return "bg-orange-50 text-orange-700 border-orange-200";
+      case "LIVE_SESSION":
+        return "bg-red-50 text-red-700 border-red-200";
+      default:
+        return "bg-blue-50 text-blue-700 border-blue-200";
+    }
+  };
+
+  const handleLessonClick = () => {
+    if (lesson.type === "QUIZ") {
+      // Navigate to quiz page
+      router.push(`/teacher/course/${courseId}/quiz/${lesson.id}`);
+    } else {
+      // Navigate to video/lesson page
+      router.push(
+        `/teacher/course/${courseId}/video?module=${moduleId}&lesson=${lesson.id}`
+      );
+    }
+  };
+
+  const IconComponent = getLessonIcon(lesson.type || "VIDEO");
 
   return (
     <>
@@ -52,29 +146,63 @@ export default function LessonItem({
               {lesson.order}
             </div>
             <div
-              className="w-12 h-12 bg-slate-200 rounded-lg flex items-center justify-center relative overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-              onClick={() =>
-                router.push(
-                  `/teacher/course/${courseId}/video?module=${moduleId}&lesson=${lesson.id}`
-                )
-              }
+              className={`w-12 h-12 bg-slate-200 rounded-lg flex items-center justify-center relative overflow-hidden cursor-pointer hover:opacity-80 transition-opacity ${getLessonIconColor(
+                lesson.type || "VIDEO"
+              )}`}
+              onClick={handleLessonClick}
             >
-              <img
-                src="/placeholder.svg?height=48&width=48"
-                alt="فيديو"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                <Play className="w-4 h-4 text-white" />
-              </div>
+              {lesson.thumbnail ? (
+                <>
+                  <img
+                    src={lesson.thumbnail}
+                    alt={getLessonTypeArabic(lesson.type || "VIDEO")}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                    <IconComponent className="w-4 h-4 text-white" />
+                  </div>
+                </>
+              ) : (
+                <IconComponent className="w-6 h-6" />
+              )}
             </div>
           </div>
-          <div>
-            <h4 className="font-semibold text-slate-900">{lesson.title}</h4>
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              <h4 className="font-semibold text-slate-900">{lesson.title}</h4>
+              <Badge
+                variant="outline"
+                className={`text-xs ${getLessonBadgeColor(
+                  lesson.type || "VIDEO"
+                )}`}
+              >
+                {getLessonTypeArabic(lesson.type || "VIDEO")}
+              </Badge>
+              {lesson.isPreview && (
+                <Badge
+                  variant="outline"
+                  className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200"
+                >
+                  مجاني
+                </Badge>
+              )}
+            </div>
             <p className="text-sm text-slate-600">{lesson.description}</p>
-            <p className="text-xs text-slate-500 mt-1">
-              {formatDate(lesson.createdAt)}
-            </p>
+            <div className="flex items-center gap-4 mt-2">
+              <div className="flex items-center gap-1 text-xs text-slate-500">
+                <Clock className="w-3 h-3" />
+                {lesson.duration} دقيقة
+              </div>
+              {lesson.type === "QUIZ" && lesson.quiz && (
+                <div className="flex items-center gap-1 text-xs text-slate-500">
+                  <Award className="w-3 h-3" />
+                  {lesson.quiz.questions?.length || 0} سؤال
+                </div>
+              )}
+              <p className="text-xs text-slate-500">
+                {formatDate(lesson.createdAt)}
+              </p>
+            </div>
           </div>
         </div>
         <div className="flex items-center space-x-2 space-x-reverse">

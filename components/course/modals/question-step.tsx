@@ -9,15 +9,30 @@ import { QuestionEditor } from "./question-editor";
 import { QuestionList } from "./question-list";
 import { Card, CardContent } from "@/components/ui/card";
 import { Upload, Download, Search, Filter } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { Quiz, Question, QuestionType } from "./QuizModal";
+import type { QuizFormData } from "./AddQuizModal";
+import type { QuizQuestion } from "@/types/course";
 
 interface QuestionStepProps {
-  quiz: Quiz;
-  setQuiz: (quiz: Quiz) => void;
+  quiz?: Quiz;
+  setQuiz?: (quiz: Quiz) => void;
+  quizData?: QuizFormData;
+  setQuizData?: (quizData: QuizFormData) => void;
 }
 
-export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
+export function QuestionStep({
+  quiz,
+  setQuiz,
+  quizData,
+  setQuizData,
+}: QuestionStepProps) {
   const [showTypeSelector, setShowTypeSelector] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,7 +44,9 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
       type,
       question: "",
       points: 1,
-      ...(type === "single-choice" || type === "multiple-choice" ? { options: ["", "", "", ""] } : {}),
+      ...(type === "single-choice" || type === "multiple-choice"
+        ? { options: ["", "", "", ""] }
+        : {}),
       ...(type === "true-false" ? { options: ["صح", "خطأ"] } : {}),
     };
     setEditingQuestion(newQuestion);
@@ -73,17 +90,22 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
     setQuiz({ ...quiz, questions: reorderedQuestions });
   };
 
-  const handleImportQuestions = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportQuestions = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (file && file.type === "application/json") {
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const importedQuestions = JSON.parse(e.target?.result as string) as Question[];
+          const importedQuestions = JSON.parse(
+            e.target?.result as string
+          ) as Question[];
           if (Array.isArray(importedQuestions)) {
             const questionsWithNewIds = importedQuestions.map((q) => ({
               ...q,
-              id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+              id:
+                Date.now().toString() + Math.random().toString(36).substr(2, 9),
             }));
             setQuiz({
               ...quiz,
@@ -100,7 +122,8 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
 
   const handleExportQuestions = () => {
     const dataStr = JSON.stringify(quiz.questions, null, 2);
-    const dataUri = "data:application/json;charset=utf-8," + encodeURIComponent(dataStr);
+    const dataUri =
+      "data:application/json;charset=utf-8," + encodeURIComponent(dataStr);
 
     const exportFileDefaultName = `${quiz.title || "quiz"}-questions.json`;
 
@@ -111,7 +134,9 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
   };
 
   const filteredQuestions = quiz.questions.filter((question) => {
-    const matchesSearch = question.question.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = question.question
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     const matchesFilter = filterType === "all" || question.type === filterType;
     return matchesSearch && matchesFilter;
   });
@@ -127,7 +152,12 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
   }
 
   if (showTypeSelector) {
-    return <QuestionTypeSelector onSelectType={handleAddQuestion} onCancel={() => setShowTypeSelector(false)} />;
+    return (
+      <QuestionTypeSelector
+        onSelectType={handleAddQuestion}
+        onCancel={() => setShowTypeSelector(false)}
+      />
+    );
   }
 
   return (
@@ -135,29 +165,53 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
       {/* Header with stats and actions */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-medium text-gray-900">الأسئلة ({quiz.questions.length})</h3>
+          <h3 className="text-lg font-medium text-gray-900">
+            الأسئلة ({quiz.questions.length})
+          </h3>
           <p className="text-sm text-gray-600">
             مجموع النقاط: {quiz.questions.reduce((sum, q) => sum + q.points, 0)}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <input type="file" accept=".json" onChange={handleImportQuestions} className="hidden" id="import-questions" />
-          <Button variant="outline" size="sm" asChild className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white">
-            <label htmlFor="import-questions" className="cursor-pointer flex items-center gap-2">
+          <input
+            type="file"
+            accept=".json"
+            onChange={handleImportQuestions}
+            className="hidden"
+            id="import-questions"
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+          >
+            <label
+              htmlFor="import-questions"
+              className="cursor-pointer flex items-center gap-2"
+            >
               <Upload className="h-4 w-4" />
               استيراد
             </label>
           </Button>
 
           {quiz.questions.length > 0 && (
-            <Button variant="outline" size="sm" onClick={handleExportQuestions} className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportQuestions}
+              className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+            >
               <Download className="h-4 w-4 mr-2" />
               تصدير
             </Button>
           )}
 
-          <Button onClick={() => setShowTypeSelector(true)} className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b]">
+          <Button
+            onClick={() => setShowTypeSelector(true)}
+            className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b]"
+          >
             إضافة سؤال
           </Button>
         </div>
@@ -180,7 +234,12 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
 
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-gray-400" />
-                <Select value={filterType} onValueChange={(value) => setFilterType(value as QuestionType | "all")}>
+                <Select
+                  value={filterType}
+                  onValueChange={(value) =>
+                    setFilterType(value as QuestionType | "all")
+                  }
+                >
                   <SelectTrigger className="w-40 border-2 border-gray-200 focus:border-[#c44c6b]">
                     <SelectValue />
                   </SelectTrigger>
@@ -188,7 +247,9 @@ export function QuestionStep({ quiz, setQuiz }: QuestionStepProps) {
                     <SelectItem value="all">جميع الأنواع</SelectItem>
                     <SelectItem value="true-false">صح/خطأ</SelectItem>
                     <SelectItem value="single-choice">اختيار واحد</SelectItem>
-                    <SelectItem value="multiple-choice">اختيار متعدد</SelectItem>
+                    <SelectItem value="multiple-choice">
+                      اختيار متعدد
+                    </SelectItem>
                     <SelectItem value="fill-blanks">املأ الفراغات</SelectItem>
                     <SelectItem value="short-answer">إجابة قصيرة</SelectItem>
                     <SelectItem value="open-ended">سؤال مفتوح</SelectItem>

@@ -3,7 +3,16 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Upload, X, Trash2, Play, Loader2, AlertCircle } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import {
+  Upload,
+  X,
+  Trash2,
+  Play,
+  Loader2,
+  AlertCircle,
+  Crown,
+} from "lucide-react";
 import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
@@ -98,6 +107,7 @@ export default function AddVideoModal({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDetectingDuration, setIsDetectingDuration] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
 
   const {
     register,
@@ -239,6 +249,7 @@ export default function AddVideoModal({
       notes: formData.get("notes") || "",
       duration: formData.get("duration") || "",
       videoUrl: s3Key, // Use the S3 key from the upload
+      isPreview: formData.get("isPreview") === "true",
     };
 
     const lessonResponse = await fetch(
@@ -275,6 +286,7 @@ export default function AddVideoModal({
       formData.append("order", data.order?.toString() || "1");
       formData.append("notes", data.notes || "");
       formData.append("duration", data.duration || "");
+      formData.append("isPreview", isPreview.toString());
 
       if (videoFile) {
         formData.append("video", videoFile);
@@ -288,6 +300,7 @@ export default function AddVideoModal({
       setVideoPreview(null);
       setUploadProgress(0);
       setUploadStage("");
+      setIsPreview(false);
       onClose();
       refetchCourse();
     } catch (error: any) {
@@ -445,6 +458,32 @@ export default function AddVideoModal({
                 disabled={isUploading}
               />
             </div>
+
+            {/* Preview Toggle */}
+            <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-yellow-600" />
+                    <Label className="text-base font-medium text-yellow-800">
+                      درس مجاني (معاينة)
+                    </Label>
+                  </div>
+                  <p className="text-yellow-700 text-sm">
+                    السماح للطلاب بمشاهدة هذا الدرس مجاناً قبل شراء الكورس
+                  </p>
+                </div>
+                <div className="mr-4">
+                  <Switch
+                    checked={isPreview}
+                    onCheckedChange={setIsPreview}
+                    disabled={isUploading}
+                    className="data-[state=checked]:bg-yellow-600"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div>
               <Label
                 htmlFor="video-duration"

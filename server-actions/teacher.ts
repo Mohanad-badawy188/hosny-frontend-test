@@ -66,6 +66,61 @@ export interface CreateLessonData {
   video?: File;
 }
 
+export interface CreateQuizLessonData {
+  title: string;
+  description: string;
+  type: "QUIZ";
+  isPreview: boolean;
+  order: string;
+  duration: number;
+  quiz: {
+    title: string;
+    description: string;
+    timeLimit?: number;
+    passingScore?: number;
+    allowRetakes: boolean;
+    maxAttempts?: number;
+    shuffleQuestions: boolean;
+    shuffleAnswers: boolean;
+    showResults: boolean;
+    showCorrectAnswers: boolean;
+    questions: Array<{
+      type: string;
+      order: number;
+      points: number;
+      questionContentType: string;
+      questionText?: string;
+      questionImage?: string;
+      questionAudio?: string;
+      questionVideo?: string;
+      questionHtml?: string;
+      caseSensitive?: boolean;
+      exactMatch?: boolean;
+      allowMultiple?: boolean;
+      scaleMin?: number;
+      scaleMax?: number;
+      scaleStep?: number;
+      minValue?: number;
+      maxValue?: number;
+      explanation?: string;
+      feedback?: string;
+      options: Array<{
+        order: number;
+        optionContentType: string;
+        optionText?: string;
+        optionImage?: string;
+        optionAudio?: string;
+        optionVideo?: string;
+        isCorrect: boolean;
+        feedback?: string;
+        matchingPair?: string;
+        correctPosition?: number;
+        category?: string;
+      }>;
+    }>;
+  };
+}
+
 export interface UpdateLessonData {
   title?: string;
   description?: string;
@@ -289,6 +344,39 @@ export async function createLesson(
     `/teacher/modules/${moduleId}/lessons`,
     formData
   );
+  revalidatePath("/teacher/course/[id]");
+  return lesson;
+}
+
+export async function createQuizLesson(
+  moduleId: string,
+  data: CreateQuizLessonData
+): Promise<Lesson> {
+  const lesson = await makeRequest(`/teacher/modules/${moduleId}/lessons`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/course/[id]");
+  return lesson;
+}
+
+// Generic lesson creation that handles all types
+export async function createGenericLesson(
+  moduleId: string,
+  data: any
+): Promise<Lesson> {
+  const lesson = await makeRequest(`/teacher/modules/${moduleId}/lessons`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
   revalidatePath("/teacher/course/[id]");
   return lesson;
 }
