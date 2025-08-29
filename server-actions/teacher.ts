@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
+import { redirect } from "next/navigation";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -168,6 +169,13 @@ async function makeRequest(
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      // Delete the token cookie
+      const cookieStore = await cookies();
+      cookieStore.delete("token");
+      // Redirect to login page
+      redirect("/login");
+    }
     const error = await response
       .json()
       .catch(() => ({ message: "Unknown error" }));
@@ -352,13 +360,22 @@ export async function createQuizLesson(
   moduleId: string,
   data: CreateQuizLessonData
 ): Promise<Lesson> {
-  const lesson = await makeRequest(`/teacher/modules/${moduleId}/lessons`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+  console.log("Creating quiz lesson using dedicated API endpoint");
+  console.dir(data);
+  console.log(data.quiz.questions);
+  console.log(data.quiz.questions[0].options);
+
+  // Use the dedicated quiz-lessons endpoint instead of generic lessons endpoint
+  const lesson = await makeRequest(
+    `/teacher/modules/${moduleId}/quiz-lessons`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
 
   revalidatePath("/teacher/course/[id]");
   return lesson;

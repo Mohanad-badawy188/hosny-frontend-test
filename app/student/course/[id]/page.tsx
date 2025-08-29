@@ -82,10 +82,8 @@ export default function StudentCoursePage() {
   useEffect(() => {
     const fetchCourse = async () => {
       try {
-        console.log(courseId);
         setIsLoading(true);
         const courseData = await getEnrolledCourse(courseId);
-        console.log(courseData);
         if (!courseData) {
           toast.error("الدورة غير موجودة");
           router.push("/student/dashboard");
@@ -112,16 +110,12 @@ export default function StudentCoursePage() {
     const fetchVideoUrl = async () => {
       try {
         if (selectedLesson) {
-          console.log("Fetching video URL for lesson:", selectedLesson.id);
           const { videoUrl } = await getVideoUrl(selectedLesson.id);
-          console.log("Received video URL:", videoUrl);
           setCurrentVideoUrl(videoUrl);
         } else {
-          console.log("No selected lesson, clearing video URL");
           setCurrentVideoUrl(null);
         }
       } catch (error) {
-        console.error("Error fetching video URL:", error);
         toast.error("حدث خطأ ما");
         setCurrentVideoUrl(null);
       } finally {
@@ -131,7 +125,6 @@ export default function StudentCoursePage() {
   }, [selectedLesson]);
 
   const selectLesson = (lesson: Lesson) => {
-    console.log("Selecting lesson:", lesson.id, lesson.title);
     setCurrentLesson(lesson);
     setSelectedLesson(lesson);
   };
@@ -142,14 +135,12 @@ export default function StudentCoursePage() {
   };
 
   const handleProgressMilestone = async (milestone: number) => {
-    console.log("Progress milestone:", milestone);
     if (!selectedLesson) return;
     if (selectedLesson.userProgress[0]?.isCompleted) return;
     try {
       const response = await updateLessonProgress(selectedLesson.id, milestone);
       setCourse(response);
       setModules(response.course.modules as Module[]);
-      console.log("response", response);
     } catch (error) {
       console.error("Error updating lesson progress:", error);
     }
@@ -196,11 +187,14 @@ export default function StudentCoursePage() {
 
   if (takingQuiz && currentQuiz) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50" dir="rtl">
-        <QuizTakingInterface 
-          quiz={currentQuiz} 
-          onComplete={handleQuizComplete} 
-          onExit={handleQuizComplete} 
+      <div
+        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+        dir="rtl"
+      >
+        <QuizTakingInterface
+          quiz={currentQuiz}
+          onComplete={handleQuizComplete}
+          onExit={handleQuizComplete}
         />
       </div>
     );
@@ -233,13 +227,14 @@ export default function StudentCoursePage() {
 
       <div className="flex flex-col lg:flex-row h-full min-h-[500px]">
         <VideoSidebar
-          modules={modules.map(module => ({
+          modules={modules.map((module) => ({
             ...module,
-            quizzes: mockQuizzes.filter(quiz => 
-              quiz.order && 
-              quiz.order >= module.order && 
-              quiz.order < (module.order + 1)
-            )
+            quizzes: mockQuizzes.filter(
+              (quiz) =>
+                quiz.order &&
+                quiz.order >= module.order &&
+                quiz.order < module.order + 1
+            ),
           }))}
           currentLesson={currentLesson}
           currentQuiz={currentQuiz}

@@ -64,7 +64,6 @@ export default function CoursePage() {
 
   // handle edit course
 
-  console.log(courseData);
   if (isLoading && !courseData) {
     return (
       <div

@@ -165,47 +165,6 @@ export default function ComprehensiveQuestionStep({
     linkElement.click();
   };
 
-  const handleImportQuestions = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (file && file.type === "application/json") {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const importedQuestions = JSON.parse(
-            e.target?.result as string
-          ) as QuizQuestion[];
-          if (Array.isArray(importedQuestions)) {
-            const questionsWithNewIds = importedQuestions.map((q, index) => ({
-              ...q,
-              id: `imported-${Date.now()}-${index}`,
-              order: quizData.questions.length + index + 1,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-              options:
-                q.options?.map((opt, optIndex) => ({
-                  ...opt,
-                  id: `imported-opt-${Date.now()}-${index}-${optIndex}`,
-                  createdAt: new Date().toISOString(),
-                  updatedAt: new Date().toISOString(),
-                })) || [],
-            }));
-
-            setQuizData({
-              ...quizData,
-              questions: [...quizData.questions, ...questionsWithNewIds],
-            });
-          }
-        } catch (error) {
-          console.error("Failed to import questions:", error);
-          alert("فشل في استيراد الأسئلة. تأكد من صحة تنسيق الملف.");
-        }
-      };
-      reader.readAsText(file);
-    }
-  };
-
   const filteredQuestions = quizData.questions.filter((question) => {
     const matchesSearch =
       question.questionText?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -275,28 +234,6 @@ export default function ComprehensiveQuestionStep({
           </div>
 
           <div className="flex items-center gap-2">
-            <input
-              type="file"
-              accept=".json"
-              onChange={handleImportQuestions}
-              className="hidden"
-              id="import-questions"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
-            >
-              <label
-                htmlFor="import-questions"
-                className="cursor-pointer flex items-center gap-2"
-              >
-                <Upload className="h-4 w-4" />
-                استيراد
-              </label>
-            </Button>
-
             {quizData.questions.length > 0 && (
               <Button
                 variant="outline"

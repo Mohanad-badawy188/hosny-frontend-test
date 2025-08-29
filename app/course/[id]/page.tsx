@@ -12,6 +12,7 @@ import {
 import { getCourse, enrollInCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
+import { handlePayment } from "@/server-actions/payment";
 
 export default function CourseOverviewPage() {
   const router = useRouter();
@@ -62,7 +63,6 @@ export default function CourseOverviewPage() {
       fetchCourse();
     }
   }, [courseId]);
-  console.log(course);
   const handleEnrollNow = async () => {
     // Don't allow enrollment if user is already enrolled or is the owner
     if (course?.isEnrolled || course?.isOwner) {
@@ -70,9 +70,10 @@ export default function CourseOverviewPage() {
     }
 
     try {
-      await enrollInCourse(courseId);
+      const { transactionUrl } = await handlePayment(courseId);
+      console.log(transactionUrl);
       toast.success("تم التسجيل في الدورة بنجاح!");
-      router.push(`/student/course/${courseId}`);
+      window.location.href = transactionUrl;
     } catch (err) {
       console.error("Error enrolling in course:", err);
       toast.error("حدث خطأ في التسجيل في الدورة");

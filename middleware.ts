@@ -9,7 +9,6 @@ interface User {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  console.log(request);
   // Get token and user from cookies
   const token = request.cookies.get("token")?.value;
   const userCookie = request.cookies.get("user")?.value;

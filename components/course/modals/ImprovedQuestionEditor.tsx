@@ -71,7 +71,7 @@ export default function ImprovedQuestionEditor({
     ...question,
   });
 
-  function getDefaultOptions(type: QuestionType): Partial<QuestionOption>[] {
+  function getDefaultOptions(type: QuestionType): QuestionOption[] {
     switch (type) {
       case "MULTIPLE_CHOICE":
       case "MULTIPLE_SELECT":
@@ -81,28 +81,44 @@ export default function ImprovedQuestionEditor({
             order: 1,
             optionContentType: "TEXT",
             optionText: "",
+            optionImage: "",
             isCorrect: false,
+            questionId: "",
+            createdAt: "",
+            updatedAt: "",
           },
           {
             id: "2",
             order: 2,
             optionContentType: "TEXT",
             optionText: "",
+            optionImage: "",
             isCorrect: false,
+            questionId: "",
+            createdAt: "",
+            updatedAt: "",
           },
           {
             id: "3",
             order: 3,
             optionContentType: "TEXT",
             optionText: "",
+            optionImage: "",
             isCorrect: false,
+            questionId: "",
+            createdAt: "",
+            updatedAt: "",
           },
           {
             id: "4",
             order: 4,
             optionContentType: "TEXT",
             optionText: "",
+            optionImage: "",
             isCorrect: false,
+            questionId: "",
+            createdAt: "",
+            updatedAt: "",
           },
         ];
       case "TRUE_FALSE":
@@ -112,14 +128,22 @@ export default function ImprovedQuestionEditor({
             order: 1,
             optionContentType: "TEXT",
             optionText: "صح",
+            optionImage: "",
             isCorrect: false,
+            questionId: "",
+            createdAt: "",
+            updatedAt: "",
           },
           {
             id: "2",
             order: 2,
             optionContentType: "TEXT",
             optionText: "خطأ",
+            optionImage: "",
             isCorrect: false,
+            questionId: "",
+            createdAt: "",
+            updatedAt: "",
           },
         ];
       default:
@@ -133,6 +157,7 @@ export default function ImprovedQuestionEditor({
       order: formData.options!.length + 1,
       optionContentType: "TEXT",
       optionText: "",
+      optionImage: "",
       isCorrect: false,
       feedback: "",
     };
@@ -429,14 +454,121 @@ export default function ImprovedQuestionEditor({
                   )}
                 </div>
 
-                <Input
-                  placeholder={`نص الخيار ${index + 1}`}
-                  value={option.optionText || ""}
-                  onChange={(e) =>
-                    updateOption(index, "optionText", e.target.value)
-                  }
-                  className="border-2 border-gray-200 focus:border-blue-500"
-                />
+                {/* Content Type Selector */}
+                <div className="mb-3">
+                  <Label className="text-sm font-medium mb-2 block">
+                    نوع المحتوى
+                  </Label>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant={
+                        option.optionContentType === "TEXT"
+                          ? "default"
+                          : "outline"
+                      }
+                      size="sm"
+                      onClick={() =>
+                        updateOption(index, "optionContentType", "TEXT")
+                      }
+                      className={`${
+                        option.optionContentType === "TEXT"
+                          ? "bg-blue-600 text-white"
+                          : "border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                      }`}
+                    >
+                      <Type className="w-4 h-4 mr-1" />
+                      نص
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={
+                        option.optionContentType === "IMAGE"
+                          ? "default"
+                          : "outline"
+                      }
+                      size="sm"
+                      onClick={() =>
+                        updateOption(index, "optionContentType", "IMAGE")
+                      }
+                      className={`${
+                        option.optionContentType === "IMAGE"
+                          ? "bg-blue-600 text-white"
+                          : "border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                      }`}
+                    >
+                      <ImageIcon className="w-4 h-4 mr-1" />
+                      صورة
+                    </Button>
+                  </div>
+                </div>
+
+                {option.optionContentType === "TEXT" ? (
+                  <Input
+                    placeholder={`نص الخيار ${index + 1}`}
+                    value={option.optionText || ""}
+                    onChange={(e) =>
+                      updateOption(index, "optionText", e.target.value)
+                    }
+                    className="border-2 border-gray-200 focus:border-blue-500"
+                  />
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        placeholder="رابط الصورة أو قم بالرفع"
+                        value={option.optionImage || ""}
+                        onChange={(e) =>
+                          updateOption(index, "optionImage", e.target.value)
+                        }
+                        dir="rtl"
+                        className="border-2 border-gray-200 focus:border-blue-500"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const input = document.createElement("input");
+                          input.type = "file";
+                          input.accept = "image/*";
+                          input.onchange = (e) => {
+                            const file = (e.target as HTMLInputElement)
+                              .files?.[0];
+                            if (file) {
+                              // For now, just create a URL for preview
+                              // In production, you would upload to your server
+                              const imageUrl = URL.createObjectURL(file);
+                              updateOption(index, "optionImage", imageUrl);
+                            }
+                          };
+                          input.click();
+                        }}
+                        className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                      >
+                        <ImageIcon className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    {option.optionImage && (
+                      <div className="relative">
+                        <img
+                          src={option.optionImage}
+                          alt={`خيار ${index + 1}`}
+                          className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => updateOption(index, "optionImage", "")}
+                          className="absolute top-1 right-1 bg-red-500 text-white hover:bg-red-600 p-1 h-auto"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <Textarea
                   placeholder="تعليق على هذا الخيار (اختياري)"

@@ -210,7 +210,7 @@ export default function AddQuizModal({
                 onClick={handleBack}
                 className="mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-gray-700 hover:bg-gray-100 font-medium text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-3 rounded-lg"
               >
-                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                 رجوع
               </Button>
             )}
@@ -252,7 +252,7 @@ export default function AddQuizModal({
                 className="flex-1 sm:flex-none bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] text-white font-medium px-6 sm:px-10 py-2 sm:py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
               >
                 التالي
-                <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
             )}
 

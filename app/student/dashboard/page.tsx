@@ -25,7 +25,6 @@ export default function StudentDashboard() {
       try {
         setIsGettingEnrolledCourses(true);
         const enrolledCourses = await getEnrolledCourses();
-        console.log(enrolledCourses);
         setEnrolledCourses(enrolledCourses.enrollments);
       } catch (error) {
         console.error(error);

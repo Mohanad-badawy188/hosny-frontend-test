@@ -460,21 +460,143 @@ export default function ComprehensiveQuestionEditor({
                       </span>
                     </div>
 
-                    <div className="flex gap-3">
-                      <div className="flex-1">
-                        <Input
-                          placeholder={`الخيار ${index + 1}`}
-                          value={option.optionText || ""}
-                          onChange={(e) =>
-                            updateOption(index, "optionText", e.target.value)
+                    {/* Content Type Selector */}
+                    <div className="mb-3">
+                      <Label className="text-sm font-medium mb-2 block">
+                        نوع المحتوى
+                      </Label>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant={
+                            option.optionContentType === "TEXT"
+                              ? "default"
+                              : "outline"
                           }
-                          dir="rtl"
-                          className="border-2 border-gray-200 focus:border-[#c44c6b]"
-                        />
+                          size="sm"
+                          onClick={() =>
+                            updateOption(index, "optionContentType", "TEXT")
+                          }
+                          className={`${
+                            option.optionContentType === "TEXT"
+                              ? "bg-[#c44c6b] text-white"
+                              : "border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+                          }`}
+                        >
+                          نص
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={
+                            option.optionContentType === "IMAGE"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            updateOption(index, "optionContentType", "IMAGE")
+                          }
+                          className={`${
+                            option.optionContentType === "IMAGE"
+                              ? "bg-[#c44c6b] text-white"
+                              : "border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+                          }`}
+                        >
+                          <Image className="w-4 h-4 mr-1" />
+                          صورة
+                        </Button>
                       </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      {option.optionContentType === "TEXT" ? (
+                        <div className="flex-1">
+                          <Input
+                            placeholder={`الخيار ${index + 1}`}
+                            value={option.optionText || ""}
+                            onChange={(e) =>
+                              updateOption(index, "optionText", e.target.value)
+                            }
+                            dir="rtl"
+                            className="border-2 border-gray-200 focus:border-[#c44c6b]"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex-1">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <Input
+                                placeholder="رابط الصورة أو قم بالرفع"
+                                value={option.optionImage || ""}
+                                onChange={(e) =>
+                                  updateOption(
+                                    index,
+                                    "optionImage",
+                                    e.target.value
+                                  )
+                                }
+                                dir="rtl"
+                                className="border-2 border-gray-200 focus:border-[#c44c6b]"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  const input = document.createElement("input");
+                                  input.type = "file";
+                                  input.accept = "image/*";
+                                  input.onchange = (e) => {
+                                    const file = (e.target as HTMLInputElement)
+                                      .files?.[0];
+                                    if (file) {
+                                      // For now, just create a URL for preview
+                                      // In production, you would upload to your server
+                                      const imageUrl =
+                                        URL.createObjectURL(file);
+                                      updateOption(
+                                        index,
+                                        "optionImage",
+                                        imageUrl
+                                      );
+                                    }
+                                  };
+                                  input.click();
+                                }}
+                                className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
+                              >
+                                <Image className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            {option.optionImage && (
+                              <div className="relative">
+                                <img
+                                  src={option.optionImage}
+                                  alt={`خيار ${index + 1}`}
+                                  className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    updateOption(index, "optionImage", "")
+                                  }
+                                  className="absolute top-1 right-1 bg-red-500 text-white hover:bg-red-600 p-1 h-auto"
+                                >
+                                  <X className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
                       {formData.type === "MATCHING" && (
                         <div className="flex-1">
+                          <Label className="text-sm font-medium mb-2 block">
+                            المطابق
+                          </Label>
                           <Input
                             placeholder="المطابق"
                             value={option.matchingPair || ""}

@@ -26,7 +26,6 @@ export async function apiRequest<T = any>(
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-
   try {
     const response = await fetch(url, {
       ...options,
@@ -34,7 +33,6 @@ export async function apiRequest<T = any>(
     });
 
     const data = await response.json();
-
     if (!response.ok) {
       // Handle 401 Unauthorized - delete token and redirect to login
       if (response.status === 401) {

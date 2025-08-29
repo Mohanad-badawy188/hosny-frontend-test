@@ -36,6 +36,7 @@ export default function TeacherVideoPage() {
       try {
         setIsLoading(true);
         const courseData = await getCourse(courseId);
+        console.dir(courseData);
         setCourse(courseData);
         setModules(courseData?.modules || []);
         // If we have URL parameters, find the lesson after modules are loaded
@@ -63,12 +64,9 @@ export default function TeacherVideoPage() {
       try {
         // setIsLoading(true);
         if (selectedLesson) {
-          console.log("Fetching video URL for lesson:", selectedLesson.id);
           const { videoUrl } = await getVideoUrl(selectedLesson.id);
-          console.log("Received video URL:", videoUrl);
           setCurrentVideoUrl(videoUrl);
         } else {
-          console.log("No selected lesson, clearing video URL");
           setCurrentVideoUrl(null);
         }
       } catch (error) {
@@ -83,7 +81,6 @@ export default function TeacherVideoPage() {
   }, [selectedLesson]);
 
   const selectLesson = (lesson: Lesson) => {
-    console.log("Selecting lesson:", lesson.id, lesson.title);
     setCurrentLesson(lesson);
     setSelectedLesson(lesson);
   };
@@ -95,8 +92,6 @@ export default function TeacherVideoPage() {
 
   const handleProgressMilestone = (milestone: number) => {
     console.log("Progress milestone:", milestone);
-    console.log("lessonId", lessonId);
-    console.log("currentLesson", currentLesson);
   };
 
   const getNextLesson = () => {
