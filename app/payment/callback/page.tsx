@@ -168,99 +168,170 @@ export default function PaymentCallbackPage() {
     const addText = (text: string, x: number, y: number, options: any = {}) => {
       const lines = doc.splitTextToSize(text, pageWidth - 2 * margin);
       doc.text(lines, x, y, options);
-      return y + (lines.length * 5) + 5;
+      return y + lines.length * 5 + 5;
     };
 
     // Header
     doc.setFontSize(20);
     doc.setFont("helvetica", "bold");
-    yPosition = addText("Payment Receipt", margin, yPosition, { align: "center" });
-    
+    yPosition = addText("Payment Receipt", margin, yPosition, {
+      align: "center",
+    });
+
     yPosition += 10;
 
     // Company/Platform Info
     doc.setFontSize(12);
     doc.setFont("helvetica", "normal");
-    yPosition = addText("Hosny Learning Platform", margin, yPosition, { align: "center" });
-    yPosition = addText("Educational Excellence", margin, yPosition, { align: "center" });
-    
+    yPosition = addText("Hosny Learning Platform", margin, yPosition, {
+      align: "center",
+    });
+    yPosition = addText("Educational Excellence", margin, yPosition, {
+      align: "center",
+    });
+
     yPosition += 15;
 
     // Receipt Details
     doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
     yPosition = addText("Receipt Details", margin, yPosition);
-    
+
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    yPosition = addText(`Receipt ID: ${paymentData.charge.id}`, margin, yPosition);
+    yPosition = addText(
+      `Receipt ID: ${paymentData.charge.id}`,
+      margin,
+      yPosition
+    );
     yPosition = addText(`Order ID: ${paymentData.order.id}`, margin, yPosition);
-    yPosition = addText(`Date: ${formatDate(paymentData.order.createdAt)}`, margin, yPosition);
-    yPosition = addText(`Status: ${paymentData.charge.status}`, margin, yPosition);
-    
+    yPosition = addText(
+      `Date: ${formatDate(paymentData.order.createdAt)}`,
+      margin,
+      yPosition
+    );
+    yPosition = addText(
+      `Status: ${paymentData.charge.status}`,
+      margin,
+      yPosition
+    );
+
     yPosition += 10;
 
     // Course Information
     doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
     yPosition = addText("Course Information", margin, yPosition);
-    
+
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    yPosition = addText(`Course: ${paymentData.order.course.title}`, margin, yPosition);
-    yPosition = addText(`Course ID: ${paymentData.order.courseId}`, margin, yPosition);
-    
+    yPosition = addText(
+      `Course: ${paymentData.order.course.title}`,
+      margin,
+      yPosition
+    );
+    yPosition = addText(
+      `Course ID: ${paymentData.order.courseId}`,
+      margin,
+      yPosition
+    );
+
     yPosition += 10;
 
     // Payment Information
     doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
     yPosition = addText("Payment Information", margin, yPosition);
-    
+
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    yPosition = addText(`Amount: ${formatAmount(paymentData.charge.amount, paymentData.charge.currency)}`, margin, yPosition);
-    yPosition = addText(`Description: ${paymentData.charge.description}`, margin, yPosition);
-    
+    yPosition = addText(
+      `Amount: ${formatAmount(
+        paymentData.charge.amount,
+        paymentData.charge.currency
+      )}`,
+      margin,
+      yPosition
+    );
+    yPosition = addText(
+      `Description: ${paymentData.charge.description}`,
+      margin,
+      yPosition
+    );
+
     if (paymentData.charge.card) {
-      yPosition = addText(`Payment Method: ${paymentData.charge.card.brand} •••• ${paymentData.charge.card.last_four}`, margin, yPosition);
+      yPosition = addText(
+        `Payment Method: ${paymentData.charge.card.brand} •••• ${paymentData.charge.card.last_four}`,
+        margin,
+        yPosition
+      );
     }
-    
+
     yPosition += 10;
 
     // Customer Information
     doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
     yPosition = addText("Customer Information", margin, yPosition);
-    
+
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    yPosition = addText(`Name: ${paymentData.order.user.firstName} ${paymentData.order.user.lastName}`, margin, yPosition);
-    yPosition = addText(`Email: ${paymentData.order.user.email}`, margin, yPosition);
-    yPosition = addText(`User ID: ${paymentData.order.user.id}`, margin, yPosition);
-    
+    yPosition = addText(
+      `Name: ${paymentData.order.user.firstName} ${paymentData.order.user.lastName}`,
+      margin,
+      yPosition
+    );
+    yPosition = addText(
+      `Email: ${paymentData.order.user.email}`,
+      margin,
+      yPosition
+    );
+    yPosition = addText(
+      `User ID: ${paymentData.order.user.id}`,
+      margin,
+      yPosition
+    );
+
     if (paymentData.charge.customer?.phone) {
-      yPosition = addText(`Phone: ${paymentData.charge.customer.phone.number}`, margin, yPosition);
+      yPosition = addText(
+        `Phone: ${paymentData.charge.customer.phone.number}`,
+        margin,
+        yPosition
+      );
     }
-    
+
     yPosition += 15;
 
     // Footer
     doc.setFontSize(8);
     doc.setFont("helvetica", "italic");
-    yPosition = addText("Thank you for your purchase!", margin, yPosition, { align: "center" });
-    yPosition = addText("This receipt serves as proof of payment for your course enrollment.", margin, yPosition, { align: "center" });
-    
+    yPosition = addText("Thank you for your purchase!", margin, yPosition, {
+      align: "center",
+    });
+    yPosition = addText(
+      "This receipt serves as proof of payment for your course enrollment.",
+      margin,
+      yPosition,
+      { align: "center" }
+    );
+
     // Add a line separator
     doc.setLineWidth(0.5);
     doc.line(margin, yPosition + 5, pageWidth - margin, yPosition + 5);
-    
+
     yPosition += 10;
     doc.setFontSize(8);
-    yPosition = addText(`Generated on: ${new Date().toLocaleString()}`, margin, yPosition, { align: "center" });
+    yPosition = addText(
+      `Generated on: ${new Date().toLocaleString()}`,
+      margin,
+      yPosition,
+      { align: "center" }
+    );
 
     // Save the PDF
-    const fileName = `receipt-${paymentData.order.course.title.replace(/\s+/g, '-').toLowerCase()}-${paymentData.charge.id}.pdf`;
+    const fileName = `receipt-${paymentData.order.course.title
+      .replace(/\s+/g, "-")
+      .toLowerCase()}-${paymentData.charge.id}.pdf`;
     doc.save(fileName);
   };
   console.log(paymentData);
