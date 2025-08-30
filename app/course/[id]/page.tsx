@@ -9,7 +9,7 @@ import {
   CourseHeader,
   RelatedCourses,
 } from "@/components/course";
-import { getCourse, enrollInCourse, getCourses } from "@/server-actions/course";
+import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
 import { handlePayment } from "@/server-actions/payment";

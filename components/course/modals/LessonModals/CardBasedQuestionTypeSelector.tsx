@@ -40,7 +40,7 @@ const questionTypes = [
     bgColor: "bg-blue-50",
     borderColor: "border-blue-200",
     textColor: "text-blue-700",
-    popular: true,
+    active: true,
   },
   {
     type: "MULTIPLE_SELECT" as QuestionType,
@@ -51,7 +51,7 @@ const questionTypes = [
     bgColor: "bg-green-50",
     borderColor: "border-green-200",
     textColor: "text-green-700",
-    popular: true,
+    active: true,
   },
   {
     type: "TRUE_FALSE" as QuestionType,
@@ -62,7 +62,7 @@ const questionTypes = [
     bgColor: "bg-purple-50",
     borderColor: "border-purple-200",
     textColor: "text-purple-700",
-    popular: true,
+    active: true,
   },
   {
     type: "FILL_IN_THE_BLANK" as QuestionType,
@@ -73,7 +73,7 @@ const questionTypes = [
     bgColor: "bg-orange-50",
     borderColor: "border-orange-200",
     textColor: "text-orange-700",
-    popular: false,
+    active: true,
   },
   {
     type: "MATCHING" as QuestionType,
@@ -84,7 +84,7 @@ const questionTypes = [
     bgColor: "bg-teal-50",
     borderColor: "border-teal-200",
     textColor: "text-teal-700",
-    popular: false,
+    active: false,
   },
   {
     type: "ORDERING" as QuestionType,
@@ -95,7 +95,7 @@ const questionTypes = [
     bgColor: "bg-indigo-50",
     borderColor: "border-indigo-200",
     textColor: "text-indigo-700",
-    popular: false,
+    active: false,
   },
   {
     type: "NUMERIC" as QuestionType,
@@ -106,7 +106,7 @@ const questionTypes = [
     bgColor: "bg-cyan-50",
     borderColor: "border-cyan-200",
     textColor: "text-cyan-700",
-    popular: false,
+    active: false,
   },
   {
     type: "RATING_SCALE" as QuestionType,
@@ -117,7 +117,7 @@ const questionTypes = [
     bgColor: "bg-yellow-50",
     borderColor: "border-yellow-200",
     textColor: "text-yellow-700",
-    popular: false,
+    active: false,
   },
   {
     type: "SHORT_ANSWER" as QuestionType,
@@ -128,7 +128,7 @@ const questionTypes = [
     bgColor: "bg-pink-50",
     borderColor: "border-pink-200",
     textColor: "text-pink-700",
-    popular: true,
+    active: false,
   },
   {
     type: "LONG_ANSWER" as QuestionType,
@@ -139,7 +139,7 @@ const questionTypes = [
     bgColor: "bg-rose-50",
     borderColor: "border-rose-200",
     textColor: "text-rose-700",
-    popular: false,
+    active: false,
   },
 ];
 
@@ -147,8 +147,8 @@ export default function CardBasedQuestionTypeSelector({
   onSelectType,
   onCancel,
 }: CardBasedQuestionTypeSelectorProps) {
-  const popularTypes = questionTypes.filter((type) => type.popular);
-  const otherTypes = questionTypes.filter((type) => !type.popular);
+  const activeTypes = questionTypes.filter((type) => type.active);
+  const inactiveTypes = questionTypes.filter((type) => !type.active);
 
   return (
     <div className="space-y-8" dir="rtl">
@@ -164,17 +164,17 @@ export default function CardBasedQuestionTypeSelector({
       <div>
         <div className="flex items-center gap-2 mb-4">
           <h4 className="text-lg font-semibold text-gray-900">
-            الأكثر استخداماً
+            الأسئلة المتاحة
           </h4>
           <Badge
             variant="outline"
-            className="bg-blue-50 text-blue-700 border-blue-200"
+            className="bg-green-50 text-green-700 border-green-200"
           >
-            مُوصى به
+            جاهزة للاستخدام
           </Badge>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {popularTypes.map((questionType) => (
+          {activeTypes.map((questionType) => (
             <Card
               key={questionType.type}
               className={`cursor-pointer transition-all duration-300 hover:shadow-lg border-2 hover:border-[#c44c6b] hover:scale-105 ${questionType.bgColor} ${questionType.borderColor}`}
@@ -204,13 +204,15 @@ export default function CardBasedQuestionTypeSelector({
 
       {/* Other Types */}
       <div>
-        <h4 className="text-lg font-semibold text-gray-900 mb-4">أنواع أخرى</h4>
+        <h4 className="text-lg font-semibold text-gray-900 mb-4">
+          أنواع إضافية قريباً
+        </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          {otherTypes.map((questionType) => (
+          {inactiveTypes.map((questionType) => (
             <Card
               key={questionType.type}
-              className={`cursor-pointer transition-all duration-300 hover:shadow-md border hover:border-[#c44c6b] hover:scale-105 ${questionType.bgColor} ${questionType.borderColor}`}
-              onClick={() => onSelectType(questionType.type)}
+              className={`transition-all duration-300 opacity-60 cursor-not-allowed hover:shadow-md border hover:border-[#c44c6b] hover:scale-105 ${questionType.bgColor} ${questionType.borderColor}`}
+              // onClick={() => onSelectType(questionType.type)}
             >
               <CardContent className="p-4 text-center">
                 <div
@@ -242,7 +244,3 @@ export default function CardBasedQuestionTypeSelector({
     </div>
   );
 }
-
-
-
-

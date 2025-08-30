@@ -2,7 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { getCourse, getVideoUrl } from "@/server-actions/teacher";
+import {
+  getCourse,
+  getVideoUrl,
+  getAttachmentUrl,
+} from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import { Course, Lesson, Module } from "@/types/course";
 import {
@@ -12,6 +16,8 @@ import {
   VideoContent,
   VideoNavigation,
 } from "@/components/teacher/videos";
+import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
+import QuizViewer from "@/components/teacher/videos/QuizViewer";
 
 export default function TeacherVideoPage() {
   const router = useRouter();
@@ -25,8 +31,12 @@ export default function TeacherVideoPage() {
   const [modules, setModules] = useState<Module[]>([]);
   const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string | null>(null);
+  const [currentAttachmentUrl, setCurrentAttachmentUrl] = useState<
+    string | null
+  >(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentQuiz, setCurrentQuiz] = useState<any>(null);
 
   // Discussion state - comments per video
 
@@ -60,29 +70,59 @@ export default function TeacherVideoPage() {
   }, [courseId, lessonId]);
 
   useEffect(() => {
-    const fetchVideoUrl = async () => {
+    const fetchLessonContent = async () => {
       try {
-        // setIsLoading(true);
         if (selectedLesson) {
-          const { videoUrl } = await getVideoUrl(selectedLesson.id);
-          setCurrentVideoUrl(videoUrl);
+          if (selectedLesson.type === "VIDEO") {
+            // Check if lesson has videoLesson data directly
+            if (selectedLesson.videoLesson?.videoUrl) {
+              setCurrentVideoUrl(selectedLesson.videoLesson.videoUrl);
+
+              // Fallback to API call for video lessons without videoLesson data
+              const { videoUrl } = await getVideoUrl(selectedLesson.id);
+              console.log("videoUrl", videoUrl);
+              setCurrentVideoUrl(videoUrl);
+            }
+            setCurrentAttachmentUrl(null);
+          } else if (selectedLesson.type === "ATTACHMENT") {
+            // Handle attachment lessons
+            if (selectedLesson.attachmentUrl) {
+              setCurrentAttachmentUrl(selectedLesson.attachmentUrl);
+            } else {
+              // Fallback to API call for attachment lessons
+              const { attachmentUrl } = await getAttachmentUrl(
+                selectedLesson.id
+              );
+              setCurrentAttachmentUrl(attachmentUrl);
+            }
+            setCurrentVideoUrl(null);
+          } else {
+            setCurrentVideoUrl(null);
+            setCurrentAttachmentUrl(null);
+          }
         } else {
           setCurrentVideoUrl(null);
+          setCurrentAttachmentUrl(null);
         }
       } catch (error) {
-        console.error("Error fetching video URL:", error);
+        console.error("Error fetching lesson content:", error);
         toast.error("حدث خطأ ما");
         setCurrentVideoUrl(null);
-      } finally {
-        // setIsLoading(false);
+        setCurrentAttachmentUrl(null);
       }
     };
-    fetchVideoUrl();
+    fetchLessonContent();
   }, [selectedLesson]);
 
   const selectLesson = (lesson: Lesson) => {
     setCurrentLesson(lesson);
     setSelectedLesson(lesson);
+    setCurrentQuiz(null); // Reset quiz when selecting a lesson
+  };
+
+  const handleStartQuiz = (quiz: any) => {
+    setCurrentQuiz(quiz);
+    // You can add navigation logic here if needed
   };
 
   const toggleModule = (moduleId: string) => {
@@ -151,7 +191,9 @@ export default function TeacherVideoPage() {
         <VideoSidebar
           modules={modules}
           currentLesson={currentLesson}
+          currentQuiz={currentQuiz}
           onSelectLesson={selectLesson}
+          onStartQuiz={handleStartQuiz}
           onToggleModule={toggleModule}
         />
 
@@ -160,11 +202,24 @@ export default function TeacherVideoPage() {
             className="flex-shrink-0 w-full p-2 sm:p-4"
             key={currentVideoUrl}
           >
-            <VideoPlayer
-              onProgressMilestone={handleProgressMilestone}
-              videoUrl={currentVideoUrl || ""}
-              isLoading={isLoading}
-            />
+            {currentLesson?.type === "VIDEO" ? (
+              <VideoPlayer
+                onProgressMilestone={handleProgressMilestone}
+                videoUrl={currentVideoUrl || ""}
+                isLoading={isLoading}
+              />
+            ) : currentLesson?.type === "ATTACHMENT" ? (
+              <AttachmentViewer
+                lesson={currentLesson}
+                attachmentUrl={currentAttachmentUrl}
+              />
+            ) : currentLesson?.type === "QUIZ" ? (
+              <QuizViewer lesson={currentLesson} />
+            ) : (
+              <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
+              </div>
+            )}
           </div>
 
           <div className=" min-h-0">

@@ -22,8 +22,8 @@ import {
   RecommendedCourse,
 } from "@/server-actions/student";
 import { toast } from "react-toastify";
-import { enrollInCourse } from "@/server-actions/course";
 import { formatLessonDuration } from "../helpers/formatHours";
+import { handlePayment } from "@/server-actions/payment";
 
 export default function RecommendedCourses() {
   const [recommendedCourses, setRecommendedCourses] = useState<
@@ -138,16 +138,15 @@ export default function RecommendedCourses() {
   });
 
   const enrollCourse = async (courseId: string) => {
+    // Don't allow enrollment if user is already enrolled or is the owner
+
     try {
-      setIsEnrolling(true);
-      const response = await enrollInCourse(courseId);
-      toast.success("تم التسجيل في الدورة بنجاح");
-      window.location.reload(); // will be updated
-    } catch (error) {
-      console.error("Error enrolling in course:", error);
-      toast.error("حدث خطأ أثناء التسجيل في الدورة");
-    } finally {
-      setIsEnrolling(false);
+      const { transactionUrl } = await handlePayment(courseId);
+      console.log(transactionUrl);
+      window.location.href = transactionUrl;
+    } catch (err) {
+      console.error("Error enrolling in course:", err);
+      toast.error("حدث خطأ في التسجيل في الدورة");
     }
   };
   console.log(filteredCourses);

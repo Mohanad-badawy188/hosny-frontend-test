@@ -443,6 +443,16 @@ export async function getVideoUrl(lessonId: string): Promise<{
   }
 }
 
+// Attachment Management
+export async function getAttachmentUrl(lessonId: string): Promise<{
+  attachmentUrl: string;
+  attachmentType?: string;
+  attachmentSize?: number;
+}> {
+  const response = await makeRequest(`/teacher/lessons/${lessonId}/attachment`);
+  return response;
+}
+
 export async function getVideoMetadata(lessonId: string): Promise<any> {
   return makeRequest(`/teacher/lessons/${lessonId}/video/metadata`);
 }

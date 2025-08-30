@@ -17,8 +17,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Quiz } from "./QuizModal";
 import type { QuizFormData } from "./AddQuizModal";
+import { Quiz } from "@/types/course";
 
 interface SettingsStepProps {
   quiz?: Quiz;

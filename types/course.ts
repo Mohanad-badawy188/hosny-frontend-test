@@ -96,6 +96,17 @@ export interface Lesson {
 
   // Video-specific fields
   videoUrl?: string;
+  videoLesson?: {
+    id: string;
+    lessonId: string;
+    videoUrl: string;
+    duration: number;
+  };
+  attachmentLesson?: {
+    attachmentSize: number;
+    id: string;
+    attachmentUrl: string;
+  };
 
   // Quiz-specific fields
   quiz?: Quiz;
@@ -109,7 +120,7 @@ export interface Lesson {
   documentUrl?: string;
   documentType?: string;
 
-  userProgress: {
+  userProgress?: {
     id: string;
     userId: string;
     lessonId: string;
@@ -124,8 +135,7 @@ export interface Lesson {
 // Quiz-related interfaces
 export interface Quiz {
   id: string;
-  title: string;
-  description: string;
+  lessonId: string;
   timeLimit?: number; // in minutes
   passingScore?: number; // percentage
   allowRetakes: boolean;
@@ -139,57 +149,72 @@ export interface Quiz {
   questions: QuizQuestion[];
 }
 
-export type QuestionType =
-  | "MULTIPLE_CHOICE"
-  | "MULTIPLE_SELECT"
-  | "TRUE_FALSE"
-  | "FILL_IN_THE_BLANK"
-  | "MATCHING"
-  | "ORDERING"
-  | "NUMERIC"
-  | "RATING_SCALE"
-  | "SHORT_ANSWER"
-  | "LONG_ANSWER"
-  | "HOTSPOT"
-  | "CLASSIFICATION"
-  | "DRAG_AND_DROP"
-  | "SLIDER"
-  | "DRAWING"
-  | "AUDIO_RESPONSE"
-  | "VIDEO_RESPONSE";
+export enum QuestionType {
+  MULTIPLE_CHOICE = "MULTIPLE_CHOICE",
+  MULTIPLE_SELECT = "MULTIPLE_SELECT",
+  TRUE_FALSE = "TRUE_FALSE",
+  FILL_IN_THE_BLANK = "FILL_IN_THE_BLANK",
+  MATCHING = "MATCHING",
+  ORDERING = "ORDERING",
+  NUMERIC = "NUMERIC",
+  RATING_SCALE = "RATING_SCALE",
+  SHORT_ANSWER = "SHORT_ANSWER",
+  LONG_ANSWER = "LONG_ANSWER",
+  HOTSPOT = "HOTSPOT",
+  CLASSIFICATION = "CLASSIFICATION",
+  DRAG_AND_DROP = "DRAG_AND_DROP",
+  SLIDER = "SLIDER",
+  DRAWING = "DRAWING",
+  AUDIO_RESPONSE = "AUDIO_RESPONSE",
+  VIDEO_RESPONSE = "VIDEO_RESPONSE",
+}
 
-export type ContentType = "TEXT" | "IMAGE";
+export enum QuestionContentType {
+  TEXT = "TEXT",
+  IMAGE = "IMAGE",
+  AUDIO = "AUDIO",
+  VIDEO = "VIDEO",
+}
+
+export enum OptionContentType {
+  TEXT = "TEXT",
+  IMAGE = "IMAGE",
+  AUDIO = "AUDIO",
+  VIDEO = "VIDEO",
+}
 
 export interface QuizQuestion {
   id: string;
+  quizId: string;
   type: QuestionType;
   order: number;
-  points: number;
+  points?: number;
 
-  // Content fields - either text or image as main content
-  questionContentType: ContentType;
+  // Content fields - supports text, image, audio, video
+  questionContentType: QuestionContentType;
   questionText?: string;
   questionImage?: string;
-
-  // Additional content fields
   questionAudio?: string;
   questionVideo?: string;
-  questionHtml?: string;
+
+  // Optional field for checking requirements
+  isRequired?: boolean;
 
   // Type-specific settings
   caseSensitive?: boolean; // For FILL_IN_THE_BLANK, SHORT_ANSWER
   exactMatch?: boolean; // For FILL_IN_THE_BLANK
   allowMultiple?: boolean; // For MULTIPLE_SELECT
-  scaleMin?: number; // For RATING_SCALE, SLIDER
-  scaleMax?: number; // For RATING_SCALE, SLIDER
-  scaleStep?: number; // For SLIDER
-  minValue?: number; // For NUMERIC
-  maxValue?: number; // For NUMERIC
+
+  // Additional fields for different question types
+  minValue?: number;
+  maxValue?: number;
+  scaleMin?: number;
+  scaleMax?: number;
+  scaleStep?: number;
 
   explanation?: string;
-  feedback?: string;
+  hint?: string;
 
-  quizId: string;
   createdAt: string;
   updatedAt: string;
 
@@ -198,26 +223,25 @@ export interface QuizQuestion {
 
 export interface QuestionOption {
   id: string;
+  questionId: string;
   order: number;
 
-  // Content fields - either text or image as main content
-  optionContentType: ContentType;
+  // Content fields - supports text, image, audio, video
+  optionContentType: OptionContentType;
   optionText?: string;
   optionImage?: string;
-
-  // Additional content fields
   optionAudio?: string;
   optionVideo?: string;
 
-  isCorrect: boolean;
+  isCorrect?: boolean;
+  points?: number;
   feedback?: string;
 
-  // Type-specific fields
-  matchingPair?: string; // For MATCHING
-  correctPosition?: number; // For ORDERING
-  category?: string; // For CLASSIFICATION
+  // Additional fields for different question types
+  matchingPair?: string;
+  correctPosition?: number;
+  category?: string;
 
-  questionId: string;
   createdAt: string;
   updatedAt: string;
 }

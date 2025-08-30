@@ -67,38 +67,53 @@ export default function SimplifiedQuizInfoStep({
               onChange={(e) =>
                 setQuizData({ ...quizData, description: e.target.value })
               }
-              rows={4}
+              rows={3}
               className="border-2 border-gray-200 focus:border-purple-500"
             />
           </div>
 
-          {/* Time Limit */}
+          {/* Order */}
           <div className="space-y-2">
-            <Label
-              htmlFor="time-limit"
-              className="text-base font-medium flex items-center gap-2"
-            >
-              <Clock className="w-4 h-4 text-blue-600" />
-              الحد الزمني (دقيقة)
+            <Label htmlFor="quiz-order" className="text-base font-medium">
+              الترتيب
             </Label>
             <Input
-              id="time-limit"
+              id="quiz-order"
               type="number"
-              min="5"
-              max="180"
-              placeholder="30"
-              value={quizData.timeLimit || ""}
+              min="1"
+              placeholder="1"
+              value={quizData.order || ""}
               onChange={(e) =>
                 setQuizData({
                   ...quizData,
-                  timeLimit: parseInt(e.target.value) || undefined,
+                  order: parseInt(e.target.value) || undefined,
                 })
               }
-              className="border-2 border-gray-200 focus:border-blue-500 w-32"
+              className="border-2 border-gray-200 focus:border-purple-500 w-full"
+              onKeyPress={(e) => {
+                const char = String.fromCharCode(e.which);
+                if (!/[0-9]/.test(char)) {
+                  e.preventDefault();
+                }
+              }}
             />
-            <p className="text-sm text-gray-600">
-              اتركه فارغاً إذا كنت لا تريد حد زمني
-            </p>
+          </div>
+
+          {/* Notes */}
+          <div className="space-y-2">
+            <Label htmlFor="quiz-notes" className="text-base font-medium">
+              ملاحظات إضافية
+            </Label>
+            <Textarea
+              id="quiz-notes"
+              placeholder="ملاحظات إضافية للاختبار (اختياري)"
+              value={quizData.notes || ""}
+              onChange={(e) =>
+                setQuizData({ ...quizData, notes: e.target.value })
+              }
+              rows={2}
+              className="border-2 border-gray-200 focus:border-purple-500"
+            />
           </div>
         </CardContent>
       </Card>
@@ -140,7 +155,3 @@ export default function SimplifiedQuizInfoStep({
     </div>
   );
 }
-
-
-
-

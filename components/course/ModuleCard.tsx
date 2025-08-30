@@ -14,7 +14,7 @@ import ModuleModal from "./modals/ModuleModal";
 import { deleteModule } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import ConfirmDeleteModal from "../modals/confirmDeleteModal";
-import AddLessonModal from "./modals/AddLessonModal";
+import AddLessonModal from "./modals/LessonModals/AddLessonModal";
 
 interface ModuleCardProps {
   module: Module;

@@ -24,6 +24,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { QuizQuestion, QuestionType } from "@/types/course";
 import CardBasedQuestionTypeSelector from "./CardBasedQuestionTypeSelector";
 import ImprovedQuestionEditor from "./ImprovedQuestionEditor";
@@ -54,6 +71,146 @@ const questionTypeLabels: Record<QuestionType, string> = {
   VIDEO_RESPONSE: "إجابة فيديو",
 };
 
+// Sortable Question Item Component
+interface SortableQuestionItemProps {
+  question: QuizQuestion;
+  index: number;
+  onEdit: (question: QuizQuestion) => void;
+  onDelete: (questionId: string) => void;
+  onDuplicate: (question: QuizQuestion) => void;
+}
+
+function SortableQuestionItem({
+  question,
+  index,
+  onEdit,
+  onDelete,
+  onDuplicate,
+}: SortableQuestionItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: question.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <Card
+      ref={setNodeRef}
+      style={style}
+      className={`border-2 border-gray-200 hover:border-[#c44c6b] transition-colors ${
+        isDragging ? "shadow-lg z-50" : ""
+      }`}
+    >
+      <CardHeader className="pb-3" dir="rtl">
+        <div className="flex items-start justify-between">
+          <div className="flex items-start gap-3">
+            <div
+              {...attributes}
+              {...listeners}
+              className="flex items-center mt-1 cursor-grab active:cursor-grabbing hover:bg-gray-100 p-1 rounded"
+            >
+              <GripVertical className="w-4 h-4 text-gray-400" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <Badge variant="outline" className="px-2 py-1">
+                  {index + 1}
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="bg-blue-50 text-blue-700 border-blue-200"
+                >
+                  {questionTypeLabels[question.type]}
+                </Badge>
+              </div>
+              <h4 className="font-medium text-gray-900 leading-relaxed text-right flex items-start">
+                {question.questionText || question.questionImage
+                  ? question.questionText || "سؤال بالصورة"
+                  : "سؤال بدون نص"}
+              </h4>
+              {question.explanation && (
+                <p className="text-sm text-gray-600 mt-1 text-right">
+                  {question.explanation}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onEdit(question)}
+              className="hover:bg-blue-50 hover:text-blue-600"
+            >
+              <Edit className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDuplicate(question)}
+              className="hover:bg-green-50 hover:text-green-600"
+            >
+              <Copy className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDelete(question.id)}
+              className="hover:bg-red-50 hover:text-red-600"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+
+      {question.options && question.options.length > 0 && (
+        <CardContent className="pt-0">
+          <div className="space-y-2">
+            {question.options.slice(0, 3).map((option, optIndex) => (
+              <div
+                key={option.id}
+                className={`flex items-center gap-3 p-2 rounded text-sm ${
+                  option.isCorrect
+                    ? "bg-green-50 border border-green-200 text-green-800"
+                    : "bg-gray-50 border border-gray-200 text-gray-700"
+                }`}
+              >
+                <div className="w-6 h-6 rounded-full bg-white border-2 border-current flex items-center justify-center text-xs font-bold">
+                  {optIndex + 1}
+                </div>
+                <span className="flex-1 text-right">
+                  {option.optionText || "خيار بالصورة"}
+                </span>
+                {option.isCorrect && (
+                  <Badge className="bg-green-100 text-green-800 text-xs">
+                    صحيح
+                  </Badge>
+                )}
+              </div>
+            ))}
+            {question.options.length > 3 && (
+              <div className="text-center text-sm text-gray-500 py-1">
+                و {question.options.length - 3} خيارات أخرى...
+              </div>
+            )}
+          </div>
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
 export default function ComprehensiveQuestionStep({
   quizData,
   setQuizData,
@@ -68,10 +225,45 @@ export default function ComprehensiveQuestionStep({
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<QuestionType | "all">("all");
 
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
   const handleAddQuestion = () => {
     setEditingQuestion(undefined);
     setSelectedQuestionType(null);
     setShowTypeSelector(true);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = quizData.questions.findIndex((q) => q.id === active.id);
+      const newIndex = quizData.questions.findIndex((q) => q.id === over.id);
+
+      const reorderedQuestions = arrayMove(
+        quizData.questions,
+        oldIndex,
+        newIndex
+      );
+
+      // Update the order property for each question
+      const updatedQuestions = reorderedQuestions.map((question, index) => ({
+        ...question,
+        order: index + 1,
+        updatedAt: new Date().toISOString(),
+      }));
+
+      setQuizData({
+        ...quizData,
+        questions: updatedQuestions,
+      });
+    }
   };
 
   const handleTypeSelected = (type: QuestionType) => {
@@ -121,12 +313,10 @@ export default function ComprehensiveQuestionStep({
   };
 
   const handleDeleteQuestion = (questionId: string) => {
-    if (confirm("هل أنت متأكد من حذف هذا السؤال؟")) {
-      setQuizData({
-        ...quizData,
-        questions: quizData.questions.filter((q) => q.id !== questionId),
-      });
-    }
+    setQuizData({
+      ...quizData,
+      questions: quizData.questions.filter((q) => q.id !== questionId),
+    });
   };
 
   const handleDuplicateQuestion = (question: QuizQuestion) => {
@@ -173,7 +363,10 @@ export default function ComprehensiveQuestionStep({
     return matchesSearch && matchesFilter;
   });
 
-  const totalPoints = quizData.questions.reduce((sum, q) => sum + q.points, 0);
+  const totalPoints = quizData.questions.reduce(
+    (sum, q) => sum + (q.points || 0),
+    0
+  );
 
   if (showTypeSelector) {
     return (
@@ -207,12 +400,12 @@ export default function ComprehensiveQuestionStep({
             </h3>
             <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
               <span className="flex items-center gap-1">
+                سؤال
                 <Badge variant="outline" className="bg-blue-100 text-blue-800">
                   {quizData.questions.length}
                 </Badge>
-                سؤال
               </span>
-              <span className="flex items-center gap-1">
+              {/* <span className="flex items-center gap-1">
                 <Badge
                   variant="outline"
                   className="bg-green-100 text-green-800"
@@ -220,8 +413,8 @@ export default function ComprehensiveQuestionStep({
                   {totalPoints}
                 </Badge>
                 نقطة
-              </span>
-              <span className="flex items-center gap-1">
+              </span> */}
+              {/* <span className="flex items-center gap-1">
                 <Badge
                   variant="outline"
                   className="bg-purple-100 text-purple-800"
@@ -229,23 +422,11 @@ export default function ComprehensiveQuestionStep({
                   ~{Math.ceil(totalPoints / 2)}
                 </Badge>
                 دقيقة
-              </span>
+              </span> */}
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {quizData.questions.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportQuestions}
-                className="border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b] hover:text-white"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                تصدير
-              </Button>
-            )}
-
             <Button
               onClick={handleAddQuestion}
               className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#a13c5a] hover:to-[#a13c5a] text-white"
@@ -335,114 +516,29 @@ export default function ComprehensiveQuestionStep({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
-          {filteredQuestions.map((question, index) => (
-            <Card
-              key={question.id}
-              className="border-2 border-gray-200 hover:border-[#c44c6b] transition-colors"
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-3">
-                    <div className="flex items-center mt-1">
-                      <GripVertical className="w-4 h-4 text-gray-400" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <Badge variant="outline" className="px-2 py-1">
-                          {index + 1}
-                        </Badge>
-                        <Badge
-                          variant="outline"
-                          className="bg-blue-50 text-blue-700 border-blue-200"
-                        >
-                          {questionTypeLabels[question.type]}
-                        </Badge>
-                        <Badge
-                          variant="outline"
-                          className="bg-green-50 text-green-700 border-green-200"
-                        >
-                          {question.points} نقطة
-                        </Badge>
-                      </div>
-                      <h4 className="font-medium text-gray-900 leading-relaxed text-right">
-                        {question.questionText || question.questionImage
-                          ? question.questionText || "سؤال بالصورة"
-                          : "سؤال بدون نص"}
-                      </h4>
-                      {question.explanation && (
-                        <p className="text-sm text-gray-600 mt-1 text-right">
-                          {question.explanation}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleEditQuestion(question)}
-                      className="hover:bg-blue-50 hover:text-blue-600"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDuplicateQuestion(question)}
-                      className="hover:bg-green-50 hover:text-green-600"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDeleteQuestion(question.id)}
-                      className="hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-
-              {question.options && question.options.length > 0 && (
-                <CardContent className="pt-0">
-                  <div className="space-y-2">
-                    {question.options.slice(0, 3).map((option, optIndex) => (
-                      <div
-                        key={option.id}
-                        className={`flex items-center gap-3 p-2 rounded text-sm ${
-                          option.isCorrect
-                            ? "bg-green-50 border border-green-200 text-green-800"
-                            : "bg-gray-50 border border-gray-200 text-gray-700"
-                        }`}
-                      >
-                        <div className="w-6 h-6 rounded-full bg-white border-2 border-current flex items-center justify-center text-xs font-bold">
-                          {optIndex + 1}
-                        </div>
-                        <span className="flex-1 text-right">
-                          {option.optionText || "خيار بالصورة"}
-                        </span>
-                        {option.isCorrect && (
-                          <Badge className="bg-green-100 text-green-800 text-xs">
-                            صحيح
-                          </Badge>
-                        )}
-                      </div>
-                    ))}
-                    {question.options.length > 3 && (
-                      <div className="text-center text-sm text-gray-500 py-1">
-                        و {question.options.length - 3} خيارات أخرى...
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-          ))}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={filteredQuestions.map((q) => q.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="space-y-4">
+              {filteredQuestions.map((question, index) => (
+                <SortableQuestionItem
+                  key={question.id}
+                  question={question}
+                  index={index}
+                  onEdit={handleEditQuestion}
+                  onDelete={handleDeleteQuestion}
+                  onDuplicate={handleDuplicateQuestion}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
     </div>
   );

@@ -1,6 +1,15 @@
 "use client";
 
-import { CheckCircle, Circle, Play, Video } from "lucide-react";
+import {
+  CheckCircle,
+  Circle,
+  Play,
+  Video,
+  File,
+  Target,
+  FileText,
+  Radio,
+} from "lucide-react";
 import { Lesson } from "@/types/course";
 import {
   formatHours,
@@ -30,8 +39,40 @@ export default function LessonItem({
     };
     fetchUser();
   }, []);
-  console.log(user);
-  console.log(currentLesson);
+  const getLessonIcon = (type: string) => {
+    switch (type) {
+      case "VIDEO":
+        return <Video className="w-3 h-3" />;
+      case "ATTACHMENT":
+        return <File className="w-3 h-3" />;
+      case "QUIZ":
+        return <Target className="w-3 h-3" />;
+      case "DOCUMENT":
+        return <FileText className="w-3 h-3" />;
+      case "LIVE_SESSION":
+        return <Radio className="w-3 h-3" />;
+      default:
+        return <Video className="w-3 h-3" />;
+    }
+  };
+
+  const getLessonTypeLabel = (type: string) => {
+    switch (type) {
+      case "VIDEO":
+        return "فيديو";
+      case "ATTACHMENT":
+        return "ملف مرفق";
+      case "QUIZ":
+        return "اختبار";
+      case "DOCUMENT":
+        return "مستند";
+      case "LIVE_SESSION":
+        return "جلسة مباشرة";
+      default:
+        return "محتوى";
+    }
+  };
+
   return (
     <button
       onClick={() => onSelectLesson(lesson)}
@@ -43,10 +84,32 @@ export default function LessonItem({
     >
       <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse ">
         <div className="flex-shrink-0 me-3">
-          {user?.role === "STUDENT" && lesson.userProgress[0]?.isCompleted ? (
+          {user?.role === "STUDENT" && lesson.userProgress?.[0]?.isCompleted ? (
             <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
           ) : currentLesson?.id === lesson.id ? (
-            <Play className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            lesson.type === "VIDEO" ? (
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            ) : lesson.type === "QUIZ" ? (
+              <Target className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            ) : lesson.type === "ATTACHMENT" ? (
+              <File className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            ) : lesson.type === "DOCUMENT" ? (
+              <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            ) : lesson.type === "LIVE_SESSION" ? (
+              <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            ) : (
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+            )
+          ) : lesson.type === "VIDEO" ? (
+            <Video className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+          ) : lesson.type === "QUIZ" ? (
+            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+          ) : lesson.type === "ATTACHMENT" ? (
+            <File className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+          ) : lesson.type === "DOCUMENT" ? (
+            <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+          ) : lesson.type === "LIVE_SESSION" ? (
+            <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
           ) : (
             <Circle className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
           )}
@@ -61,14 +124,17 @@ export default function LessonItem({
           >
             {lesson.title}
           </h5>
-          {lesson.duration && (
-            <div className="flex items-center justify-between mt-1">
-              <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
-                <Video className="w-3 h-3" />
-                <span>{formatLessonDuration(lesson.duration)}</span>
-              </div>
+          <div className="flex items-center justify-between mt-1">
+            <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
+              {getLessonIcon(lesson.type)}
+              <span>{getLessonTypeLabel(lesson.type)}</span>
             </div>
-          )}
+            {lesson.duration > 0 && (
+              <div className="text-xs text-gray-500">
+                {formatLessonDuration(lesson.duration)}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </button>

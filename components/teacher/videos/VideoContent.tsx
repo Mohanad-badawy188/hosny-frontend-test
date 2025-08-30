@@ -1,6 +1,14 @@
 "use client";
 
-import { Clock, Video, MessageSquare } from "lucide-react";
+import {
+  Clock,
+  Video,
+  MessageSquare,
+  File,
+  Target,
+  FileText,
+  Radio,
+} from "lucide-react";
 import { Lesson } from "@/types/course";
 import VideoDiscussion from "./VideoDiscussion";
 import { useEffect, useState } from "react";
@@ -42,8 +50,28 @@ export default function VideoContent({ currentLesson }: VideoContentProps) {
                 <span>{formatLessonDuration(currentLesson.duration)}</span>
               </div>
               <div className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-600">
-                <Video className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span>فيديو عالي الجودة</span>
+                {currentLesson.type === "VIDEO" && (
+                  <Video className="w-3 h-3 sm:w-4 sm:h-4" />
+                )}
+                {currentLesson.type === "ATTACHMENT" && (
+                  <File className="w-3 h-3 sm:w-4 sm:h-4" />
+                )}
+                {currentLesson.type === "QUIZ" && (
+                  <Target className="w-3 h-3 sm:w-4 sm:h-4" />
+                )}
+                {currentLesson.type === "DOCUMENT" && (
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
+                )}
+                {currentLesson.type === "LIVE_SESSION" && (
+                  <Radio className="w-3 h-3 sm:w-4 sm:h-4" />
+                )}
+                <span>
+                  {currentLesson.type === "VIDEO" && "فيديو عالي الجودة"}
+                  {currentLesson.type === "ATTACHMENT" && "ملف مرفق"}
+                  {currentLesson.type === "QUIZ" && "اختبار تفاعلي"}
+                  {currentLesson.type === "DOCUMENT" && "مستند"}
+                  {currentLesson.type === "LIVE_SESSION" && "جلسة مباشرة"}
+                </span>
               </div>
               <div className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-600">
                 <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4" />

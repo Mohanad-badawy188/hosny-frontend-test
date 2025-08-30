@@ -217,7 +217,10 @@ export default function AddVideoModal({
     }
   };
 
-  const uploadVideoDirectly = async (formData: FormData): Promise<any> => {
+  const uploadVideoDirectly = async (
+    formData: FormData,
+    data: any
+  ): Promise<any> => {
     const token = getAuthToken();
     if (!token) {
       throw new Error("Authentication required");
@@ -242,16 +245,20 @@ export default function AddVideoModal({
     const s3Key = await uploader.uploadVideo(videoFile);
 
     // Now create the lesson with the S3 key
-    const lessonData = {
-      title: formData.get("title"),
-      description: formData.get("description"),
-      order: formData.get("order"),
-      notes: formData.get("notes") || "",
-      duration: formData.get("duration") || "",
-      videoUrl: s3Key, // Use the S3 key from the upload
-      isPreview: formData.get("isPreview") === "true",
+    const payload = {
+      title: data.title,
+      description: data.description,
+      type: "VIDEO",
+      order: +data.order,
+      isPreview: isPreview,
+      notes: data.notes,
+      duration: +data.duration,
+      video: {
+        videoUrl: s3Key,
+        duration: +data.duration,
+      },
     };
-
+    console.log(payload);
     const lessonResponse = await fetch(
       `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
@@ -260,7 +267,7 @@ export default function AddVideoModal({
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(lessonData),
+        body: JSON.stringify(payload),
       }
     );
 
@@ -281,18 +288,12 @@ export default function AddVideoModal({
       setUploadStage("");
 
       const formData = new FormData();
-      formData.append("title", data.title);
-      formData.append("description", data.description);
-      formData.append("order", data.order?.toString() || "1");
-      formData.append("notes", data.notes || "");
-      formData.append("duration", data.duration || "");
-      formData.append("isPreview", isPreview.toString());
 
       if (videoFile) {
         formData.append("video", videoFile);
       }
 
-      await uploadVideoDirectly(formData);
+      await uploadVideoDirectly(formData, data);
 
       toast.success("تم إضافة الفيديو بنجاح");
       reset();
@@ -401,14 +402,13 @@ export default function AddVideoModal({
                 htmlFor="video-description"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                وصف الفيديو *
+                وصف الفيديو
               </Label>
               <Textarea
                 {...register("description")}
                 id="video-description"
                 placeholder="أدخل وصف مفصل للفيديو"
                 rows={3}
-                required
                 disabled={isUploading}
               />
             </div>

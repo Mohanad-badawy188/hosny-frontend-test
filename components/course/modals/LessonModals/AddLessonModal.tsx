@@ -18,6 +18,7 @@ import {
 import { Play, FileQuestion, Download } from "lucide-react";
 import AddVideoModal from "./AddVideoModal";
 import AddQuizModal from "./AddQuizModal";
+import AddAttachmentModal from "./AddAttachmentModal";
 
 interface AddLessonModalProps {
   show: boolean;
@@ -64,6 +65,7 @@ export default function AddLessonModal({
   const [selectedType, setSelectedType] = useState<LessonType | null>(null);
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [showQuizModal, setShowQuizModal] = useState(false);
+  const [showAttachmentModal, setShowAttachmentModal] = useState(false);
 
   const handleTypeSelect = (type: LessonType) => {
     setSelectedType(type);
@@ -78,8 +80,8 @@ export default function AddLessonModal({
         onClose();
         break;
       case "ATTACHMENT":
-        // TODO: Implement attachment modal
-        console.log("Attachment lesson selected");
+        setShowAttachmentModal(true);
+        onClose();
         break;
       default:
         break;
@@ -89,6 +91,7 @@ export default function AddLessonModal({
   const handleCloseSubModal = () => {
     setShowVideoModal(false);
     setShowQuizModal(false);
+    setShowAttachmentModal(false);
     setSelectedType(null);
   };
 
@@ -160,6 +163,14 @@ export default function AddLessonModal({
         refetchCourse={refetchCourse}
         moduleId={moduleId}
         show={showQuizModal}
+        onClose={handleCloseSubModal}
+      />
+
+      {/* Attachment Modal */}
+      <AddAttachmentModal
+        refetchCourse={refetchCourse}
+        moduleId={moduleId}
+        show={showAttachmentModal}
         onClose={handleCloseSubModal}
       />
     </>

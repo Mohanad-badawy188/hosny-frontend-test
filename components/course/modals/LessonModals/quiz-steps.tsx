@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { QuizStep } from "./QuizModal";
+import { QuizStep } from "./AddQuizModal";
 
 interface QuizStepsProps {
   currentStep: QuizStep;
