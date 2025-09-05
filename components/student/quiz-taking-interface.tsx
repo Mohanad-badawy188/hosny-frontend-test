@@ -21,13 +21,26 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Clock, ChevronLeft, ChevronRight, Flag, X, ArrowRight } from "lucide-react";
+import {
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  X,
+  ArrowRight,
+} from "lucide-react";
 import { QuizResultsModal } from "./quiz-results-modal";
 
 interface QuizQuestion {
   id: string;
   questionText: string;
-  questionType: "true-false" | "single-choice" | "multiple-choice" | "fill-blanks" | "short-answer" | "open-ended";
+  questionType:
+    | "true-false"
+    | "single-choice"
+    | "multiple-choice"
+    | "fill-blanks"
+    | "short-answer"
+    | "open-ended";
   points: number;
   options?: string[];
   imageUrl?: string;
@@ -44,6 +57,7 @@ interface StudentQuiz {
 
 interface QuizTakingInterfaceProps {
   quiz: StudentQuiz;
+  questions?: QuizQuestion[];
   onComplete: () => void;
   onExit: () => void;
 }
@@ -54,44 +68,23 @@ interface QuizResponse {
   timeSpent: number;
 }
 
-export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInterfaceProps) {
+export function QuizTakingInterface({
+  quiz,
+  questions: propQuestions,
+  onComplete,
+  onExit,
+}: QuizTakingInterfaceProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, QuizResponse>>({});
-  const [timeRemaining, setTimeRemaining] = useState(quiz.timeLimit ? quiz.timeLimit * 60 : null);
+  const [timeRemaining, setTimeRemaining] = useState(
+    quiz.timeLimit ? quiz.timeLimit * 60 : null
+  );
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const [showResults, setShowResults] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Mock questions - replace with actual API call
-  const questions: QuizQuestion[] = [
-    {
-      id: "1",
-      questionText: "أي من التالي هو نوع بيانات أساسي في JavaScript؟",
-      questionType: "single-choice",
-      points: 2,
-      options: ["string", "array", "object", "function"],
-    },
-    {
-      id: "2",
-      questionText: "JavaScript هي لغة برمجة ذات أنواع ثابتة.",
-      questionType: "true-false",
-      points: 1,
-    },
-    {
-      id: "3",
-      questionText: "أي من التالي يمكن استخدامه لإعلان متغير في JavaScript؟ (اختر جميع ما ينطبق)",
-      questionType: "multiple-choice",
-      points: 3,
-      options: ["var", "let", "const", "define"],
-    },
-    {
-      id: "4",
-      questionText: 'أكمل الكود: let message = "مرحباً، _____!";',
-      questionType: "fill-blanks",
-      points: 2,
-    },
-  ];
-
+  // Use provided questions or fall back to empty array
+  const questions: QuizQuestion[] = propQuestions || [];
   const currentQuestion = questions[currentQuestionIndex];
 
   // Timer effect
@@ -136,7 +129,7 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
   };
 
   const handleNext = () => {
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < (propQuestions?.length || 0) - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     }
   };
@@ -175,6 +168,7 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
       case "true-false":
         return (
           <RadioGroup
+            dir="rtl"
             value={currentResponse?.answer as string}
             onValueChange={(value) => updateResponse(currentQuestion.id, value)}
             className="space-y-3"
@@ -197,12 +191,16 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
       case "single-choice":
         return (
           <RadioGroup
+            dir="rtl"
             value={currentResponse?.answer as string}
             onValueChange={(value) => updateResponse(currentQuestion.id, value)}
             className="space-y-3"
           >
             {currentQuestion.options?.map((option, index) => (
-              <div key={index} className="flex items-center space-x-2 space-x-reverse">
+              <div
+                key={index}
+                className="flex items-center space-x-2 space-x-reverse"
+              >
                 <RadioGroupItem value={option} id={`option-${index}`} />
                 <Label htmlFor={`option-${index}`} className="text-base">
                   {option}
@@ -215,9 +213,12 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
       case "multiple-choice":
         const selectedOptions = (currentResponse?.answer as string[]) || [];
         return (
-          <div className="space-y-3">
+          <div className="space-y-3" dir="rtl">
             {currentQuestion.options?.map((option, index) => (
-              <div key={index} className="flex items-center space-x-2 space-x-reverse">
+              <div
+                key={index}
+                className="flex items-center space-x-2 space-x-reverse"
+              >
                 <Checkbox
                   id={`option-${index}`}
                   checked={selectedOptions.includes(option)}
@@ -277,33 +278,57 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
   };
 
   if (showResults) {
-    return <QuizResultsModal quiz={quiz} responses={responses} onClose={onComplete} />;
+    return (
+      <QuizResultsModal
+        quiz={quiz}
+        responses={responses}
+        onClose={onComplete}
+      />
+    );
+  }
+
+  // Handle case when no questions are available
+  if (!questions || questions.length === 0) {
+    return (
+      <div
+        className="min-h-screen bg-background flex items-center justify-center"
+        dir="rtl"
+      >
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            لا توجد أسئلة متاحة
+          </h2>
+          <p className="text-gray-600 mb-4">
+            هذا الاختبار لا يحتوي على أسئلة حالياً
+          </p>
+          <Button onClick={onExit} variant="outline">
+            العودة
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" dir="rtl">
       {/* Header */}
       <div className="border-b bg-card">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-semibold text-[#c44c6b]">{quiz.title}</h1>
+              <h1 className="text-xl font-semibold text-[#c44c6b]">
+                {quiz.title}
+              </h1>
               <p className="text-sm text-muted-foreground">
                 السؤال {currentQuestionIndex + 1} من {questions.length}
               </p>
             </div>
 
             <div className="flex items-center gap-4">
-              {timeRemaining !== null && (
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span className={`font-mono ${timeRemaining < 300 ? "text-red-600" : ""}`}>
-                    {formatTime(timeRemaining)}
-                  </span>
-                </div>
-              )}
-
-              <Badge variant="outline" className="border-[#c44c6b] text-[#c44c6b]">
+              <Badge
+                variant="outline"
+                className="border-[#c44c6b] text-[#c44c6b]"
+              >
                 {getAnsweredCount()}/{questions.length} تمت الإجابة
               </Badge>
 
@@ -329,7 +354,10 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
             </div>
           </div>
 
-          <Progress value={((currentQuestionIndex + 1) / questions.length) * 100} className="mt-4" />
+          <Progress
+            value={((currentQuestionIndex + 1) / questions.length) * 100}
+            className="mt-4"
+          />
         </div>
       </div>
 
@@ -342,11 +370,16 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
                 <div className="space-y-2">
                   <CardTitle className="text-lg">
                     السؤال {currentQuestionIndex + 1}
-                    <Badge variant="outline" className="mr-2 border-[#c44c6b] text-[#c44c6b]">
+                    <Badge
+                      variant="outline"
+                      className="mr-2 border-[#c44c6b] text-[#c44c6b]"
+                    >
                       {currentQuestion.points} نقطة
                     </Badge>
                   </CardTitle>
-                  <p className="text-base leading-relaxed">{currentQuestion.questionText}</p>
+                  <p className="text-base leading-relaxed">
+                    {currentQuestion.questionText}
+                  </p>
                 </div>
 
                 {isQuestionAnswered(currentQuestion.id) && (
@@ -372,9 +405,9 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
               {renderQuestionInput()}
 
               <div className="flex items-center justify-between pt-6 border-t">
-                <Button 
-                  variant="outline" 
-                  onClick={handlePrevious} 
+                <Button
+                  variant="outline"
+                  onClick={handlePrevious}
                   disabled={currentQuestionIndex === 0}
                   className="border-gray-300 text-gray-700 hover:bg-gray-100"
                 >
@@ -386,7 +419,7 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
                   {currentQuestionIndex === questions.length - 1 ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button 
+                        <Button
                           disabled={isSubmitting}
                           className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b]"
                         >
@@ -397,17 +430,20 @@ export function QuizTakingInterface({ quiz, onComplete, onExit }: QuizTakingInte
                         <AlertDialogHeader>
                           <AlertDialogTitle>إرسال الاختبار</AlertDialogTitle>
                           <AlertDialogDescription>
-                            هل أنت متأكد من أنك تريد إرسال الاختبار؟ لقد أجبت على {getAnsweredCount()} من {questions.length} سؤال.
+                            هل أنت متأكد من أنك تريد إرسال الاختبار؟ لقد أجبت
+                            على {getAnsweredCount()} من {questions.length} سؤال.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>مراجعة الإجابات</AlertDialogCancel>
-                          <AlertDialogAction onClick={handleSubmitQuiz}>إرسال</AlertDialogAction>
+                          <AlertDialogAction onClick={handleSubmitQuiz}>
+                            إرسال
+                          </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
                   ) : (
-                    <Button 
+                    <Button
                       onClick={handleNext}
                       className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b]"
                     >

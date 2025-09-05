@@ -32,6 +32,7 @@ export default function CourseOverviewPage() {
         setIsLoading(true);
         const courseData = await getCourse(courseId);
         setCourse(courseData);
+        console.log(courseData);
 
         // Fetch related courses based on categories
         if (courseData.categories && courseData.categories.length > 0) {
@@ -128,6 +129,14 @@ export default function CourseOverviewPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
         {/* Main Layout Grid */}
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
+          <div className="lg:col-span-1 order-1 lg:order-1">
+            <CoursePreviewCard
+              course={course}
+              onEnroll={handleEnrollNow}
+              isEnrolled={course.isEnrolled}
+              isOwner={course.isOwner}
+            />
+          </div>
           {/* Left Column - Course Overview and Tabs */}
           <div className="lg:col-span-2 order-2 lg:order-1">
             {/* Course Overview */}
@@ -140,14 +149,6 @@ export default function CourseOverviewPage() {
           </div>
 
           {/* Right Column - Course Preview Card */}
-          <div className="lg:col-span-1 order-1 lg:order-2">
-            <CoursePreviewCard
-              course={course}
-              onEnroll={handleEnrollNow}
-              isEnrolled={course.isEnrolled}
-              isOwner={course.isOwner}
-            />
-          </div>
         </div>
 
         {/* Related Courses */}

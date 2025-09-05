@@ -11,7 +11,6 @@ export { default as AllCoursesHeader } from "./AllCoursesHeader";
 export { default as ModuleCard } from "./ModuleCard";
 export { default as LessonItem } from "./LessonItem";
 export { default as EditCourseModal } from "./EditCourseModal";
-export { default as EditVideoModal } from "./modals/EditVideoModal";
 export { default as CourseOverview } from "./CourseOverview";
 export { default as CourseTabs } from "./CourseTabs";
 export { default as CoursePreviewCard } from "./CoursePreviewCard";

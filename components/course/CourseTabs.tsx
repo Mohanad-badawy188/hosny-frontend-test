@@ -20,8 +20,15 @@ import {
   ChevronUp,
   Clock,
   Lock,
+  Eye,
+  HelpCircle,
+  FileText,
+  File,
 } from "lucide-react";
-import { Course } from "@/types/course";
+import { Course, Lesson } from "@/types/course";
+import VideoPreviewModal from "./modals/VideoPreviewModal";
+import QuizPreviewModal from "./modals/QuizPreviewModal";
+import AttachmentPreviewModal from "./modals/AttachmentPreviewModal";
 
 interface CourseTabsProps {
   course: Course;
@@ -33,6 +40,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
   const [expandedModules, setExpandedModules] = useState<Set<string>>(
     new Set()
   );
+  const [previewModal, setPreviewModal] = useState<{
+    show: boolean;
+    lesson: Lesson | null;
+    type: "video" | "quiz" | "attachment" | null;
+  }>({ show: false, lesson: null, type: null });
 
   const toggleModule = (moduleId: string) => {
     const newExpandedModules = new Set(expandedModules);
@@ -53,11 +65,37 @@ export default function CourseTabs({ course }: CourseTabsProps) {
     return `${mins}د`;
   };
 
+  const handlePreviewClick = (lesson: Lesson) => {
+    if (lesson.isPreview) {
+      let modalType: "video" | "quiz" | "attachment" | null = null;
+
+      switch (lesson.type) {
+        case "VIDEO":
+          modalType = "video";
+          break;
+        case "QUIZ":
+          modalType = "quiz";
+          break;
+        case "ATTACHMENT":
+          modalType = "attachment";
+          break;
+        default:
+          return;
+      }
+
+      setPreviewModal({ show: true, lesson, type: modalType });
+    }
+  };
+
+  const closePreviewModal = () => {
+    setPreviewModal({ show: false, lesson: null, type: null });
+  };
+
   return (
     <div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList
-          className="grid w-full grid-cols-3 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border border-[#c44c6b]/20 rounded-lg p-1"
+          className="grid w-full grid-cols-2 bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border border-[#c44c6b]/20 rounded-lg p-1"
           dir="rtl"
         >
           <TabsTrigger
@@ -65,12 +103,6 @@ export default function CourseTabs({ course }: CourseTabsProps) {
             className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right"
           >
             نظرة عامة
-          </TabsTrigger>
-          <TabsTrigger
-            value="curriculum"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-[#c44c6b] text-right"
-          >
-            المنهج
           </TabsTrigger>
           <TabsTrigger
             value="faq"
@@ -216,121 +248,6 @@ export default function CourseTabs({ course }: CourseTabsProps) {
           </Card>
         </TabsContent>
 
-        {/* Curriculum Tab */}
-        <TabsContent value="curriculum" className="mt-8">
-          <Card className="shadow-lg border-gray-200 bg-white">
-            <CardHeader
-              className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20"
-              dir="rtl"
-            >
-              <div className="flex items-center justify-between">
-                <div className="text-right">
-                  <CardTitle className="text-xl text-gray-900">
-                    محتوى الدورة
-                  </CardTitle>
-                  <p className="text-gray-600">
-                    {course.modules.length} وحدات • {course.lessonsCount} درس •{" "}
-                    {course.duration} من المحتوى
-                  </p>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4" dir="rtl">
-              {course.modules.map((module, index) => (
-                <div
-                  key={module.id}
-                  className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300"
-                  dir="rtl"
-                >
-                  <div
-                    className="p-4 bg-gray-50 border-b border-gray-200"
-                    dir="rtl"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="flex items-center space-x-3 space-x-reverse flex-1 cursor-pointer"
-                        onClick={() => toggleModule(module.id)}
-                        dir="rtl"
-                      >
-                        <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center text-sm font-bold">
-                          {index + 1}
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-gray-900 leading-relaxed text-lg">
-                            {module.title}
-                          </h4>
-                          <p className="text-sm text-gray-600 leading-relaxed mt-1">
-                            {module.lessons.length} دروس
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => toggleModule(module.id)}
-                        className="p-2 hover:bg-gray-100 transition-colors duration-200"
-                      >
-                        {expandedModules.has(module.id) ? (
-                          <ChevronUp className="w-5 h-5 text-gray-600" />
-                        ) : (
-                          <ChevronDown className="w-5 h-5 text-gray-600" />
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Module Description */}
-                  <div className="p-4 border-b border-gray-100">
-                    <p className="text-gray-700 text-sm leading-relaxed">
-                      {module.description}
-                    </p>
-                  </div>
-
-                  {/* Lessons Section */}
-                  {expandedModules.has(module.id) && (
-                    <div className="bg-gray-50">
-                      <div className="p-4 space-y-3">
-                        {module.lessons.map((lesson, lessonIndex) => (
-                          <div
-                            key={lesson.id}
-                            className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 hover:border-[#c44c6b]/30 transition-all duration-200"
-                            dir="rtl"
-                          >
-                            <div className="flex items-center space-x-3 space-x-reverse flex-1">
-                              <div className="w-6 h-6 bg-gray-200 text-gray-600 rounded-full flex items-center justify-center text-xs font-medium">
-                                {lessonIndex + 1}
-                              </div>
-                              <div className="flex-1">
-                                <h5 className="font-medium text-gray-900 text-sm leading-relaxed">
-                                  {lesson.title}
-                                </h5>
-                                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                                  {lesson.description}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex items-center space-x-2 space-x-reverse">
-                              <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
-                                <Clock className="w-3 h-3" />
-                                <span>
-                                  {formatDuration(
-                                    Math.round(lesson.duration * 60)
-                                  )}
-                                </span>
-                              </div>
-                              <Lock className="w-4 h-4 text-gray-400" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         {/* FAQ Tab */}
         <TabsContent value="faq" className="mt-8">
           <Card className="shadow-lg border-gray-200 bg-white">
@@ -378,6 +295,210 @@ export default function CourseTabs({ course }: CourseTabsProps) {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Course Curriculum - Always Visible */}
+      <div className="mt-8">
+        <Card className="shadow-lg border-gray-200 bg-white">
+          <CardHeader
+            className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 border-b border-[#c44c6b]/20"
+            dir="rtl"
+          >
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <CardTitle className="text-xl text-gray-900">
+                  محتوى الدورة
+                </CardTitle>
+                <p className="text-gray-600">
+                  {course.modules.length} وحدات • {course.lessonsCount} درس •{" "}
+                  {course.duration} من المحتوى
+                </p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6 space-y-4" dir="rtl">
+            {course.modules.map((module, index) => (
+              <div
+                key={module.id}
+                className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300"
+                dir="rtl"
+              >
+                <div
+                  className="p-4 bg-gray-50 border-b border-gray-200"
+                  dir="rtl"
+                >
+                  <div className="flex items-center justify-between">
+                    <div
+                      className="flex items-center space-x-3 space-x-reverse flex-1 cursor-pointer"
+                      onClick={() => toggleModule(module.id)}
+                      dir="rtl"
+                    >
+                      <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-gray-900 leading-relaxed text-lg">
+                          {module.title}
+                        </h4>
+                        <p className="text-sm text-gray-600 leading-relaxed mt-1">
+                          {module.lessons.length} دروس
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => toggleModule(module.id)}
+                      className="p-2 hover:bg-gray-100 transition-colors duration-200"
+                    >
+                      {expandedModules.has(module.id) ? (
+                        <ChevronUp className="w-5 h-5 text-gray-600" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-gray-600" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Module Description */}
+                <div className="p-4 border-b border-gray-100">
+                  <p className="text-gray-700 text-sm leading-relaxed">
+                    {module.description}
+                  </p>
+                </div>
+
+                {/* Lessons Section */}
+                {expandedModules.has(module.id) && (
+                  <div className="bg-gray-50">
+                    <div className="p-4 space-y-3">
+                      {module.lessons.map((lesson, lessonIndex) => {
+                        const isPreview = lesson.isPreview;
+                        const isClickable =
+                          isPreview &&
+                          (lesson.type === "VIDEO" ||
+                            lesson.type === "ATTACHMENT");
+
+                        const getLessonIcon = () => {
+                          if (isPreview && lesson.type !== "QUIZ") {
+                            switch (lesson.type) {
+                              case "VIDEO":
+                                return (
+                                  <Play className="w-4 h-4 text-emerald-600" />
+                                );
+                              case "ATTACHMENT":
+                                return (
+                                  <FileText className="w-4 h-4 text-emerald-600" />
+                                );
+                              default:
+                                return (
+                                  <Lock className="w-4 h-4 text-gray-400" />
+                                );
+                            }
+                          }
+                          return <Lock className="w-4 h-4 text-gray-400" />;
+                        };
+
+                        const getPreviewText = () => {
+                          switch (lesson.type) {
+                            case "VIDEO":
+                              return "معاينة فيديو مجانية";
+                            case "ATTACHMENT":
+                              return "معاينة مرفق مجاني";
+                            default:
+                              return "معاينة مجانية";
+                          }
+                        };
+
+                        return (
+                          <div
+                            key={lesson.id}
+                            className={`flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ${
+                              isClickable
+                                ? "bg-gradient-to-r from-emerald-50 to-blue-50 border-emerald-200 hover:border-emerald-300 cursor-pointer"
+                                : "bg-white border-gray-200 hover:border-[#c44c6b]/30"
+                            }`}
+                            dir="rtl"
+                            onClick={() => {
+                              if (lesson.type !== "QUIZ") {
+                                handlePreviewClick(lesson);
+                              }
+                            }}
+                          >
+                            <div className="flex items-center space-x-3 space-x-reverse flex-1">
+                              <div
+                                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
+                                  isClickable
+                                    ? "bg-gradient-to-r from-emerald-500 to-blue-500 text-white"
+                                    : "bg-gray-200 text-gray-600"
+                                }`}
+                              >
+                                {lessonIndex + 1}
+                              </div>
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-2 space-x-reverse">
+                                  <h5 className="font-medium text-gray-900 text-sm leading-relaxed">
+                                    {lesson.title}
+                                  </h5>
+                                  {isClickable && (
+                                    <div className="flex items-center space-x-1 space-x-reverse">
+                                      <Eye className="w-3 h-3 text-emerald-600" />
+                                      <span className="text-xs text-emerald-600 font-medium">
+                                        {getPreviewText()}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                                  {lesson.description}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2 space-x-reverse">
+                              <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
+                                <Clock className="w-3 h-3" />
+                                <span>
+                                  {formatDuration(
+                                    Math.round(lesson.duration * 60)
+                                  )}
+                                </span>
+                              </div>
+                              {getLessonIcon()}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Preview Modals */}
+      {previewModal.type === "video" && (
+        <VideoPreviewModal
+          show={previewModal.show}
+          onClose={closePreviewModal}
+          lesson={previewModal.lesson}
+        />
+      )}
+
+      {previewModal.type === "quiz" && (
+        <QuizPreviewModal
+          show={previewModal.show}
+          onClose={closePreviewModal}
+          lesson={previewModal.lesson}
+        />
+      )}
+
+      {previewModal.type === "attachment" && (
+        <AttachmentPreviewModal
+          show={previewModal.show}
+          onClose={closePreviewModal}
+          lesson={previewModal.lesson}
+        />
+      )}
     </div>
   );
 }

@@ -75,7 +75,7 @@ export default function ModuleModal({
         dir="rtl"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold text-gray-800">إضافة مستوى جديد</h3>
+          <h3 className="text-2xl font-bold text-gray-800">اضافة وحدة جديدة</h3>
           <Button
             variant="ghost"
             size="sm"
@@ -113,7 +113,6 @@ export default function ModuleModal({
               id="module-description"
               placeholder="وصف مختصر لمحتوى هذا المستوى"
               rows={3}
-              required
             />
           </div>
           <div>
@@ -133,7 +132,7 @@ export default function ModuleModal({
           <div className="flex items-center space-x-3 space-x-reverse pt-4">
             <Button
               type="submit"
-              disabled={!watch("title") || !watch("description")}
+              disabled={!watch("title")}
               className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] disabled:opacity-50"
             >
               {isLoading ? (

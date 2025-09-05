@@ -1,17 +1,52 @@
 "use client";
 
-import { Star, Users, Clock, BookOpen, Globe } from "lucide-react";
+import {
+  Star,
+  Users,
+  Clock,
+  BookOpen,
+  Globe,
+  Play,
+  Loader2,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Award, TrendingUp } from "lucide-react";
 import { Course } from "@/types/course";
 import { formatHours } from "../helpers/formatHours";
+import { getCourseIntroVideoUrl } from "@/server-actions/course";
+import { useState, useEffect } from "react";
 
 interface CourseOverviewProps {
   course: Course;
 }
 
 export default function CourseOverview({ course }: CourseOverviewProps) {
+  const [introVideoUrl, setIntroVideoUrl] = useState<string | null>(null);
+  const [isLoadingVideo, setIsLoadingVideo] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
+
+  // Fetch intro video URL if course has introVideo
+  useEffect(() => {
+    const fetchIntroVideo = async () => {
+      if (course.introVideo) {
+        try {
+          setIsLoadingVideo(true);
+          setVideoError(null);
+          const { videoUrl } = await getCourseIntroVideoUrl(course.id);
+          setIntroVideoUrl(videoUrl);
+        } catch (error) {
+          console.error("Error fetching intro video:", error);
+          setVideoError("فشل في تحميل فيديو التعريف");
+        } finally {
+          setIsLoadingVideo(false);
+        }
+      }
+    };
+
+    fetchIntroVideo();
+  }, [course.id, course.introVideo]);
+
   return (
     <div>
       {/* Breadcrumb */}
@@ -69,6 +104,54 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
           <span>{course.language}</span>
         </div>
       </div>
+
+      {/* Intro Video */}
+      {course.introVideo && (
+        <div className="mb-6">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-gray-100">
+              <div className="flex items-center space-x-2 space-x-reverse">
+                <Play className="w-5 h-5 text-[#c44c6b]" />
+                <h3 className="text-lg font-semibold text-gray-900">
+                  فيديو التعريف بالدورة
+                </h3>
+              </div>
+            </div>
+            <div className="p-4">
+              {isLoadingVideo ? (
+                <div className="flex items-center justify-center h-48 bg-gray-50 rounded-lg">
+                  <div className="text-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#c44c6b] mx-auto mb-2" />
+                    <p className="text-gray-600 text-sm">
+                      جاري تحميل الفيديو...
+                    </p>
+                  </div>
+                </div>
+              ) : videoError ? (
+                <div className="flex items-center justify-center h-48 bg-red-50 rounded-lg">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                      <Play className="w-6 h-6 text-red-600" />
+                    </div>
+                    <p className="text-red-600 text-sm">{videoError}</p>
+                  </div>
+                </div>
+              ) : introVideoUrl ? (
+                <div className="relative">
+                  <video
+                    src={introVideoUrl}
+                    controls
+                    className="w-full h-auto max-h-96 rounded-lg"
+                    poster={course.thumbnail}
+                  >
+                    متصفحك لا يدعم تشغيل الفيديو
+                  </video>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Instructor */}
       <div className="flex items-center space-x-3 space-x-reverse bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">

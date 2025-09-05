@@ -23,11 +23,14 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 // JSZip will be imported dynamically
 
+import { Lesson } from "@/types/course";
+
 interface AddAttachmentModalProps {
   show: boolean;
   onClose: () => void;
   moduleId: string;
   refetchCourse: () => void;
+  editLesson?: Lesson;
 }
 
 // Direct S3 uploader class for handling attachment uploads
@@ -150,6 +153,7 @@ export default function AddAttachmentModal({
   onClose,
   moduleId,
   refetchCourse,
+  editLesson,
 }: AddAttachmentModalProps) {
   const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const [isLoading, setIsLoading] = useState(false);

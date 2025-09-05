@@ -40,7 +40,7 @@ export default function CourseContentSection({
             className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] text-white"
           >
             <Plus className="w-4 h-4 ml-2" />
-            إضافة مستوى جديد
+            اضافة وحدة جديدة
           </Button>
         </div>
       </div>

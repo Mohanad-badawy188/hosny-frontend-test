@@ -9,15 +9,14 @@ import {
 } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import { Course, Lesson, Module } from "@/types/course";
-import {
-  VideoHeader,
-  VideoSidebar,
-  VideoPlayer,
-  VideoContent,
-  VideoNavigation,
-} from "@/components/teacher/videos";
+
 import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
 import QuizViewer from "@/components/teacher/videos/QuizViewer";
+import VideoHeader from "@/components/teacher/videos/VideoHeader";
+import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
+import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
+import VideoContent from "@/components/teacher/videos/VideoContent";
+import VideoNavigation from "@/components/teacher/videos/VideoNavigation";
 
 export default function TeacherVideoPage() {
   const router = useRouter();

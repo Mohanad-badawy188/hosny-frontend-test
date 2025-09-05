@@ -119,7 +119,7 @@ export default function SimplifiedQuizInfoStep({
       </Card>
 
       {/* Preview Setting */}
-      <Card className="border-2 border-yellow-200 bg-yellow-50">
+      {/* <Card className="border-2 border-yellow-200 bg-yellow-50">
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="space-y-2 flex-1">
@@ -144,7 +144,7 @@ export default function SimplifiedQuizInfoStep({
             </div>
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Next Step Hint */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

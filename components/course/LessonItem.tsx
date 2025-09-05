@@ -15,7 +15,8 @@ import {
 import { useRouter } from "next/navigation";
 import { formatDate } from "../helpers/formatDate";
 import { useState } from "react";
-import EditVideoModal from "./modals/EditVideoModal";
+import EditLessonModal from "./modals/EditLessonModal";
+import ConfirmDeleteModal from "./modals/ConfirmDeleteModal";
 import { deleteLesson } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 
@@ -34,19 +35,22 @@ export default function LessonItem({
 }: LessonItemProps) {
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   console.log(lesson);
 
-  const handleDelete = async () => {
+  const handleDeleteClick = () => {
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
     const lessonTypeArabic = getLessonTypeArabic(lesson.type);
-    if (!confirm(`هل أنت متأكد من حذف هذا ${lessonTypeArabic}؟`)) {
-      return;
-    }
 
     try {
       setIsDeleting(true);
       await deleteLesson(lesson.id);
       toast.success(`تم حذف ${lessonTypeArabic} بنجاح`);
+      setShowDeleteModal(false);
       refetchCourse();
     } catch (error: any) {
       toast.error(error.message || `حدث خطأ أثناء حذف ${lessonTypeArabic}`);
@@ -124,15 +128,10 @@ export default function LessonItem({
   };
 
   const handleLessonClick = () => {
-    if (lesson.type === "QUIZ") {
-      // Navigate to quiz page
-      router.push(`/teacher/course/${courseId}/quiz/${lesson.id}`);
-    } else {
-      // Navigate to video/lesson page
-      router.push(
-        `/teacher/course/${courseId}/video?module=${moduleId}&lesson=${lesson.id}`
-      );
-    }
+    // Navigate to video/lesson page
+    router.push(
+      `/teacher/course/${courseId}/video?module=${moduleId}&lesson=${lesson.id}`
+    );
   };
 
   const IconComponent = getLessonIcon(lesson.type || "VIDEO");
@@ -206,35 +205,45 @@ export default function LessonItem({
           </div>
         </div>
         <div className="flex items-center space-x-2 space-x-reverse">
+          {lesson.type !== "ATTACHMENT" && (
+            <Button
+              onClick={() => setShowEditModal(true)}
+              variant="ghost"
+              size="sm"
+              className="hover:bg-blue-50 hover:text-blue-600"
+            >
+              <Edit3 className="w-4 h-4" />
+            </Button>
+          )}
           <Button
-            onClick={() => setShowEditModal(true)}
-            variant="ghost"
-            size="sm"
-            className="hover:bg-blue-50 hover:text-blue-600"
-          >
-            <Edit3 className="w-4 h-4" />
-          </Button>
-          <Button
-            onClick={handleDelete}
+            onClick={handleDeleteClick}
             variant="ghost"
             size="sm"
             className="hover:bg-red-50 hover:text-red-600"
             disabled={isDeleting}
           >
-            {isDeleting ? (
-              <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Trash2 className="w-4 h-4" />
-            )}
+            <Trash2 className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
-      <EditVideoModal
+      <EditLessonModal
         show={showEditModal}
         onClose={() => setShowEditModal(false)}
         lesson={lesson}
         refetchCourse={refetchCourse}
+      />
+
+      <ConfirmDeleteModal
+        show={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        title="تأكيد حذف الدرس"
+        description={`هل أنت متأكد من حذف هذا ${getLessonTypeArabic(
+          lesson.type
+        )}؟ سيتم حذف جميع البيانات المرتبطة به نهائياً.`}
+        itemName={lesson.title}
+        isLoading={isDeleting}
       />
     </>
   );

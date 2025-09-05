@@ -16,6 +16,8 @@ export interface Course {
   lessons?: number; // For backward compatibility
   thumbnail?: string;
   image?: string; // For backward compatibility
+  introVideo?: string; // S3 key for intro video
+  introVideoDuration?: number; // Duration in minutes
   status: "DRAFT" | "PUBLISHED" | "PENDING_REVIEW";
   createdAt: string;
   updatedAt: string;
@@ -147,6 +149,7 @@ export interface Quiz {
   createdAt: string;
   updatedAt: string;
   questions: QuizQuestion[];
+  attempts: QuizAttempt[];
 }
 
 export enum QuestionType {
@@ -249,17 +252,20 @@ export interface QuestionOption {
 // Quiz attempt and result interfaces
 export interface QuizAttempt {
   id: string;
-  userId: string;
   quizId: string;
-  score: number;
-  totalPoints: number;
-  percentage: number;
-  timeSpent: number; // in seconds
+  userId: string;
+  attemptNumber: number;
+  startedAt: string; // ISO date string
+  completedAt: string; // ISO date string
+  timeSpent: number | null;
+  score: number; // percentage (?)
+  totalPoints: number; // points earned
+  maxPoints: number; // possible points
+  passed: boolean;
   isCompleted: boolean;
-  startedAt: string;
-  completedAt?: string;
-  createdAt: string;
-  updatedAt: string;
+  isSubmitted: boolean;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
   answers: QuizAnswer[];
 }
 
@@ -267,24 +273,14 @@ export interface QuizAnswer {
   id: string;
   questionId: string;
   attemptId: string;
-
-  // Answer content based on question type
-  textAnswer?: string;
-  selectedOptionIds?: string[];
-  numericAnswer?: number;
-  booleanAnswer?: boolean;
-  orderingAnswer?: { optionId: string; position: number }[];
-  matchingAnswer?: { optionId: string; matchedWith: string }[];
-  classificationAnswer?: { optionId: string; category: string }[];
-  ratingAnswer?: number;
-  audioAnswer?: string;
-  videoAnswer?: string;
-  drawingAnswer?: string; // JSON string of drawing data
-
-  isCorrect?: boolean;
+  answerText: string | null;
+  answerNumber: number | null;
+  answerBoolean: boolean | null;
+  selectedOptions: string[];
+  answerData: any | null; // can refine if structure is known
+  isCorrect: boolean;
   pointsEarned: number;
-  timeSpent: number; // in seconds
-
+  timeSpent: number | null;
   createdAt: string;
   updatedAt: string;
 }
