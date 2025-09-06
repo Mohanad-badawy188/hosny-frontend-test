@@ -20,10 +20,12 @@ import { useRouter } from "next/navigation";
 export default function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState<{ email: string; password: string }>({
-    email: "",
-    password: "",
-  });
+  const [formData, setFormData] = useState<{ email: string; password: string }>(
+    {
+      email: "",
+      password: "",
+    }
+  );
   const [tab, setTab] = useState("login");
   const [resetEmail, setResetEmail] = useState("");
   const [otp, setOtp] = useState("");
