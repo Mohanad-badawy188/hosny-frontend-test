@@ -1,22 +1,25 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { Suspense, lazy } from "react"
-import Header from "@/components/header"
-import HeroSection from "@/components/hero-section"
-import SubjectsSection from "@/components/subjects-section"
-import PartnersSection from "@/components/partners-section"
-import FeaturesSection from "@/components/features-section"
-import LearningExperience from "@/components/learning-experience"
+import { motion } from "framer-motion";
+import { Suspense, lazy } from "react";
+import HeroSection from "@/components/hero-section";
+import ServicesSection from "@/components/services-section";
+import SubjectsSection from "@/components/subjects-section";
+import FeaturesSection from "@/components/features-section";
+import LearningExperience from "@/components/learning-experience";
 
 // Lazy load sections that are truly below the fold
-const UniversitiesSection = lazy(() => import("@/components/universities-section"))
-const CoursesSection = lazy(() => import("@/components/courses-section"))
-const TestimonialsSection = lazy(() => import("@/components/testimonials-section"))
-const StatsSection = lazy(() => import("@/components/stats-section"))
-const FAQSection = lazy(() => import("@/components/faq-section"))
-const NewsletterSection = lazy(() => import("@/components/newsletter-section"))
-const Footer = lazy(() => import("@/components/footer"))
+const UniversitiesSection = lazy(
+  () => import("@/components/universities-section")
+);
+const CoursesSection = lazy(() => import("@/components/courses-section"));
+const TestimonialsSection = lazy(
+  () => import("@/components/testimonials-section")
+);
+const StatsSection = lazy(() => import("@/components/stats-section"));
+const FAQSection = lazy(() => import("@/components/faq-section"));
+const NewsletterSection = lazy(() => import("@/components/newsletter-section"));
+const Footer = lazy(() => import("@/components/footer"));
 
 // Loading component for lazy-loaded sections
 const SectionLoader = () => (
@@ -29,7 +32,7 @@ const SectionLoader = () => (
       </div>
     </div>
   </div>
-)
+);
 
 export default function Home() {
   return (
@@ -37,43 +40,42 @@ export default function Home() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      className="min-h-screen"
     >
-      <Header />
       <HeroSection />
+      <ServicesSection />
       <SubjectsSection />
-      <PartnersSection />
       <FeaturesSection />
       <LearningExperience />
-      
+
       {/* Lazy loaded sections with Suspense */}
       <Suspense fallback={<SectionLoader />}>
         <UniversitiesSection />
       </Suspense>
-      
+
       <Suspense fallback={<SectionLoader />}>
         <CoursesSection />
       </Suspense>
-      
+
       <Suspense fallback={<SectionLoader />}>
         <TestimonialsSection />
       </Suspense>
-      
+
       <Suspense fallback={<SectionLoader />}>
         <StatsSection />
       </Suspense>
-      
+
       <Suspense fallback={<SectionLoader />}>
         <FAQSection />
       </Suspense>
-      
+
       <Suspense fallback={<SectionLoader />}>
         <NewsletterSection />
       </Suspense>
-      
+
       <Suspense fallback={<SectionLoader />}>
         <Footer />
       </Suspense>
     </motion.div>
-  )
+  );
 }

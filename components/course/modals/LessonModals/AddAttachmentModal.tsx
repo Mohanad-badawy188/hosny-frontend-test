@@ -3,19 +3,37 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Upload, X, Trash2, Play, Loader2, AlertCircle } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import {
+  Upload,
+  X,
+  Trash2,
+  File,
+  Loader2,
+  AlertCircle,
+  Crown,
+  FileText,
+  Image,
+  FileSpreadsheet,
+  FileVideo,
+  Archive,
+} from "lucide-react";
 import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+// JSZip will be imported dynamically
 
-interface AddVideoModalProps {
+import { Lesson } from "@/types/course";
+
+interface AddAttachmentModalProps {
   show: boolean;
   onClose: () => void;
   moduleId: string;
   refetchCourse: () => void;
+  editLesson?: Lesson;
 }
 
-// Direct S3 uploader class for handling video uploads
+// Direct S3 uploader class for handling attachment uploads
 class DirectS3Uploader {
   private baseUrl: string;
   private authToken: string;
@@ -30,13 +48,13 @@ class DirectS3Uploader {
     this.onProgress = callback;
   }
 
-  async uploadVideo(file: File): Promise<string> {
+  async uploadAttachment(file: Blob): Promise<string> {
     try {
       // Step 1: Generate signed URL
       this.onProgress?.(10, "generating-url");
       const { signedUrl, s3Key } = await this.generateSignedUrl(file);
 
-      // Step 2: Upload video directly to S3
+      // Step 2: Upload attachment directly to S3
       this.onProgress?.(30, "uploading-to-s3");
       await this.uploadToS3(signedUrl, file);
 
@@ -48,18 +66,21 @@ class DirectS3Uploader {
     }
   }
 
-  private async generateSignedUrl(file: File) {
-    const response = await fetch(`${this.baseUrl}/teacher/videos/signed-url`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.authToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        fileName: file.name,
-        contentType: file.type,
-      }),
-    });
+  private async generateSignedUrl(file: Blob & { name?: string }) {
+    const response = await fetch(
+      `${this.baseUrl}/teacher/attachments/signed-url`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.authToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fileName: file?.name,
+          contentType: file.type,
+        }),
+      }
+    );
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -69,7 +90,7 @@ class DirectS3Uploader {
     return response.json();
   }
 
-  private async uploadToS3(signedUrl: string, file: File): Promise<void> {
+  private async uploadToS3(signedUrl: string, file: Blob): Promise<void> {
     const response = await fetch(signedUrl, {
       method: "PUT",
       body: file,
@@ -79,37 +100,77 @@ class DirectS3Uploader {
     });
 
     if (!response.ok) {
-      throw new Error("Failed to upload video to S3");
+      throw new Error("Failed to upload attachment to S3");
     }
   }
 }
 
-export default function AddVideoModal({
+// Helper function to get file icon based on file type
+const getFileIcon = (file: Blob & { name?: string }) => {
+  const type = file.type.toLowerCase();
+  const extension = file.name?.toLowerCase().split(".").pop();
+
+  if (type.includes("pdf") || extension === "pdf") {
+    return FileText;
+  } else if (
+    type.includes("image") ||
+    ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(extension || "")
+  ) {
+    return Image;
+  } else if (
+    type.includes("spreadsheet") ||
+    type.includes("excel") ||
+    ["xls", "xlsx", "csv"].includes(extension || "")
+  ) {
+    return FileSpreadsheet;
+  } else if (
+    type.includes("video") ||
+    ["mp4", "avi", "mov", "wmv"].includes(extension || "")
+  ) {
+    return FileVideo;
+  } else if (
+    type.includes("zip") ||
+    type.includes("rar") ||
+    ["zip", "rar", "7z", "tar", "gz"].includes(extension || "")
+  ) {
+    return Archive;
+  } else {
+    return File;
+  }
+};
+
+// Helper function to format file size
+const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+};
+
+export default function AddAttachmentModal({
   show,
   onClose,
   moduleId,
   refetchCourse,
-}: AddVideoModalProps) {
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  editLesson,
+}: AddAttachmentModalProps) {
+  const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadStage, setUploadStage] = useState<string>("");
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isDetectingDuration, setIsDetectingDuration] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
+  const [isCreatingZip, setIsCreatingZip] = useState(false);
 
   const {
     register,
     handleSubmit,
     reset,
-    setValue,
     watch,
     formState: { errors },
   } = useForm();
-
-  // Watch the duration field to display it in the UI
-  const durationValue = watch("duration");
 
   // Get auth token from cookies
   const getAuthToken = useCallback(() => {
@@ -120,94 +181,68 @@ export default function AddVideoModal({
     return tokenCookie ? tokenCookie.split("=")[1] : null;
   }, []);
 
-  // Helper function to get video duration from file
-  const getVideoDuration = useCallback((file: File): Promise<number> => {
-    return new Promise((resolve, reject) => {
-      const video = document.createElement("video");
-      video.preload = "metadata";
-
-      video.onloadedmetadata = () => {
-        window.URL.revokeObjectURL(video.src);
-        // Convert seconds to minutes with 2 decimal places
-        const durationInMinutes = Math.round((video.duration / 60) * 100) / 100;
-        resolve(durationInMinutes);
-      };
-
-      video.onerror = () => {
-        window.URL.revokeObjectURL(video.src);
-        reject(new Error("Failed to load video metadata"));
-      };
-
-      video.src = URL.createObjectURL(file);
-    });
-  }, []);
-
-  // Helper function to validate video file
-  const isValidVideoFile = (file: File): boolean => {
-    const validTypes = [
-      "video/mp4",
-      "video/avi",
-      "video/mov",
-      "video/wmv",
-      "video/flv",
-      "video/webm",
-    ];
-
-    // Check by MIME type
-    if (validTypes.includes(file.type)) {
-      return true;
-    }
-
-    // Fallback: check by file extension
-    const validExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm"];
-    const extension = file.name.toLowerCase().split(".").pop();
-    return extension ? validExtensions.includes(extension) : false;
+  // Function to handle attachment file selection (no validation)
+  const handleAttachmentFileSelection = (files: FileList) => {
+    const newFiles = Array.from(files);
+    setAttachmentFiles((prev) => [...prev, ...newFiles]);
+    setUploadError(null);
+    toast.success(`تم اختيار ${newFiles.length} ملف`);
   };
 
-  // Function to handle video file selection and duration detection
-  const handleVideoFileSelection = async (file: File) => {
-    if (file && isValidVideoFile(file)) {
-      setVideoFile(file);
-      setVideoPreview(URL.createObjectURL(file));
-      setUploadError(null);
+  const handleAttachmentDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleAttachmentFileSelection(files);
+    }
+  };
 
-      // Auto-detect duration
-      setIsDetectingDuration(true);
-      try {
-        const duration = await getVideoDuration(file);
-        setValue("duration", duration.toString());
-        toast.success(`تم اكتشاف مدة الفيديو: ${duration} دقيقة`);
-      } catch (error) {
-        console.warn("Could not detect video duration:", error);
-        // Don't show error toast, just continue without duration
-      } finally {
-        setIsDetectingDuration(false);
+  const handleAttachmentDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const handleAttachmentUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      handleAttachmentFileSelection(files);
+    }
+  };
+
+  // Function to create ZIP file from multiple files
+  const createZipFile = async (files: File[]): Promise<Blob> => {
+    setIsCreatingZip(true);
+    setUploadStage("creating-zip");
+
+    try {
+      const JSZip = (await import("jszip")).default;
+      const zip = new JSZip();
+
+      for (const file of files) {
+        const content = await file.arrayBuffer(); // safer
+        zip.file(file.name, content);
       }
-    } else {
-      toast.error("يرجى اختيار ملف فيديو صحيح (MP4, AVI, MOV, WMV, FLV, WebM)");
+
+      const zipBlob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      });
+
+      const fileName = `attachments-${Date.now()}.zip`;
+      (zipBlob as any).name = fileName; // preserve a name if needed
+
+      setIsCreatingZip(false);
+      return zipBlob;
+    } catch (error: any) {
+      setIsCreatingZip(false);
+      throw new Error(`Failed to create ZIP file: ${error.message}`);
     }
   };
 
-  const handleVideoDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      handleVideoFileSelection(file);
-    }
-  };
-
-  const handleVideoDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-  };
-
-  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      handleVideoFileSelection(file);
-    }
-  };
-
-  const uploadVideoDirectly = async (formData: FormData): Promise<any> => {
+  const uploadAttachmentDirectly = async (
+    zipFile: Blob,
+    data: any
+  ): Promise<any> => {
     const token = getAuthToken();
     if (!token) {
       throw new Error("Authentication required");
@@ -222,25 +257,27 @@ export default function AddVideoModal({
       setUploadStage(stage);
     });
 
-    // Upload the video file
-    const videoFile = formData.get("video") as File;
-    if (!videoFile) {
-      throw new Error("No video file provided");
-    }
+    // Upload the ZIP file to S3 and get S3 key
+    const s3Key = await uploader.uploadAttachment(zipFile);
 
-    // Upload video to S3 and get S3 key
-    const s3Key = await uploader.uploadVideo(videoFile);
+    // Calculate total size of all files
+    const totalSize = attachmentFiles.reduce((sum, file) => sum + file.size, 0);
 
     // Now create the lesson with the S3 key
-    const lessonData = {
-      title: formData.get("title"),
-      description: formData.get("description"),
-      order: formData.get("order"),
-      notes: formData.get("notes") || "",
-      duration: formData.get("duration") || "",
-      videoUrl: s3Key, // Use the S3 key from the upload
+    const payload = {
+      title: data.title,
+      description: data.description,
+      type: "ATTACHMENT",
+      order: +data.order,
+      isPreview: isPreview,
+      notes: data.notes,
+      duration: 0,
+      attachment: {
+        attachmentUrl: s3Key,
+        attachmentSize: zipFile.size,
+      },
     };
-
+    console.log(payload);
     const lessonResponse = await fetch(
       `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
@@ -249,7 +286,7 @@ export default function AddVideoModal({
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(lessonData),
+        body: JSON.stringify(payload),
       }
     );
 
@@ -269,29 +306,26 @@ export default function AddVideoModal({
       setUploadProgress(0);
       setUploadStage("");
 
-      const formData = new FormData();
-      formData.append("title", data.title);
-      formData.append("description", data.description);
-      formData.append("order", data.order?.toString() || "1");
-      formData.append("notes", data.notes || "");
-      formData.append("duration", data.duration || "");
-
-      if (videoFile) {
-        formData.append("video", videoFile);
+      if (attachmentFiles.length === 0) {
+        throw new Error("يرجى اختيار ملف واحد على الأقل");
       }
 
-      await uploadVideoDirectly(formData);
+      // Create ZIP file from all selected files
+      const zipFile = await createZipFile(attachmentFiles);
 
-      toast.success("تم إضافة الفيديو بنجاح");
+      // Upload the ZIP file
+      await uploadAttachmentDirectly(zipFile, data);
+
+      toast.success("تم إضافة المرفقات بنجاح");
       reset();
-      setVideoFile(null);
-      setVideoPreview(null);
+      setAttachmentFiles([]);
       setUploadProgress(0);
       setUploadStage("");
+      setIsPreview(false);
       onClose();
       refetchCourse();
     } catch (error: any) {
-      const errorMessage = error.message || "حدث خطأ أثناء رفع الفيديو";
+      const errorMessage = error.message || "حدث خطأ أثناء رفع المرفقات";
       setUploadError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -302,10 +336,12 @@ export default function AddVideoModal({
 
   const getStageText = (stage: string) => {
     switch (stage) {
+      case "creating-zip":
+        return "جاري إنشاء ملف ZIP...";
       case "generating-url":
         return "جاري إنشاء رابط الرفع...";
       case "uploading-to-s3":
-        return "جاري رفع الفيديو...";
+        return "جاري رفع المرفقات...";
       case "completed":
         return "تم الرفع بنجاح!";
       default:
@@ -313,23 +349,10 @@ export default function AddVideoModal({
     }
   };
 
-  // Format duration for display
-  const formatDuration = (duration: string | number): string => {
-    if (!duration) return "";
-    const num = parseFloat(duration.toString());
-    if (isNaN(num)) return "";
-
-    const minutes = Math.floor(num);
-    const seconds = Math.round((num - minutes) * 60);
-
-    if (seconds === 0) {
-      return `${minutes} دقيقة`;
-    } else {
-      return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-    }
-  };
-
   if (!show) return null;
+
+  // Calculate total size of all files
+  const totalSize = attachmentFiles.reduce((sum, file) => sum + file.size, 0);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -338,7 +361,7 @@ export default function AddVideoModal({
         dir="rtl"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold text-gray-800">إضافة فيديو جديد</h3>
+          <h3 className="text-2xl font-bold text-gray-800">إضافة مرفق جديد</h3>
           <Button
             variant="ghost"
             size="sm"
@@ -351,15 +374,15 @@ export default function AddVideoModal({
         </div>
 
         {/* File size warning for large files */}
-        {videoFile && videoFile.size > 100 * 1024 * 1024 && (
+        {attachmentFiles.length > 0 && totalSize > 50 * 1024 * 1024 && (
           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center">
               <AlertCircle className="w-5 h-5 text-blue-600 ml-2" />
               <div className="text-sm text-blue-800">
-                <p className="font-medium">ملف كبير</p>
+                <p className="font-medium">ملفات كبيرة</p>
                 <p>
-                  سيتم رفع هذا الملف مباشرة إلى التخزين السحابي. حجم الملف:{" "}
-                  {(videoFile.size / (1024 * 1024)).toFixed(1)} MB
+                  سيتم ضغط الملفات في ملف ZIP ورفعها مباشرة إلى التخزين السحابي.
+                  الحجم الإجمالي: {formatFileSize(totalSize)}
                 </p>
               </div>
             </div>
@@ -370,41 +393,44 @@ export default function AddVideoModal({
           <div className="space-y-4">
             <div>
               <Label
-                htmlFor="video-title"
+                htmlFor="attachment-title"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                عنوان الفيديو *
+                عنوان المرفق *
               </Label>
               <Input
-                {...register("title")}
-                id="video-title"
-                placeholder="أدخل عنوان الفيديو"
-                required
+                {...register("title", { required: "عنوان المرفق مطلوب" })}
+                id="attachment-title"
+                placeholder="أدخل عنوان المرفق"
                 disabled={isUploading}
               />
+              {errors.title && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.title.message as string}
+                </p>
+              )}
             </div>
             <div>
               <Label
-                htmlFor="video-description"
+                htmlFor="attachment-description"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                وصف الفيديو *
+                وصف المرفق
               </Label>
               <Textarea
                 {...register("description")}
-                id="video-description"
-                placeholder="أدخل وصف مفصل للفيديو"
+                id="attachment-description"
+                placeholder="أدخل وصف مفصل للمرفق"
                 rows={3}
-                required
                 disabled={isUploading}
               />
             </div>
             <div>
               <Label
-                htmlFor="video-number"
+                htmlFor="attachment-number"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                رقم الفيديو
+                الترتيب
               </Label>
               <Input
                 {...register("order", {
@@ -414,7 +440,7 @@ export default function AddVideoModal({
                   },
                   required: "يجب إدخال أرقام إنجليزية فقط",
                 })}
-                id="video-number"
+                id="attachment-number"
                 placeholder="مثال: 1"
                 disabled={isUploading}
                 onKeyPress={(e) => {
@@ -432,107 +458,119 @@ export default function AddVideoModal({
             </div>
             <div>
               <Label
-                htmlFor="video-notes"
+                htmlFor="attachment-notes"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
                 ملاحظات إضافية
               </Label>
               <Textarea
                 {...register("notes")}
-                id="video-notes"
-                placeholder="ملاحظات إضافية للدرس (اختياري)"
+                id="attachment-notes"
+                placeholder="ملاحظات إضافية للمرفق (اختياري)"
                 rows={2}
                 disabled={isUploading}
               />
             </div>
-            <div>
-              <Label
-                htmlFor="video-duration"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                مدة الفيديو (بالدقائق) *
-              </Label>
-              <div className="relative">
-                <Input
-                  {...register("duration", {
-                    required: "مدة الفيديو مطلوبة",
-                    min: {
-                      value: 0.1,
-                      message: "يجب أن تكون المدة أكبر من 0",
-                    },
-                  })}
-                  id="video-duration"
-                  placeholder="مثال: 15.5"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  disabled={isUploading}
-                  className="pr-12"
-                />
-                {isDetectingDuration && (
-                  <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
-                    <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />
+
+            {/* Preview Toggle */}
+            <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-yellow-600" />
+                    <Label className="text-base font-medium text-yellow-800">
+                      مرفق مجاني (معاينة)
+                    </Label>
                   </div>
-                )}
-                {durationValue && !isDetectingDuration && (
-                  <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                    {formatDuration(durationValue)}
-                  </div>
-                )}
+                  <p className="text-yellow-700 text-sm">
+                    السماح للطلاب بتحميل هذا المرفق مجاناً قبل شراء الكورس
+                  </p>
+                </div>
+                <div className="mr-4">
+                  <Switch
+                    checked={isPreview}
+                    onCheckedChange={setIsPreview}
+                    disabled={isUploading}
+                    className="data-[state=checked]:bg-yellow-600"
+                  />
+                </div>
               </div>
-              {errors.duration && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.duration.message as string}
-                </p>
-              )}
-              <p className="text-xs text-gray-500 mt-1">
-                سيتم اكتشاف المدة تلقائياً عند رفع الفيديو
-              </p>
             </div>
           </div>
 
           <div>
             <Label className="block text-sm font-medium text-gray-700 mb-2">
-              رفع الفيديو *
+              رفع المرفقات * (متعدد)
             </Label>
             <div
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-all duration-300 ${
-                videoPreview
+                attachmentFiles.length > 0
                   ? "border-green-300 bg-green-50"
                   : "border-gray-300 hover:border-pink-500"
               }`}
-              onDrop={handleVideoDrop}
-              onDragOver={handleVideoDragOver}
+              onDrop={handleAttachmentDrop}
+              onDragOver={handleAttachmentDragOver}
             >
-              {videoPreview ? (
+              {attachmentFiles.length > 0 ? (
                 <div className="space-y-4">
-                  <video
-                    src={videoPreview}
-                    controls
-                    className="w-full max-h-64 mx-auto rounded-lg"
-                  />
-                  <div className="text-sm text-gray-600">
-                    <p>اسم الملف: {videoFile?.name}</p>
-                    <p>
-                      الحجم:{" "}
-                      {videoFile
-                        ? (videoFile.size / (1024 * 1024)).toFixed(1)
-                        : 0}{" "}
-                      MB
-                    </p>
-                    <p>النوع: {videoFile?.type}</p>
-                    {durationValue && (
-                      <p>المدة: {formatDuration(durationValue)}</p>
-                    )}
+                  <div className="flex items-center justify-center">
+                    <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                      <Archive className="w-8 h-8 text-white" />
+                    </div>
                   </div>
+                  <div className="text-sm text-gray-600">
+                    <p className="font-medium">
+                      عدد الملفات: {attachmentFiles.length}
+                    </p>
+                    <p>الحجم الإجمالي: {formatFileSize(totalSize)}</p>
+                    <p className="text-xs text-gray-500 mt-2">
+                      سيتم ضغط الملفات في ملف ZIP
+                    </p>
+                  </div>
+
+                  {/* File list */}
+                  <div className="max-h-32 overflow-y-auto space-y-2">
+                    {attachmentFiles.map((file, index) => {
+                      const FileIcon = getFileIcon(file);
+                      return (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between bg-white p-2 rounded border"
+                        >
+                          <div className="flex items-center space-x-2 space-x-reverse">
+                            <FileIcon className="w-4 h-4 text-gray-500" />
+                            <span className="text-xs text-gray-700 truncate max-w-48">
+                              {file.name}
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              ({formatFileSize(file.size)})
+                            </span>
+                          </div>
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              setAttachmentFiles((prev) =>
+                                prev.filter((_, i) => i !== index)
+                              );
+                            }}
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-600 hover:text-red-700 p-1 h-6 w-6"
+                            disabled={isUploading}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
                   <div className="flex items-center justify-center space-x-2 space-x-reverse">
                     <Button
                       type="button"
                       onClick={() => {
-                        setVideoFile(null);
-                        setVideoPreview("");
+                        setAttachmentFiles([]);
                         setUploadError(null);
-                        setValue("duration", "");
                       }}
                       variant="outline"
                       size="sm"
@@ -540,46 +578,57 @@ export default function AddVideoModal({
                       disabled={isUploading}
                     >
                       <Trash2 className="w-4 h-4 ml-1" />
-                      إزالة الفيديو
+                      إزالة الكل
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() =>
+                        document.getElementById("attachment-upload")?.click()
+                      }
+                      variant="outline"
+                      size="sm"
+                      disabled={isUploading}
+                    >
+                      <Upload className="w-4 h-4 ml-1" />
+                      إضافة ملفات
                     </Button>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <div className="w-16 h-16 bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] rounded-full flex items-center justify-center mx-auto">
-                    <Play className="w-8 h-8 text-white" />
+                    <File className="w-8 h-8 text-white" />
                   </div>
                   <div>
                     <p className="text-lg font-semibold text-gray-900 mb-2">
-                      اسحب وأفلت الفيديو هنا
+                      اسحب وأفلت الملفات هنا
                     </p>
                     <p className="text-gray-600 mb-2">
-                      أو انقر لاختيار ملف من جهازك
+                      أو انقر لاختيار ملفات من جهازك
                     </p>
-                    <p className="text-sm text-gray-500 mb-2"></p>
                     <p className="text-xs text-gray-400 mb-4">
-                      الصيغ المدعومة: MP4, AVI, MOV, WMV, FLV, WebM
+                      يمكن اختيار ملفات متعددة - سيتم ضغطها في ملف ZIP
                     </p>
                     <Button
                       type="button"
                       onClick={() =>
-                        document.getElementById("video-upload")?.click()
+                        document.getElementById("attachment-upload")?.click()
                       }
                       variant="outline"
                       className="bg-white hover:bg-gray-50"
                       disabled={isUploading}
                     >
                       <Upload className="w-4 h-4 ml-2" />
-                      اختيار ملف
+                      اختيار ملفات
                     </Button>
                   </div>
                 </div>
               )}
               <input
-                id="video-upload"
+                id="attachment-upload"
                 type="file"
-                accept=".mp4,.avi,.mov,.wmv,.flv,.webm,video/*"
-                onChange={handleVideoUpload}
+                multiple
+                onChange={handleAttachmentUpload}
                 className="hidden"
                 disabled={isUploading}
               />
@@ -609,6 +658,13 @@ export default function AddVideoModal({
 
               {/* Stage indicator */}
               <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    uploadStage === "creating-zip"
+                      ? "bg-[#c44c6b]"
+                      : "bg-gray-300"
+                  }`}
+                ></div>
                 <div
                   className={`w-2 h-2 rounded-full ${
                     uploadStage === "generating-url"
@@ -646,19 +702,21 @@ export default function AddVideoModal({
             <Button
               type="submit"
               disabled={
-                !videoFile || isLoading || isUploading || !durationValue
+                attachmentFiles.length === 0 || isLoading || isUploading
               }
               className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] disabled:opacity-50"
             >
               {isUploading ? (
                 <>
                   <Loader2 className="w-4 h-4 ml-2 animate-spin" />
-                  {uploadStage === "completed"
+                  {uploadStage === "creating-zip"
+                    ? "جاري إنشاء ZIP..."
+                    : uploadStage === "completed"
                     ? "جاري إنشاء الدرس..."
                     : "جاري الرفع..."}
                 </>
               ) : (
-                "إضافة الفيديو"
+                "إضافة المرفقات"
               )}
             </Button>
             <Button onClick={onClose} variant="outline" disabled={isUploading}>

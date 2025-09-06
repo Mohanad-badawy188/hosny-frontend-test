@@ -23,6 +23,7 @@ import {
 } from "../helpers/formatMoney";
 import { formatDate } from "../helpers/formatDate";
 import { formatLessonDuration } from "../helpers/formatHours";
+import CourseMediaDisplay from "./CourseMediaDisplay";
 
 interface CoursePreviewCardProps {
   course: Course;
@@ -37,31 +38,19 @@ export default function CoursePreviewCard({
   isEnrolled = false,
   isOwner = false,
 }: CoursePreviewCardProps) {
-  const handlePreview = () => {
-    console.log("Playing course preview");
-  };
-
   return (
     <div>
       <Card className="shadow-xl border-gray-200 bg-white">
         <div className="relative">
           {/* Preview Image/Video */}
-          <div
-            className="aspect-video bg-gray-100 rounded-t-lg overflow-hidden relative group cursor-pointer"
-            onClick={handlePreview}
-          >
-            <Image
-              src={course.thumbnail || "/placeholder.svg"}
-              alt={course.title}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              width={1000}
-              height={1000}
+          <div className="aspect-video bg-gray-100 rounded-t-lg overflow-hidden relative group">
+            <CourseMediaDisplay
+              thumbnail={course.thumbnail}
+              introVideo={course.introVideo}
+              videoDuration={course.introVideoDuration}
+              courseId={course.id}
+              className="w-full h-full"
             />
-            {/* <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/50 transition-colors">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-lg">
-                <Play className="w-4 h-4 sm:w-6 sm:h-6 text-gray-800 ml-1" />
-              </div>
-            </div> */}
             {!isOwner && !isEnrolled && (
               <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-emerald-500 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
                 <Sparkles className="w-3 h-3 inline ml-1" />
@@ -212,7 +201,7 @@ export default function CoursePreviewCard({
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-[#ad445f]" />
-                    <span>ضمان استرداد المال لمدة 30 يوم</span>
+                    <span>ضمان استرداد المال لمدة 3 ايام</span>
                   </div>
                 </>
               )}

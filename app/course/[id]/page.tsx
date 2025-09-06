@@ -9,9 +9,10 @@ import {
   CourseHeader,
   RelatedCourses,
 } from "@/components/course";
-import { getCourse, enrollInCourse, getCourses } from "@/server-actions/course";
+import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
+import { handlePayment } from "@/server-actions/payment";
 
 export default function CourseOverviewPage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function CourseOverviewPage() {
         setIsLoading(true);
         const courseData = await getCourse(courseId);
         setCourse(courseData);
+        console.log(courseData);
 
         // Fetch related courses based on categories
         if (courseData.categories && courseData.categories.length > 0) {
@@ -62,7 +64,6 @@ export default function CourseOverviewPage() {
       fetchCourse();
     }
   }, [courseId]);
-  console.log(course);
   const handleEnrollNow = async () => {
     // Don't allow enrollment if user is already enrolled or is the owner
     if (course?.isEnrolled || course?.isOwner) {
@@ -70,9 +71,10 @@ export default function CourseOverviewPage() {
     }
 
     try {
-      await enrollInCourse(courseId);
+      const { transactionUrl } = await handlePayment(courseId);
+      console.log(transactionUrl);
       toast.success("تم التسجيل في الدورة بنجاح!");
-      router.push(`/student/course/${courseId}`);
+      window.location.href = transactionUrl;
     } catch (err) {
       console.error("Error enrolling in course:", err);
       toast.error("حدث خطأ في التسجيل في الدورة");
@@ -127,6 +129,14 @@ export default function CourseOverviewPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
         {/* Main Layout Grid */}
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
+          <div className="lg:col-span-1 order-1 lg:order-1">
+            <CoursePreviewCard
+              course={course}
+              onEnroll={handleEnrollNow}
+              isEnrolled={course.isEnrolled}
+              isOwner={course.isOwner}
+            />
+          </div>
           {/* Left Column - Course Overview and Tabs */}
           <div className="lg:col-span-2 order-2 lg:order-1">
             {/* Course Overview */}
@@ -139,14 +149,6 @@ export default function CourseOverviewPage() {
           </div>
 
           {/* Right Column - Course Preview Card */}
-          <div className="lg:col-span-1 order-1 lg:order-2">
-            <CoursePreviewCard
-              course={course}
-              onEnroll={handleEnrollNow}
-              isEnrolled={course.isEnrolled}
-              isOwner={course.isOwner}
-            />
-          </div>
         </div>
 
         {/* Related Courses */}

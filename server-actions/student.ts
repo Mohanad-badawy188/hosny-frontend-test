@@ -343,6 +343,11 @@ export async function getVideoUrl(lessonId: string): Promise<{
   return response;
 }
 
+export async function getQuiz(lessonId: string): Promise<any> {
+  const response = await api.get<any>(`/student/lessons/${lessonId}/quiz`);
+  return response;
+}
+
 /**
  * Update lesson progress
  * Updates the progress for a specific lesson. Progress is a percentage (0-100)
@@ -364,5 +369,19 @@ export async function updateLessonProgress(
   } catch (error: any) {
     console.error("Error updating lesson progress:", error);
     throw new Error(error.message || "Failed to update lesson progress");
+  }
+}
+
+export async function getAttachmentUrl(lessonId: string): Promise<{
+  attachmentUrl: string;
+  attachmentType?: string;
+  attachmentSize?: number;
+}> {
+  try {
+    const response = await api.get(`/student/lessons/${lessonId}/attachment`);
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching attachment URL:", error);
+    throw new Error(error.message || "Failed to fetch attachment URL");
   }
 }

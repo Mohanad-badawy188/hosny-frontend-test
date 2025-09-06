@@ -14,7 +14,7 @@ import ModuleModal from "./modals/ModuleModal";
 import { deleteModule } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import ConfirmDeleteModal from "../modals/confirmDeleteModal";
-import AddVideoModal from "./modals/AddVideoModal";
+import AddLessonModal from "./modals/LessonModals/AddLessonModal";
 
 interface ModuleCardProps {
   module: Module;
@@ -31,7 +31,7 @@ export default function ModuleCard({
   const [showEditModal, setShowEditModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [showAddVideo, setShowAddVideo] = useState(false);
+  const [showAddLesson, setShowAddLesson] = useState(false);
 
   const handleDeleteModule = async () => {
     setIsDeleting(true);
@@ -63,13 +63,13 @@ export default function ModuleCard({
           </div>
           <div className="flex items-center space-x-2 space-x-reverse">
             <Button
-              onClick={() => setShowAddVideo(true)}
+              onClick={() => setShowAddLesson(true)}
               size="sm"
               variant="outline"
               className="hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-600"
             >
               <Plus className="w-4 h-4 mr-1" />
-              إضافة فيديو
+              إضافة درس
             </Button>
             <Button
               onClick={() => setIsExpanded(!isExpanded)}
@@ -141,11 +141,11 @@ export default function ModuleCard({
         cancelText="إلغاء"
         isDeleting={isDeleting}
       />
-      <AddVideoModal
+      <AddLessonModal
         refetchCourse={refetchCourse}
         moduleId={module.id}
-        show={showAddVideo}
-        onClose={() => setShowAddVideo(false)}
+        show={showAddLesson}
+        onClose={() => setShowAddLesson(false)}
       />
     </div>
   );

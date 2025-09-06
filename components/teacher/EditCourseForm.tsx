@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,13 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowRight } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import {
+  ArrowRight,
+  Upload,
+  X,
+  Play,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
 import {
   getCourse,
   updateCourse,
   UpdateCourseData,
   uploadThumbnail,
 } from "@/server-actions/teacher";
+import { getCourseIntroVideoUrl } from "@/server-actions/course";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import CourseLanguage from "./CourseLanguage";
@@ -56,6 +65,21 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
   );
   const [discountPercentage, setDiscountPercentage] = useState<string>("");
 
+  // Video upload states
+  const [introVideo, setIntroVideo] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadStage, setUploadStage] = useState<string>("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDetectingDuration, setIsDetectingDuration] = useState(false);
+  const [videoDuration, setVideoDuration] = useState<number>(0);
+
+  // Video URL states (similar to CourseOverview)
+  const [introVideoUrl, setIntroVideoUrl] = useState<string | null>(null);
+  const [isLoadingVideo, setIsLoadingVideo] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
+
   const router = useRouter();
 
   const {
@@ -77,6 +101,278 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
   });
 
   const watchedPrice = watch("price");
+
+  // Video upload helper functions
+  const getAuthToken = useCallback(() => {
+    const cookies = document.cookie.split(";");
+    const tokenCookie = cookies.find((cookie) =>
+      cookie.trim().startsWith("token=")
+    );
+    return tokenCookie ? tokenCookie.split("=")[1] : null;
+  }, []);
+
+  // Helper function to get video duration from file
+  const getVideoDuration = useCallback((file: File): Promise<number> => {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      video.preload = "metadata";
+
+      video.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(video.src);
+        // Convert seconds to minutes with 2 decimal places
+        const durationInMinutes = Math.round((video.duration / 60) * 100) / 100;
+        resolve(durationInMinutes);
+      };
+
+      video.onerror = () => {
+        window.URL.revokeObjectURL(video.src);
+        reject(new Error("Failed to load video metadata"));
+      };
+
+      video.src = URL.createObjectURL(file);
+    });
+  }, []);
+
+  // Helper function to validate video file (same as CreateCourseForm)
+  const isValidVideoFile = (file: File): boolean => {
+    const validTypes = [
+      "video/mp4",
+      "video/avi",
+      "video/mov",
+      "video/wmv",
+      "video/flv",
+      "video/webm",
+    ];
+
+    // Check by MIME type
+    if (validTypes.includes(file.type)) {
+      return true;
+    }
+
+    // Fallback: check by file extension
+    const validExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm"];
+    const extension = file.name.toLowerCase().split(".").pop();
+    return extension ? validExtensions.includes(extension) : false;
+  };
+
+  // Handle video file selection (same as CreateCourseForm)
+  const handleVideoFileSelection = useCallback(
+    async (file: File) => {
+      if (file && isValidVideoFile(file)) {
+        setIntroVideo(file);
+        setVideoPreview(URL.createObjectURL(file));
+        setUploadError(null);
+
+        // Auto-detect duration
+        setIsDetectingDuration(true);
+        try {
+          const duration = await getVideoDuration(file);
+          setVideoDuration(duration);
+          toast.success(`تم اكتشاف مدة الفيديو: ${duration} دقيقة`);
+        } catch (error) {
+          console.warn("Could not detect video duration:", error);
+          // Don't show error toast, just continue without duration
+        } finally {
+          setIsDetectingDuration(false);
+        }
+      } else {
+        toast.error(
+          "يرجى اختيار ملف فيديو صحيح (MP4, AVI, MOV, WMV, FLV, WebM)"
+        );
+      }
+    },
+    [getVideoDuration]
+  );
+
+  // Handle video file input change
+  const handleVideoFileChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        handleVideoFileSelection(file);
+      }
+    },
+    [handleVideoFileSelection]
+  );
+
+  // Handle video drag and drop
+  const handleVideoDrop = useCallback(
+    (event: React.DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      const file = event.dataTransfer.files[0];
+      if (file) {
+        handleVideoFileSelection(file);
+      }
+    },
+    [handleVideoFileSelection]
+  );
+
+  const handleVideoDragOver = useCallback(
+    (event: React.DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+    },
+    []
+  );
+
+  // Remove video
+  const removeVideo = useCallback(() => {
+    setIntroVideo(null);
+    setVideoPreview(null);
+    setVideoDuration(0);
+    setUploadError(null);
+    setUploadProgress(0);
+    setUploadStage("");
+    setIntroVideoUrl(null);
+    setVideoError(null);
+    // Clear the course intro video to hide the video section
+    if (course) {
+      setCourse({ ...course });
+    }
+  }, [course]);
+
+  // Format duration helper (same as CreateCourseForm)
+  const formatDuration = useCallback((duration: number): string => {
+    if (!duration) return "";
+    const minutes = Math.floor(duration);
+    const seconds = Math.round((duration - minutes) * 60);
+
+    if (seconds === 0) {
+      return `${minutes} دقيقة`;
+    } else {
+      return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+    }
+  }, []);
+
+  // Get stage text for progress display (same as CreateCourseForm)
+  const getStageText = useCallback((stage: string, progress: number) => {
+    switch (stage) {
+      case "generating-url":
+        return "جاري إنشاء رابط الرفع...";
+      case "uploading-to-s3":
+        if (progress < 50) {
+          return "جاري رفع الفيديو...";
+        } else if (progress < 80) {
+          return "جاري رفع الفيديو...";
+        } else {
+          return "جاري إنهاء الرفع...";
+        }
+      case "completed":
+        return "تم الرفع بنجاح!";
+      default:
+        return "جاري الرفع...";
+    }
+  }, []);
+
+  // Direct S3 uploader class for handling video uploads (same as CreateCourseForm)
+  class DirectS3Uploader {
+    private baseUrl: string;
+    private authToken: string;
+    private onProgress?: (percentage: number, stage: string) => void;
+
+    constructor(baseUrl: string, authToken: string) {
+      this.baseUrl = baseUrl;
+      this.authToken = authToken;
+    }
+
+    setProgressCallback(callback: (percentage: number, stage: string) => void) {
+      this.onProgress = callback;
+    }
+
+    async uploadVideo(file: File): Promise<string> {
+      try {
+        // Step 1: Generate signed URL
+        this.onProgress?.(5, "generating-url");
+        const { signedUrl, s3Key } = await this.generateSignedUrl(file);
+
+        // Step 2: Upload video directly to S3 (progress tracked in uploadToS3)
+        this.onProgress?.(30, "uploading-to-s3");
+        await this.uploadToS3(signedUrl, file);
+
+        // Step 3: Complete upload
+        this.onProgress?.(100, "completed");
+        return s3Key;
+      } catch (error) {
+        throw error;
+      }
+    }
+
+    private async generateSignedUrl(file: File) {
+      const response = await fetch(
+        `${this.baseUrl}/teacher/videos/signed-url`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.authToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to generate signed URL");
+      }
+
+      return response.json();
+    }
+
+    private async uploadToS3(signedUrl: string, file: File): Promise<void> {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+
+        // Track upload progress
+        xhr.upload.addEventListener("progress", (event) => {
+          if (event.lengthComputable) {
+            const percentComplete = (event.loaded / event.total) * 100;
+            // Map progress from 30% to 95% (since we start at 30% after generating URL)
+            const mappedProgress = 30 + percentComplete * 0.65; // 30% + (0-100% * 0.65) = 30-95%
+            this.onProgress?.(Math.round(mappedProgress), "uploading-to-s3");
+          }
+        });
+
+        xhr.addEventListener("load", () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            reject(new Error("Failed to upload video to S3"));
+          }
+        });
+
+        xhr.addEventListener("error", () => {
+          reject(new Error("Failed to upload video to S3"));
+        });
+
+        xhr.open("PUT", signedUrl);
+        xhr.setRequestHeader("Content-Type", file.type);
+        xhr.send(file);
+      });
+    }
+  }
+
+  // Upload video directly to S3 (same as CreateCourseForm)
+  const uploadVideoDirectly = async (file: File): Promise<string> => {
+    const token = getAuthToken();
+    if (!token) {
+      throw new Error("Authentication required");
+    }
+
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    const uploader = new DirectS3Uploader(baseUrl, token);
+
+    // Set progress callback
+    uploader.setProgressCallback((percentage, stage) => {
+      setUploadProgress(percentage);
+      setUploadStage(stage);
+    });
+
+    // Upload the video file
+    const s3Key = await uploader.uploadVideo(file);
+    return s3Key;
+  };
 
   // Load course data
   useEffect(() => {
@@ -100,6 +396,11 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
         setFaqs(courseData.faqs || []);
         setDiscountPercentage(courseData.discountPercentage?.toString() || "");
         setImagePreview(courseData.thumbnail || "");
+
+        // Set video data if exists
+        if (courseData.introVideo) {
+          setVideoDuration(courseData.introVideoDuration || 0);
+        }
       } catch (error) {
         console.error("Error loading course:", error);
         toast.error("حدث خطأ أثناء تحميل بيانات الدورة");
@@ -114,6 +415,30 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
     }
   }, [courseId, setValue, router]);
 
+  // Fetch intro video URL if course has introVideo (similar to CourseOverview)
+  useEffect(() => {
+    console.log(course);
+    const fetchIntroVideo = async () => {
+      if (course?.introVideo && !videoPreview) {
+        try {
+          setIsLoadingVideo(true);
+          setVideoError(null);
+          const { videoUrl } = await getCourseIntroVideoUrl(course.id);
+          setIntroVideoUrl(videoUrl);
+          console.log(videoUrl);
+          console.log("object");
+        } catch (error) {
+          console.error("Error fetching intro video:", error);
+          setVideoError("فشل في تحميل فيديو التعريف");
+        } finally {
+          setIsLoadingVideo(false);
+        }
+      }
+    };
+
+    fetchIntroVideo();
+  }, [course?.id, course?.introVideo, videoPreview]);
+
   const onSubmit = async (data: EditCourseFormData) => {
     if (selectedCategories.length === 0) {
       toast.error("يرجى إضافة تصنيف واحد على الأقل");
@@ -124,11 +449,14 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
 
     try {
       let thumbnailUrl: string | undefined;
+      let introVideoUrl: string | undefined;
 
       // Upload thumbnail first if a new image is provided
       if (courseImage) {
         try {
-          const uploadResult = await uploadThumbnail(courseImage);
+          const formData = new FormData();
+          formData.append("thumbnail", courseImage);
+          const uploadResult = await uploadThumbnail(formData);
           thumbnailUrl = uploadResult.thumbnailUrl;
           toast.success("تم رفع الصورة بنجاح");
         } catch (error) {
@@ -136,6 +464,31 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
           toast.error("حدث خطأ أثناء رفع الصورة");
           setIsUpdating(false);
           return;
+        }
+      }
+
+      // Upload intro video if provided
+      if (introVideo) {
+        try {
+          setIsUploadingVideo(true);
+          setUploadError(null);
+          setUploadProgress(0);
+          setUploadStage("");
+
+          introVideoUrl = await uploadVideoDirectly(introVideo);
+          toast.success("تم رفع فيديو التعريف بنجاح");
+        } catch (error) {
+          console.error("Error uploading intro video:", error);
+          const errorMessage =
+            error instanceof Error
+              ? error.message
+              : "حدث خطأ أثناء رفع فيديو التعريف";
+          setUploadError(errorMessage);
+          toast.error(errorMessage);
+          setIsUpdating(false);
+          return;
+        } finally {
+          setIsUploadingVideo(false);
         }
       }
 
@@ -155,6 +508,9 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
           ? parseFloat(discountPercentage)
           : undefined,
         thumbnail: thumbnailUrl || course?.thumbnail,
+        introVideo: introVideoUrl || course?.introVideo,
+        introVideoDuration:
+          videoDuration > 0 ? videoDuration : course?.introVideoDuration,
       };
       console.log(courseData);
 
@@ -189,6 +545,15 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
       setDiscountPercentage(course.discountPercentage?.toString() || "");
       setImagePreview(course.thumbnail || "");
       setCourseImage(null);
+
+      // Reset video data
+      if (course.introVideo) {
+        setVideoDuration(course.introVideoDuration || 0);
+      } else {
+        setVideoPreview(null);
+        setVideoDuration(0);
+      }
+      setIntroVideo(null);
     }
   };
 
@@ -376,6 +741,207 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
             imagePreview={imagePreview}
             setImagePreview={setImagePreview}
           />
+
+          {/* Course Introduction Video */}
+          <div>
+            <Label className="block text-sm font-medium text-gray-700 mb-2">
+              فيديو التعريف بالدورة (اختياري)
+            </Label>
+
+            {/* Video Display Section - Similar to CourseOverview */}
+            {(videoPreview || (course?.introVideo && introVideoUrl)) && (
+              <div className="mb-4">
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                  <div className="p-4 border-b border-gray-100">
+                    <div className="flex items-center space-x-2 space-x-reverse">
+                      <Play className="w-5 h-5 text-[#c44c6b]" />
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        فيديو التعريف بالدورة
+                      </h3>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    {isLoadingVideo ? (
+                      <div className="flex items-center justify-center h-48 bg-gray-50 rounded-lg">
+                        <div className="text-center">
+                          <Loader2 className="w-8 h-8 animate-spin text-[#c44c6b] mx-auto mb-2" />
+                          <p className="text-gray-600 text-sm">
+                            جاري تحميل الفيديو...
+                          </p>
+                        </div>
+                      </div>
+                    ) : videoError ? (
+                      <div className="flex items-center justify-center h-48 bg-red-50 rounded-lg">
+                        <div className="text-center">
+                          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <Play className="w-6 h-6 text-red-600" />
+                          </div>
+                          <p className="text-red-600 text-sm">{videoError}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="relative">
+                        <video
+                          src={videoPreview || introVideoUrl || ""}
+                          controls
+                          className="w-full h-auto max-h-96 rounded-lg"
+                        >
+                          متصفحك لا يدعم تشغيل الفيديو
+                        </video>
+                      </div>
+                    )}
+                    {/* Video Info */}
+                    {introVideo && (
+                      <div className="mt-3 text-sm text-gray-600 space-y-1">
+                        <p>اسم الملف: {introVideo.name}</p>
+                        <p>
+                          الحجم: {(introVideo.size / (1024 * 1024)).toFixed(1)}{" "}
+                          MB
+                        </p>
+                        <p>النوع: {introVideo.type}</p>
+                        {videoDuration > 0 && (
+                          <p>المدة: {formatDuration(videoDuration)}</p>
+                        )}
+                      </div>
+                    )}
+                    {/* Remove Video Button */}
+                    <div className="mt-4 flex justify-center">
+                      <Button
+                        type="button"
+                        onClick={removeVideo}
+                        variant="outline"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        disabled={isUploadingVideo || isUpdating}
+                      >
+                        <X className="w-4 h-4 ml-1" />
+                        إزالة الفيديو
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Video Upload Section */}
+            <div
+              className={`border-2 border-dashed rounded-lg p-6 text-center transition-all duration-300 ${
+                videoPreview
+                  ? "border-green-300 bg-green-50"
+                  : "border-gray-300 hover:border-pink-500"
+              }`}
+              onDrop={handleVideoDrop}
+              onDragOver={handleVideoDragOver}
+            >
+              {!videoPreview && !(course?.introVideo && introVideoUrl) && (
+                <div className="space-y-4">
+                  <div className="w-16 h-16 bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] rounded-full flex items-center justify-center mx-auto">
+                    <Play className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-lg font-semibold text-gray-900 mb-2">
+                      اسحب وأفلت فيديو التعريف هنا
+                    </p>
+                    <p className="text-gray-600 mb-2">
+                      أو انقر لاختيار ملف من جهازك
+                    </p>
+                    <p className="text-xs text-gray-400 mb-4">
+                      الصيغ المدعومة: MP4, AVI, MOV, WMV, FLV, WebM
+                    </p>
+                    <Button
+                      type="button"
+                      onClick={() =>
+                        document.getElementById("intro-video-upload")?.click()
+                      }
+                      variant="outline"
+                      className="bg-white hover:bg-gray-50"
+                      disabled={isUploadingVideo || isUpdating}
+                    >
+                      <Upload className="w-4 h-4 ml-2" />
+                      اختيار ملف
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Hidden file input */}
+            <input
+              id="intro-video-upload"
+              type="file"
+              accept=".mp4,.avi,.mov,.wmv,.flv,.webm,video/*"
+              onChange={handleVideoFileChange}
+              className="hidden"
+              disabled={isUploadingVideo || isUpdating}
+            />
+
+            {/* Upload Progress (same as CreateCourseForm) */}
+            {isUploadingVideo && (
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center justify-between text-sm text-gray-600">
+                  <span>{getStageText(uploadStage, uploadProgress)}</span>
+                  <span>{uploadProgress.toFixed(0)}%</span>
+                </div>
+                <div className="relative">
+                  <Progress
+                    value={uploadProgress}
+                    className="h-3"
+                    indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
+                    rtl={true}
+                  />
+                  {uploadStage === "uploading-to-s3" &&
+                    uploadProgress >= 80 && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
+                      </div>
+                    )}
+                </div>
+
+                {/* Stage indicator */}
+                <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
+                  <div
+                    className={`w-2 h-2 rounded-full ${
+                      uploadStage === "generating-url"
+                        ? "bg-[#c44c6b]"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                  <div
+                    className={`w-2 h-2 rounded-full ${
+                      uploadStage === "uploading-to-s3"
+                        ? "bg-[#c44c6b]"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                  <div
+                    className={`w-2 h-2 rounded-full ${
+                      uploadStage === "completed"
+                        ? "bg-[#c44c6b]"
+                        : "bg-gray-300"
+                    }`}
+                  ></div>
+                </div>
+              </div>
+            )}
+
+            {/* Upload Error */}
+            {uploadError && (
+              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center">
+                  <AlertCircle className="w-4 h-4 text-red-500 ml-2" />
+                  <span className="text-sm text-red-700">{uploadError}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Duration Detection (same as CreateCourseForm) */}
+            {isDetectingDuration && (
+              <div className="mt-2 flex items-center justify-center text-sm text-gray-600">
+                <Loader2 className="w-4 h-4 animate-spin ml-2" />
+                جاري اكتشاف مدة الفيديو...
+              </div>
+            )}
+          </div>
 
           {/* Submit Buttons */}
           <div className="flex items-center gap-4 pt-6 border-t border-gray-200">

@@ -209,7 +209,23 @@ export async function enrollInCourse(courseId: string): Promise<void> {
     throw error;
   }
 }
+export async function getVideoUrl(lessonId: string): Promise<{
+  videoUrl: string;
+}> {
+  const response = await api.get<{ videoUrl: string }>(
+    `/courses/lessons/${lessonId}/video`
+  );
+  return response;
+}
 
+export async function getCourseIntroVideoUrl(courseId: string): Promise<{
+  videoUrl: string;
+}> {
+  const response = await api.get<{ videoUrl: string }>(
+    `/courses/${courseId}/intro-video`
+  );
+  return response;
+}
 export async function markLessonAsCompleted(lessonId: string): Promise<void> {
   try {
     await api.post(`/lessons/${lessonId}/complete`, {});
@@ -227,5 +243,19 @@ export async function getEnrolledCourses(): Promise<Course[]> {
   } catch (error) {
     console.error("Error fetching enrolled courses:", error);
     throw error;
+  }
+}
+
+export async function getAttachmentUrl(lessonId: string): Promise<{
+  attachmentUrl: string;
+  attachmentType?: string;
+  attachmentSize?: number;
+}> {
+  try {
+    const response = await api.get(`/courses/lessons/${lessonId}/attachment`);
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching attachment URL:", error);
+    throw new Error(error.message || "Failed to fetch attachment URL");
   }
 }

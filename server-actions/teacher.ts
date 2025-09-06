@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
+import { redirect } from "next/navigation";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -27,6 +28,8 @@ export interface CreateCourseData {
   targetAudience?: string[];
   discountPercentage?: number;
   thumbnail?: string; // URL string, not File
+  introVideo?: string; // S3 key for intro video
+  introVideoDuration?: number; // Duration in minutes
   faqs?: Array<{ question: string; answer: string }>;
 }
 
@@ -43,6 +46,8 @@ export interface UpdateCourseData {
   targetAudience?: string[];
   discountPercentage?: number;
   thumbnail?: string; // URL string, not File
+  introVideo?: string; // S3 key for intro video
+  introVideoDuration?: number; // Duration in minutes
   faqs?: Array<{ question: string; answer: string }>;
 }
 
@@ -66,6 +71,61 @@ export interface CreateLessonData {
   video?: File;
 }
 
+export interface CreateQuizLessonData {
+  title: string;
+  description: string;
+  type: "QUIZ";
+  isPreview: boolean;
+  order: string;
+  duration: number;
+  quiz: {
+    title: string;
+    description: string;
+    timeLimit?: number;
+    passingScore?: number;
+    allowRetakes: boolean;
+    maxAttempts?: number;
+    shuffleQuestions: boolean;
+    shuffleAnswers: boolean;
+    showResults: boolean;
+    showCorrectAnswers: boolean;
+    questions: Array<{
+      type: string;
+      order: number;
+      points: number;
+      questionContentType: string;
+      questionText?: string;
+      questionImage?: string;
+      questionAudio?: string;
+      questionVideo?: string;
+      questionHtml?: string;
+      caseSensitive?: boolean;
+      exactMatch?: boolean;
+      allowMultiple?: boolean;
+      scaleMin?: number;
+      scaleMax?: number;
+      scaleStep?: number;
+      minValue?: number;
+      maxValue?: number;
+      explanation?: string;
+      feedback?: string;
+      options: Array<{
+        order: number;
+        optionContentType: string;
+        optionText?: string;
+        optionImage?: string;
+        optionAudio?: string;
+        optionVideo?: string;
+        isCorrect: boolean;
+        feedback?: string;
+        matchingPair?: string;
+        correctPosition?: number;
+        category?: string;
+      }>;
+    }>;
+  };
+}
+
 export interface UpdateLessonData {
   title?: string;
   description?: string;
@@ -86,7 +146,7 @@ export interface CourseSearchParams {
 
 // Helper function to get auth token
 async function getAuthToken(): Promise<string> {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
@@ -102,7 +162,7 @@ async function makeRequest(
   options: RequestInit = {}
 ): Promise<any> {
   const token = await getAuthToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
   const response = await fetch(`${baseUrl}${endpoint}`, {
     ...options,
@@ -113,6 +173,13 @@ async function makeRequest(
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      // Delete the token cookie
+      const cookieStore = cookies();
+      cookieStore.delete("token");
+      // Redirect to login page
+      redirect("/login");
+    }
     const error = await response
       .json()
       .catch(() => ({ message: "Unknown error" }));
@@ -129,7 +196,7 @@ async function makeMultipartRequest(
   method: string = "POST"
 ): Promise<any> {
   const token = await getAuthToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
   const response = await fetch(`${baseUrl}${endpoint}`, {
     method: method,
@@ -151,11 +218,8 @@ async function makeMultipartRequest(
 
 // Thumbnail Management
 export async function uploadThumbnail(
-  thumbnail: File
+  formData: FormData
 ): Promise<{ thumbnailUrl: string }> {
-  const formData = new FormData();
-  formData.append("thumbnail", thumbnail);
-
   const response = await makeMultipartRequest(
     "/teacher/courses/thumbnail",
     formData
@@ -293,6 +357,63 @@ export async function createLesson(
   return lesson;
 }
 
+export async function createQuizLesson(
+  moduleId: string,
+  data: CreateQuizLessonData
+): Promise<Lesson> {
+  console.log("Creating quiz lesson using dedicated API endpoint");
+  console.dir(data);
+  console.log(data.quiz.questions);
+  console.log(data.quiz.questions[0].options);
+
+  // Use the dedicated quiz-lessons endpoint instead of generic lessons endpoint
+  const lesson = await makeRequest(
+    `/teacher/modules/${moduleId}/quiz-lessons`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
+
+  revalidatePath("/teacher/course/[id]");
+  return lesson;
+}
+
+// Generic lesson creation that handles all types
+export async function createGenericLesson(
+  moduleId: string,
+  data: any
+): Promise<Lesson> {
+  const lesson = await makeRequest(`/teacher/modules/${moduleId}/lessons`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/course/[id]");
+  return lesson;
+}
+export async function updateGenericLesson(
+  lessonId: string,
+  data: any
+): Promise<Lesson> {
+  const lesson = await makeRequest(`/teacher/lessons/${lessonId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/course/[id]");
+  return lesson;
+}
+
 export async function updateLesson(
   lessonId: string,
   data: UpdateLessonData
@@ -336,6 +457,16 @@ export async function getVideoUrl(lessonId: string): Promise<{
   } else {
     throw new Error("Invalid video URL response format");
   }
+}
+
+// Attachment Management
+export async function getAttachmentUrl(lessonId: string): Promise<{
+  attachmentUrl: string;
+  attachmentType?: string;
+  attachmentSize?: number;
+}> {
+  const response = await makeRequest(`/teacher/lessons/${lessonId}/attachment`);
+  return response;
 }
 
 export async function getVideoMetadata(lessonId: string): Promise<any> {
@@ -406,4 +537,128 @@ export async function getModuleWithLessons(moduleId: string): Promise<{
   ]);
 
   return { module, lessons };
+}
+
+// Quiz Attempts Management
+export interface QuizAttempt {
+  id: string;
+  attemptNumber: number;
+  startedAt: string;
+  completedAt?: string;
+  score: number;
+  totalPoints: number;
+  maxPoints: number;
+  passed: boolean;
+  isCompleted: boolean;
+  isSubmitted: boolean;
+}
+
+export interface QuizAttemptDetail {
+  attempt: QuizAttempt;
+  quiz: {
+    id: string;
+    timeLimit?: number;
+    passingScore?: number;
+    allowRetakes: boolean;
+    maxAttempts?: number;
+    showResults: boolean;
+    showCorrectAnswers: boolean;
+  };
+  questions: Array<{
+    id: string;
+    type: string;
+    questionText: string;
+    questionImage?: string;
+    explanation?: string;
+    options: Array<{
+      id: string;
+      optionText: string;
+      isCorrect: boolean;
+      feedback?: string;
+    }>;
+    userAnswer: {
+      selectedOptions: string[];
+      isCorrect: boolean;
+      pointsEarned: number;
+    };
+  }>;
+}
+
+export interface QuizAttemptsList {
+  quiz: {
+    id: string;
+    timeLimit?: number;
+    passingScore?: number;
+    allowRetakes: boolean;
+    maxAttempts?: number;
+    showResults: boolean;
+    showCorrectAnswers: boolean;
+  };
+  attempts: QuizAttempt[];
+}
+
+export async function getQuizAttempts(
+  quizId: string
+): Promise<QuizAttemptsList> {
+  return makeRequest(`/teacher/quizzes/${quizId}/attempts`);
+}
+
+export async function getQuizAttemptDetail(
+  quizId: string,
+  attemptId: string
+): Promise<QuizAttemptDetail> {
+  return makeRequest(`/teacher/quizzes/${quizId}/attempts/${attemptId}`);
+}
+
+// Quiz Submission
+export interface QuizSubmissionData {
+  questionId: string;
+  selectedOptionIds: string[];
+  textAnswer: string;
+  booleanAnswer?: boolean;
+  numericAnswer?: number;
+}
+
+export interface QuizSubmissionResult {
+  attempt: QuizAttempt;
+  quiz: {
+    id: string;
+    timeLimit?: number;
+    passingScore?: number;
+    allowRetakes: boolean;
+    maxAttempts?: number;
+    showResults: boolean;
+    showCorrectAnswers: boolean;
+  };
+  questions: Array<{
+    id: string;
+    type: string;
+    questionText: string;
+    questionImage?: string;
+    explanation?: string;
+    options: Array<{
+      id: string;
+      optionText: string;
+      isCorrect: boolean;
+      feedback?: string;
+    }>;
+    userAnswer: {
+      selectedOptions: string[];
+      isCorrect: boolean;
+      pointsEarned: number;
+    };
+  }>;
+}
+
+export async function submitQuiz(
+  quizId: string,
+  submissionData: QuizSubmissionData[]
+): Promise<QuizSubmissionResult> {
+  return makeRequest(`/teacher/quizzes/${quizId}/submit`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(submissionData),
+  });
 }

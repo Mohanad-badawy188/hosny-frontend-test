@@ -34,7 +34,46 @@ export default function FeaturesSection() {
   ]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 relative overflow-hidden">
+    <section ref={ref} className="py-20 bg-white relative overflow-hidden">
+      {/* Corner Gradient Fades */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Top-left corner fade - curved */}
+        <div 
+          className="absolute top-0 left-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
+            opacity: 0.18
+          }}
+        />
+        
+        {/* Top-right corner fade - curved */}
+        <div 
+          className="absolute top-0 right-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
+            opacity: 0.18
+          }}
+        />
+        
+        {/* Bottom-left corner fade - curved */}
+        <div 
+          className="absolute bottom-0 left-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
+            opacity: 0.15
+          }}
+        />
+        
+        {/* Bottom-right corner fade - curved */}
+        <div 
+          className="absolute bottom-0 right-0 w-96 h-96"
+          style={{
+            background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
+            opacity: 0.15
+          }}
+        />
+      </div>
+
       {/* Background Decorations */}
       <motion.div
         animate={{

@@ -209,7 +209,7 @@ export default function VideoPlayer({
       {!isLoading && videoUrl && (
         <video
           ref={videoRef}
-          className="w-full h-full"
+          className="w-full h-full min-h-[400px]"
           src={videoUrl}
           key={videoUrl}
           onLoadedMetadata={() => {

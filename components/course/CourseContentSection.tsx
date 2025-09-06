@@ -32,7 +32,7 @@ export default function CourseContentSection({
                 (total, module) => total + module.lessons.length,
                 0
               )}{" "}
-              فيديو
+              درس
             </span>
           </div>
           <Button
@@ -40,7 +40,7 @@ export default function CourseContentSection({
             className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] text-white"
           >
             <Plus className="w-4 h-4 ml-2" />
-            إضافة مستوى جديد
+            اضافة وحدة جديدة
           </Button>
         </div>
       </div>
@@ -61,18 +61,6 @@ export default function CourseContentSection({
         onClose={() => setShowAddModule(false)}
         courseId={courseId}
       />
-      {/* Add Video Modal */}
-
-      {/* Edit Video Modal */}
-      {/* <EditVideoModal
-        show={!!showEditVideo}
-        onClose={resetEditVideoForm}
-        editVideo={editVideo}
-        setEditVideo={setEditVideo}
-        onSaveEditVideo={() => {
-          console.log(showEditVideo);
-        }}
-      /> */}
     </div>
   );
 }

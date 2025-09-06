@@ -3,19 +3,30 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Upload, X, Trash2, Play, Loader2, AlertCircle } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { Switch } from "@/components/ui/switch";
+import {
+  Upload,
+  X,
+  Trash2,
+  Play,
+  Loader2,
+  AlertCircle,
+  Crown,
+} from "lucide-react";
+import { useState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { updateLesson, getVideoUrl } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
-import { Lesson } from "@/types/course";
-import VideoPlayer from "../../teacher/videos/VideoPlayer";
+import { getVideoUrl } from "@/server-actions/teacher";
+import VideoPlayer from "../../../teacher/videos/VideoPlayer";
 
-interface EditVideoModalProps {
+import { Lesson } from "@/types/course";
+
+interface AddVideoModalProps {
   show: boolean;
   onClose: () => void;
-  lesson: Lesson;
+  moduleId: string;
   refetchCourse: () => void;
+  editLesson?: Lesson;
 }
 
 // Direct S3 uploader class for handling video uploads
@@ -36,14 +47,14 @@ class DirectS3Uploader {
   async uploadVideo(file: File): Promise<string> {
     try {
       // Step 1: Generate signed URL
-      this.onProgress?.(10, "generating-url");
+      this.onProgress?.(5, "generating-url");
       const { signedUrl, s3Key } = await this.generateSignedUrl(file);
 
-      // Step 2: Upload video directly to S3
+      // Step 2: Upload video directly to S3 (progress tracked in uploadToS3)
       this.onProgress?.(30, "uploading-to-s3");
       await this.uploadToS3(signedUrl, file);
 
-      // Step 3: Return S3 key for lesson creation
+      // Step 3: Complete upload
       this.onProgress?.(100, "completed");
       return s3Key;
     } catch (error) {
@@ -73,26 +84,45 @@ class DirectS3Uploader {
   }
 
   private async uploadToS3(signedUrl: string, file: File): Promise<void> {
-    const response = await fetch(signedUrl, {
-      method: "PUT",
-      body: file,
-      headers: {
-        "Content-Type": file.type,
-      },
-    });
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
 
-    if (!response.ok) {
-      throw new Error("Failed to upload video to S3");
-    }
+      // Track upload progress
+      xhr.upload.addEventListener("progress", (event) => {
+        if (event.lengthComputable) {
+          const percentComplete = (event.loaded / event.total) * 100;
+          // Map progress from 30% to 95% (since we start at 30% after generating URL)
+          const mappedProgress = 30 + percentComplete * 0.65; // 30% + (0-100% * 0.65) = 30-95%
+          this.onProgress?.(Math.round(mappedProgress), "uploading-to-s3");
+        }
+      });
+
+      xhr.addEventListener("load", () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve();
+        } else {
+          reject(new Error("Failed to upload video to S3"));
+        }
+      });
+
+      xhr.addEventListener("error", () => {
+        reject(new Error("Failed to upload video to S3"));
+      });
+
+      xhr.open("PUT", signedUrl);
+      xhr.setRequestHeader("Content-Type", file.type);
+      xhr.send(file);
+    });
   }
 }
 
-export default function EditVideoModal({
+export default function AddVideoModal({
   show,
   onClose,
-  lesson,
+  moduleId,
   refetchCourse,
-}: EditVideoModalProps) {
+  editLesson,
+}: AddVideoModalProps) {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -101,6 +131,7 @@ export default function EditVideoModal({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDetectingDuration, setIsDetectingDuration] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
   const [existingVideoUrl, setExistingVideoUrl] = useState<string | null>(null);
   const [isLoadingVideo, setIsLoadingVideo] = useState(true);
   const [showNewVideoUpload, setShowNewVideoUpload] = useState(false);
@@ -112,31 +143,43 @@ export default function EditVideoModal({
     setValue,
     watch,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    defaultValues: editLesson
+      ? {
+          title: editLesson.title,
+          description: editLesson.description || "",
+          duration: editLesson.duration,
+          isPreview: editLesson.isPreview,
+          order: editLesson.order || 1,
+          notes: editLesson.notes || "",
+        }
+      : {
+          title: "",
+          description: "",
+          duration: 0,
+          isPreview: false,
+          order: 1,
+          notes: "",
+        },
+  });
 
   // Watch the duration field to display it in the UI
   const durationValue = watch("duration");
 
-  // Initialize form with lesson data
+  // Set initial state for editing
   useEffect(() => {
-    if (lesson) {
-      reset({
-        title: lesson.title,
-        description: lesson.description,
-        order: lesson.order.toString(),
-        notes: lesson.notes || "",
-        duration: lesson.duration || "",
-      });
+    if (editLesson) {
+      setIsPreview(editLesson.isPreview);
     }
-  }, [lesson, reset]);
+  }, [editLesson]);
 
-  // Fetch existing video URL
+  // Fetch existing video URL when editing
   useEffect(() => {
     const fetchVideoUrl = async () => {
-      if (show && lesson) {
+      if (show && editLesson) {
         try {
           setIsLoadingVideo(true);
-          const { videoUrl } = await getVideoUrl(lesson.id);
+          const { videoUrl } = await getVideoUrl(editLesson.id);
           setExistingVideoUrl(videoUrl);
         } catch (error) {
           console.error("Error fetching video URL:", error);
@@ -148,7 +191,7 @@ export default function EditVideoModal({
     };
 
     fetchVideoUrl();
-  }, [show, lesson]);
+  }, [show, editLesson]);
 
   // Get auth token from cookies
   const getAuthToken = useCallback(() => {
@@ -215,7 +258,7 @@ export default function EditVideoModal({
       setIsDetectingDuration(true);
       try {
         const duration = await getVideoDuration(file);
-        setValue("duration", duration.toString());
+        setValue("duration", duration);
         toast.success(`تم اكتشاف مدة الفيديو: ${duration} دقيقة`);
       } catch (error) {
         console.warn("Could not detect video duration:", error);
@@ -253,13 +296,16 @@ export default function EditVideoModal({
     e.stopPropagation();
   };
 
-  const uploadVideoDirectly = async (formData: FormData): Promise<any> => {
+  const uploadVideoDirectly = async (
+    formData: FormData,
+    data: any
+  ): Promise<any> => {
     const token = getAuthToken();
     if (!token) {
       throw new Error("Authentication required");
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
     const uploader = new DirectS3Uploader(baseUrl, token);
 
     // Set progress callback
@@ -277,31 +323,103 @@ export default function EditVideoModal({
     // Upload video to S3 and get S3 key
     const s3Key = await uploader.uploadVideo(videoFile);
 
-    // Now update the lesson with the S3 key
-    const lessonData = {
-      title: formData.get("title"),
-      description: formData.get("description"),
-      order: formData.get("order"),
-      notes: formData.get("notes") || "",
-      duration: formData.get("duration") || "",
-      videoUrl: s3Key, // Use the S3 key from the upload
+    // Now create the lesson with the S3 key
+    const payload = {
+      title: data.title,
+      description: data.description,
+      type: "VIDEO",
+      order: +data.order,
+      isPreview: isPreview,
+      notes: data.notes,
+      duration: +data.duration,
+      video: {
+        videoUrl: s3Key,
+        duration: +data.duration,
+      },
     };
-
+    console.log(payload);
     const lessonResponse = await fetch(
-      `${baseUrl}/teacher/lessons/${lesson.id}`,
+      `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
-        method: "PATCH",
+        method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    if (!lessonResponse.ok) {
+      const errorData = await lessonResponse.json().catch(() => ({}));
+      throw new Error(errorData.message || "Failed to create lesson");
+    }
+
+    return lessonResponse.json();
+  };
+
+  const updateVideoDirectly = async (
+    formData: FormData,
+    data: any,
+    lessonId: string
+  ) => {
+    let videoUrl = null; // Use the fetched existing video URL
+    const oldVideoUrl = editLesson?.videoLesson?.videoUrl;
+
+    // If there's a new video file, upload it
+    if (formData.get("video")) {
+      const authToken = getAuthToken();
+      if (!authToken) {
+        throw new Error("لم يتم العثور على رمز المصادقة");
+      }
+
+      const uploader = new DirectS3Uploader(
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001",
+        authToken
+      );
+
+      uploader.setProgressCallback((percentage, stage) => {
+        setUploadProgress(percentage);
+        setUploadStage(stage);
+      });
+
+      const videoFile = formData.get("video") as File;
+      videoUrl = await uploader.uploadVideo(videoFile);
+    }
+    console.log(videoUrl);
+    // Ensure we have a video URL
+
+    // Update the lesson with new data - using same payload structure as create
+    const authToken = getAuthToken();
+    const lessonData = {
+      title: data.title,
+      description: data.description,
+      type: "VIDEO",
+      order: +data.order,
+      isPreview: isPreview,
+      notes: data.notes,
+      duration: +data.duration,
+      video: {
+        videoUrl: videoUrl || oldVideoUrl, // Always include video object
+        duration: +data.duration,
+      },
+    };
+
+    const lessonResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/teacher/lessons/${lessonId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify(lessonData),
       }
     );
 
     if (!lessonResponse.ok) {
-      const errorData = await lessonResponse.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to update lesson");
+      const errorData = await lessonResponse.json();
+      throw new Error(errorData.message || "فشل في تحديث الدرس");
     }
 
     return lessonResponse.json();
@@ -316,29 +434,37 @@ export default function EditVideoModal({
       setUploadStage("");
 
       const formData = new FormData();
-      formData.append("title", data.title);
-      formData.append("description", data.description);
-      formData.append("order", data.order?.toString() || "1");
-      formData.append("notes", data.notes || "");
-      formData.append("duration", data.duration || "");
 
+      // Only append video file if there's a new one or if we're creating
       if (videoFile) {
         formData.append("video", videoFile);
       }
 
-      await uploadVideoDirectly(formData);
+      if (editLesson) {
+        // Update existing lesson
+        await updateVideoDirectly(formData, data, editLesson.id);
+        toast.success("تم تعديل الفيديو بنجاح");
+      } else {
+        // Create new lesson
+        await uploadVideoDirectly(formData, data);
+        toast.success("تم إضافة الفيديو بنجاح");
+      }
 
-      toast.success("تم تحديث الفيديو بنجاح");
       reset();
       setVideoFile(null);
       setVideoPreview(null);
       setUploadProgress(0);
       setUploadStage("");
+      setIsPreview(false);
       setShowNewVideoUpload(false);
       onClose();
       refetchCourse();
     } catch (error: any) {
-      const errorMessage = error.message || "حدث خطأ أثناء تحديث الفيديو";
+      const errorMessage =
+        error.message ||
+        (editLesson
+          ? "حدث خطأ أثناء تعديل الفيديو"
+          : "حدث خطأ أثناء رفع الفيديو");
       setUploadError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -347,12 +473,18 @@ export default function EditVideoModal({
     }
   };
 
-  const getStageText = (stage: string) => {
+  const getStageText = (stage: string, progress: number) => {
     switch (stage) {
       case "generating-url":
         return "جاري إنشاء رابط الرفع...";
       case "uploading-to-s3":
-        return "جاري رفع الفيديو...";
+        if (progress < 50) {
+          return "جاري رفع الفيديو...";
+        } else if (progress < 80) {
+          return "جاري رفع الفيديو...";
+        } else {
+          return "جاري إنهاء الرفع...";
+        }
       case "completed":
         return "تم الرفع بنجاح!";
       default:
@@ -385,7 +517,9 @@ export default function EditVideoModal({
         dir="rtl"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold text-gray-800">تعديل الفيديو</h3>
+          <h3 className="text-2xl font-bold text-gray-800">
+            {editLesson ? "تعديل الفيديو" : "إضافة فيديو جديد"}
+          </h3>
           <Button
             variant="ghost"
             size="sm"
@@ -396,6 +530,22 @@ export default function EditVideoModal({
             <X className="w-5 h-5" />
           </Button>
         </div>
+
+        {/* File size warning for large files */}
+        {videoFile && videoFile.size > 100 * 1024 * 1024 && (
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-center">
+              <AlertCircle className="w-5 h-5 text-blue-600 ml-2" />
+              <div className="text-sm text-blue-800">
+                <p className="font-medium">ملف كبير</p>
+                <p>
+                  سيتم رفع هذا الملف مباشرة إلى التخزين السحابي. حجم الملف:{" "}
+                  {(videoFile.size / (1024 * 1024)).toFixed(1)} MB
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="space-y-4">
@@ -419,14 +569,13 @@ export default function EditVideoModal({
                 htmlFor="video-description"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                وصف الفيديو *
+                وصف الفيديو
               </Label>
               <Textarea
                 {...register("description")}
                 id="video-description"
                 placeholder="أدخل وصف مفصل للفيديو"
                 rows={3}
-                required
                 disabled={isUploading}
               />
             </div>
@@ -476,6 +625,32 @@ export default function EditVideoModal({
                 disabled={isUploading}
               />
             </div>
+
+            {/* Preview Toggle */}
+            <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-yellow-600" />
+                    <Label className="text-base font-medium text-yellow-800">
+                      درس مجاني (معاينة)
+                    </Label>
+                  </div>
+                  <p className="text-yellow-700 text-sm">
+                    السماح للطلاب بمشاهدة هذا الدرس مجاناً قبل شراء الكورس
+                  </p>
+                </div>
+                <div className="mr-4">
+                  <Switch
+                    checked={isPreview}
+                    onCheckedChange={setIsPreview}
+                    disabled={isUploading}
+                    className="data-[state=checked]:bg-yellow-600"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div>
               <Label
                 htmlFor="video-duration"
@@ -488,7 +663,7 @@ export default function EditVideoModal({
                   {...register("duration", {
                     required: "مدة الفيديو مطلوبة",
                     min: {
-                      value: 0.01,
+                      value: 0.1,
                       message: "يجب أن تكون المدة أكبر من 0",
                     },
                   })}
@@ -517,15 +692,14 @@ export default function EditVideoModal({
                 </p>
               )}
               <p className="text-xs text-gray-500 mt-1">
-                سيتم اكتشاف المدة تلقائياً عند رفع فيديو جديد
+                سيتم اكتشاف المدة تلقائياً عند رفع الفيديو
               </p>
             </div>
           </div>
 
-          {/* Video Upload Section */}
           <div>
             <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {existingVideoUrl ? "استبدال الفيديو (اختياري)" : "رفع فيديو"}
+              {existingVideoUrl ? "استبدال الفيديو (اختياري)" : "رفع الفيديو *"}
             </Label>
             <div
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-all duration-300 ${
@@ -541,7 +715,7 @@ export default function EditVideoModal({
                   <video
                     src={videoPreview}
                     controls
-                    className="w-full max-h-48 mx-auto rounded-lg"
+                    className="w-full max-h-64 mx-auto rounded-lg"
                   />
                   <div className="text-sm text-gray-600">
                     <p>اسم الملف: {videoFile?.name}</p>
@@ -563,8 +737,9 @@ export default function EditVideoModal({
                       onClick={() => {
                         setVideoFile(null);
                         setVideoPreview("");
+                        setUploadError(null);
+                        setValue("duration", 0);
                         setShowNewVideoUpload(false);
-                        setValue("duration", "");
                       }}
                       variant="outline"
                       size="sm"
@@ -639,8 +814,12 @@ export default function EditVideoModal({
                     <p className="text-lg font-semibold text-gray-900 mb-2">
                       اسحب وأفلت الفيديو هنا
                     </p>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-gray-600 mb-2">
                       أو انقر لاختيار ملف من جهازك
+                    </p>
+                    <p className="text-sm text-gray-500 mb-2"></p>
+                    <p className="text-xs text-gray-400 mb-4">
+                      الصيغ المدعومة: MP4, AVI, MOV, WMV, FLV, WebM
                     </p>
                     <Button
                       type="button"
@@ -672,8 +851,8 @@ export default function EditVideoModal({
           {isUploading && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-sm text-gray-600">
-                <span>{getStageText(uploadStage)}</span>
-                <span>{uploadProgress.toFixed(1)}%</span>
+                <span>{getStageText(uploadStage, uploadProgress)}</span>
+                <span>{uploadProgress.toFixed(0)}%</span>
               </div>
               <div className="relative">
                 <Progress
@@ -727,18 +906,25 @@ export default function EditVideoModal({
           <div className="flex items-center space-x-3 space-x-reverse pt-4">
             <Button
               type="submit"
-              disabled={isLoading || isUploading || !durationValue}
+              disabled={
+                (!videoFile && !editLesson && !existingVideoUrl) ||
+                isLoading ||
+                isUploading ||
+                !durationValue
+              }
               className="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] hover:from-[#c44c6b] hover:to-[#c44c6b] disabled:opacity-50"
             >
               {isUploading ? (
                 <>
                   <Loader2 className="w-4 h-4 ml-2 animate-spin" />
                   {uploadStage === "completed"
-                    ? "جاري تحديث الدرس..."
+                    ? "جاري إنشاء الدرس..."
                     : "جاري الرفع..."}
                 </>
-              ) : (
+              ) : editLesson ? (
                 "تحديث الفيديو"
+              ) : (
+                "إضافة الفيديو"
               )}
             </Button>
             <Button onClick={onClose} variant="outline" disabled={isUploading}>

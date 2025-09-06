@@ -1,54 +1,72 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useParams, useSearchParams } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { Course, EnrolledCourse, Lesson, Module } from "@/types/course";
+
 import {
-  VideoHeader,
-  VideoSidebar,
-  VideoPlayer,
-  VideoContent,
-  VideoNavigation,
-} from "@/components/teacher/videos";
-import {
-  getEnrolledCourse,
   getVideoUrl,
   updateLessonProgress,
+  getEnrolledCourse,
+  getAttachmentUrl,
 } from "@/server-actions/student";
 import { logout } from "@/server-actions/auth";
+import { QuizTakingInterface } from "@/components/student/quiz-taking-interface";
+import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
+import QuizViewer from "@/components/teacher/videos/QuizViewer";
+import VideoHeader from "@/components/teacher/videos/VideoHeader";
+import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
+import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
+import VideoContent from "@/components/teacher/videos/VideoContent";
+import VideoNavigation from "@/components/teacher/videos/VideoNavigation";
 
 export default function StudentCoursePage() {
   const router = useRouter();
   const params = useParams();
   const courseId = params.id as string;
 
-  const [course, setCourse] = useState<EnrolledCourse | null>(null);
+  const [course, setCourse] = useState<Course | null>(null);
   const [modules, setModules] = useState<Module[]>([]);
   const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string | null>(null);
+  const [currentAttachmentUrl, setCurrentAttachmentUrl] = useState<
+    string | null
+  >(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [userProgress, setUserProgress] = useState<number | null>(null);
+  const [currentQuiz, setCurrentQuiz] = useState<any>(null);
+  const [takingQuiz, setTakingQuiz] = useState(false);
 
   useEffect(() => {
-    const fetchCourse = async () => {
+    const fetchCourseData = async () => {
       try {
-        console.log(courseId);
         setIsLoading(true);
-        const courseData = await getEnrolledCourse(courseId);
-        console.log(courseData);
-        if (!courseData) {
+
+        // Fetch enrolled course data which includes both course and enrollment info
+        const enrollmentData = await getEnrolledCourse(courseId);
+
+        if (!enrollmentData) {
           toast.error("الدورة غير موجودة");
           router.push("/student/dashboard");
           return;
         }
-        setCourse(courseData);
-        setModules(courseData.course.modules as Module[]);
-        setSelectedLesson(courseData.course.modules[0].lessons[0]);
-        setCurrentLesson(courseData.course.modules[0].lessons[0]);
 
-        setUserProgress(courseData.progress);
+        setCourse(enrollmentData.course);
+        setModules(enrollmentData.course.modules as Module[]);
+        setUserProgress(enrollmentData.progress);
+
+        // Set first lesson if available
+        if (
+          enrollmentData.course.modules &&
+          enrollmentData.course.modules.length > 0 &&
+          enrollmentData.course.modules[0].lessons &&
+          enrollmentData.course.modules[0].lessons.length > 0
+        ) {
+          setSelectedLesson(enrollmentData.course.modules[0].lessons[0]);
+          setCurrentLesson(enrollmentData.course.modules[0].lessons[0]);
+        }
       } catch (error: any) {
         console.error("Error fetching course:", error);
         toast.error(error.message || "حدث خطأ ما");
@@ -57,35 +75,55 @@ export default function StudentCoursePage() {
         setIsLoading(false);
       }
     };
-    fetchCourse();
+    fetchCourseData();
   }, [courseId]);
 
   useEffect(() => {
-    const fetchVideoUrl = async () => {
+    const fetchLessonContent = async () => {
       try {
         if (selectedLesson) {
-          console.log("Fetching video URL for lesson:", selectedLesson.id);
-          const { videoUrl } = await getVideoUrl(selectedLesson.id);
-          console.log("Received video URL:", videoUrl);
-          setCurrentVideoUrl(videoUrl);
+          if (selectedLesson.type === "VIDEO") {
+            // Check if lesson has videoLesson data directly
+
+            // Fallback to API call for video lessons without videoLesson data
+            const { videoUrl } = await getVideoUrl(selectedLesson.id);
+            setCurrentVideoUrl(videoUrl);
+
+            setCurrentAttachmentUrl(null);
+          } else if (selectedLesson.type === "ATTACHMENT") {
+            // Handle attachment lessons
+
+            // Fallback to API call for attachment lessons
+            const { attachmentUrl } = await getAttachmentUrl(selectedLesson.id);
+            setCurrentAttachmentUrl(attachmentUrl);
+            setCurrentVideoUrl(null);
+          } else if (selectedLesson.type === "QUIZ") {
+            // Handle quiz lessons
+            setCurrentQuiz(selectedLesson.quiz);
+            setCurrentVideoUrl(null);
+            setCurrentAttachmentUrl(null);
+          } else {
+            setCurrentVideoUrl(null);
+            setCurrentAttachmentUrl(null);
+          }
         } else {
-          console.log("No selected lesson, clearing video URL");
           setCurrentVideoUrl(null);
+          setCurrentAttachmentUrl(null);
         }
       } catch (error) {
-        console.error("Error fetching video URL:", error);
+        console.error("Error fetching lesson content:", error);
         toast.error("حدث خطأ ما");
         setCurrentVideoUrl(null);
-      } finally {
+        setCurrentAttachmentUrl(null);
       }
     };
-    fetchVideoUrl();
+    fetchLessonContent();
   }, [selectedLesson]);
 
   const selectLesson = (lesson: Lesson) => {
-    console.log("Selecting lesson:", lesson.id, lesson.title);
     setCurrentLesson(lesson);
     setSelectedLesson(lesson);
+    setCurrentQuiz(null); // Reset quiz when selecting a lesson
   };
 
   const toggleModule = (moduleId: string) => {
@@ -94,14 +132,16 @@ export default function StudentCoursePage() {
   };
 
   const handleProgressMilestone = async (milestone: number) => {
-    console.log("Progress milestone:", milestone);
     if (!selectedLesson) return;
-    if (selectedLesson.userProgress[0]?.isCompleted) return;
+    if (selectedLesson.userProgress?.[0]?.isCompleted) return;
     try {
       const response = await updateLessonProgress(selectedLesson.id, milestone);
-      setCourse(response);
-      setModules(response.course.modules as Module[]);
-      console.log("response", response);
+      // Update the course data with new progress
+      if (response) {
+        setCourse(response.course);
+        setUserProgress(response.progress);
+        setModules(response.course.modules as Module[]);
+      }
     } catch (error) {
       console.error("Error updating lesson progress:", error);
     }
@@ -135,6 +175,32 @@ export default function StudentCoursePage() {
     if (prev) selectLesson(prev);
   };
 
+  const handleStartQuiz = (quiz: any) => {
+    setCurrentQuiz(quiz);
+    setTakingQuiz(true);
+  };
+
+  const handleQuizComplete = () => {
+    setTakingQuiz(false);
+    setCurrentQuiz(null);
+    // Refresh quiz data
+  };
+
+  if (takingQuiz && currentQuiz) {
+    return (
+      <div
+        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+        dir="rtl"
+      >
+        <QuizTakingInterface
+          quiz={currentQuiz}
+          onComplete={handleQuizComplete}
+          onExit={handleQuizComplete}
+        />
+      </div>
+    );
+  }
+
   if (!course || isLoading)
     return (
       <div
@@ -154,7 +220,7 @@ export default function StudentCoursePage() {
       dir="rtl"
     >
       <VideoHeader
-        enrolledCourse={course}
+        course={course}
         courseId={courseId}
         onBackToCourse={() => router.push(`/student/dashboard`)}
         onLogout={() => logout()}
@@ -164,20 +230,35 @@ export default function StudentCoursePage() {
         <VideoSidebar
           modules={modules}
           currentLesson={currentLesson}
+          currentQuiz={currentQuiz}
           onSelectLesson={selectLesson}
+          onStartQuiz={handleStartQuiz}
           onToggleModule={toggleModule}
         />
 
         <div className="flex-1">
           <div
             className="flex-shrink-0 w-full p-2 sm:p-4"
-            key={currentVideoUrl}
+            key={currentVideoUrl || currentAttachmentUrl}
           >
-            <VideoPlayer
-              onProgressMilestone={handleProgressMilestone}
-              videoUrl={currentVideoUrl || ""}
-              isLoading={isLoading}
-            />
+            {currentLesson?.type === "VIDEO" ? (
+              <VideoPlayer
+                onProgressMilestone={handleProgressMilestone}
+                videoUrl={currentVideoUrl || ""}
+                isLoading={isLoading}
+              />
+            ) : currentLesson?.type === "ATTACHMENT" ? (
+              <AttachmentViewer
+                lesson={currentLesson}
+                attachmentUrl={currentAttachmentUrl}
+              />
+            ) : currentLesson?.type === "QUIZ" ? (
+              <QuizViewer lesson={currentLesson} />
+            ) : (
+              <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
+              </div>
+            )}
           </div>
 
           <div className=" min-h-0">

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -25,7 +26,6 @@ export async function apiRequest<T = any>(
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-
   try {
     const response = await fetch(url, {
       ...options,
@@ -33,8 +33,15 @@ export async function apiRequest<T = any>(
     });
 
     const data = await response.json();
-
     if (!response.ok) {
+      // Handle 401 Unauthorized - delete token and redirect to login
+      if (response.status === 401) {
+        // Delete the token cookie
+        cookieStore.delete("token");
+        // Redirect to login page
+        redirect("/login");
+      }
+
       throw new Error(data.message || `HTTP error! status: ${response.status}`);
     }
 
