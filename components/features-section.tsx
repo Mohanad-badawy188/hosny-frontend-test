@@ -1,75 +1,82 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useInView } from "framer-motion"
-import { useRef } from "react"
-import { Shield, Users, Award } from "lucide-react"
+import { motion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useRef } from "react";
+import { Shield, Users, Award } from "lucide-react";
 
 export default function FeaturesSection() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   const features = [
     {
       icon: Shield,
       title: "الشمولية",
-      description: "منهجيات وتطبيقات شاملة تغطي جميع جوانب التعلم والتطوير المهني",
+      description:
+        "منهجيات وتطبيقات شاملة تغطي جميع جوانب التعلم والتطوير المهني",
       color: "from-[#c44c6b] to-[#ad445f]",
       delay: 0,
     },
     {
       icon: Users,
       title: "الضمان الذهبي",
-      description: "ضمانة جودة تعليمية عالية مع أفضل المدربين المعتمدين في المملكة",
+      description:
+        "ضمانة جودة تعليمية عالية مع أفضل المدربين المعتمدين في المملكة",
       color: "from-[#c44c6b] to-[#ad445f]",
       delay: 0.2,
     },
     {
       icon: Award,
       title: "سهولة الوصول",
-      description: "تعلم بسهولة من أي مكان وفي أي وقت مع منصة تعليمية متطورة ومرنة",
+      description:
+        "تعلم بسهولة من أي مكان وفي أي وقت مع منصة تعليمية متطورة ومرنة",
       color: "from-[#c44c6b] to-[#ad445f]",
       delay: 0.4,
     },
-  ]
+  ];
 
   return (
-    <section ref={ref} className="py-20 bg-white relative overflow-hidden">
+    <section
+      id="features-section"
+      ref={ref}
+      className="py-20 bg-white relative overflow-hidden"
+    >
       {/* Corner Gradient Fades */}
       <div className="absolute inset-0 overflow-hidden">
         {/* Top-left corner fade - curved */}
-        <div 
+        <div
           className="absolute top-0 left-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18
+            opacity: 0.18,
           }}
         />
-        
+
         {/* Top-right corner fade - curved */}
-        <div 
+        <div
           className="absolute top-0 right-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18
+            opacity: 0.18,
           }}
         />
-        
+
         {/* Bottom-left corner fade - curved */}
-        <div 
+        <div
           className="absolute bottom-0 left-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15
+            opacity: 0.15,
           }}
         />
-        
+
         {/* Bottom-right corner fade - curved */}
-        <div 
+        <div
           className="absolute bottom-0 right-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15
+            opacity: 0.15,
           }}
         />
       </div>
@@ -187,5 +194,5 @@ export default function FeaturesSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

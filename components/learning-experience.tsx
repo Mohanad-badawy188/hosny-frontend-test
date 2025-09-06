@@ -1,15 +1,33 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useInView } from "framer-motion"
-import { useRef, useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Play, CheckCircle, Users, Star, BookOpen, TrendingUp, Award, Brain, Zap, Target, Heart } from "lucide-react"
+import { motion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Play,
+  CheckCircle,
+  Users,
+  Star,
+  BookOpen,
+  TrendingUp,
+  Award,
+  Brain,
+  Zap,
+  Target,
+  Heart,
+} from "lucide-react";
 
 // Optimized Animated Text Component with reduced motion
-const AnimatedText = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => (
+const AnimatedText = ({
+  children,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+}) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -17,86 +35,91 @@ const AnimatedText = ({ children, delay = 0 }: { children: React.ReactNode; dela
   >
     {children}
   </motion.div>
-)
+);
 
 // Optimized Floating Element Component
-const FloatingElement = ({ 
-  src, 
-  className, 
-  duration = 8, 
-  delay = 0 
-}: { 
-  src: string; 
-  className: string; 
-  duration?: number; 
-  delay?: number; 
+const FloatingElement = ({
+  src,
+  className,
+  duration = 8,
+  delay = 0,
+}: {
+  src: string;
+  className: string;
+  duration?: number;
+  delay?: number;
 }) => (
   <motion.img
     src={src}
     alt="float"
     className={className}
-    animate={{ 
-      y: [-8, 8, -8], 
-      x: [-4, 4, -4], 
-      rotate: [0, 3, 0] 
+    animate={{
+      y: [-8, 8, -8],
+      x: [-4, 4, -4],
+      rotate: [0, 3, 0],
     }}
-    transition={{ 
-      duration, 
-      repeat: Infinity, 
-      ease: "easeInOut", 
-      delay 
+    transition={{
+      duration,
+      repeat: Infinity,
+      ease: "easeInOut",
+      delay,
     }}
   />
-)
+);
 
 export default function LearningExperience() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-50px" })
-  const [isLoaded, setIsLoaded] = useState(false)
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     // Load animations immediately when component mounts
-    const timer = setTimeout(() => setIsLoaded(true), 200)
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(() => setIsLoaded(true), 200);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <section ref={ref} dir="rtl" className="relative py-20 bg-white overflow-hidden">
+    <section
+      id="learning-experience-section"
+      ref={ref}
+      dir="rtl"
+      className="relative py-20 bg-white overflow-hidden"
+    >
       {/* Corner Gradient Fades */}
       <div className="absolute inset-0 overflow-hidden">
         {/* Top-left corner fade - curved */}
-        <div 
+        <div
           className="absolute top-0 left-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18
+            opacity: 0.18,
           }}
         />
-        
+
         {/* Top-right corner fade - curved */}
-        <div 
+        <div
           className="absolute top-0 right-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18
+            opacity: 0.18,
           }}
         />
-        
+
         {/* Bottom-left corner fade - curved */}
-        <div 
+        <div
           className="absolute bottom-0 left-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15
+            opacity: 0.15,
           }}
         />
-        
+
         {/* Bottom-right corner fade - curved */}
-        <div 
+        <div
           className="absolute bottom-0 right-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15
+            opacity: 0.15,
           }}
         />
       </div>
@@ -125,9 +148,12 @@ export default function LearningExperience() {
               <Badge className="mb-6 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-4 py-2">
                 تجربة مجانية
               </Badge>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">تعلم مع أفضل المعلمين والمدربين</h2>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+                تعلم مع أفضل المعلمين والمدربين
+              </h2>
               <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-                تعلم ببناء مع نخبة المعلمين والمدربين عبر محتوى تعليمي تفاعلي يقدم لك تجربة تعلم ممتعة ومميزة
+                تعلم ببناء مع نخبة المعلمين والمدربين عبر محتوى تعليمي تفاعلي
+                يقدم لك تجربة تعلم ممتعة ومميزة
               </p>
 
               <div className="space-y-4 mb-8">
@@ -137,7 +163,10 @@ export default function LearningExperience() {
                   "محتوى تفاعلي ومحدث باستمرار",
                   "دعم فني على مدار الساعة",
                 ].map((item, index) => (
-                  <div key={item} className="flex items-center space-x-3 space-x-reverse">
+                  <div
+                    key={item}
+                    className="flex items-center space-x-3 space-x-reverse"
+                  >
                     <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] flex items-center justify-center">
                       <Star className="w-3 h-3 text-white" />
                     </div>
@@ -163,8 +192,12 @@ export default function LearningExperience() {
                 <div className="h-full flex flex-col justify-center">
                   {/* Title */}
                   <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-white mb-2">رحلة تحسن الدرجات</h3>
-                    <p className="text-gray-300 text-sm">شاهد كيف تتحسن درجاتك مع دوراتنا</p>
+                    <h3 className="text-2xl font-bold text-white mb-2">
+                      رحلة تحسن الدرجات
+                    </h3>
+                    <p className="text-gray-300 text-sm">
+                      شاهد كيف تتحسن درجاتك مع دوراتنا
+                    </p>
                   </div>
 
                   {/* Optimized Progress Chart - Simplified animations */}
@@ -187,8 +220,12 @@ export default function LearningExperience() {
                         </div>
                       </div>
                       <div className="text-center">
-                        <div className="text-white font-semibold text-sm">قبل الدورة</div>
-                        <div className="text-gray-400 text-xs">😔 درجات منخفضة</div>
+                        <div className="text-white font-semibold text-sm">
+                          قبل الدورة
+                        </div>
+                        <div className="text-gray-400 text-xs">
+                          😔 درجات منخفضة
+                        </div>
                       </div>
                     </div>
 
@@ -220,7 +257,11 @@ export default function LearningExperience() {
                             className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg"
                             initial={{ height: "140px" }}
                             animate={{ height: "150px" }}
-                            transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
+                            transition={{
+                              duration: 2,
+                              delay: 0.5,
+                              ease: "easeOut",
+                            }}
                           />
                         )}
                         {/* Grade Label */}
@@ -240,8 +281,12 @@ export default function LearningExperience() {
                         )}
                       </div>
                       <div className="text-center">
-                        <div className="text-white font-semibold text-sm">بعد الدورة</div>
-                        <div className="text-gray-400 text-xs">✨ درجات ممتازة</div>
+                        <div className="text-white font-semibold text-sm">
+                          بعد الدورة
+                        </div>
+                        <div className="text-gray-400 text-xs">
+                          ✨ درجات ممتازة
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -260,8 +305,12 @@ export default function LearningExperience() {
                         animate={isLoaded ? { opacity: 1, y: 0 } : {}}
                         transition={{ duration: 0.6, delay: 1.2 + index * 0.1 }}
                       >
-                        <div className="text-white font-bold text-lg">{stat.value}</div>
-                        <div className="text-gray-400 text-xs">{stat.label}</div>
+                        <div className="text-white font-bold text-lg">
+                          {stat.value}
+                        </div>
+                        <div className="text-gray-400 text-xs">
+                          {stat.label}
+                        </div>
                       </motion.div>
                     ))}
                   </div>
@@ -272,5 +321,5 @@ export default function LearningExperience() {
         </div>
       </div>
     </section>
-  )
+  );
 }

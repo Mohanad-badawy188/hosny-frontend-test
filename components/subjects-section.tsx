@@ -1,13 +1,24 @@
-"use client"
+"use client";
 
-import { motion, useInView } from "framer-motion"
-import { useRef } from "react"
-import { Calculator, Atom, Globe, BookOpen, Palette, Music, Code, Microscope, PenTool, Languages } from "lucide-react"
-import Image from "next/image"
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+import {
+  Calculator,
+  Atom,
+  Globe,
+  BookOpen,
+  Palette,
+  Music,
+  Code,
+  Microscope,
+  PenTool,
+  Languages,
+} from "lucide-react";
+import Image from "next/image";
 
 export default function SubjectsSection() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   const subjects = [
     {
@@ -60,10 +71,11 @@ export default function SubjectsSection() {
       icon: PenTool,
       color: "from-[#c44c6b] to-[#ad445f]",
     },
-  ]
+  ];
 
   return (
-    <section 
+    <section
+      id="subjects-section"
       ref={ref}
       className="relative py-20 pb-48 bg-white overflow-hidden"
       dir="rtl"
@@ -71,58 +83,61 @@ export default function SubjectsSection() {
       {/* Corner Gradient Fades */}
       <div className="absolute inset-0 overflow-hidden">
         {/* Top-left corner fade - curved */}
-        <div 
+        <div
           className="absolute top-0 left-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18
+            opacity: 0.18,
           }}
         />
-        
+
         {/* Top-right corner fade - curved */}
-        <div 
+        <div
           className="absolute top-0 right-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18
+            opacity: 0.18,
           }}
         />
-        
+
         {/* Bottom-left corner fade - curved */}
-        <div 
+        <div
           className="absolute bottom-0 left-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15
+            opacity: 0.15,
           }}
         />
-        
+
         {/* Bottom-right corner fade - curved */}
-        <div 
+        <div
           className="absolute bottom-0 right-0 w-96 h-96"
           style={{
             background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15
+            opacity: 0.15,
           }}
         />
 
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 opacity-[0.02]">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `
               linear-gradient(to right, #c44c6b 1px, transparent 1px),
               linear-gradient(to bottom, #c44c6b 1px, transparent 1px)
             `,
-            backgroundSize: '40px 40px'
-          }} />
+              backgroundSize: "40px 40px",
+            }}
+          />
         </div>
 
         {/* Elegant brand accent line */}
-        <div 
+        <div
           className="absolute w-full h-px bg-gradient-to-r from-transparent via-[#c44c6b]/20 to-transparent"
           style={{
-            top: '35%',
-            transform: 'translateY(-50%)',
+            top: "35%",
+            transform: "translateY(-50%)",
           }}
         />
 
@@ -141,7 +156,7 @@ export default function SubjectsSection() {
           }}
           className="absolute top-1/4 left-1/4 w-3 h-40 bg-gradient-to-b from-[#c44c6b]/20 to-transparent rounded-full"
         />
-        
+
         <motion.div
           animate={{
             y: [30, -30, 30],
@@ -219,7 +234,7 @@ export default function SubjectsSection() {
           }}
           className="absolute top-1/4 right-1/4 w-64 h-64 border border-[#c44c6b]/20 rounded-full"
         />
-        
+
         <motion.div
           animate={{
             scale: [1, 0.8, 1],
@@ -237,9 +252,9 @@ export default function SubjectsSection() {
         />
 
         {/* Enhanced floating elements */}
-        <motion.img 
-          src="/float.png" 
-          alt="float" 
+        <motion.img
+          src="/float.png"
+          alt="float"
           className="absolute top-16 left-16 w-32 opacity-4 pointer-events-none select-none"
           animate={{
             y: [-15, 15, -15],
@@ -253,9 +268,9 @@ export default function SubjectsSection() {
             ease: "easeInOut",
           }}
         />
-        <motion.img 
-          src="/float.png" 
-          alt="float" 
+        <motion.img
+          src="/float.png"
+          alt="float"
           className="absolute top-1/3 right-24 w-24 opacity-3 pointer-events-none select-none"
           animate={{
             y: [12, -12, 12],
@@ -270,9 +285,9 @@ export default function SubjectsSection() {
             delay: 2,
           }}
         />
-        <motion.img 
-          src="/float.png" 
-          alt="float" 
+        <motion.img
+          src="/float.png"
+          alt="float"
           className="absolute bottom-12 right-1/4 w-40 opacity-3 pointer-events-none select-none"
           animate={{
             y: [-20, 20, -20],
@@ -301,7 +316,8 @@ export default function SubjectsSection() {
             المواد الدراسية
           </h2>
           <p className="text-xl text-gray-700 max-w-3xl mx-auto">
-            اكتشف مجموعة متنوعة من المواد الدراسية المميزة مع نخبة من المدرسين المحترفين
+            اكتشف مجموعة متنوعة من المواد الدراسية المميزة مع نخبة من المدرسين
+            المحترفين
           </p>
         </motion.div>
 
@@ -331,9 +347,7 @@ export default function SubjectsSection() {
               }}
               className="group cursor-pointer"
             >
-              <div
-                className="relative p-6 rounded-3xl bg-white shadow-lg hover:shadow-2xl transition-all duration-300 transform-gpu overflow-hidden border border-gray-100"
-              >
+              <div className="relative p-6 rounded-3xl bg-white shadow-lg hover:shadow-2xl transition-all duration-300 transform-gpu overflow-hidden border border-gray-100">
                 {/* Simple but impressive icon animation */}
                 <motion.div
                   className="flex justify-center mb-4"
@@ -473,7 +487,7 @@ export default function SubjectsSection() {
             height={60}
             className="object-contain opacity-40"
           />
-          
+
           {/* Second Set of Mathematical Symbols */}
           <Image
             src="/images/plus-symbol.png"
@@ -629,5 +643,5 @@ export default function SubjectsSection() {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }
