@@ -43,7 +43,7 @@ export default function CoursePreviewCard({
       <Card className="shadow-xl border-gray-200 bg-white">
         <div className="relative">
           {/* Preview Image/Video */}
-          <div className="aspect-video bg-gray-100 rounded-t-lg overflow-hidden relative group">
+          <div className="aspect-video bg-gray-100 rounded-t-lg group">
             <CourseMediaDisplay
               thumbnail={course.thumbnail}
               introVideo={course.introVideo}
@@ -51,24 +51,24 @@ export default function CoursePreviewCard({
               courseId={course.id}
               className="w-full h-full"
             />
-            {!isOwner && !isEnrolled && (
+            {!isOwner && !isEnrolled ? (
               <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-emerald-500 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
                 <Sparkles className="w-3 h-3 inline ml-1" />
                 معاينة مجانية
               </div>
-            )}
-            {isOwner && (
+            ) : null}
+            {isOwner ? (
               <div className="absolute top-2 sm:top-4 left-2 sm:left-4 bg-blue-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
                 <Shield className="w-3 h-3 inline ml-1" />
                 مالك الدورة
               </div>
-            )}
-            {isEnrolled && !isOwner && (
+            ) : null}
+            {isEnrolled && !isOwner ? (
               <div className="absolute top-2 sm:top-4 left-2 sm:left-4 bg-green-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
                 <Certificate className="w-3 h-3 inline ml-1" />
                 مسجل في الدورة
               </div>
-            )}
+            ) : null}
           </div>
 
           <CardContent className="p-4 sm:p-6">

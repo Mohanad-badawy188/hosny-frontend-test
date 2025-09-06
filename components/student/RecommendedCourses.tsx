@@ -205,7 +205,7 @@ export default function RecommendedCourses() {
                   <img
                     src={course.thumbnail || "/placeholder.svg"}
                     alt={course.title}
-                    className="w-full h-48 object-cover"
+                    className="w-full h-48 object-contain"
                   />
                   <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
                     <span className="text-sm font-bold text-green-600">

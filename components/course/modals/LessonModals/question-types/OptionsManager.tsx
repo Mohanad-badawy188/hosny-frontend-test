@@ -335,7 +335,7 @@ export default function OptionsManager({
                               <img
                                 src={option.optionImage}
                                 alt={`خيار ${index + 1}`}
-                                className="w-full h-40 object-cover rounded-lg border-2 border-green-300"
+                                className="w-full h-40 object-contain rounded-lg border-2 border-green-300"
                               />
                               <Button
                                 type="button"

@@ -40,7 +40,7 @@ export default function EditCourseModal({
     if (courseData) {
       setTitle(courseData.title || "");
       setDescription(courseData.description || "");
-      setCategories(courseData.categories || []);
+      setCategories(courseData.categories?.map((cat) => cat.name) || []);
       setPrice(courseData.price || 0);
       setDuration(courseData.duration || 0);
       setLevel(courseData.level || "مبتدئ");
@@ -315,7 +315,7 @@ export default function EditCourseModal({
                   <img
                     src={imagePreview}
                     alt="Course preview"
-                    className="w-32 h-32 object-cover rounded-lg mx-auto"
+                    className="w-32 h-32 object-contain rounded-lg mx-auto"
                   />
                   <p className="text-green-600 font-medium">
                     تم تحميل الصورة بنجاح

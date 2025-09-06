@@ -155,7 +155,7 @@ export default function LessonItem({
                   <img
                     src={lesson.thumbnail}
                     alt={getLessonTypeArabic(lesson.type || "VIDEO")}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                   <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                     <IconComponent className="w-4 h-4 text-white" />

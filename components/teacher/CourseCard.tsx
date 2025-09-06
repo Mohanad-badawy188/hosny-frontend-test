@@ -70,7 +70,7 @@ export default function CourseCard({
           <img
             src={course.thumbnail || "/placeholder.svg"}
             alt={course.title}
-            className="w-full h-48 object-cover"
+            className="w-full h-48 object-contain"
           />
           <div
             className={`absolute top-4 right-4 ${getStatusColor(

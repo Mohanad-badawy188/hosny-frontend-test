@@ -96,7 +96,7 @@ export default function QuestionContent({
                   <img
                     src={questionData.questionImage}
                     alt="صورة السؤال"
-                    className="w-full h-48 object-cover rounded-lg border-2 border-gray-200 mb-2"
+                    className="w-full h-48 object-contain rounded-lg border-2 border-gray-200 mb-2"
                   />
                   <Button
                     type="button"

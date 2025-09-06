@@ -30,7 +30,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                   "/placeholder.svg"
                 }
                 alt={relatedCourse.title}
-                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
               />
             </div>
             <CardContent className="p-6">
@@ -41,7 +41,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                 {relatedCourse.teacher?.firstName &&
                 relatedCourse.teacher?.lastName
                   ? `${relatedCourse.teacher.firstName} ${relatedCourse.teacher.lastName}`
-                  : relatedCourse.instructor?.name || "مدرس غير محدد"}
+                  : "مدرس غير محدد"}
               </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-1 space-x-reverse">

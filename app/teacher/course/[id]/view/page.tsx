@@ -294,7 +294,7 @@ export default function TeacherCourseViewPage() {
                       <img
                         src={relatedCourse.thumbnail}
                         alt={relatedCourse.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     )}
                   </div>

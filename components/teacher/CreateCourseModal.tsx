@@ -140,8 +140,7 @@ export default function CreateCourseModal({
         categories: categories, // Use the categories array
         price: parseFloat(data.price),
         level: data.level,
-        duration: parseInt(data.duration) || 0,
-        thumbnail: courseImage || undefined,
+        thumbnail: courseImage?.name || undefined,
       };
       console.log(courseData);
       // Call the server action
@@ -386,7 +385,7 @@ export default function CreateCourseModal({
                   <img
                     src={imagePreview}
                     alt="Course preview"
-                    className="w-32 h-32 object-cover rounded-lg mx-auto"
+                    className="w-32 h-32 object-contain rounded-lg mx-auto"
                   />
                   <p className="text-green-600 font-medium">
                     تم تحميل الصورة بنجاح

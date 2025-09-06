@@ -12,7 +12,7 @@ export default function CourseBanner({ course }: CourseBannerProps) {
       <img
         src={course.thumbnail || "/placeholder.svg"}
         alt={course.title}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
       <div className="absolute bottom-0 left-0 right-0 p-8">

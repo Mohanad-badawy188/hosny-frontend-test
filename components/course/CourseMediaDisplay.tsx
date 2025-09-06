@@ -151,7 +151,7 @@ export default function CourseMediaDisplay({
             <img
               src={thumbnail}
               alt="Course thumbnail"
-              className="w-full h-full object-cover rounded-lg"
+              className="w-full h-48 object-contain rounded-lg"
             />
           ) : (
             <div className="bg-gray-100 rounded-lg flex items-center justify-center h-48">

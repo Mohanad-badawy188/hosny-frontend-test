@@ -30,7 +30,7 @@ export default function VideoHeader({
               <img
                 src="/logoo.png"
                 alt="Logo"
-                className="w-full h-full object-cover scale-150"
+                className="w-full h-full object-contain scale-150"
               />
             </div>
             <div className="mr-4">

@@ -100,7 +100,7 @@ export default function CategoryFilter({
                   width={100}
                   src={category.image}
                   alt={category.name}
-                  className=" object-cover "
+                  className=" object-contain "
                 />
               ) : (
                 getCategoryIcon(category.name)
