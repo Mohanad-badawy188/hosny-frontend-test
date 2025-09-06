@@ -1,13 +1,23 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useInView } from "framer-motion"
-import { useRef } from "react"
-import { Facebook, Twitter, Instagram, Linkedin, Youtube, Mail, Phone, MapPin, Heart } from "lucide-react"
+import { motion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useRef } from "react";
+import {
+  Facebook,
+  Twitter,
+  Instagram,
+  Linkedin,
+  Youtube,
+  Mail,
+  Phone,
+  MapPin,
+  Heart,
+} from "lucide-react";
 
 export default function Footer() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true })
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
 
   const socialLinks = [
     { icon: Facebook, href: "#", color: "hover:text-blue-600" },
@@ -15,7 +25,7 @@ export default function Footer() {
     { icon: Instagram, href: "#", color: "hover:text-pink-600" },
     { icon: Linkedin, href: "#", color: "hover:text-blue-700" },
     { icon: Youtube, href: "#", color: "hover:text-red-600" },
-  ]
+  ];
 
   const footerLinks = [
     {
@@ -28,12 +38,20 @@ export default function Footer() {
     },
     {
       title: "الموارد",
-      links: ["المدونة", "الأسئلة الشائعة", "سياسة الخصوصية", "الشروط والأحكام"],
+      links: [
+        "المدونة",
+        "الأسئلة الشائعة",
+        "سياسة الخصوصية",
+        "الشروط والأحكام",
+      ],
     },
-  ]
+  ];
 
   return (
-    <footer ref={ref} className="bg-gray-900 text-white relative overflow-hidden">
+    <footer
+      ref={ref}
+      className="bg-gray-900 text-white relative overflow-hidden"
+    >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div
@@ -53,14 +71,22 @@ export default function Footer() {
             transition={{ duration: 0.8 }}
             className="col-span-3 lg:col-span-1"
           >
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center mb-1 mt-4">
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              className="flex items-center mb-1 mt-4"
+            >
               <div className="w-32 h-32 flex items-center justify-center overflow-hidden">
-                <img src="/13-02.png" alt="Logo" className="w-full h-full object-contain" />
+                <img
+                  src="/13-02.png"
+                  alt="Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
             </motion.div>
 
             <p className="text-gray-400 leading-relaxed mb-2">
-              منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق أهدافهم الأكاديمية والمهنية
+              منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق
+              أهدافهم الأكاديمية والمهنية
             </p>
 
             {/* Contact Info */}
@@ -98,17 +124,26 @@ export default function Footer() {
               transition={{ duration: 0.8, delay: (index + 1) * 0.2 }}
               className="md:pt-24"
             >
-              <h3 className="text-xl font-bold mb-2 text-white">{section.title}</h3>
+              <h3 className="text-xl font-bold mb-2 text-white">
+                {section.title}
+              </h3>
               <ul className="space-y-1">
                 {section.links.map((link, linkIndex) => (
                   <motion.li
                     key={link}
                     initial={{ opacity: 0, x: -20 }}
                     animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ duration: 0.6, delay: (index + 1) * 0.2 + linkIndex * 0.1 }}
+                    transition={{
+                      duration: 0.6,
+                      delay: (index + 1) * 0.2 + linkIndex * 0.1,
+                    }}
                   >
                     <motion.a
-                      href="#"
+                      href={
+                        link === "الشروط والأحكام"
+                          ? "/terms-and-conditions"
+                          : "#"
+                      }
                       whileHover={{ x: 5, color: "#ec4899" }}
                       className="text-gray-400 hover:text-pink-500 transition-all duration-300 cursor-pointer"
                     >
@@ -152,10 +187,13 @@ export default function Footer() {
             </div>
 
             {/* Copyright */}
-            <motion.div whileHover={{ scale: 1.05 }} className="text-gray-400 text-center md:text-right">
-              <a 
-                href="https://gadaou.ai" 
-                target="_blank" 
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              className="text-gray-400 text-center md:text-right"
+            >
+              <a
+                href="https://gadaou.ai"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-pink-500 transition-colors duration-300"
               >
@@ -199,5 +237,5 @@ export default function Footer() {
         }}
       />
     </footer>
-  )
+  );
 }

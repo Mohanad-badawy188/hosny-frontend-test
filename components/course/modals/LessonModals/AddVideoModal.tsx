@@ -287,7 +287,7 @@ export default function AddVideoModal({
       throw new Error("Authentication required");
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
     const uploader = new DirectS3Uploader(baseUrl, token);
 
     // Set progress callback

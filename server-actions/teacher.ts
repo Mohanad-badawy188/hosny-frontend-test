@@ -162,7 +162,7 @@ async function makeRequest(
   options: RequestInit = {}
 ): Promise<any> {
   const token = await getAuthToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
   const response = await fetch(`${baseUrl}${endpoint}`, {
     ...options,
@@ -196,7 +196,7 @@ async function makeMultipartRequest(
   method: string = "POST"
 ): Promise<any> {
   const token = await getAuthToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
   const response = await fetch(`${baseUrl}${endpoint}`, {
     method: method,
@@ -218,11 +218,8 @@ async function makeMultipartRequest(
 
 // Thumbnail Management
 export async function uploadThumbnail(
-  thumbnail: File
+  formData: FormData
 ): Promise<{ thumbnailUrl: string }> {
-  const formData = new FormData();
-  formData.append("thumbnail", thumbnail);
-
   const response = await makeMultipartRequest(
     "/teacher/courses/thumbnail",
     formData

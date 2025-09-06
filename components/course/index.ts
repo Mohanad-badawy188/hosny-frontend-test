@@ -15,3 +15,4 @@ export { default as CourseOverview } from "./CourseOverview";
 export { default as CourseTabs } from "./CourseTabs";
 export { default as CoursePreviewCard } from "./CoursePreviewCard";
 export { default as RelatedCourses } from "./RelatedCourses";
+export { default as CourseMediaDisplay } from "./CourseMediaDisplay";

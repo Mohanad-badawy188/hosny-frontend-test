@@ -184,15 +184,19 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                 <p className="text-gray-700 leading-relaxed whitespace-pre-line text-right">
                   {showFullDescription
                     ? course.description
-                    : course.description?.substring(0, 500) + "..."}
+                    : course.description && course.description.length > 500
+                    ? course.description.substring(0, 500) + "..."
+                    : course.description}
                 </p>
-                <Button
-                  variant="ghost"
-                  onClick={() => setShowFullDescription(!showFullDescription)}
-                  className="mt-4 p-0 h-auto text-[#c44c6b] hover:text-[#ad445f] transition-colors duration-300 text-right"
-                >
-                  {showFullDescription ? "عرض أقل" : "عرض المزيد"}
-                </Button>
+                {course.description && course.description.length > 500 && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowFullDescription(!showFullDescription)}
+                    className="mt-4 p-0 h-auto text-[#c44c6b] hover:text-[#ad445f] transition-colors duration-300 text-right"
+                  >
+                    {showFullDescription ? "عرض أقل" : "عرض المزيد"}
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>

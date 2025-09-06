@@ -263,7 +263,7 @@ export default function CreateCourseForm() {
       throw new Error("Authentication required");
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
     const uploader = new DirectS3Uploader(baseUrl, token);
 
     // Set progress callback
@@ -318,7 +318,9 @@ export default function CreateCourseForm() {
       // Upload thumbnail first if provided
       if (courseImage) {
         try {
-          const uploadResult = await uploadThumbnail(courseImage);
+          const formData = new FormData();
+          formData.append("thumbnail", courseImage);
+          const uploadResult = await uploadThumbnail(formData);
           thumbnailUrl = uploadResult.thumbnailUrl;
           toast.success("تم رفع الصورة بنجاح");
         } catch (error) {
