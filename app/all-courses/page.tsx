@@ -272,3 +272,4 @@ export default function AllCoursesPage() {
     </div>
   );
 }
+//gadaou
