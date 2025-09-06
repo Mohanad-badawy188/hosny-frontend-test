@@ -244,12 +244,18 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
   }, []);
 
   // Get stage text for progress display (same as CreateCourseForm)
-  const getStageText = useCallback((stage: string) => {
+  const getStageText = useCallback((stage: string, progress: number) => {
     switch (stage) {
       case "generating-url":
         return "جاري إنشاء رابط الرفع...";
       case "uploading-to-s3":
-        return "جاري رفع الفيديو...";
+        if (progress < 50) {
+          return "جاري رفع الفيديو...";
+        } else if (progress < 80) {
+          return "جاري رفع الفيديو...";
+        } else {
+          return "جاري إنهاء الرفع...";
+        }
       case "completed":
         return "تم الرفع بنجاح!";
       default:
@@ -275,14 +281,14 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
     async uploadVideo(file: File): Promise<string> {
       try {
         // Step 1: Generate signed URL
-        this.onProgress?.(10, "generating-url");
+        this.onProgress?.(5, "generating-url");
         const { signedUrl, s3Key } = await this.generateSignedUrl(file);
 
-        // Step 2: Upload video directly to S3
+        // Step 2: Upload video directly to S3 (progress tracked in uploadToS3)
         this.onProgress?.(30, "uploading-to-s3");
         await this.uploadToS3(signedUrl, file);
 
-        // Step 3: Return S3 key for course creation
+        // Step 3: Complete upload
         this.onProgress?.(100, "completed");
         return s3Key;
       } catch (error) {
@@ -315,17 +321,35 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
     }
 
     private async uploadToS3(signedUrl: string, file: File): Promise<void> {
-      const response = await fetch(signedUrl, {
-        method: "PUT",
-        body: file,
-        headers: {
-          "Content-Type": file.type,
-        },
-      });
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
 
-      if (!response.ok) {
-        throw new Error("Failed to upload video to S3");
-      }
+        // Track upload progress
+        xhr.upload.addEventListener("progress", (event) => {
+          if (event.lengthComputable) {
+            const percentComplete = (event.loaded / event.total) * 100;
+            // Map progress from 30% to 95% (since we start at 30% after generating URL)
+            const mappedProgress = 30 + percentComplete * 0.65; // 30% + (0-100% * 0.65) = 30-95%
+            this.onProgress?.(Math.round(mappedProgress), "uploading-to-s3");
+          }
+        });
+
+        xhr.addEventListener("load", () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            reject(new Error("Failed to upload video to S3"));
+          }
+        });
+
+        xhr.addEventListener("error", () => {
+          reject(new Error("Failed to upload video to S3"));
+        });
+
+        xhr.open("PUT", signedUrl);
+        xhr.setRequestHeader("Content-Type", file.type);
+        xhr.send(file);
+      });
     }
   }
 
@@ -855,8 +879,8 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
             {isUploadingVideo && (
               <div className="mt-4 space-y-3">
                 <div className="flex items-center justify-between text-sm text-gray-600">
-                  <span>{getStageText(uploadStage)}</span>
-                  <span>{uploadProgress.toFixed(1)}%</span>
+                  <span>{getStageText(uploadStage, uploadProgress)}</span>
+                  <span>{uploadProgress.toFixed(0)}%</span>
                 </div>
                 <div className="relative">
                   <Progress
