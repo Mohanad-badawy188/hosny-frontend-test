@@ -4,13 +4,13 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export const metadata: Metadata = {
-  title: "v0 App",
-  description: "Created with v0",
+  title: "منصة حسني",
+  description: "منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب",
   generator: "v0.dev",
   icons: {
-    icon: "/favi.png",
-    shortcut: "/favi.png",
-    apple: "/favi.png",
+    icon: "/13-02.png",
+    shortcut: "/13-02.png",
+    apple: "/13-02.png",
   },
 };
 
