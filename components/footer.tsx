@@ -22,9 +22,9 @@ export default function Footer() {
   const socialLinks = [
     { icon: Facebook, href: "#", color: "hover:text-blue-600" },
     { icon: Twitter, href: "#", color: "hover:text-sky-500" },
-    { icon: Instagram, href: "#", color: "hover:text-pink-600" },
+    { icon: Instagram, href: "https://www.instagram.com/husniacademy/", color: "hover:text-pink-600" },
     { icon: Linkedin, href: "#", color: "hover:text-blue-700" },
-    { icon: Youtube, href: "#", color: "hover:text-red-600" },
+    { icon: Youtube, href: "https://www.youtube.com/@Husniacademy", color: "hover:text-red-600" },
   ];
 
   const footerLinks = [
@@ -96,14 +96,14 @@ export default function Footer() {
                 className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
               >
                 <Mail className="w-5 h-5" />
-                <span>info@hosny-academy.com</span>
+                <span>info@husniacademy.com</span>
               </motion.div>
               <motion.div
                 whileHover={{ x: 5 }}
                 className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
               >
                 <Phone className="w-5 h-5" />
-                <span>+966501234567</span>
+                <span>+966503617817</span>
               </motion.div>
               <motion.div
                 whileHover={{ x: 5 }}

@@ -17,6 +17,7 @@ export default function StructuredData() {
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "customer service",
+      "telephone": "+966503617817",
       "availableLanguage": "Arabic"
     },
     "offers": {
