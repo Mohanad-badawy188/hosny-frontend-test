@@ -2,18 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import {
-  CourseOverview,
-  CourseTabs,
-  CoursePreviewCard,
-  CourseHeader,
-  RelatedCourses,
-} from "@/components/course";
+import { CourseOverview, CourseTabs } from "@/components/course";
 import { getCourse, getMyCourses } from "@/server-actions/teacher";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
 import TeacherHeader from "@/components/teacher/TeacherHeader";
-import { Star } from "lucide-react";
 import {
   formatMoney,
   formatPriceWithDiscountPercentage,

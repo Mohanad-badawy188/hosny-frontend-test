@@ -662,3 +662,25 @@ export async function submitQuiz(
     body: JSON.stringify(submissionData),
   });
 }
+
+// Student Enrollment
+export interface EnrollStudentData {
+  email: string;
+  courseId: string;
+}
+
+export async function enrollStudent(data: EnrollStudentData): Promise<{
+  success: boolean;
+  message: string;
+}> {
+  const response = await makeRequest("/teacher/courses/enroll-student", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath(`/teacher/course/${data.courseId}`);
+  return response;
+}

@@ -148,8 +148,7 @@ function PaymentCallbackContent() {
 
   const formatAmount = (amount: number, currency: string) => {
     // Convert from cents to main currency unit if needed
-    const displayAmount =
-      currency === "SAR" && amount > 100 ? amount / 100 : amount;
+    const displayAmount = amount;
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: currency,

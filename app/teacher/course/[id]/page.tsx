@@ -8,9 +8,15 @@ import CourseBanner from "@/components/course/CourseBanner";
 import CourseInfoCards from "@/components/course/CourseInfoCards";
 import CourseStatistics from "@/components/course/CourseStatistics";
 import CourseContentSection from "@/components/course/CourseContentSection";
-import { getCourse, updateCourse } from "@/server-actions/teacher";
+import {
+  getCourse,
+  updateCourse,
+  enrollStudent,
+} from "@/server-actions/teacher";
 import { Course, EditCourseData } from "@/types/course";
 import TeacherHeader from "@/components/teacher/TeacherHeader";
+import EnrollStudentModal from "@/components/modals/EnrollStudentModal";
+import { toast } from "react-toastify";
 
 export default function CoursePage() {
   const router = useRouter();
@@ -19,6 +25,8 @@ export default function CoursePage() {
   const [courseId, setCourseId] = useState<string | null>(null);
   const [courseData, setCourseData] = useState<Course | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
 
   // Handle async params
   useEffect(() => {
@@ -62,6 +70,29 @@ export default function CoursePage() {
     }
   }, [fetchCourse, courseId]);
 
+  // handle enroll student
+  const handleEnrollStudent = async (email: string) => {
+    if (!courseId) return;
+
+    try {
+      setIsEnrolling(true);
+      const result = await enrollStudent({
+        email,
+        courseId,
+      });
+
+      // You can add a toast notification here
+      console.log("Student enrolled successfully:", result.message);
+      toast.success(result.message);
+    } catch (error) {
+      console.error("Error enrolling student:", error);
+      // You can add error handling/notification here
+      throw error;
+    } finally {
+      setIsEnrolling(false);
+    }
+  };
+
   // handle edit course
 
   if (isLoading && !courseData) {
@@ -100,9 +131,29 @@ export default function CoursePage() {
       {/* Course Banner */}
       <CourseBanner course={courseData} />
 
-      {/* View Course Button */}
+      {/* Action Buttons */}
       <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-3">
+          <button
+            onClick={() => setIsEnrollModalOpen(true)}
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center gap-2"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+              />
+            </svg>
+            تسجيل طالب
+          </button>
           <button
             onClick={() => router.push(`/course/${courseId}`)}
             className="bg-[#c44c6b] text-white px-6 py-3 rounded-lg hover:bg-[#ad445f] transition-colors font-medium flex items-center gap-2"
@@ -144,6 +195,14 @@ export default function CoursePage() {
           refetchCourse={fetchCourse}
         />
       </div>
+
+      {/* Enroll Student Modal */}
+      <EnrollStudentModal
+        isOpen={isEnrollModalOpen}
+        onClose={() => setIsEnrollModalOpen(false)}
+        onEnroll={handleEnrollStudent}
+        isEnrolling={isEnrolling}
+      />
     </div>
   );
 }

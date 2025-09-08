@@ -39,6 +39,7 @@ export default function HeroSection() {
     };
     fetchUser();
   }, []);
+  console.log(user);
 
   // Handle circle click
   const handleCircleClick = (index: number) => {
@@ -53,6 +54,7 @@ export default function HeroSection() {
       case "TEACHER":
         return "/teacher/dashboard";
       case "ADMIN":
+      case "SUPER_ADMIN":
         return "/admin/dashboard";
       default:
         return "/";
