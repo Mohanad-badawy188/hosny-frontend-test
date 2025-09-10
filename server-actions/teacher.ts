@@ -161,32 +161,54 @@ async function makeRequest(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<any> {
-  const token = await getAuthToken();
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+  try {
+    const token = await getAuthToken();
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
-  const response = await fetch(`${baseUrl}${endpoint}`, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...options.headers,
-    },
-  });
+    const response = await fetch(`${baseUrl}${endpoint}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...options.headers,
+      },
+    });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      // Delete the token cookie
-      const cookieStore = cookies();
-      cookieStore.delete("token");
-      // Redirect to login page
-      redirect("/login");
+    if (!response.ok) {
+      if (response.status === 401) {
+        // Delete the token cookie
+        const cookieStore = cookies();
+        cookieStore.delete("token");
+        // Redirect to login page
+        redirect("/login");
+      }
+
+      let errorMessage = `HTTP error! status: ${response.status}`;
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.message || errorMessage;
+      } catch (parseError) {
+        // If we can't parse the error response, use the default message
+        console.error("Failed to parse error response:", parseError);
+      }
+
+      throw new Error(errorMessage);
     }
-    const error = await response
-      .json()
-      .catch(() => ({ message: "Unknown error" }));
-    throw new Error(error.message || `HTTP error! status: ${response.status}`);
-  }
 
-  return response.json();
+    return response.json();
+  } catch (error: any) {
+    // Re-throw authentication errors
+    if (error.message === "Authentication required") {
+      throw error;
+    }
+
+    // Handle network errors
+    if (error.name === "TypeError" && error.message.includes("fetch")) {
+      throw new Error("خطأ في الاتصال بالخادم");
+    }
+
+    // Re-throw other errors
+    throw error;
+  }
 }
 
 // Helper function to make multipart requests
@@ -673,16 +695,45 @@ export async function enrollStudent(data: EnrollStudentData): Promise<{
   success: boolean;
   message: string;
 }> {
-  const response = await makeRequest("/teacher/courses/enroll-student", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+  try {
+    console.log(
+      "EnrollStudent: Starting enrollment for",
+      data.email,
+      "in course",
+      data.courseId
+    );
 
-  revalidatePath(`/teacher/course/${data.courseId}`);
-  return response;
+    const response = await makeRequest("/teacher/courses/enroll-student", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    console.log("EnrollStudent: API response received:", response);
+
+    // Only revalidate if the enrollment was successful
+    if (response.success) {
+      console.log("EnrollStudent: Revalidating path for course", data.courseId);
+      revalidatePath(`/teacher/course/${data.courseId}`);
+    }
+
+    return response;
+  } catch (error: any) {
+    console.error("EnrollStudent: Error occurred:", {
+      message: error?.message,
+      name: error?.name,
+      stack: error?.stack,
+      data: data,
+    });
+
+    // Return error response instead of throwing
+    return {
+      success: false,
+      message: error?.message || "حدث خطأ أثناء تسجيل الطالب",
+    };
+  }
 }
 
 // Get enrolled students for a course

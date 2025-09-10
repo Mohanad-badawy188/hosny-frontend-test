@@ -72,7 +72,17 @@ export default function CoursePage() {
 
   // handle enroll student
   const handleEnrollStudent = async (email: string) => {
-    if (!courseId) return;
+    if (!courseId) {
+      console.error("handleEnrollStudent: No courseId available");
+      return;
+    }
+
+    console.log(
+      "handleEnrollStudent: Starting enrollment for",
+      email,
+      "in course",
+      courseId
+    );
 
     try {
       setIsEnrolling(true);
@@ -81,14 +91,47 @@ export default function CoursePage() {
         courseId,
       });
 
-      // You can add a toast notification here
-      console.log("Student enrolled successfully:", result.message);
-      toast.success(result.message);
-      fetchCourse();
-    } catch (error) {
-      console.error("Error enrolling student:", error);
-      // You can add error handling/notification here
-      throw error;
+      console.log("handleEnrollStudent: Received result:", result);
+
+      // Check if the enrollment was successful
+      if (result.success) {
+        toast.success(result.message);
+        fetchCourse();
+      } else {
+        // Handle server-side error response
+        const errorMessage = result.message || "حدث خطأ أثناء تسجيل الطالب";
+        console.error(
+          "handleEnrollStudent: Server returned error:",
+          errorMessage
+        );
+        toast.error(errorMessage);
+        throw new Error(errorMessage);
+      }
+    } catch (error: any) {
+      console.error("handleEnrollStudent: Caught error:", {
+        message: error?.message,
+        name: error?.name,
+        stack: error?.stack,
+        email,
+        courseId,
+      });
+
+      // Extract meaningful error message
+      let errorMessage = "حدث خطأ أثناء تسجيل الطالب";
+
+      if (error?.message) {
+        errorMessage = error.message;
+      } else if (typeof error === "string") {
+        errorMessage = error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      }
+
+      // Show error toast
+      toast.error(errorMessage);
+
+      // Re-throw with meaningful message for the modal
+      throw new Error(errorMessage);
     } finally {
       setIsEnrolling(false);
     }
