@@ -9,10 +9,9 @@ export default function UniversitiesSection() {
   const isInView = useInView(ref, { once: true })
 
   const universities = [
-    { name: "جامعة الأمير مقرن", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
-    { name: "جامعة الملك سليمان", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
-    { name: "جامعة الملك سعود", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
-    { name: "جامعة الملك فيصل", logo: "/placeholder-logo.png", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "مقرن بن عبد العزيز", logo: "/up.jpeg", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "جامعة الأميرة نورة بنت عبد الرحمن", logo: "/222.jpeg", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "جامعة الملك فيصل", logo: "/kfu 1.jpg", color: "from-[#c44c6b] to-[#ad445f]" },
   ]
 
   return (
@@ -119,7 +118,7 @@ export default function UniversitiesSection() {
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">نتعاون مع أفضل الجامعات لتوفير تعليم عالي الجودة</p>
         </motion.div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 justify-items-center max-w-4xl mx-auto">
           {universities.map((university, index) => (
             <motion.div
               key={university.name}
