@@ -102,6 +102,7 @@ export interface RecommendedCourse {
   categories: Category[];
   level: string;
   price: number;
+  discountPercentage?: number;
   rating: number;
   totalLessons: number;
   totalDuration: number;

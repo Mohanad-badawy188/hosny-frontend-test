@@ -84,6 +84,7 @@ export default function CoursePage() {
       // You can add a toast notification here
       console.log("Student enrolled successfully:", result.message);
       toast.success(result.message);
+      fetchCourse();
     } catch (error) {
       console.error("Error enrolling student:", error);
       // You can add error handling/notification here
@@ -153,6 +154,26 @@ export default function CoursePage() {
               />
             </svg>
             تسجيل طالب
+          </button>
+          <button
+            onClick={() => router.push(`/teacher/course/${courseId}/students`)}
+            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+              />
+            </svg>
+            عرض الطلاب
           </button>
           <button
             onClick={() => router.push(`/course/${courseId}`)}

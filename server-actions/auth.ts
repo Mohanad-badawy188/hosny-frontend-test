@@ -18,6 +18,15 @@ export interface LoginDto {
   password: string;
 }
 
+export interface LoginRequestDto {
+  email: string;
+}
+
+export interface LoginVerifyDto {
+  email: string;
+  otp: string;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -70,10 +79,41 @@ export async function registerTeacher(data: RegisterDto) {
   }
 }
 
-// Login Action
+// Login Actions
 export async function login(data: LoginDto) {
   try {
     const response = await api.post<LoginResponse>("/auth/login", data);
+    // The API response is wrapped, so we need to access the actual data
+    const cookieStore = await cookies();
+    if (response) {
+      cookieStore.set("token", response.access_token);
+      cookieStore.set("user", JSON.stringify(response.user));
+    }
+    return response;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// New OTP-based Login Actions
+export async function loginRequest(data: LoginRequestDto) {
+  try {
+    const response = await api.post<{ message: string }>(
+      "/auth/login/request",
+      data
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Login request failed",
+    };
+  }
+}
+
+export async function loginVerify(data: LoginVerifyDto) {
+  try {
+    const response = await api.post<LoginResponse>("/auth/login/verify", data);
     // The API response is wrapped, so we need to access the actual data
     const cookieStore = await cookies();
     if (response) {

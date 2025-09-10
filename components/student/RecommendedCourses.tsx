@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import {
   Search,
   Filter,
@@ -23,6 +24,10 @@ import {
 } from "@/server-actions/student";
 import { toast } from "react-toastify";
 import { formatLessonDuration } from "../helpers/formatHours";
+import {
+  formatMoney,
+  formatPriceWithDiscountPercentage,
+} from "../helpers/formatMoney";
 import { handlePayment } from "@/server-actions/payment";
 
 export default function RecommendedCourses() {
@@ -208,8 +213,13 @@ export default function RecommendedCourses() {
                     className="w-full h-48 object-contain"
                   />
                   <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                    <span className="text-sm font-bold text-green-600">
-                      {course.price} ريال
+                    <span className="text-base font-bold text-green-600">
+                      {course.discountPercentage && course.price
+                        ? formatPriceWithDiscountPercentage(
+                            course.price,
+                            course.discountPercentage
+                          ).currentPrice
+                        : formatMoney(course.price)}
                     </span>
                   </div>
                   {/* Recommendation Badge */}
@@ -218,6 +228,19 @@ export default function RecommendedCourses() {
                       {course?.level || "عام"}
                     </span>
                   </div>
+                  {/* Discount Badge */}
+                  {course.price && course.discountPercentage && (
+                    <div className="absolute bottom-4 right-4">
+                      <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
+                        {
+                          formatPriceWithDiscountPercentage(
+                            course.price,
+                            course.discountPercentage
+                          ).discountText
+                        }
+                      </Badge>
+                    </div>
+                  )}
                 </div>
                 <CardContent className="p-6">
                   <h4 className="text-xl font-bold text-gray-800 mb-2">

@@ -29,7 +29,7 @@ import jsPDF from "jspdf";
 interface PaymentResponse {
   charge: {
     id: string;
-    status: "CAPTURED" | "FAILED" | "PENDING" | "INITIATED";
+    status: "CAPTURED" | "FAILED" | "PENDING" | "INITIATED" | "DECLINED";
     amount: number;
     currency: string;
     description: string;
@@ -118,6 +118,7 @@ function PaymentCallbackContent() {
       case "PAID":
         return <CheckCircle className="h-8 w-8 text-green-500" />;
       case "FAILED":
+      case "DECLINED":
         return <XCircle className="h-8 w-8 text-red-500" />;
       case "PENDING":
       case "INITIATED":
@@ -133,6 +134,7 @@ function PaymentCallbackContent() {
       case "PAID":
         return "bg-green-100 text-green-800 border-green-200";
       case "FAILED":
+      case "DECLINED":
         return "bg-red-100 text-red-800 border-red-200";
       case "PENDING":
       case "INITIATED":
@@ -419,7 +421,8 @@ function PaymentCallbackContent() {
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
                 Payment{" "}
-                {paymentData.charge.status === "FAILED"
+                {paymentData.charge.status === "FAILED" ||
+                paymentData.charge.status === "DECLINED"
                   ? "Failed"
                   : "Processing"}
               </h1>
@@ -622,7 +625,8 @@ function PaymentCallbackContent() {
         </Card>
 
         {/* Response Details (for failed payments) */}
-        {paymentData.charge.status === "FAILED" &&
+        {(paymentData.charge.status === "FAILED" ||
+          paymentData.charge.status === "DECLINED") &&
           paymentData.charge.response && (
             <Card className="mb-6">
               <CardHeader>
@@ -696,7 +700,8 @@ function PaymentCallbackContent() {
                 📄 Download PDF
               </Button>
             </>
-          ) : paymentData.charge.status === "FAILED" ? (
+          ) : paymentData.charge.status === "FAILED" ||
+            paymentData.charge.status === "DECLINED" ? (
             <>
               <Button
                 onClick={() =>

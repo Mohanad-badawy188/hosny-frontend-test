@@ -5,154 +5,64 @@ import type React from "react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsContent } from "@/components/ui/tabs";
 import BackgroundAnimations from "./background-animations";
 import LoginCardHeader from "./card-header";
-import MainLoginForm from "./main-login-form";
-import ForgotPasswordForm from "./forgot-password-form";
-import OtpVerificationForm from "./otp-verification-form";
-import ResetPasswordForm from "./reset-password-form";
-import { OtpVerification } from "../otp-verification";
-import { login, resendVerification } from "@/server-actions/auth";
+import { LoginOtpVerification } from "./login-otp-verification";
+import { loginRequest } from "@/server-actions/auth";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
   const router = useRouter();
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState<{ email: string; password: string }>(
-    {
-      email: "",
-      password: "",
-    }
-  );
-  const [tab, setTab] = useState("login");
-  const [resetEmail, setResetEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showEmailVerification, setShowEmailVerification] = useState(false);
-  const [unverifiedEmail, setUnverifiedEmail] = useState("");
+  const [email, setEmail] = useState("");
+  const [showOtpVerification, setShowOtpVerification] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!email.trim()) {
+      toast.error("يرجى إدخال البريد الإلكتروني");
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const response = await login({
-        email: formData.email,
-        password: formData.password,
-      });
-      if (response) {
-        console.log("Login successful:", response);
-        toast.success("تم تسجيل الدخول بنجاح");
+      const result = await loginRequest({ email });
 
-        // Navigate based on user role
-        const userRole = (response as any).user.role;
-        if (userRole === "TEACHER") {
-          router.push("/teacher/dashboard");
-        } else if (userRole === "STUDENT") {
-          router.push("/student/dashboard");
-        } else {
-          // Fallback for other roles or default
-          router.push("/admin/dashboard");
-        }
+      if (result.success) {
+        toast.success(
+          result.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني"
+        );
+        setShowOtpVerification(true);
+      } else {
+        toast.error(result.error || "فشل في إرسال رمز التحقق");
       }
     } catch (error) {
-      console.error("Login failed:", error);
-      // @ts-ignore
-
-      const trimmedErrorMessage = error.message?.trim();
-      const errorMessage =
-        trimmedErrorMessage === "Invalid credentials"
-          ? "البريد الإلكتروني أو كلمة المرور غير صحيحة"
-          : trimmedErrorMessage
-          ? trimmedErrorMessage
-          : "خطأ في تسجيل الدخول";
-
-      // Check if the error is related to email verification
-      if (
-        trimmedErrorMessage.includes("Please verify your email first") ||
-        trimmedErrorMessage.includes("verify your email") ||
-        trimmedErrorMessage.includes("Unauthorized")
-      ) {
-        // Automatically resend verification and show OTP verification
-        try {
-          const resendResult = await resendVerification(formData.email);
-          if (resendResult.success) {
-            toast.success(
-              resendResult.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني"
-            );
-            setUnverifiedEmail(formData.email);
-            setShowEmailVerification(true);
-          } else {
-            toast.error(
-              "يرجى التحقق من بريدك الإلكتروني. " +
-                (resendResult.error || "فشل في إرسال رمز التحقق")
-            );
-          }
-        } catch (resendError) {
-          console.error("Resend verification failed:", resendError);
-          toast.error("يرجى التحقق من بريدك الإلكتروني أولاً");
-        }
-      } else {
-        toast.error(errorMessage);
-      }
+      console.error("Login request failed:", error);
+      toast.error("حدث خطأ أثناء إرسال رمز التحقق");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleSendOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTab("otp");
+  const handleBackToEmail = () => {
+    setShowOtpVerification(false);
   };
 
-  const handleOtpSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTab("reset");
-  };
-
-  const handleResetPassword = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newPassword === confirmPassword) {
-      // TODO: Connect to backend API for password reset
-      setTab("login");
-      setFormData({ ...formData, password: newPassword });
-      setNewPassword("");
-      setConfirmPassword("");
-      setOtp("");
-      setResetEmail("");
-    } else {
-      alert("Passwords do not match");
-    }
-  };
-
-  const handleEmailVerificationSuccess = () => {
-    toast.success("تم تأكيد البريد الإلكتروني بنجاح! يمكنك الآن تسجيل الدخول");
-    setShowEmailVerification(false);
-    setUnverifiedEmail("");
-  };
-
-  const handleBackToLogin = () => {
-    setShowEmailVerification(false);
-    setUnverifiedEmail("");
-  };
-
-  // Show email verification if login failed due to unverified email
-  if (showEmailVerification) {
+  // Show OTP verification if email was submitted successfully
+  if (showOtpVerification) {
     return (
       <div
         className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
         dir="rtl"
       >
         <BackgroundAnimations />
-        <OtpVerification
-          email={unverifiedEmail}
-          title="تأكيد البريد الإلكتروني"
-          subtitle="يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول"
-          onSuccess={handleEmailVerificationSuccess}
-          onBack={handleBackToLogin}
+        <LoginOtpVerification
+          email={email}
+          title="تسجيل الدخول"
+          subtitle="أدخل رمز التحقق المرسل إلى بريدك الإلكتروني"
+          onBack={handleBackToEmail}
         />
       </div>
     );
@@ -171,81 +81,56 @@ export default function LoginForm() {
         transition={{ duration: 0.8 }}
         className="w-full max-w-md"
       >
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="hidden" />
-
-          <TabsContent value="login">
-            <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
-              <LoginCardHeader
-                title="مرحباً بعودتك"
-                subtitle="سجل دخولك للمتابعة إلى منصة حسني التعليمية"
-              />
-              <CardContent>
-                <MainLoginForm
-                  formData={formData}
-                  showPassword={showPassword}
-                  setFormData={setFormData}
-                  setShowPassword={setShowPassword}
-                  onSubmit={handleSubmit}
-                  onForgotPassword={() => setTab("forgot")}
-                  isLoading={isLoading}
+        <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
+          <LoginCardHeader
+            title="مرحباً بعودتك"
+            subtitle="أدخل بريدك الإلكتروني لتسجيل الدخول"
+          />
+          <CardContent>
+            <form onSubmit={handleEmailSubmit} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  البريد الإلكتروني
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:border-pink-500 focus:ring-pink-500 text-right"
+                  placeholder="أدخل بريدك الإلكتروني"
+                  required
+                  disabled={isLoading}
                 />
-              </CardContent>
-            </Card>
-          </TabsContent>
+              </div>
 
-          <TabsContent value="forgot">
-            <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
-              <LoginCardHeader
-                title="استعادة كلمة المرور"
-                subtitle="أدخل بريدك الإلكتروني لإرسال رمز التحقق"
-              />
-              <CardContent>
-                <ForgotPasswordForm
-                  resetEmail={resetEmail}
-                  setResetEmail={setResetEmail}
-                  onSendOtp={handleSendOtp}
-                  onBackToLogin={() => setTab("login")}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
+              <button
+                type="submit"
+                disabled={isLoading || !email.trim()}
+                className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
+                    جاري الإرسال...
+                  </>
+                ) : (
+                  "إرسال رمز التحقق"
+                )}
+              </button>
+            </form>
 
-          <TabsContent value="otp">
-            <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
-              <LoginCardHeader
-                title="أدخل رمز التحقق"
-                subtitle="أدخل الرمز المرسل إلى بريدك الإلكتروني"
-              />
-              <CardContent>
-                <OtpVerificationForm
-                  otp={otp}
-                  setOtp={setOtp}
-                  onOtpSubmit={handleOtpSubmit}
-                  onResendOtp={() => setTab("forgot")}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="reset">
-            <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
-              <LoginCardHeader
-                title="إعادة تعيين كلمة المرور"
-                subtitle="أدخل كلمة المرور الجديدة مرتين"
-              />
-              <CardContent>
-                <ResetPasswordForm
-                  newPassword={newPassword}
-                  confirmPassword={confirmPassword}
-                  setNewPassword={setNewPassword}
-                  setConfirmPassword={setConfirmPassword}
-                  onResetPassword={handleResetPassword}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+            <div className="mt-6 text-center">
+              <p className="text-gray-600 mb-4">ليس لديك حساب؟</p>
+              <button
+                type="button"
+                onClick={() => router.push("/signup")}
+                className="w-full h-12 border-2 border-pink-500 text-pink-600 hover:bg-pink-50 font-semibold rounded-lg transition-all duration-300"
+              >
+                إنشاء حساب جديد
+              </button>
+            </div>
+          </CardContent>
+        </Card>
       </motion.div>
     </div>
   );

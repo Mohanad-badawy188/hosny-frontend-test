@@ -684,3 +684,43 @@ export async function enrollStudent(data: EnrollStudentData): Promise<{
   revalidatePath(`/teacher/course/${data.courseId}`);
   return response;
 }
+
+// Get enrolled students for a course
+export interface EnrolledStudent {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  progress: number;
+  enrollmentDate: string;
+}
+
+export interface CourseStudentsResponse {
+  course: {
+    id: string;
+    title: string;
+    teacher: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+    };
+  };
+  statistics: {
+    totalStudents: number;
+    studentsWithFullProgress: number;
+    averageProgress: number;
+    completionRate: number;
+  };
+  students: EnrolledStudent[];
+  message: string;
+}
+
+export async function getCourseStudents(
+  courseId: string
+): Promise<CourseStudentsResponse> {
+  const response = await makeRequest(
+    `/teacher/courses/${courseId}/enrolled-students`
+  );
+  return response;
+}
