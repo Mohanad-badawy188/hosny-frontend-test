@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import {
-  Facebook,
+  MessageCircle,
   Twitter,
   Instagram,
   Linkedin,
@@ -20,7 +20,7 @@ export default function Footer() {
   const isInView = useInView(ref, { once: true });
 
   const socialLinks = [
-    { icon: Facebook, href: "#", color: "hover:text-blue-600" },
+    { icon: MessageCircle, href: "https://wa.me/966503617817", color: "hover:text-green-600" },
     { icon: Twitter, href: "#", color: "hover:text-sky-500" },
     { icon: Instagram, href: "https://www.instagram.com/husniacademy/", color: "hover:text-pink-600" },
     { icon: Linkedin, href: "#", color: "hover:text-blue-700" },

@@ -129,6 +129,18 @@ export default function LoginForm() {
                 إنشاء حساب جديد
               </button>
             </div>
+
+            {/* Developed By Gadaou.AI */}
+            <div className="mt-6 text-center">
+              <a
+                href="https://gadaou.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-pink-500 transition-colors duration-300 text-sm"
+              >
+                Developed By Gadaou.AI
+              </a>
+            </div>
           </CardContent>
         </Card>
       </motion.div>

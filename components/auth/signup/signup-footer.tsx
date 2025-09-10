@@ -20,6 +20,18 @@ export function SignupFooter() {
           تسجيل الدخول
         </Link>
       </p>
+      
+      {/* Developed By Gadaou.AI */}
+      <div className="mt-4">
+        <a
+          href="https://gadaou.ai"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-gray-400 hover:text-pink-500 transition-colors duration-300 text-sm"
+        >
+          Developed By Gadaou.AI
+        </a>
+      </div>
     </motion.div>
   );
 }
