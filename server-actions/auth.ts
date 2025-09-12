@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 // Types
 export interface RegisterDto {
   email: string;
-  password: string;
+  // password: string;
   firstName: string;
   lastName: string;
   phoneNumber: string;
@@ -15,7 +15,7 @@ export interface RegisterDto {
 
 export interface LoginDto {
   email: string;
-  password: string;
+  // password: string;
 }
 
 export interface LoginRequestDto {
@@ -127,10 +127,11 @@ export async function loginVerify(data: LoginVerifyDto) {
 }
 
 // Email Verification
-export async function verifyEmail(token: string) {
+export async function verifyEmail(data: { email: string; otp: string }) {
   try {
-    const response = await api.get<{ message: string }>(
-      `/auth/verify-email/${token}`
+    const response = await api.post<{ message: string }>(
+      "/auth/verify-email",
+      data
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -138,6 +139,23 @@ export async function verifyEmail(token: string) {
       success: false,
       error:
         error instanceof Error ? error.message : "Email verification failed",
+    };
+  }
+}
+
+// Phone Verification
+export async function verifyPhone(data: { phoneNumber: string; otp: string }) {
+  try {
+    const response = await api.post<{ message: string }>(
+      "/auth/verify-phone",
+      data
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Phone verification failed",
     };
   }
 }
@@ -181,11 +199,11 @@ export async function resetPassword(token: string, newPassword: string) {
   }
 }
 
-// Resend Verification OTP
-export async function resendVerification(email: string) {
+// Resend Email Verification OTP
+export async function resendEmailVerification(email: string) {
   try {
     const response = await api.post<{ message: string }>(
-      "/auth/resend-verification",
+      "/auth/resend-email-verification",
       { email }
     );
     return { success: true, message: response.message };
@@ -195,9 +213,33 @@ export async function resendVerification(email: string) {
       error:
         error instanceof Error
           ? error.message
-          : "Failed to resend verification",
+          : "Failed to resend email verification",
     };
   }
+}
+
+// Resend SMS Verification OTP
+export async function resendSmsVerification(phoneNumber: string) {
+  try {
+    const response = await api.post<{ message: string }>(
+      "/auth/resend-sms-verification",
+      { phoneNumber }
+    );
+    return { success: true, message: response.message };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to resend SMS verification",
+    };
+  }
+}
+
+// Legacy function - keep for backwards compatibility
+export async function resendVerification(email: string) {
+  return resendEmailVerification(email);
 }
 
 // Admin Management Actions (Admin Only)

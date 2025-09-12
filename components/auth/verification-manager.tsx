@@ -1,0 +1,110 @@
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
+import { EmailVerification } from "./email-verification";
+import { SmsVerification } from "./sms-verification";
+
+type VerificationStep = "email" | "sms" | "completed";
+
+interface VerificationManagerProps {
+  email: string;
+  phoneNumber: string;
+  userType: "student" | "teacher";
+  onBack?: () => void;
+}
+
+export function VerificationManager({
+  email,
+  phoneNumber,
+  userType,
+  onBack,
+}: VerificationManagerProps) {
+  const router = useRouter();
+  const [currentStep, setCurrentStep] = useState<VerificationStep>("email");
+
+  const handleEmailVerificationSuccess = () => {
+    toast.success(
+      "تم تأكيد البريد الإلكتروني بنجاح! الآن يرجى تأكيد رقم الهاتف."
+    );
+    setCurrentStep("sms");
+  };
+
+  const handleSmsVerificationSuccess = () => {
+    setCurrentStep("completed");
+
+    // Show appropriate success message based on user type
+    if (userType === "student") {
+      toast.success("تم إنشاء حسابك بنجاح! يمكنك الآن تسجيل الدخول.");
+    } else {
+      toast.success("تم إنشاء حسابك بنجاح! سيتم تفعيل حسابك من قبل الإدارة.");
+    }
+
+    // Redirect to login after a short delay
+    setTimeout(() => {
+      router.push("/login");
+    }, 2000);
+  };
+
+  const handleBackToEmail = () => {
+    setCurrentStep("email");
+  };
+
+  const handleBackToSignup = () => {
+    if (onBack) {
+      onBack();
+    }
+  };
+
+  if (currentStep === "email") {
+    return (
+      <EmailVerification
+        email={email}
+        onSuccess={handleEmailVerificationSuccess}
+        onBack={handleBackToSignup}
+      />
+    );
+  }
+
+  if (currentStep === "sms") {
+    return (
+      <SmsVerification
+        phoneNumber={phoneNumber}
+        onSuccess={handleSmsVerificationSuccess}
+        onBack={handleBackToEmail}
+      />
+    );
+  }
+
+  // Completed state - this will rarely be shown as we redirect quickly
+  return (
+    <div className="w-full max-w-md mx-auto text-center">
+      <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-8">
+        <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg
+            className="w-8 h-8 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+        </div>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          تم إنشاء الحساب بنجاح!
+        </h2>
+        <p className="text-gray-600">
+          {userType === "student"
+            ? "يمكنك الآن تسجيل الدخول إلى حسابك"
+            : "سيتم تفعيل حسابك من قبل الإدارة"}
+        </p>
+      </div>
+    </div>
+  );
+}

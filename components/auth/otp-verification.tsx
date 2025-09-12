@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Mail, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
-import { verifyEmail, resendVerification } from "@/server-actions/auth";
+import { verifyEmail, resendEmailVerification } from "@/server-actions/auth";
 import { useRouter } from "next/navigation";
 
 interface OtpVerificationProps {
@@ -52,7 +52,7 @@ export function OtpVerification({
     setIsVerifying(true);
 
     try {
-      const result = await verifyEmail(otp);
+      const result = await verifyEmail({ email, otp });
 
       if (result.success) {
         toast.success(result.message || "تم تأكيد البريد الإلكتروني بنجاح!");
@@ -79,7 +79,7 @@ export function OtpVerification({
     setIsResending(true);
 
     try {
-      const result = await resendVerification(email);
+      const result = await resendEmailVerification(email);
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");

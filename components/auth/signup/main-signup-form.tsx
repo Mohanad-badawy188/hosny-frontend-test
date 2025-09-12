@@ -12,14 +12,16 @@ import { SignupFormFields, type SignupFormData } from "./signup-form-fields";
 import { TermsCheckbox } from "./terms-checkbox";
 import { SignupButton } from "./signup-button";
 import { SignupFooter } from "./signup-footer";
-import { OtpVerification } from "../otp-verification";
+import { VerificationManager } from "../verification-manager";
 import { registerStudent, registerTeacher } from "@/server-actions/auth";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 export function MainSignupForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [showOtpVerification, setShowOtpVerification] = useState(false);
+  const [showVerification, setShowVerification] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState("");
+  const [registeredPhoneNumber, setRegisteredPhoneNumber] = useState("");
   const [userType, setUserType] = useState<"student" | "teacher">("student");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [formData, setFormData] = useState<SignupFormData>({
@@ -27,8 +29,8 @@ export function MainSignupForm() {
     lastName: "",
     email: "",
     phoneNumber: "",
-    password: "",
-    confirmPassword: "",
+    // password: "",
+    // confirmPassword: "",
   });
 
   const validateForm = () => {
@@ -49,18 +51,25 @@ export function MainSignupForm() {
       toast.error("يرجى إدخال رقم الهاتف");
       return false;
     }
-    if (!formData.password) {
-      toast.error("يرجى إدخال كلمة المرور");
+
+    // Validate phone number format
+    const phoneWithPlus = `+${formData.phoneNumber}`;
+    if (!isValidPhoneNumber(phoneWithPlus)) {
+      toast.error("رقم الهاتف غير صحيح");
       return false;
     }
-    if (formData.password !== formData.confirmPassword) {
-      toast.error("كلمة المرور وتأكيدها غير متطابقتين");
-      return false;
-    }
-    if (formData.password.length < 6) {
-      toast.error("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
-      return false;
-    }
+    // if (!formData.password) {
+    //   toast.error("يرجى إدخال كلمة المرور");
+    //   return false;
+    // }
+    // if (formData.password !== formData.confirmPassword) {
+    //   toast.error("كلمة المرور وتأكيدها غير متطابقتين");
+    //   return false;
+    // }
+    // if (formData.password.length < 6) {
+    //   toast.error("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    //   return false;
+    // }
     if (!termsAccepted) {
       toast.error("يرجى الموافقة على الشروط والأحكام");
       return false;
@@ -80,7 +89,7 @@ export function MainSignupForm() {
     try {
       const registerData = {
         email: formData.email,
-        password: formData.password,
+        // password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName,
         phoneNumber: formData.phoneNumber,
@@ -96,9 +105,10 @@ export function MainSignupForm() {
           result.message ||
             "تم إنشاء الحساب بنجاح! يرجى التحقق من البريد الإلكتروني للتفعيل"
         );
-        // Instead of redirecting to login, show OTP verification
+        // Instead of redirecting to login, show verification flow
         setRegisteredEmail(formData.email);
-        setShowOtpVerification(true);
+        setRegisteredPhoneNumber(formData.phoneNumber);
+        setShowVerification(true);
       } else {
         toast.error(result.error || "حدث خطأ أثناء إنشاء الحساب");
       }
@@ -110,26 +120,20 @@ export function MainSignupForm() {
     }
   };
 
-  const handleOtpSuccess = () => {
-    toast.success("تم تأكيد البريد الإلكتروني بنجاح!");
-    router.push("/login");
-  };
-
   const handleBackToSignup = () => {
-    setShowOtpVerification(false);
+    setShowVerification(false);
     setRegisteredEmail("");
+    setRegisteredPhoneNumber("");
   };
 
-  // Show OTP verification if registration was successful
-  if (showOtpVerification) {
+  // Show verification flow if registration was successful
+  if (showVerification) {
     return (
-      <OtpVerification
+      <VerificationManager
         email={registeredEmail}
-        title="تأكيد البريد الإلكتروني"
-        subtitle="أدخل رمز التحقق المرسل إلى بريدك الإلكتروني لإكمال إنشاء الحساب"
-        onSuccess={handleOtpSuccess}
+        phoneNumber={registeredPhoneNumber}
+        userType={userType}
         onBack={handleBackToSignup}
-        redirectTo="/login"
       />
     );
   }
