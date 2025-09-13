@@ -161,13 +161,13 @@ export default function RecommendedCourses() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.8 }}
     >
-      <div className="flex items-center justify-between mb-6">
+      <div className=" sm:flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-2xl font-bold text-gray-800">
+          <h3 className="text-2xl font-bold text-gray-800 mb-5 lg:mb-0">
             الدورات الموصى بها
           </h3>
         </div>
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center justify-between sm:justify-start space-x-4">
           <div className="relative">
             <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <Input

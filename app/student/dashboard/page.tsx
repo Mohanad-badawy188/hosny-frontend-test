@@ -7,6 +7,7 @@ import {
   WelcomeSection,
   StatsCards,
   EnrolledCourses,
+  EmptyEnrolledCourses,
   RecommendedCourses,
   ProfileSettingsModal,
 } from "@/components/student";
@@ -58,6 +59,8 @@ export default function StudentDashboard() {
           <div className="flex justify-center items-center h-full min-h-[500px]">
             <Loader2 className="animate-spin h-20 w-32 text-pink-800" />
           </div>
+        ) : enrolledCourses.length === 0 ? (
+          <EmptyEnrolledCourses />
         ) : (
           <EnrolledCourses courses={enrolledCourses} />
         )}

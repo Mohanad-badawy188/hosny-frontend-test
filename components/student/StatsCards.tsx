@@ -42,6 +42,8 @@ export default function StatsCards() {
       color: "from-[#c44c6b] to-[#ad445f]",
     },
   ];
+  const hasCourses = (statsData?.enrolledCoursesCount ?? 0) > 0;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -49,13 +51,17 @@ export default function StatsCards() {
       transition={{ delay: 0.2 }}
       className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
     >
-      {stats.map((stat) => (
+      {stats.map((stat, index) => (
         <motion.div
           key={stat.title}
           whileHover={{ scale: 1.05 }}
           className="group cursor-pointer"
         >
-          <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+          <Card
+            className={`border-0 shadow-lg hover:shadow-xl transition-all duration-300 ${
+              !hasCourses && index > 0 ? "hidden md:block" : ""
+            }`}
+          >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
