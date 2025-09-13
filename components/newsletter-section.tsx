@@ -1,26 +1,43 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { motion } from "framer-motion"
-import { useInView } from "framer-motion"
-import { useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Mail, Send } from "lucide-react"
+import { motion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Mail, Send } from "lucide-react";
+import { subscribeToNewsletter } from "@/server-actions/subscription";
 
 export default function NewsletterSection() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-  const [email, setEmail] = useState("")
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitted(true)
-    setTimeout(() => setIsSubmitted(false), 3000)
-    setEmail("")
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const result = await subscribeToNewsletter({ email });
+
+      if (result.success) {
+        setIsSubmitted(true);
+        setEmail("");
+      } else {
+        setError(result.error || "حدث خطأ أثناء الاشتراك");
+      }
+    } catch (err) {
+      setError("حدث خطأ غير متوقع");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <section
@@ -97,7 +114,8 @@ export default function NewsletterSection() {
               الإلكتروني لدينا
             </h2>
             <p className="text-lg text-white/90 max-w-2xl mx-auto">
-              ليصلك كل جديد عن دوراتنا أو عروضنا أو محتوانا الجديد مباشرة في صندوق بريدك الإلكتروني
+              ليصلك كل جديد عن دوراتنا أو عروضنا أو محتوانا الجديد مباشرة في
+              صندوق بريدك الإلكتروني
             </p>
           </motion.div>
 
@@ -116,19 +134,40 @@ export default function NewsletterSection() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full px-5 py-3 text-base bg-white/95 backdrop-blur-sm border-0 rounded-full focus:bg-white transition-all duration-300 text-gray-800 placeholder:text-gray-500"
+                  disabled={isLoading || isSubmitted}
+                  className="w-full px-5 py-3 text-base bg-white/95 backdrop-blur-sm border-0 rounded-full focus:bg-white transition-all duration-300 text-gray-800 placeholder:text-gray-500 disabled:opacity-70"
                 />
               </motion.div>
 
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <motion.div
+                whileHover={{ scale: isLoading || isSubmitted ? 1 : 1.05 }}
+                whileTap={{ scale: isLoading || isSubmitted ? 1 : 0.95 }}
+              >
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={isSubmitted}
+                  disabled={isLoading || isSubmitted}
                   className="bg-white text-[#c44c6b] px-6 py-3 rounded-full font-semibold text-base shadow-xl hover:shadow-2xl transition-all duration-300 disabled:opacity-50"
                 >
-                  {isSubmitted ? (
-                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex items-center">
+                  {isLoading ? (
+                    <motion.span className="flex items-center">
+                      <motion.div
+                        className="w-5 h-5 border-2 border-[#c44c6b] border-t-transparent rounded-full"
+                        animate={{ rotate: 360 }}
+                        transition={{
+                          duration: 1,
+                          repeat: Infinity,
+                          ease: "linear",
+                        }}
+                      />
+                      <span className="mr-2">جاري الاشتراك...</span>
+                    </motion.span>
+                  ) : isSubmitted ? (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="flex items-center"
+                    >
                       ✓ تم الاشتراك
                     </motion.span>
                   ) : (
@@ -140,6 +179,16 @@ export default function NewsletterSection() {
                 </Button>
               </motion.div>
             </div>
+
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-3 p-3 bg-red-500/20 border border-red-500/30 rounded-lg text-red-200 text-sm text-center"
+              >
+                {error}
+              </motion.div>
+            )}
           </motion.form>
 
           <motion.p
@@ -153,5 +202,5 @@ export default function NewsletterSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }
