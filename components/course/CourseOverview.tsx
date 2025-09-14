@@ -88,10 +88,6 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
           <span className="text-[#ad445f]">({course.ratingCount} تقييم)</span>
         </div>
         <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
-          <Users className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span>{course._count?.enrollments || 0} طالب</span>
-        </div>
-        <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
           <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
           <span>{formatHours(course.duration)}</span>
         </div>

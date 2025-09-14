@@ -60,12 +60,6 @@ export default function CoursePreviewCard({
               courseId={course.id}
               className="w-full h-full"
             />
-            {!isOwner && !isEnrolled ? (
-              <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-emerald-500 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
-                <Sparkles className="w-3 h-3 inline ml-1" />
-                معاينة مجانية
-              </div>
-            ) : null}
             {isOwner ? (
               <div className="absolute top-2 sm:top-4 left-2 sm:left-4 bg-blue-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
                 <Shield className="w-3 h-3 inline ml-1" />
