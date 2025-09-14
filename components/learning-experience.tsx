@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -71,6 +72,7 @@ export default function LearningExperience() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
   const [isLoaded, setIsLoaded] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     // Load animations immediately when component mounts
@@ -175,13 +177,21 @@ export default function LearningExperience() {
                 ))}
               </div>
 
-              <Button
-                size="lg"
-                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full shadow-xl"
+              <motion.button
+                onClick={() => {
+                  // Navigate to all-courses page
+                  router.push("/all-courses");
+                }}
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
+                }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-20"
               >
-                <Heart className="w-5 h-5 ml-2" />
+                <Heart className="w-5 h-5 ml-2 inline" />
                 ابدأ رحلتك
-              </Button>
+              </motion.button>
             </div>
           </AnimatedText>
 

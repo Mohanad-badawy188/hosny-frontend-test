@@ -2,6 +2,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   Calculator,
   Atom,
@@ -19,6 +20,7 @@ import Image from "next/image";
 export default function SubjectsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const router = useRouter();
 
   const subjects = [
     {
@@ -341,9 +343,8 @@ export default function SubjectsSection() {
               }}
               whileTap={{ scale: 0.95 }}
               onClick={() => {
-                // Navigate to subject-specific courses or show subject details
-                console.log(`Clicked on ${subject.name}`);
-                // You can add navigation logic here
+                // Navigate to all-courses page with subject filter
+                router.push(`/all-courses?subject=${encodeURIComponent(subject.name)}`);
               }}
               className="group cursor-pointer"
             >
@@ -406,11 +407,8 @@ export default function SubjectsSection() {
         >
           <motion.button
             onClick={() => {
-              // Scroll to courses section or navigate to subjects page
-              const coursesSection = document.getElementById("courses-section");
-              if (coursesSection) {
-                coursesSection.scrollIntoView({ behavior: "smooth" });
-              }
+              // Navigate to all-courses page
+              router.push("/all-courses");
             }}
             whileHover={{
               scale: 1.05,

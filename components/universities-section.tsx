@@ -3,10 +3,12 @@
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef } from "react"
+import { useRouter } from "next/navigation"
 
 export default function UniversitiesSection() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
+  const router = useRouter()
 
   const universities = [
     { name: "مقرن بن عبد العزيز", logo: "/up.jpeg", color: "from-[#c44c6b] to-[#ad445f]" },
@@ -143,7 +145,22 @@ export default function UniversitiesSection() {
                 y: -10,
                 boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
               }}
+              whileTap={{ scale: 0.95 }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log(`University card clicked - navigating to all-courses with university: ${university.name}`);
+                // Navigate to all-courses page with university filter
+                router.push(`/all-courses?university=${encodeURIComponent(university.name)}`);
+              }}
               className="group cursor-pointer"
+              style={{ 
+                pointerEvents: 'auto',
+                userSelect: 'none',
+                WebkitUserSelect: 'none',
+                MozUserSelect: 'none',
+                msUserSelect: 'none'
+              }}
             >
               <div className="bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden">
                 {/* Background Gradient on Hover */}
@@ -189,16 +206,20 @@ export default function UniversitiesSection() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 1 }}
-          className="text-center mt-12"
+          transition={{ duration: 0.8, delay: 1.2 }}
+          className="text-center mt-16 relative z-10"
         >
           <motion.button
+            onClick={() => {
+              // Navigate to all-courses page
+              router.push("/all-courses");
+            }}
             whileHover={{
               scale: 1.05,
-              boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)",
+              boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
             }}
             whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300"
+            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-20"
           >
             اكتشف الجامعات
           </motion.button>

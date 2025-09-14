@@ -3,12 +3,15 @@
 import { Button } from "@/components/ui/button";
 import { logout } from "@/server-actions/auth";
 import { Plus, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface TeacherHeaderProps {
   onCreateCourse: () => void;
 }
 
 export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
+  const router = useRouter();
+  
   return (
     <div className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -22,7 +25,10 @@ export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
               />
             </div>
             <div className="mr-4">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 
+                onClick={() => router.push("/teacher/dashboard")}
+                className="text-2xl font-bold text-gray-900 cursor-pointer hover:text-[#c44c6b] transition-colors"
+              >
                 لوحة تحكم المدرس
               </h1>
             </div>
