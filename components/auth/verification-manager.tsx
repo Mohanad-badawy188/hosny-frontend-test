@@ -36,15 +36,18 @@ export function VerificationManager({
 
     // Show appropriate success message based on user type
     if (userType === "student") {
-      toast.success("تم إنشاء حسابك بنجاح! يمكنك الآن تسجيل الدخول.");
+      toast.success("تم إنشاء حسابك بنجاح! جاري توجيهك إلى لوحة التحكم...");
+      // Redirect to student dashboard
+      setTimeout(() => {
+        router.push("/student/dashboard");
+      }, 2000);
     } else {
       toast.success("تم إنشاء حسابك بنجاح! سيتم تفعيل حسابك من قبل الإدارة.");
+      // Redirect to teacher dashboard
+      setTimeout(() => {
+        router.push("/teacher/dashboard");
+      }, 2000);
     }
-
-    // Redirect to login after a short delay
-    setTimeout(() => {
-      router.push("/login");
-    }, 2000);
   };
 
   const handleBackToEmail = () => {

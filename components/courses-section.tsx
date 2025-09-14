@@ -12,8 +12,13 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Star, Clock, Users, Play } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
+import {
+  formatMoney,
+  formatPriceWithDiscountPercentage,
+} from "@/components/helpers/formatMoney";
 import { Swiper, SwiperSlide } from "swiper/react";
 import {
   Autoplay,
@@ -155,10 +160,6 @@ function CourseCard({
 }) {
   const router = useRouter();
 
-  const formatPrice = (price: number) => {
-    return `${price} ريال`;
-  };
-
   const formatStudents = (count: number) => {
     if (count >= 1000) {
       return `${(count / 1000).toFixed(1)}k`;
@@ -240,9 +241,33 @@ function CourseCard({
             className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm rounded-full px-3 py-1 shadow-lg"
           >
             <span className="text-sm font-bold text-pink-600">
-              {formatPrice(course.price)}
+              {course.discountPercentage && course.price
+                ? formatPriceWithDiscountPercentage(
+                    course.price,
+                    course.discountPercentage
+                  ).currentPrice
+                : formatMoney(course.price)}
             </span>
           </motion.div>
+
+          {/* Discount Badge */}
+          {course.price && course.discountPercentage && (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: index * 0.2 + 0.7 }}
+              className="absolute bottom-4 right-4"
+            >
+              <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
+                {
+                  formatPriceWithDiscountPercentage(
+                    course.price,
+                    course.discountPercentage
+                  ).discountText
+                }
+              </Badge>
+            </motion.div>
+          )}
         </CardHeader>
 
         <CardContent className="p-6 flex-1">
@@ -270,10 +295,30 @@ function CourseCard({
 
           <div className="flex items-center justify-between">
             <div className="w-full flex flex-row-reverse items-baseline gap-2 justify-end">
-              <span className="text-2xl font-bold text-[#c44c6b]">
-                {course.price}
-              </span>
-              <span className="text-base text-[#ad445f]">ريال</span>
+              {course.discountPercentage && course.price ? (
+                <div className="flex flex-col items-end">
+                  <span className="text-2xl font-bold text-[#c44c6b]">
+                    {
+                      formatPriceWithDiscountPercentage(
+                        course.price,
+                        course.discountPercentage
+                      ).currentPrice
+                    }
+                  </span>
+                  <span className="text-lg text-gray-500 line-through">
+                    {
+                      formatPriceWithDiscountPercentage(
+                        course.price,
+                        course.discountPercentage
+                      ).originalPrice
+                    }
+                  </span>
+                </div>
+              ) : (
+                <span className="text-2xl font-bold text-[#c44c6b]">
+                  {formatMoney(course.price)}
+                </span>
+              )}
             </div>
           </div>
         </CardContent>

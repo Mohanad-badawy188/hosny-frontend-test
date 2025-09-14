@@ -146,11 +146,19 @@ export async function verifyEmail(data: { email: string; otp: string }) {
 // Phone Verification
 export async function verifyPhone(data: { phoneNumber: string; otp: string }) {
   try {
-    const response = await api.post<{ message: string }>(
-      "/auth/verify-phone",
-      data
-    );
-    return { success: true, message: response.message };
+    const response = await api.post<LoginResponse>("/auth/verify-phone", data);
+
+    // Set cookies on server side like login functions do
+    const cookieStore = await cookies();
+    if (response) {
+      cookieStore.set("token", response.access_token);
+      cookieStore.set("user", JSON.stringify(response.user));
+    }
+
+    return {
+      success: true,
+      message: "Phone verified successfully! Your account is now active.",
+    };
   } catch (error) {
     return {
       success: false,
@@ -292,13 +300,13 @@ export async function deactivateTeacher(teacherId: string, token: string) {
   }
 }
 export async function logout() {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
   cookieStore.delete("token");
   cookieStore.delete("user");
   redirect("/login");
 }
 export const getUser = async (): Promise<User | null> => {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
   const user = cookieStore.get("user");
   return user ? JSON.parse(user.value) : null;
 };

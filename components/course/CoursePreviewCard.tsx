@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,7 @@ import {
 import { formatDate } from "../helpers/formatDate";
 import { formatLessonDuration } from "../helpers/formatHours";
 import CourseMediaDisplay from "./CourseMediaDisplay";
+import { getUser, User } from "@/server-actions/auth";
 
 interface CoursePreviewCardProps {
   course: Course;
@@ -38,6 +39,14 @@ export default function CoursePreviewCard({
   isEnrolled = false,
   isOwner = false,
 }: CoursePreviewCardProps) {
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await getUser();
+      setUser(user);
+    };
+    fetchUser();
+  }, []);
   return (
     <div>
       <Card className="shadow-xl border-gray-200 bg-white">
@@ -130,14 +139,23 @@ export default function CoursePreviewCard({
                   <Play className="w-4 h-4 ml-2" />
                   استمر في التعلم
                 </Button>
-              ) : (
-                // Regular User View - Enroll Button
+              ) : user ? (
+                // Logged in User View - Enroll Button
                 <Button
                   onClick={onEnroll}
                   className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                 >
                   <Zap className="w-4 h-4 ml-2" />
                   اشترك الآن
+                </Button>
+              ) : (
+                // Not logged in User View - Login to Enroll Button
+                <Button
+                  onClick={() => (window.location.href = "/login")}
+                  className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                >
+                  <Zap className="w-4 h-4 ml-2" />
+                  سجل الدخول للتسجيل
                 </Button>
               )}
             </div>
@@ -213,28 +231,30 @@ export default function CoursePreviewCard({
       {/* Additional Course Cards */}
       <div className="mt-6 sm:mt-8 space-y-4 sm:space-y-6">
         {/* Course Features */}
-        <Card className="shadow-lg border-gray-200 bg-white">
-          <CardContent className="p-3 sm:p-4 space-y-3 sm:space-y-4">
-            <h3 className="text-base sm:text-lg font-bold text-gray-900 text-center mb-3 sm:mb-4">
-              مميزات الدورة
-            </h3>
-            {course.features && course.features.length > 0 ? (
-              course.features.map((feature, index) => (
-                <div
-                  key={index}
-                  className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-700 hover:text-gray-900 transition-colors duration-300"
-                >
-                  <div className="w-2 h-2 bg-[#c44c6b] rounded-full flex-shrink-0"></div>
-                  <span>{feature}</span>
+        {course.features && course.features.length > 0 && (
+          <Card className="shadow-lg border-gray-200 bg-white">
+            <CardContent className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900 text-center mb-3 sm:mb-4">
+                مميزات الدورة
+              </h3>
+              {course.features && course.features.length > 0 ? (
+                course.features.map((feature, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-700 hover:text-gray-900 transition-colors duration-300"
+                  >
+                    <div className="w-2 h-2 bg-[#c44c6b] rounded-full flex-shrink-0"></div>
+                    <span>{feature}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-gray-500 text-center text-sm">
+                  لا توجد مميزات متاحة
                 </div>
-              ))
-            ) : (
-              <div className="text-gray-500 text-center text-sm">
-                لا توجد مميزات متاحة
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Course Info */}
         <Card className="shadow-lg border-gray-200 bg-white">
@@ -285,7 +305,7 @@ export default function CoursePreviewCard({
         <Card className="shadow-lg border-gray-200 bg-white">
           <CardContent className="p-3 sm:p-4">
             <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4">
-              العلامات
+              التصنيفات
             </h3>
             <div className="flex flex-wrap gap-2">
               {course.categories?.map((c, index) => (

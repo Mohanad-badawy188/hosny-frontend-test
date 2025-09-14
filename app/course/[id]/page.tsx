@@ -73,7 +73,6 @@ export default function CourseOverviewPage() {
     try {
       const { transactionUrl } = await handlePayment(courseId);
       console.log(transactionUrl);
-      toast.success("تم التسجيل في الدورة بنجاح!");
       window.location.href = transactionUrl;
     } catch (err) {
       console.error("Error enrolling in course:", err);

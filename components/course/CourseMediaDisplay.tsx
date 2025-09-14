@@ -161,25 +161,6 @@ export default function CourseMediaDisplay({
               </div>
             </div>
           )}
-
-          {introVideo && !isLoadingVideo && !videoError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg">
-              <Button
-                onClick={() => setShowVideo(true)}
-                className="bg-white/90 hover:bg-white text-gray-900"
-                size="lg"
-                disabled={isLoadingVideo}
-              >
-                <Play className="w-6 h-6 ml-2" />
-                تشغيل فيديو التعريف
-                {videoDuration && videoDuration > 0 && (
-                  <span className="mr-2 text-sm">
-                    ({formatDuration(videoDuration)})
-                  </span>
-                )}
-              </Button>
-            </div>
-          )}
         </div>
       )}
     </div>
