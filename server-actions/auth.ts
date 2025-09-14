@@ -144,15 +144,24 @@ export async function verifyEmail(data: { email: string; otp: string }) {
 }
 
 // Phone Verification
-export async function verifyPhone(data: { phoneNumber: string; otp: string }) {
+export async function verifyPhone(data: {
+  phoneNumber: string;
+  otp: string;
+  userType?: "student" | "teacher";
+}) {
   try {
-    const response = await api.post<LoginResponse>("/auth/verify-phone", data);
+    const response = await api.post<LoginResponse>("/auth/verify-phone", {
+      phoneNumber: data.phoneNumber,
+      otp: data.otp,
+    });
 
-    // Set cookies on server side like login functions do
-    const cookieStore = await cookies();
-    if (response) {
-      cookieStore.set("token", response.access_token);
-      cookieStore.set("user", JSON.stringify(response.user));
+    // Only set cookies for students, teachers should login manually
+    if (data.userType === "student") {
+      const cookieStore = cookies();
+      if (response) {
+        cookieStore.set("token", response.access_token);
+        cookieStore.set("user", JSON.stringify(response.user));
+      }
     }
 
     return {

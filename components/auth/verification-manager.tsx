@@ -43,9 +43,9 @@ export function VerificationManager({
       }, 2000);
     } else {
       toast.success("تم إنشاء حسابك بنجاح! سيتم تفعيل حسابك من قبل الإدارة.");
-      // Redirect to teacher dashboard
+      // Redirect to login for teachers
       setTimeout(() => {
-        router.push("/teacher/dashboard");
+        router.push("/login");
       }, 2000);
     }
   };
@@ -74,6 +74,7 @@ export function VerificationManager({
     return (
       <SmsVerification
         phoneNumber={phoneNumber}
+        userType={userType}
         onSuccess={handleSmsVerificationSuccess}
         onBack={handleBackToEmail}
       />

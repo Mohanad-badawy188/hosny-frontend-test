@@ -12,12 +12,14 @@ import { formatPhoneNumberIntl } from "react-phone-number-input";
 
 interface SmsVerificationProps {
   phoneNumber: string;
+  userType: "student" | "teacher";
   onSuccess: () => void;
   onBack?: () => void;
 }
 
 export function SmsVerification({
   phoneNumber,
+  userType,
   onSuccess,
   onBack,
 }: SmsVerificationProps) {
@@ -45,7 +47,11 @@ export function SmsVerification({
     setIsVerifying(true);
 
     try {
-      const result = await verifyPhone({ phoneNumber: `${phoneNumber}`, otp });
+      const result = await verifyPhone({
+        phoneNumber: `${phoneNumber}`,
+        otp,
+        userType,
+      });
 
       if (result.success) {
         toast.success(result.message || "تم تأكيد رقم الهاتف بنجاح!");
