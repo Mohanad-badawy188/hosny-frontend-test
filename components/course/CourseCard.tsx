@@ -101,10 +101,6 @@ export default function CourseCard({
           {course.title}
         </h3>
 
-        {/* Subtitle */}
-        <p className="text-gray-600 text-sm mb-4 line-clamp-2 leading-relaxed">
-          {course.description}
-        </p>
 
         {/* Instructor */}
         <div className="flex items-center space-x-2 space-x-reverse mb-4">
