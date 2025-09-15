@@ -29,14 +29,6 @@ export default function Footer() {
 
   const footerLinks = [
     {
-      title: "الشركة",
-      links: ["من نحن", "فريق العمل", "الوظائف", "اتصل بنا"],
-    },
-    {
-      title: "الخدمات",
-      links: ["الدورات", "الشهادات", "الاستشارات", "الدعم الفني"],
-    },
-    {
       title: "الموارد",
       links: [
         "المدونة",
@@ -69,7 +61,7 @@ export default function Footer() {
             initial={{ opacity: 0, y: 50 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
-            className="col-span-3 lg:col-span-1"
+            className="col-span-3 lg:col-span-2"
           >
             <motion.div
               whileHover={{ scale: 1.05 }}
@@ -122,7 +114,7 @@ export default function Footer() {
               initial={{ opacity: 0, y: 50 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.8, delay: (index + 1) * 0.2 }}
-              className="md:pt-24"
+              className="md:pt-24 text-right ml-auto lg:col-span-2"
             >
               <h3 className="text-xl font-bold mb-2 text-white">
                 {section.title}

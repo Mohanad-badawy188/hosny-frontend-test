@@ -28,7 +28,7 @@ export function TermsCheckbox({
         />
         <span className="mr-2 text-sm text-gray-600">
           أوافق على{" "}
-          <Link href="/terms" className="text-pink-600 hover:text-pink-700">
+          <Link href="/terms-and-conditions" className="text-pink-600 hover:text-pink-700">
             الشروط والأحكام
           </Link>
         </span>

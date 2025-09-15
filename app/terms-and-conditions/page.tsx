@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import {
   ArrowRight,
   FileText,
@@ -10,13 +10,21 @@ import {
   Users,
   CreditCard,
   Eye,
+  GraduationCap,
+  BookOpen,
+  CheckCircle,
+  Home,
 } from "lucide-react";
+import Footer from "@/components/footer";
+import Link from "next/link";
 
 export default function TermsAndConditions() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
+  const [activeTab, setActiveTab] = useState("student");
+  const [activeSection, setActiveSection] = useState(0);
 
-  const sections = [
+  const studentSections = [
     {
       id: "usage-policy",
       title: "سياسة الاستخدام",
@@ -71,6 +79,152 @@ export default function TermsAndConditions() {
     },
   ];
 
+  const teacherSections = [
+    {
+      id: "usage-policy-teacher",
+      title: "سياسة الاستخدام",
+      icon: FileText,
+      content: [
+        "موقع منصة حسني الإلكتروني (الذي يشار إليه هنا بـ \"حسني\" أو \"المنصة\" أو الضمائر المستترة التي تعود مباشرة على الألفاظ السابقة) متاح لاستخدامك الشخصي، ويخضع دخولك واستخدامك لهذا الموقع لبنود وشروط الاستخدام هذه لأنظمة المملكة العربية السعودية، وكذلك يعد وصولك ودخولك إلى هذا الموقع موافقة دون قيد أو شرط على بنود وشروط الاستخدام سواء أكنت مستخدمًا مسجلًا أم لم تكن، وتسري هذه الموافقة اعتبارًا من تاريخ أول استخدام لك لهذا الموقع. ويتضمن استخدام الموقع عددًا من البنود والشروط التي تخضع لتحديثات وتغييرات مستمرة حسب الحاجة، وهو ما يتطلب منك مراجعة مستمرة للشروط والأحكام؛ إذ أن استمرارك في استخدام هذا الموقع يعني اطلاعك وقبولك التام لأي تعديل تم على بنود وشروط استخدامها. علمًا أن إدارة المنصة غير مطالبة بالإعلان عن أية تحديثات تتم على تلك الشروط.",
+        "يشار إلى المستخدم هنا لأي شخص يستخدم المنصة من طالب أو معلم أو مشترك أو زائر ليس لديه حساب في المنصة، والمقصود بالطالب من أنشأ حساب طالب في المنصة، وأما المشترك فهو من يملك حساب طالب واشترك بمادة، سواء مادة مدفوعة أو مجانية، وأخيرًا المعلم وهو من يستخدم المنصة تحت حساب معلم.",
+      ],
+    },
+    {
+      id: "usage-terms",
+      title: "شروط الاستخدام",
+      icon: BookOpen,
+      content: [
+        "تنظم هذه الاتفاقية العلاقة التعاقدية ما بين منصة حسني وجميع معلميها وتخضع جميع بنود الاتفاقية للتشريعات والأنظمة المعمول بها في المملكة العربية السعودية، ويكون الاختصاص المكاني عند نشوب أي نزاع يتعلق بهذه الاتفاقية في محاكم مدينة الدمام.",
+        "يلتزم المعلم بتقديم معلومات شخصية صحيحة دائما، وتحديثها فور حدوث أي تغيير يطرأ عليها.",
+        "يمنع على المعلم مشاركة حسابه مع الغير بأي طريقة كانت، ويحق للمنصة إيقاف حسابه ومسائلته قانونيا إذا ثبت ذلك.",
+        "يتحمل المستخدم المسؤولية كاملة عن أي استعمال للمنصة من خلال حسابه الخاص، سواء تم ذلك من قبله أو من قبل أشخاص آخرين. فأي خسائر أو أضرار ناتجة عن إهمال المستخدم بيانات حسابه أو إفصاحها للغير فيتحمّلها المستخدم وحده.",
+        "يقر المعلم بعدم مخالفته للأنظمة المعمول بها في المملكة العربية السعودية، وقبوله في المنصة لا يعفيه من القوانين والأنظمة المعمول بها في المملكة العربية السعودية.",
+        "تلتزم المنصة بتقديم الدعم الفني والتقني المتعلق بخدمة المعلم.",
+      ],
+    },
+    {
+      id: "student-teacher-relation",
+      title: "علاقة الطالب بالمعلم",
+      icon: Users,
+      content: [
+        "للطالب تقييم المعلم أثناء متابعة المحتوى التعليمي أو عند الانتهاء منه بما لا يخل بالنظام العام والآداب العامة.",
+        "للطالب -بعد الاشتراك- حق الدخول إلى مجموعة مخصصة للمشتركين -إن وجدت-.",
+        "يجب على الطالب الالتزام بالآداب العامة، وفي حال التجاوز فيحق للمنصة اتخاذ الإجراء المناسب.",
+        "لا يُلزم المعلم بإضافة أمور خارجة عن نطاق شرح المحتوى التعليمي (مثل الواجبات أو المراجعات الإضافية)، ويعود القرار له.",
+        "يلتزم المعلم بالإجابة على استفسارات الطلاب المشتركين عند تفعيل المتابعة المستمرة.",
+      ],
+    },
+    {
+      id: "educational-content",
+      title: "المحتوى التعليمي",
+      icon: GraduationCap,
+      content: [
+        "الأصل عدم نشر المحتوى إلا بعد اكتماله، ويُسمح بالنشر الجزئي بشرط الإكمال خلال مدة شهر.",
+        "تحويل الأرباح مشروط باستكمال رفع كامل المحتوى.",
+        "للمنصة الحق في الامتناع عن نشر أو سحب المحتوى.",
+        "يلتزم المعلم بعدم تقديم المحتوى خارج منصة حسني.",
+      ],
+    },
+    {
+      id: "financial-details",
+      title: "التفاصيل المالية",
+      icon: CreditCard,
+      content: [
+        "يستحق المعلم حصة 60% من قيمة الاشتراك، وتستحق المنصة حصة 40% من قيمة الاشتراك، وذلك بعد خصم ضريبة القيمة المضافة (15%) ورسوم خدمة تابي – إن وجدت.",
+        "للمعلم الحق في إتاحة أو منع خدمة الشراء بالتقسيط \"تمارا\".",
+        "يتم تحويل أرباح المعلمين بشكل دوري (منتصف ونهاية كل فصل دراسي).",
+        "تلتزم المنصة بتحصيل المبالغ من المشتركين ورفع الإقرارات الضريبية.",
+      ],
+    },
+    {
+      id: "cancellation-policy-teacher",
+      title: "سياسة الإلغاء والاسترجاع",
+      icon: Shield,
+      content: [
+        "يحق للمشترك طلب الاسترجاع فقط إذا لم تمضِ 72 ساعة على الاشتراك، ولم يشاهد أكثر من 10%من المحتوى.",
+        "تقع على المشترك مسؤولية الاطلاع على تفاصيل المحتوى قبل الاشتراك.",
+        "لا يتم الاسترجاع لمجرد اتفاق بين الطالب والمعلم خارج المنصة.",
+      ],
+    },
+    {
+      id: "offers-discounts",
+      title: "العروض والخصومات",
+      icon: CheckCircle,
+      content: [
+        "يحق لمنصة حسني تقديم عروض وخصومات ومقاعد مجانية لأغراض إدارية وتسويقية.",
+        "يستحق المعلم ثلاثة مقاعد مجانية لأغراض تسويقية.",
+        "يلتزم المعلم بعدم بيع المحتوى خارج منصة حسني.",
+        "للمعلم الحق في توفير خصم بنسبة 10% من حسابه كمعلم.",
+      ],
+    },
+    {
+      id: "withdrawal",
+      title: "الانسحاب من المنصة",
+      icon: ArrowRight,
+      content: [
+        "في حال رغب المعلم بالانسحاب فعليه إبلاغ المنصة، مع حق المنصة في إبقاء المحتوى لمدة سنة لضمان استمرار الخدمة للطلاب.",
+      ],
+    },
+    {
+      id: "intellectual-property-teacher",
+      title: "حقوق الملكية الفكرية",
+      icon: Shield,
+      content: [
+        "جميع محتويات منصة حسني مملوكة للمنصة ولا يجوز استخدامها دون إذن.",
+        "للمنصة الحق في جمع بيانات المستخدمين المسجلة واستخدامها للتطوير والتحسين.",
+        "تلتزم المنصة بسرية البيانات، إلا إذا كان هناك أمر إلزامي من السلطات أو موافقة كتابية من المستخدم.",
+      ],
+    },
+    {
+      id: "general-provisions-teacher",
+      title: "أحكام عامة",
+      icon: Users,
+      content: [
+        "إذا تبين بطلان أو إلغاء أي بند من بنود هذه الاتفاقية لأي سبب، فإنه يُفصل عن بقية البنود وتظل البنود الأخرى سارية وصحيحة.",
+      ],
+    },
+  ];
+
+  const currentSections = activeTab === "student" ? studentSections : teacherSections;
+
+  // Scroll detection for active section
+  useEffect(() => {
+    const handleScroll = () => {
+      const sections = currentSections.map(section => 
+        document.getElementById(section.id)
+      ).filter(Boolean);
+      
+      const scrollPosition = window.scrollY + 100;
+      
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const section = sections[i];
+        if (section && section.offsetTop <= scrollPosition) {
+          setActiveSection(i);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    handleScroll(); // Check initial position
+    
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [currentSections]);
+
+  // Handle section click
+  const handleSectionClick = (sectionId: string, index: number) => {
+    setActiveSection(index);
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  // Reset active section when tab changes
+  useEffect(() => {
+    setActiveSection(0);
+  }, [activeTab]);
+
   return (
     <div
       className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100"
@@ -85,13 +239,22 @@ export default function TermsAndConditions() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <div className="flex items-center justify-center mb-4">
-              <div className="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mr-4">
-                <FileText className="w-8 h-8 text-pink-600" />
+            <div className="flex items-center justify-between mb-4">
+              <Link
+                href="/"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg border-2 transition-all duration-300 hover:shadow-md group"
+                style={{ borderColor: "#c44c6b", color: "#c44c6b" }}
+              >
+                <Home className="w-5 h-5" strokeWidth={1.5} />
+                <span className="font-medium">العودة للرئيسية</span>
+              </Link>
+              <div className="flex items-center">
+                <FileText className="w-8 h-8 mr-4" style={{ color: "#c44c6b" }} strokeWidth={1.5} />
+                <h1 className="text-4xl font-bold text-gray-900">
+                  الشروط والأحكام
+                </h1>
               </div>
-              <h1 className="text-4xl font-bold text-gray-900 mx-2">
-                الشروط والأحكام
-              </h1>
+              <div className="w-32"></div>
             </div>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto">
               تنظم هذه الاتفاقية العلاقة التعاقدية بين منصة حسن وجميع مستخدميها
@@ -102,97 +265,132 @@ export default function TermsAndConditions() {
 
       {/* Content */}
       <div ref={ref} className="container mx-auto px-4 py-12">
-        <div className="max-w-4xl mx-auto">
-          {/* Table of Contents */}
+        <div className="max-w-7xl mx-auto">
+          {/* Tab Navigation */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6 }}
             className="bg-white rounded-xl shadow-sm border p-6 mb-8"
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-              <Eye className="w-6 h-6 ml-2 text-pink-600" />
-              محتويات الاتفاقية
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {sections.map((section, index) => (
-                <motion.a
-                  key={section.id}
-                  href={`#${section.id}`}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="flex items-center p-3 rounded-lg hover:bg-pink-50 transition-colors group"
+            <div className="flex justify-center">
+              <div className="bg-gray-100 rounded-lg p-1 flex">
+                <button
+                  onClick={() => setActiveTab("student")}
+                  className={`px-6 py-3 rounded-md font-medium transition-all duration-300 flex items-center ${
+                    activeTab === "student"
+                      ? "text-white shadow-md"
+                      : "text-gray-600 hover:text-[#c44c6b]"
+                  }`}
+                  style={activeTab === "student" ? { backgroundColor: "#c44c6b" } : {}}
                 >
-                  <section.icon className="w-5 h-5 text-pink-600 ml-3" />
-                  <span className="text-gray-700 group-hover:text-pink-600 transition-colors">
-                    {section.title}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-gray-400 mr-auto group-hover:text-pink-600 transition-colors" />
-                </motion.a>
-              ))}
+                  <GraduationCap className="w-5 h-5 ml-2" />
+                  للطالب
+                </button>
+                <button
+                  onClick={() => setActiveTab("teacher")}
+                  className={`px-6 py-3 rounded-md font-medium transition-all duration-300 flex items-center ${
+                    activeTab === "teacher"
+                      ? "text-white shadow-md"
+                      : "text-gray-600 hover:text-[#c44c6b]"
+                  }`}
+                  style={activeTab === "teacher" ? { backgroundColor: "#c44c6b" } : {}}
+                >
+                  <BookOpen className="w-5 h-5 ml-2" />
+                  للمعلم
+                </button>
+              </div>
             </div>
           </motion.div>
 
-          {/* Sections */}
-          {sections.map((section, sectionIndex) => (
-            <motion.section
-              key={section.id}
-              id={section.id}
-              initial={{ opacity: 0, y: 50 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: sectionIndex * 0.2 }}
-              className="bg-white rounded-xl shadow-sm border mb-8 overflow-hidden"
-            >
-              <div className="bg-gradient-to-r from-pink-500 to-pink-600 p-6">
-                <h2 className="text-2xl font-bold text-white flex items-center">
-                  <section.icon className="w-8 h-8 ml-3" />
-                  {section.title}
+          {/* Main Content Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {/* Sidebar Navigation */}
+            <div className="lg:col-span-1">
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                className="bg-white rounded-xl shadow-sm border p-6 sticky top-8"
+              >
+                <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                  <Eye className="w-5 h-5 ml-2" style={{ color: "#c44c6b" }} />
+                  محتويات الاتفاقية
                 </h2>
-              </div>
-              <div className="p-8">
-                <div className="space-y-6">
-                  {section.content.map((paragraph, paragraphIndex) => (
-                    <motion.p
-                      key={paragraphIndex}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={isInView ? { opacity: 1, x: 0 } : {}}
-                      transition={{
-                        duration: 0.6,
-                        delay: sectionIndex * 0.2 + paragraphIndex * 0.1,
-                      }}
-                      className="text-gray-700 leading-relaxed text-lg"
-                    >
-                      {paragraph}
-                    </motion.p>
-                  ))}
-                </div>
-              </div>
-            </motion.section>
-          ))}
-
-          {/* Footer Note */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 1 }}
-            className="bg-gradient-to-r from-pink-50 to-pink-100 rounded-xl p-8 text-center"
-          >
-            <div className="w-16 h-16 bg-pink-200 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-8 h-8 text-pink-600" />
+                       <div className="space-y-2">
+                         {currentSections.map((section, index) => (
+                           <motion.button
+                             key={section.id}
+                             onClick={() => handleSectionClick(section.id, index)}
+                             initial={{ opacity: 0, x: -20 }}
+                             animate={isInView ? { opacity: 1, x: 0 } : {}}
+                             transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
+                             className={`flex items-center p-3 rounded-lg transition-all duration-300 group w-full text-right ${
+                               index === activeSection
+                                 ? "text-white"
+                                 : "text-gray-600 hover:bg-pink-50 hover:text-[#c44c6b]"
+                             }`}
+                             style={index === activeSection ? { backgroundColor: "#c44c6b" } : {}}
+                           >
+                             <section.icon className={`w-5 h-5 ml-3 ${
+                               index === activeSection ? "text-white" : ""
+                             }`}
+                             style={index !== activeSection ? { color: "#c44c6b" } : {}} />
+                             <span className="text-sm font-medium">
+                               {section.title}
+                             </span>
+                           </motion.button>
+                         ))}
+                       </div>
+              </motion.div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">آخر تحديث</h3>
-            <p className="text-gray-600">
-              تم آخر تحديث لهذه الشروط والأحكام في{" "}
-              {new Date().toLocaleDateString("ar-SA")}
-            </p>
-            <p className="text-sm text-gray-500 mt-2">
-              نحن نحتفظ بالحق في تحديث هذه الشروط في أي وقت. يرجى مراجعة هذه
-              الصفحة بانتظام.
-            </p>
-          </motion.div>
+
+            {/* Main Content Area */}
+            <div className="lg:col-span-3">
+              {/* Sections */}
+              {currentSections.map((section, sectionIndex) => (
+                <motion.section
+                  key={section.id}
+                  id={section.id}
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.8, delay: sectionIndex * 0.2 }}
+                  className="bg-white rounded-xl shadow-sm border mb-8 overflow-hidden"
+                >
+                  <div className="p-6" style={{ background: "linear-gradient(to right, #c44c6b, #c44c6b)" }}>
+                    <h2 className="text-2xl font-bold text-white flex items-center">
+                      <section.icon className="w-8 h-8 ml-3" />
+                      {section.title}
+                    </h2>
+                  </div>
+                  <div className="p-8">
+                    <div className="space-y-6">
+                      {section.content.map((paragraph, paragraphIndex) => (
+                        <motion.p
+                          key={paragraphIndex}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={isInView ? { opacity: 1, x: 0 } : {}}
+                          transition={{
+                            duration: 0.6,
+                            delay: sectionIndex * 0.2 + paragraphIndex * 0.1,
+                          }}
+                          className="text-gray-700 leading-relaxed text-lg"
+                        >
+                          {paragraph}
+                        </motion.p>
+                      ))}
+                    </div>
+                  </div>
+                </motion.section>
+              ))}
+
+            </div>
+          </div>
         </div>
       </div>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }
