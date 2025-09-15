@@ -3,7 +3,28 @@
 import type React from "react";
 
 import { useState, useRef, useEffect } from "react";
-import { Play, Pause, Volume2, VolumeX, Maximize } from "lucide-react";
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Maximize,
+  Settings,
+  RotateCcw,
+  RotateCw,
+  SkipBack,
+  SkipForward,
+  Zap,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Slider } from "@/components/ui/slider";
 
 interface SecureVideoPlayerProps {
   videoUrl: string;
@@ -25,6 +46,9 @@ export default function VideoPlayer({
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showVolumeSlider, setShowVolumeSlider] = useState(false);
 
   // Track progress milestones
   const [milestones, setMilestones] = useState({
@@ -32,6 +56,18 @@ export default function VideoPlayer({
     50: false,
     80: false,
   });
+
+  // Speed options
+  const speedOptions = [
+    { value: 0.25, label: "0.25x" },
+    { value: 0.5, label: "0.5x" },
+    { value: 0.75, label: "0.75x" },
+    { value: 1, label: "عادي" },
+    { value: 1.25, label: "1.25x" },
+    { value: 1.5, label: "1.5x" },
+    { value: 1.75, label: "1.75x" },
+    { value: 2, label: "2x" },
+  ];
 
   // Auto-hide controls after 3 seconds and handle click to play/pause
   useEffect(() => {
@@ -76,6 +112,70 @@ export default function VideoPlayer({
     };
   }, [isPlaying]);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!videoRef.current) return;
+
+      switch (e.key) {
+        case " ":
+          e.preventDefault();
+          togglePlay();
+          break;
+        case "ArrowLeft":
+          e.preventDefault();
+          skipTime(-10);
+          break;
+        case "ArrowRight":
+          e.preventDefault();
+          skipTime(10);
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          adjustVolume(0.1);
+          break;
+        case "ArrowDown":
+          e.preventDefault();
+          adjustVolume(-0.1);
+          break;
+        case "m":
+          e.preventDefault();
+          toggleMute();
+          break;
+        case "f":
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+        case "j":
+          e.preventDefault();
+          skipTime(-10);
+          break;
+        case "l":
+          e.preventDefault();
+          skipTime(10);
+          break;
+        case "k":
+          e.preventDefault();
+          togglePlay();
+          break;
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Fullscreen change listener
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
   // Prevent right-click and keyboard shortcuts
   useEffect(() => {
     const handleContextMenu = (e: MouseEvent) => {
@@ -118,6 +218,24 @@ export default function VideoPlayer({
         videoRef.current.play();
       }
     }
+  };
+
+  const skipTime = (seconds: number) => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = Math.max(
+        0,
+        Math.min(duration, currentTime + seconds)
+      );
+    }
+  };
+
+  const adjustVolume = (delta: number) => {
+    const newVolume = Math.max(0, Math.min(1, volume + delta));
+    setVolume(newVolume);
+    if (videoRef.current) {
+      videoRef.current.volume = newVolume;
+    }
+    setIsMuted(newVolume === 0);
   };
 
   const handleTimeUpdate = () => {
@@ -171,13 +289,20 @@ export default function VideoPlayer({
     }
   };
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newVolume = Number.parseFloat(e.target.value);
+  const handleVolumeChange = (value: number[]) => {
+    const newVolume = value[0];
     setVolume(newVolume);
     if (videoRef.current) {
       videoRef.current.volume = newVolume;
     }
     setIsMuted(newVolume === 0);
+  };
+
+  const handleSpeedChange = (speed: number) => {
+    setPlaybackRate(speed);
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed;
+    }
   };
 
   const toggleFullscreen = () => {
@@ -191,8 +316,15 @@ export default function VideoPlayer({
   };
 
   const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60);
+    const hours = Math.floor(time / 3600);
+    const minutes = Math.floor((time % 3600) / 60);
     const seconds = Math.floor(time % 60);
+
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds
+        .toString()
+        .padStart(2, "0")}`;
+    }
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
@@ -304,11 +436,30 @@ export default function VideoPlayer({
             )}
           </button>
 
+          {/* Skip Backward */}
+          <button
+            onClick={() => skipTime(-10)}
+            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+            title="رجوع 10 ثواني (←)"
+          >
+            <SkipBack className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
+          {/* Skip Forward */}
+          <button
+            onClick={() => skipTime(10)}
+            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+            title="تقديم 10 ثواني (→)"
+          >
+            <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
           {/* Volume */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 relative">
             <button
               onClick={toggleMute}
               className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center"
+              title="كتم/إلغاء كتم (M)"
             >
               {isMuted ? (
                 <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -316,32 +467,95 @@ export default function VideoPlayer({
                 <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />
               )}
             </button>
-            <div className="relative w-12 sm:w-16 h-1 bg-white/30 rounded-full">
+            <div
+              className="relative w-12 sm:w-16 h-1 bg-white/30 rounded-full"
+              onMouseEnter={() => setShowVolumeSlider(true)}
+              onMouseLeave={() => setShowVolumeSlider(false)}
+            >
               <div
                 className="absolute left-0 top-0 h-full bg-green-500 rounded-full transition-all"
                 style={{ width: `${(isMuted ? 0 : volume) * 100}%` }}
               />
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.1"
-                value={isMuted ? 0 : volume}
-                onChange={handleVolumeChange}
+              <Slider
+                value={[isMuted ? 0 : volume]}
+                onValueChange={handleVolumeChange}
+                max={1}
+                min={0}
+                step={0.1}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
             </div>
+            {showVolumeSlider && (
+              <div className="absolute bottom-8 left-0 bg-black/80 text-white text-xs px-2 py-1 rounded">
+                {Math.round((isMuted ? 0 : volume) * 100)}%
+              </div>
+            )}
           </div>
 
-          {/* Time */}
-          <div className="text-xs sm:text-sm">
+          {/* Time Display */}
+          <div className="text-xs sm:text-sm font-mono">
             {formatTime(currentTime)} / {formatTime(duration)}
           </div>
+
+          {/* Speed Control */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                title="سرعة التشغيل"
+              >
+                <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-32" align="center">
+              <DropdownMenuLabel>سرعة التشغيل</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {speedOptions.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  onClick={() => handleSpeedChange(option.value)}
+                  className={playbackRate === option.value ? "bg-accent" : ""}
+                >
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Settings Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                title="الإعدادات"
+              >
+                <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-48" align="center">
+              <DropdownMenuLabel>إعدادات الفيديو</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => skipTime(-30)}>
+                <RotateCcw className="w-4 h-4 ml-2" />
+                رجوع 30 ثانية
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => skipTime(30)}>
+                <RotateCw className="w-4 h-4 ml-2" />
+                تقديم 30 ثانية
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={toggleFullscreen}>
+                <Maximize className="w-4 h-4 ml-2" />
+                {isFullscreen ? "خروج من الشاشة الكاملة" : "شاشة كاملة"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           {/* Fullscreen */}
           <button
             onClick={toggleFullscreen}
             className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center ml-auto hover:bg-white/20 rounded"
+            title="شاشة كاملة (F)"
           >
             <Maximize className="w-3 h-3 sm:w-4 sm:h-4" />
           </button>
