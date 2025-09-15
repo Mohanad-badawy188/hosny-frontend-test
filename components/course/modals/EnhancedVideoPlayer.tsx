@@ -1,0 +1,585 @@
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Maximize,
+  Settings,
+  RotateCcw,
+  RotateCw,
+  SkipBack,
+  SkipForward,
+  Monitor,
+  Smartphone,
+  Tablet,
+  Zap,
+  Clock,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Slider } from "@/components/ui/slider";
+
+interface EnhancedVideoPlayerProps {
+  videoUrl: string;
+  onProgressMilestone?: (milestone: number) => void;
+  isLoading?: boolean;
+}
+
+export default function EnhancedVideoPlayer({
+  videoUrl,
+  onProgressMilestone,
+  isLoading = true,
+}: EnhancedVideoPlayerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [isMuted, setIsMuted] = useState(false);
+  const [showControls, setShowControls] = useState(true);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [showSettings, setShowSettings] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showVolumeSlider, setShowVolumeSlider] = useState(false);
+
+  // Track progress milestones
+  const [milestones, setMilestones] = useState({
+    25: false,
+    50: false,
+    80: false,
+  });
+
+  // Speed options
+  const speedOptions = [
+    { value: 0.25, label: "0.25x" },
+    { value: 0.5, label: "0.5x" },
+    { value: 0.75, label: "0.75x" },
+    { value: 1, label: "عادي" },
+    { value: 1.25, label: "1.25x" },
+    { value: 1.5, label: "1.5x" },
+    { value: 1.75, label: "1.75x" },
+    { value: 2, label: "2x" },
+  ];
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!videoRef.current) return;
+
+      switch (e.key) {
+        case " ":
+          e.preventDefault();
+          togglePlay();
+          break;
+        case "ArrowLeft":
+          e.preventDefault();
+          skipTime(-10);
+          break;
+        case "ArrowRight":
+          e.preventDefault();
+          skipTime(10);
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          adjustVolume(0.1);
+          break;
+        case "ArrowDown":
+          e.preventDefault();
+          adjustVolume(-0.1);
+          break;
+        case "m":
+          e.preventDefault();
+          toggleMute();
+          break;
+        case "f":
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+        case "j":
+          e.preventDefault();
+          skipTime(-10);
+          break;
+        case "l":
+          e.preventDefault();
+          skipTime(10);
+          break;
+        case "k":
+          e.preventDefault();
+          togglePlay();
+          break;
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Auto-hide controls
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+
+    const resetTimeout = () => {
+      clearTimeout(timeout);
+      setShowControls(true);
+      if (isPlaying) {
+        timeout = setTimeout(() => setShowControls(false), 3000);
+      }
+    };
+
+    const handleContainerClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.closest("button") ||
+        target.closest("input") ||
+        target.closest(".controls") ||
+        target.closest("[role='menu']")
+      ) {
+        return;
+      }
+      togglePlay();
+      resetTimeout();
+    };
+
+    const container = containerRef.current;
+    if (container) {
+      container.addEventListener("mousemove", resetTimeout);
+      container.addEventListener("click", handleContainerClick);
+    }
+
+    return () => {
+      clearTimeout(timeout);
+      if (container) {
+        container.removeEventListener("mousemove", resetTimeout);
+        container.removeEventListener("click", handleContainerClick);
+      }
+    };
+  }, [isPlaying]);
+
+  // Fullscreen change listener
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  // Prevent right-click and download shortcuts
+  useEffect(() => {
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      return false;
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey && e.key === "s") ||
+        (e.ctrlKey && e.shiftKey && e.key === "I") ||
+        e.key === "F12" ||
+        (e.ctrlKey && e.key === "u") ||
+        (e.ctrlKey && e.key === "a") ||
+        (e.ctrlKey && e.key === "c")
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    const container = containerRef.current;
+    if (container) {
+      container.addEventListener("contextmenu", handleContextMenu);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener("contextmenu", handleContextMenu);
+      }
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const togglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+    }
+  };
+
+  const skipTime = (seconds: number) => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = Math.max(
+        0,
+        Math.min(duration, currentTime + seconds)
+      );
+    }
+  };
+
+  const adjustVolume = (delta: number) => {
+    const newVolume = Math.max(0, Math.min(1, volume + delta));
+    setVolume(newVolume);
+    if (videoRef.current) {
+      videoRef.current.volume = newVolume;
+    }
+    setIsMuted(newVolume === 0);
+  };
+
+  const handleTimeUpdate = () => {
+    if (videoRef.current) {
+      const current = videoRef.current.currentTime;
+      const total = videoRef.current.duration;
+      setCurrentTime(current);
+
+      if (total > 0) {
+        const percentage = (current / total) * 100;
+
+        // Check milestones
+        if (percentage >= 25 && !milestones[25]) {
+          setMilestones((prev) => ({ ...prev, 25: true }));
+          onProgressMilestone?.(25);
+        }
+        if (percentage >= 50 && !milestones[50]) {
+          setMilestones((prev) => ({ ...prev, 50: true }));
+          onProgressMilestone?.(50);
+        }
+        if (percentage >= 80 && !milestones[80]) {
+          setMilestones((prev) => ({ ...prev, 80: true }));
+          onProgressMilestone?.(80);
+        }
+      }
+    }
+  };
+
+  const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (videoRef.current) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const percentage = clickX / rect.width;
+      const newTime = percentage * duration;
+      videoRef.current.currentTime = newTime;
+    }
+  };
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      if (isMuted) {
+        videoRef.current.volume = volume;
+        setIsMuted(false);
+      } else {
+        videoRef.current.volume = 0;
+        setIsMuted(true);
+      }
+    }
+  };
+
+  const handleVolumeChange = (value: number[]) => {
+    const newVolume = value[0];
+    setVolume(newVolume);
+    if (videoRef.current) {
+      videoRef.current.volume = newVolume;
+    }
+    setIsMuted(newVolume === 0);
+  };
+
+  const handleSpeedChange = (speed: number) => {
+    setPlaybackRate(speed);
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed;
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (containerRef.current) {
+      if (!document.fullscreenElement) {
+        containerRef.current.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+  };
+
+  const formatTime = (time: number) => {
+    const hours = Math.floor(time / 3600);
+    const minutes = Math.floor((time % 3600) / 60);
+    const seconds = Math.floor(time % 60);
+
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds
+        .toString()
+        .padStart(2, "0")}`;
+    }
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  };
+
+  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
+
+  return (
+    <div
+      dir="ltr"
+      key={videoUrl}
+      ref={containerRef}
+      className="relative w-full bg-black rounded-lg overflow-hidden"
+    >
+      {/* Video Element */}
+      {!isLoading && videoUrl && (
+        <video
+          ref={videoRef}
+          className="w-full h-full min-h-[400px]"
+          src={videoUrl}
+          key={videoUrl}
+          onLoadedMetadata={() => {
+            if (videoRef.current) {
+              setDuration(videoRef.current.duration);
+            }
+          }}
+          onTimeUpdate={handleTimeUpdate}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => setIsPlaying(false)}
+          controlsList="nodownload nofullscreen noremoteplaybook"
+          disablePictureInPicture
+          preload="metadata"
+        />
+      )}
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-4"></div>
+            <p className="text-white text-sm">جاري تحميل الفيديو...</p>
+          </div>
+        </div>
+      )}
+
+      {/* No Video State */}
+      {!isLoading && !videoUrl && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <p className="text-white text-sm">لا يوجد فيديو</p>
+        </div>
+      )}
+
+      {/* Milestone Indicators */}
+      <div className="absolute top-4 right-4 flex gap-1">
+        {[25, 50, 80].map((milestone) => (
+          <div
+            key={milestone}
+            className={`w-2 h-2 rounded-full ${
+              milestones[milestone as keyof typeof milestones]
+                ? "bg-green-500"
+                : "bg-white/30"
+            }`}
+            title={`${milestone}% ${
+              milestones[milestone as keyof typeof milestones] ? "✓" : ""
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Center Play Button */}
+      {!isPlaying && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <button
+            onClick={togglePlay}
+            className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center backdrop-blur-sm border-2 border-white/30 transition-all"
+          >
+            <Play className="w-6 h-6 sm:w-8 sm:h-8 text-white fill-white ml-1" />
+          </button>
+        </div>
+      )}
+
+      {/* Controls */}
+      <div
+        className={`controls absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300 ${
+          showControls ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {/* Progress Bar */}
+        <div
+          className="w-full h-1 bg-white/30 rounded-full mb-4 cursor-pointer"
+          onClick={handleProgressClick}
+        >
+          <div
+            className="h-full bg-gradient-to-r from-[#e11d48] to-[#be185d] rounded-full transition-all"
+            style={{ width: `${progressPercentage}%` }}
+          />
+        </div>
+
+        {/* Control Buttons */}
+        <div className="flex items-center gap-2 sm:gap-4 text-white">
+          {/* Play/Pause */}
+          <button
+            onClick={togglePlay}
+            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+          >
+            {isPlaying ? (
+              <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
+            ) : (
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
+            )}
+          </button>
+
+          {/* Skip Backward */}
+          <button
+            onClick={() => skipTime(-10)}
+            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+            title="رجوع 10 ثواني (←)"
+          >
+            <SkipBack className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
+          {/* Skip Forward */}
+          <button
+            onClick={() => skipTime(10)}
+            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+            title="تقديم 10 ثواني (→)"
+          >
+            <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
+          {/* Volume */}
+          <div className="flex items-center gap-1 sm:gap-2 relative">
+            <button
+              onClick={toggleMute}
+              className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center"
+              title="كتم/إلغاء كتم (M)"
+            >
+              {isMuted ? (
+                <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
+              ) : (
+                <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />
+              )}
+            </button>
+            <div
+              className="relative w-12 sm:w-16 h-1 bg-white/30 rounded-full"
+              onMouseEnter={() => setShowVolumeSlider(true)}
+              onMouseLeave={() => setShowVolumeSlider(false)}
+            >
+              <div
+                className="absolute left-0 top-0 h-full bg-green-500 rounded-full transition-all"
+                style={{ width: `${(isMuted ? 0 : volume) * 100}%` }}
+              />
+              <Slider
+                value={[isMuted ? 0 : volume]}
+                onValueChange={handleVolumeChange}
+                max={1}
+                min={0}
+                step={0.1}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+            </div>
+            {showVolumeSlider && (
+              <div className="absolute bottom-8 left-0 bg-black/80 text-white text-xs px-2 py-1 rounded">
+                {Math.round((isMuted ? 0 : volume) * 100)}%
+              </div>
+            )}
+          </div>
+
+          {/* Time Display */}
+          <div className="text-xs sm:text-sm font-mono">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </div>
+
+          {/* Speed Control */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                title="سرعة التشغيل"
+              >
+                <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-32" align="center">
+              <DropdownMenuLabel>سرعة التشغيل</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {speedOptions.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  onClick={() => handleSpeedChange(option.value)}
+                  className={playbackRate === option.value ? "bg-accent" : ""}
+                >
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Settings Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                title="الإعدادات"
+              >
+                <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-48" align="center">
+              <DropdownMenuLabel>إعدادات الفيديو</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => skipTime(-30)}>
+                <RotateCcw className="w-4 h-4 ml-2" />
+                رجوع 30 ثانية
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => skipTime(30)}>
+                <RotateCw className="w-4 h-4 ml-2" />
+                تقديم 30 ثانية
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={toggleFullscreen}>
+                <Maximize className="w-4 h-4 ml-2" />
+                {isFullscreen ? "خروج من الشاشة الكاملة" : "شاشة كاملة"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Fullscreen */}
+          <button
+            onClick={toggleFullscreen}
+            className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center ml-auto hover:bg-white/20 rounded"
+            title="شاشة كاملة (F)"
+          >
+            <Maximize className="w-3 h-3 sm:w-4 sm:h-4" />
+          </button>
+        </div>
+      </div>
+
+      <style jsx>{`
+        .slider::-webkit-slider-thumb {
+          appearance: none;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: #c44c6b;
+          cursor: pointer;
+        }
+        .slider::-moz-range-thumb {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: #c44c6b;
+          cursor: pointer;
+          border: none;
+        }
+      `}</style>
+    </div>
+  );
+}

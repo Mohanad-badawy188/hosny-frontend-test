@@ -93,7 +93,7 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
         </div>
         <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
           <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span>{course._count?.lessons || 0} درس</span>
+          <span>{course.totalLessons || 0} درس</span>
         </div>
         <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
           <Globe className="w-3 h-3 sm:w-4 sm:h-4" />

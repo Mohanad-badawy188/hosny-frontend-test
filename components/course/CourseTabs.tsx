@@ -29,6 +29,7 @@ import { Course, Lesson } from "@/types/course";
 import VideoPreviewModal from "./modals/VideoPreviewModal";
 import QuizPreviewModal from "./modals/QuizPreviewModal";
 import AttachmentPreviewModal from "./modals/AttachmentPreviewModal";
+import { formatLessonDuration } from "../helpers/formatHours";
 
 interface CourseTabsProps {
   course: Course;
@@ -320,7 +321,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     محتوى الدورة
                   </CardTitle>
                   <p className="text-gray-600">
-                    {course.modules.length} وحدات • {course.lessonsCount} درس •{" "}
+                    {course.modules.length} وحدات • {course.totalLessons} درس •{" "}
                     {course.duration} من المحتوى
                   </p>
                 </div>
@@ -467,9 +468,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
                                   <Clock className="w-3 h-3" />
                                   <span>
-                                    {formatDuration(
-                                      Math.round(lesson.duration * 60)
-                                    )}
+                                    {formatLessonDuration(lesson.duration)}
                                   </span>
                                 </div>
                                 {getLessonIcon()}

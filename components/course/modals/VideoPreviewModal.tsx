@@ -9,9 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
+import EnhancedVideoPlayer from "./EnhancedVideoPlayer";
 import { Lesson } from "@/types/course";
 import { getVideoUrl } from "@/server-actions/course";
+import { formatLessonDuration } from "@/components/helpers/formatHours";
 
 interface VideoPreviewModalProps {
   show: boolean;
@@ -58,20 +59,11 @@ export default function VideoPreviewModal({
     fetchVideoUrl();
   }, [show, lesson]);
 
-  const formatDuration = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const mins = Math.floor(minutes % 60);
-    if (hours > 0) {
-      return `${hours}س ${mins}د`;
-    }
-    return `${mins}د`;
-  };
-
   if (!lesson) return null;
 
   return (
     <Dialog open={show} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl w-full h-[80vh] p-0" dir="rtl">
+      <DialogContent className="max-w-4xl w-full h-[90vh] p-0" dir="rtl">
         <DialogHeader className="p-6 pb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3 space-x-reverse">
@@ -139,7 +131,7 @@ export default function VideoPreviewModal({
                 </div>
               </div>
             ) : videoUrl ? (
-              <VideoPlayer videoUrl={videoUrl} isLoading={isLoading} />
+              <EnhancedVideoPlayer videoUrl={videoUrl} isLoading={isLoading} />
             ) : (
               <div className="aspect-video flex items-center justify-center">
                 <p className="text-white text-sm">لا يوجد فيديو متاح</p>
@@ -171,7 +163,7 @@ export default function VideoPreviewModal({
             <div className="flex items-center space-x-4 space-x-reverse text-sm text-gray-600">
               <div className="flex items-center space-x-1 space-x-reverse">
                 <Clock className="w-4 h-4" />
-                <span>{formatDuration(lesson.duration)}</span>
+                <span>{formatLessonDuration(lesson.duration)}</span>
               </div>
               <div className="flex items-center space-x-1 space-x-reverse">
                 <Eye className="w-4 h-4" />

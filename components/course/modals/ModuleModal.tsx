@@ -106,7 +106,7 @@ export default function ModuleModal({
               htmlFor="module-description"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              وصف المستوى *
+              وصف المستوى
             </Label>
             <Textarea
               {...register("description")}
