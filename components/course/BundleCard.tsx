@@ -113,7 +113,7 @@ export default function BundleCard({ categories, viewMode }: BundleCardProps) {
     title: "مبادئ الرياضيات",
     subtitle: "فيزياء عامة-PHY101",
     teacher: "م.حسني حسام",
-    price: 400,
+    price: 390,
     originalPrice: 660,
     rating: 4.8,
     ratingCount: 1247,
@@ -121,7 +121,7 @@ export default function BundleCard({ categories, viewMode }: BundleCardProps) {
     level: "مبتدئ",
     thumbnail: "/placeholder.svg",
     categories: ["الرياضيات", "الفيزياء"],
-    discountPercentage: 39,
+    discountPercentage: 41,
     courses: ["مبادئ الرياضيات", "فيزياء عامة-PHY101"],
   };
 
@@ -275,7 +275,7 @@ export default function BundleCard({ categories, viewMode }: BundleCardProps) {
             </span>
           </div>
           <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold text-xs sm:text-sm px-2 sm:px-3 py-1 shadow-lg whitespace-nowrap">
-            وفر 39%
+            وفر 41%
           </Badge>
         </div>
 
