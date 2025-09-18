@@ -1,4 +1,5 @@
 export { default as CourseCard } from "./CourseCard";
+export { default as BundleCard } from "./BundleCard";
 export { default as CourseHeader } from "./CourseHeader";
 export { default as CourseBanner } from "./CourseBanner";
 export { default as CourseStatistics } from "./CourseStatistics";

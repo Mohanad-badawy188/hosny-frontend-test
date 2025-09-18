@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import CourseCard from "./CourseCard";
+import { CourseCard, BundleCard } from "./index";
 import { Course, Category } from "@/types/course";
 import { Loader2 } from "lucide-react";
 
@@ -56,6 +56,10 @@ export default function CoursesGrid({
             : "space-y-8"
         }`}
       >
+        {/* Special Bundle Card - Always First */}
+        <BundleCard categories={categories} viewMode={viewMode} />
+
+        {/* Regular Course Cards */}
         {courses.map((course) => (
           <CourseCard
             key={course.id}
