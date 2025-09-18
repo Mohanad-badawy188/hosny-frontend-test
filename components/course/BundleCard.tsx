@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Star, Clock, ShoppingCart, Gift, Zap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { formatMoney } from "../helpers/formatMoney";
 import { useRouter } from "next/navigation";
 import { handleDualCourseBundle } from "@/server-actions/payment";
 import { toast } from "react-toastify";
+import { getUser, User } from "@/server-actions/auth";
 
 interface BundleCardProps {
   categories: Category[];
@@ -21,9 +22,28 @@ export default function BundleCard({ categories, viewMode }: BundleCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await getUser();
+      if (user) setUser(user);
+    };
+    fetchUser();
+  }, []);
   const handlePurchase = async () => {
     try {
+      if (!user) {
+        toast.error("يجب تسجيل الدخول أولاً لشراء هذه الحزمة", {
+          position: "top-right",
+          autoClose: 2000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        });
+        router.push("/login");
+        return;
+      }
       setIsLoading(true);
 
       const response = await handleDualCourseBundle(
@@ -57,16 +77,21 @@ export default function BundleCard({ categories, viewMode }: BundleCardProps) {
       if (error.message && error.message.includes("يجب تسجيل الدخول")) {
         toast.error("يجب تسجيل الدخول أولاً لشراء هذه الحزمة", {
           position: "top-right",
-          autoClose: 3000,
+          autoClose: 2000,
           hideProgressBar: false,
           closeOnClick: true,
           pauseOnHover: true,
           draggable: true,
         });
-        // Redirect to login page after showing toast
+        // Redirect to login page - use both methods for better compatibility
         setTimeout(() => {
-          router.push("/login");
-        }, 2000);
+          try {
+            router.push("/login");
+          } catch (routerError) {
+            // Fallback to window.location for production
+            window.location.href = "/login";
+          }
+        }, 1000);
       } else {
         toast.error("حدث خطأ في عملية الشراء. يرجى المحاولة مرة أخرى.", {
           position: "top-right",
