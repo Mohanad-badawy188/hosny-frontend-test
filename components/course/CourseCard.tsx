@@ -65,9 +65,9 @@ export default function CourseCard({
             </div>
           </div>
 
-          {/* Level Badge */}
-          <div className="absolute top-4 left-4">
-            <Badge className="bg-white/90 text-gray-800 backdrop-blur-sm border border-gray-200">
+          {/* Level Badge - Moved to left upper edge */}
+          <div className="absolute -top-2 -left-2">
+            <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white font-bold shadow-lg">
               {course.level}
             </Badge>
           </div>
@@ -117,7 +117,7 @@ export default function CourseCard({
         </div>
 
         {/* Stats */}
-        <div className="flex items-center justify-between mb-6 text-sm">
+        <div className="flex items-center justify-between mb-4 text-sm">
           <div className="flex items-center space-x-1 space-x-reverse bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-3 py-1 rounded-full border border-amber-500/30">
             <Star className="w-4 h-4 text-amber-400 fill-current" />
             <span className="font-bold text-amber-600">
@@ -133,33 +133,14 @@ export default function CourseCard({
           </div>
         </div>
 
-        {/* Price */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3 space-x-reverse">
-            <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              {course.discountPercentage && course.price
-                ? formatPriceWithDiscountPercentage(
-                    course.price,
-                    course.discountPercentage
-                  ).currentPrice
-                : formatMoney(course.price)}
-            </span>
-            {course.price && (
-              <span className="text-sm text-gray-500 line-through">
-                {formatMoney(course.price)}
-              </span>
-            )}
-          </div>
-          {course.price && course.discountPercentage && (
-            <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold">
-              {
-                formatPriceWithDiscountPercentage(
-                  course.price,
-                  course.discountPercentage
-                ).discountText
-              }
-            </Badge>
-          )}
+        {/* Tags */}
+        <div className="flex flex-wrap gap-2 mb-3">
+          <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+            {course.level}
+          </Badge>
+          <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+            {course.lessonsCount || course._count?.lessons || 0} درس
+          </Badge>
         </div>
 
         {/* Hover Effect */}

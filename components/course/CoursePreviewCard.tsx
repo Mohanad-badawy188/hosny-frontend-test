@@ -81,18 +81,24 @@ export default function CoursePreviewCard({
                 // Regular User View - Show price
                 <>
                   <div className="flex items-center space-x-3 space-x-reverse">
-                    <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-                      {course.discountPercentage && course.price
-                        ? formatPriceWithDiscountPercentage(
-                            course.price,
-                            course.discountPercentage
-                          ).currentPrice
-                        : formatMoney(course.price)}
-                    </span>
-                    {course.price && (
-                      <span className="text-sm text-gray-500 line-through">
-                        {formatMoney(course.price)}
+                    <div className="flex items-center gap-1">
+                      <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
+                        {course.discountPercentage && course.price
+                          ? formatPriceWithDiscountPercentage(
+                              course.price,
+                              course.discountPercentage
+                            ).currentPrice
+                          : formatMoney(course.price)}
                       </span>
+                      <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
+                    </div>
+                    {course.price && (
+                      <div className="flex items-center gap-1">
+                        <span className="text-sm text-gray-500 line-through">
+                          {formatMoney(course.price)}
+                        </span>
+                        <img src="/SAR.svg" alt="SAR" className="w-4 h-4 opacity-50" />
+                      </div>
                     )}
                   </div>
                   {course.price && course.discountPercentage && (

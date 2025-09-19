@@ -44,6 +44,11 @@ export default function Home() {
     >
       <HeroSection />
       <ServicesSection />
+
+      <Suspense fallback={<SectionLoader />}>
+        <CoursesSection />
+      </Suspense>
+
       <SubjectsSection />
       <FeaturesSection />
       <LearningExperience />
@@ -51,10 +56,6 @@ export default function Home() {
       {/* Lazy loaded sections with Suspense */}
       <Suspense fallback={<SectionLoader />}>
         <UniversitiesSection />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <CoursesSection />
       </Suspense>
 
       <Suspense fallback={<SectionLoader />}>

@@ -267,12 +267,18 @@ export default function BundleCard({ categories, viewMode }: BundleCardProps) {
         {/* Price with Special Styling */}
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
-            <span className="text-2xl sm:text-3xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              {formatMoney(bundleData.price)}
-            </span>
-            <span className="text-sm sm:text-lg text-gray-500 line-through font-medium">
-              {formatMoney(bundleData.originalPrice)}
-            </span>
+            <div className="flex items-center gap-1">
+              <span className="text-2xl sm:text-3xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
+                {formatMoney(bundleData.price)}
+              </span>
+              <img src="/SAR.svg" alt="SAR" className="w-6 h-6 sm:w-7 sm:h-7" />
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="text-sm sm:text-lg text-gray-500 line-through font-medium">
+                {formatMoney(bundleData.originalPrice)}
+              </span>
+              <img src="/SAR.svg" alt="SAR" className="w-4 h-4 sm:w-5 sm:h-5 opacity-50" />
+            </div>
           </div>
           <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold text-xs sm:text-sm px-2 sm:px-3 py-1 shadow-lg whitespace-nowrap">
             وفر 41%

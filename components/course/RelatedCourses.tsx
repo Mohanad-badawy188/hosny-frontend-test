@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Star } from "lucide-react";
 import { Course } from "@/types/course";
+import { formatMoney } from "../helpers/formatMoney";
 
 interface RelatedCoursesProps {
   courses: Course[];
@@ -50,9 +51,12 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                     {relatedCourse.rating}
                   </span>
                 </div>
-                <span className="text-lg font-bold text-gray-900">
-                  {relatedCourse.price} ريال
-                </span>
+                <div className="flex items-center gap-1">
+                  <span className="text-lg font-bold text-gray-900">
+                    {formatMoney(relatedCourse.price)}
+                  </span>
+                  <img src="/SAR.svg" alt="SAR" className="w-4 h-4" />
+                </div>
               </div>
             </CardContent>
           </Card>

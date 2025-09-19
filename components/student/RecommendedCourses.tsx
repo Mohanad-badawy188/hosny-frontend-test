@@ -213,14 +213,17 @@ export default function RecommendedCourses() {
                     className="w-full h-48 object-contain"
                   />
                   <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                    <span className="text-base font-bold text-green-600">
-                      {course.discountPercentage && course.price
-                        ? formatPriceWithDiscountPercentage(
-                            course.price,
-                            course.discountPercentage
-                          ).currentPrice
-                        : formatMoney(course.price)}
-                    </span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-base font-bold text-green-600">
+                        {course.discountPercentage && course.price
+                          ? formatPriceWithDiscountPercentage(
+                              course.price,
+                              course.discountPercentage
+                            ).currentPrice
+                          : formatMoney(course.price)}
+                      </span>
+                      <img src="/SAR.svg" alt="SAR" className="w-4 h-4" />
+                    </div>
                   </div>
                   {/* Recommendation Badge */}
                   <div className="absolute top-4 left-4">
