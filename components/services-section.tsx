@@ -12,16 +12,18 @@ export default function ServicesSection() {
 
       {/* Content */}
       <div className="relative z-10 container mx-auto px-6">
-        <div className="text-right mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-black mb-6 flex items-center gap-2 ml-auto" dir="rtl">
+        <div className="text-right mb-8">
+          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
               src="/favi.png"
               alt="Bullet point"
               width={80}
               height={80}
-              className="object-contain"
+              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
             />
-            <span>ما هي منصة حسني؟</span>
+            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+              ما هي <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>منصة حسني</span>؟
+            </span>
           </h2>
         </div>
 
