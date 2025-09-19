@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Suspense, lazy } from "react";
 import HeroSection from "@/components/hero-section";
+import Navbar from "@/components/navbar";
 import ServicesSection from "@/components/services-section";
 import SubjectsSection from "@/components/subjects-section";
 import FeaturesSection from "@/components/features-section";
@@ -42,6 +43,7 @@ export default function Home() {
       transition={{ duration: 0.6 }}
       className="min-h-screen"
     >
+      <Navbar />
       <HeroSection />
       <ServicesSection />
 
