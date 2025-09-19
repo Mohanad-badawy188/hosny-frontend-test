@@ -1,18 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ShoppingCart, Home, BookOpen, Search, User, ChevronDown, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Home, BookOpen, Search, User, ChevronDown, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { CartIcon } from "@/components/cart";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [cartCount, setCartCount] = useState(1); // Demo count
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false); // Demo state - replace with actual auth check
+
+  // Always show navbar on cart page and all-courses page
+  const shouldShowNavbar = isScrolled || pathname === "/cart" || pathname === "/all-courses";
 
   // Handle scroll detection
   useEffect(() => {
@@ -44,12 +50,12 @@ export default function Navbar() {
       <motion.div
         initial={{ y: -100, opacity: 0 }}
         animate={{ 
-          y: isScrolled ? 0 : -100, 
-          opacity: isScrolled ? 1 : 0 
+          y: shouldShowNavbar ? 0 : -100, 
+          opacity: shouldShowNavbar ? 1 : 0 
         }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
         className={`fixed top-0 left-0 right-0 z-50 bg-[#c44c6b] h-1 ${
-          isScrolled ? "translate-y-0" : "-translate-y-full"
+          shouldShowNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
       />
 
@@ -57,12 +63,12 @@ export default function Navbar() {
       <motion.nav
         initial={{ y: -100, opacity: 0 }}
         animate={{ 
-          y: isScrolled ? 0 : -100, 
-          opacity: isScrolled ? 1 : 0 
+          y: shouldShowNavbar ? 0 : -100, 
+          opacity: shouldShowNavbar ? 1 : 0 
         }}
         transition={{ duration: 0.3, ease: "easeInOut", delay: 0.1 }}
         className={`fixed top-1 left-0 right-0 z-40 bg-white shadow-lg ${
-          isScrolled ? "translate-y-0" : "-translate-y-full"
+          shouldShowNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
         dir="rtl"
       >
@@ -78,8 +84,8 @@ export default function Navbar() {
                 <Image
                   src="/13-02.png"
                   alt="Logo"
-                  width={40}
-                  height={40}
+                  width={60}
+                  height={60}
                   className="object-cover"
                   priority
                 />
@@ -115,24 +121,8 @@ export default function Navbar() {
                 />
               </div>
 
-              {/* Before Login - Shopping Cart */}
-              {!isLoggedIn && (
-                <button className="relative p-2 text-gray-600 hover:text-[#c44c6b] transition-colors duration-300 border border-gray-200 rounded-lg hover:bg-gray-50">
-                  <ShoppingCart className="w-5 h-5" />
-                </button>
-              )}
-
-              {/* After Login - Shopping Cart with notification */}
-              {isLoggedIn && (
-                <button className="relative p-2 text-gray-600 hover:text-[#c44c6b] transition-colors duration-300">
-                  <ShoppingCart className="w-5 h-5" />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                      {cartCount}
-                    </span>
-                  )}
-                </button>
-              )}
+              {/* Shopping Cart */}
+              <CartIcon />
 
               {/* Before Login - Register Button */}
               {!isLoggedIn && (
@@ -238,8 +228,8 @@ export default function Navbar() {
                       <Image
                         src="/13-02.png"
                         alt="Logo"
-                        width={40}
-                        height={40}
+                        width={60}
+                        height={60}
                         className="object-cover"
                         priority
                       />
@@ -284,20 +274,11 @@ export default function Navbar() {
                     </button>
                   )}
 
-                  {/* After Login - Shopping Cart with notification */}
-                  {isLoggedIn && (
-                    <button className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50">
-                      <div className="relative">
-                        <ShoppingCart className="w-5 h-5" />
-                        {cartCount > 0 && (
-                          <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                            {cartCount}
-                          </span>
-                        )}
-                      </div>
-                      <span className="font-medium">السلة</span>
-                    </button>
-                  )}
+                  {/* Shopping Cart */}
+                  <div className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50">
+                    <CartIcon />
+                    <span className="font-medium">السلة</span>
+                  </div>
 
                   {/* Before Login - Register Button */}
                   {!isLoggedIn && (

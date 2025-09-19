@@ -74,36 +74,19 @@ export default function SubjectsSection() {
   ];
 
   return (
-    <>
-      <style jsx>{`
-        @keyframes scroll {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-        .scroll-container {
-          animation: scroll 25s linear infinite;
-        }
-        .scroll-container:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
-      <section
-        id="subjects-section"
-        ref={ref}
-        className="relative pt-0 pb-8 bg-white"
-        dir="rtl"
-      >
+    <section
+      id="subjects-section"
+      ref={ref}
+      className="relative pt-0 pb-8 bg-white"
+      dir="rtl"
+    >
       <div className="relative z-10 container mx-auto px-6">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-right mb-2"
+          className="text-right mb-8"
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
@@ -123,66 +106,41 @@ export default function SubjectsSection() {
           </p>
         </motion.div>
 
-        {/* Scrolling Subjects */}
-        <div className="flex gap-6 w-max scroll-container mb-16">
-            {/* First set of cards */}
-            {subjects.map((subject, index) => (
-              <div
-                key={`first-${subject.name}`}
-                className="group cursor-pointer flex-shrink-0"
-                onClick={() => {
-                  router.push(`/all-courses?subject=${encodeURIComponent(subject.name)}`);
-                }}
-              >
-                <div className="relative bg-white/20 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden w-48">
-                  {/* Light effect from edges */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                    <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
-                    <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                    <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+        {/* Static Subjects Grid */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-16"
+        >
+          {subjects.map((subject, index) => (
+            <div
+              key={subject.name}
+              className="group cursor-pointer"
+              onClick={() => {
+                router.push(`/all-courses?subject=${encodeURIComponent(subject.name)}`);
+              }}
+            >
+              <div className="relative bg-white/20 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden w-full">
+                {/* Light effect from edges */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
+                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+                </div>
+                <div className="relative z-10 flex flex-col items-center text-center">
+                  <div className="w-12 h-12 border-2 border-[#c44c6b] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:border-transparent transition-all duration-500">
+                    <subject.icon className="w-6 h-6 text-[#c44c6b] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
                   </div>
-                  <div className="relative z-10 flex flex-col items-center text-center">
-                    <div className="w-12 h-12 border-2 border-[#c44c6b] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:border-transparent transition-all duration-500">
-                      <subject.icon className="w-6 h-6 text-[#c44c6b] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
-                    </div>
-                    <h3 className="text-lg font-semibold text-gray-800 group-hover:text-[#c44c6b] transition-colors duration-500">
-                      {subject.name}
-                    </h3>
-                  </div>
+                  <h3 className="text-lg font-semibold text-gray-800 group-hover:text-[#c44c6b] transition-colors duration-500">
+                    {subject.name}
+                  </h3>
                 </div>
               </div>
-            ))}
-            
-            {/* Second set for seamless loop */}
-            {subjects.map((subject, index) => (
-              <div
-                key={`second-${subject.name}`}
-                className="group cursor-pointer flex-shrink-0"
-                onClick={() => {
-                  router.push(`/all-courses?subject=${encodeURIComponent(subject.name)}`);
-                }}
-              >
-                <div className="relative bg-white/20 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden w-48">
-                  {/* Light effect from edges */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                    <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
-                    <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                    <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
-                  </div>
-                  <div className="relative z-10 flex flex-col items-center text-center">
-                    <div className="w-12 h-12 border-2 border-[#c44c6b] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:border-transparent transition-all duration-500">
-                      <subject.icon className="w-6 h-6 text-[#c44c6b] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
-                    </div>
-                    <h3 className="text-lg font-semibold text-gray-800 group-hover:text-[#c44c6b] transition-colors duration-500">
-                      {subject.name}
-                    </h3>
-                  </div>
-                </div>
-              </div>
-            ))}
-        </div>
+            </div>
+          ))}
+        </motion.div>
       </div>
 
       {/* Luxury Separator Line */}
@@ -190,6 +148,5 @@ export default function SubjectsSection() {
         <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
       </div>
     </section>
-    </>
   );
 }
