@@ -38,35 +38,6 @@ const AnimatedText = ({
   </motion.div>
 );
 
-// Optimized Floating Element Component
-const FloatingElement = ({
-  src,
-  className,
-  duration = 8,
-  delay = 0,
-}: {
-  src: string;
-  className: string;
-  duration?: number;
-  delay?: number;
-}) => (
-  <motion.img
-    src={src}
-    alt="float"
-    className={className}
-    animate={{
-      y: [-8, 8, -8],
-      x: [-4, 4, -4],
-      rotate: [0, 3, 0],
-    }}
-    transition={{
-      duration,
-      repeat: Infinity,
-      ease: "easeInOut",
-      delay,
-    }}
-  />
-);
 
 export default function LearningExperience() {
   const ref = useRef(null);
@@ -85,63 +56,8 @@ export default function LearningExperience() {
       id="learning-experience-section"
       ref={ref}
       dir="rtl"
-      className="relative py-20 bg-white overflow-hidden"
+      className="py-8 bg-white"
     >
-      {/* Corner Gradient Fades */}
-      <div className="absolute inset-0 overflow-hidden">
-        {/* Top-left corner fade - curved */}
-        <div
-          className="absolute top-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18,
-          }}
-        />
-
-        {/* Top-right corner fade - curved */}
-        <div
-          className="absolute top-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18,
-          }}
-        />
-
-        {/* Bottom-left corner fade - curved */}
-        <div
-          className="absolute bottom-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15,
-          }}
-        />
-
-        {/* Bottom-right corner fade - curved */}
-        <div
-          className="absolute bottom-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15,
-          }}
-        />
-      </div>
-
-      {/* Optimized Floating Background Elements - Reduced to 2 instead of 3 */}
-      {isLoaded && (
-        <>
-          <FloatingElement
-            src="/float.png"
-            className="absolute top-16 left-16 w-24 opacity-15 pointer-events-none select-none"
-            duration={10}
-          />
-          <FloatingElement
-            src="/float.png"
-            className="absolute bottom-12 right-1/4 w-32 opacity-10 pointer-events-none select-none"
-            duration={12}
-            delay={2}
-          />
-        </>
-      )}
 
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
