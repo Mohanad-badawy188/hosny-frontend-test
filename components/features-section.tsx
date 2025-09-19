@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
+import Image from "next/image";
 import { Shield, Users, Award } from "lucide-react";
 
 export default function FeaturesSection() {
@@ -40,83 +41,27 @@ export default function FeaturesSection() {
     <section
       id="features-section"
       ref={ref}
-      className="py-20 bg-white relative overflow-hidden"
+      className="py-8 bg-white"
+      dir="rtl"
     >
-      {/* Corner Gradient Fades */}
-      <div className="absolute inset-0 overflow-hidden">
-        {/* Top-left corner fade - curved */}
-        <div
-          className="absolute top-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18,
-          }}
-        />
-
-        {/* Top-right corner fade - curved */}
-        <div
-          className="absolute top-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18,
-          }}
-        />
-
-        {/* Bottom-left corner fade - curved */}
-        <div
-          className="absolute bottom-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15,
-          }}
-        />
-
-        {/* Bottom-right corner fade - curved */}
-        <div
-          className="absolute bottom-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15,
-          }}
-        />
-      </div>
-
-      {/* Background Decorations */}
-      <motion.div
-        animate={{
-          rotate: 360,
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          duration: 20,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-        className="absolute top-10 right-10 w-32 h-32 bg-gradient-to-r from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full opacity-30"
-      />
-      <motion.div
-        animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
-        }}
-        transition={{
-          duration: 25,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-        className="absolute bottom-10 left-10 w-24 h-24 bg-gradient-to-r from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full opacity-30"
-      />
 
       <div className="container mx-auto px-4">
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-right mb-8"
         >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              ما الذي يميز منصة حسني التعليمية؟
+          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+            <Image
+              src="/favi.png"
+              alt="Bullet point"
+              width={80}
+              height={80}
+              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+            />
+            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>ما الذي يميز منصة حسني التعليمية؟</span>
             </span>
           </h2>
         </motion.div>
@@ -125,69 +70,35 @@ export default function FeaturesSection() {
           {features.map((feature, index) => (
             <motion.div
               key={feature.title}
-              initial={{ opacity: 0, y: 50, rotateX: -15 }}
-              animate={
-                isInView
-                  ? {
-                      opacity: 1,
-                      y: 0,
-                      rotateX: 0,
-                    }
-                  : {}
-              }
+              initial={{ opacity: 0, y: 50 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{
                 duration: 0.8,
                 delay: feature.delay,
                 type: "spring",
                 stiffness: 100,
               }}
-              whileHover={{
-                y: -10,
-                rotateX: 5,
-                boxShadow: "0 25px 50px rgba(0,0,0,0.15)",
-              }}
-              className="group cursor-pointer perspective-1000"
+              className="group cursor-pointer"
             >
-              <div className="bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu relative overflow-hidden">
-                {/* Background Gradient */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}
-                />
-
-                {/* Icon */}
-                <motion.div
-                  whileHover={{
-                    scale: 1.2,
-                    rotate: 360,
-                  }}
-                  transition={{ duration: 0.6 }}
-                  className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-6 mx-auto shadow-lg`}
-                >
-                  <feature.icon className="w-8 h-8 text-white" />
-                </motion.div>
-
-                {/* Content */}
-                <motion.h3
-                  className="text-2xl font-bold text-center mb-4 text-gray-800 group-hover:text-gray-900 transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                >
-                  {feature.title}
-                </motion.h3>
-
-                <motion.p
-                  className="text-gray-600 text-center leading-relaxed group-hover:text-gray-700 transition-colors"
-                  initial={{ opacity: 0.8 }}
-                  whileHover={{ opacity: 1 }}
-                >
-                  {feature.description}
-                </motion.p>
-
-                {/* Hover Effect */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileHover={{ scale: 1, opacity: 1 }}
-                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full"
-                />
+              <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden">
+                {/* Light effect from edges */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
+                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+                </div>
+                <div className="relative z-10">
+                  <div className="w-12 h-12 border-2 border-[#c44c6b] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:border-transparent transition-all duration-500">
+                    <feature.icon className="w-6 h-6 text-[#c44c6b] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#c44c6b] transition-colors duration-500">
+                    {feature.title}
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500">
+                    {feature.description}
+                  </p>
+                </div>
               </div>
             </motion.div>
           ))}

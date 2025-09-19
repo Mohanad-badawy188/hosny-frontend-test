@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -374,17 +375,23 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="py-20 bg-white relative overflow-hidden"
+        className="py-8 bg-white"
       >
-        <CoursesBackground />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-                الدورات الأكثر تقييماً
+        <div className="container mx-auto px-4">
+          <div className="text-right mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+              <Image
+                src="/favi.png"
+                alt="Bullet point"
+                width={80}
+                height={80}
+                className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+              />
+              <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+                <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الدورات الأكثر تقييماً</span>
               </span>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
               جاري التحميل...
             </p>
           </div>
@@ -413,17 +420,23 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="py-20 bg-white relative overflow-hidden"
+        className="py-8 bg-white"
       >
-        <CoursesBackground />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-                الدورات الأكثر تقييماً
+        <div className="container mx-auto px-4">
+          <div className="text-right">
+            <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+              <Image
+                src="/favi.png"
+                alt="Bullet point"
+                width={80}
+                height={80}
+                className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+              />
+              <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+                <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الدورات الأكثر تقييماً</span>
               </span>
             </h2>
-            <p className="text-xl text-gray-600">{error}</p>
+            <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>{error}</p>
           </div>
         </div>
       </section>
@@ -435,24 +448,30 @@ export default function CoursesSection() {
       id="courses-section"
       ref={ref}
       dir="rtl"
-      className="py-20 bg-white relative overflow-hidden"
+      className="py-8 bg-white"
     >
       <style dangerouslySetInnerHTML={{ __html: swiperStyles }} />
-      <CoursesBackground />
 
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-right mb-16"
         >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              الدورات الأكثر تقييماً
+          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+            <Image
+              src="/favi.png"
+              alt="Bullet point"
+              width={80}
+              height={80}
+              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+            />
+            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الدورات الأكثر تقييماً</span>
             </span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
             اكتشف مجموعة من أفضل الدورات التدريبية المصممة خصيصاً لتطوير مهاراتك
           </p>
         </motion.div>

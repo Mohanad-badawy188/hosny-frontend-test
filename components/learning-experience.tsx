@@ -121,15 +121,25 @@ export default function LearningExperience() {
 
           <AnimatedText>
             <div className="relative">
-              {/* Badge positioned on the edges of the card */}
-              <Badge className="absolute -top-3 -right-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-4 py-2 z-10 shadow-lg">
-                تجربة مجانية
-              </Badge>
-              <Badge className="absolute -bottom-3 -left-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-4 py-2 z-10 shadow-lg">
-                تجربة مجانية
-              </Badge>
-              {/* Optimized Grade Progress Illustration - Reduced backdrop blur and simplified animations */}
-              <div className="h-[500px] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 border border-white/20 p-8">
+              {/* Badge positioned on the top edge of the card with animation */}
+              <motion.div
+                className="absolute -top-3 -left-3 z-10"
+                animate={{
+                  y: [-2, 2, -2],
+                  scale: [1, 1.05, 1],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-4 py-2 shadow-lg">
+                  تجربة مجانية
+                </Badge>
+              </motion.div>
+              {/* Optimized Grade Progress Illustration - Normal black background */}
+              <div className="h-[500px] rounded-2xl overflow-hidden bg-black border border-white/20 p-8 shadow-2xl">
                 <div className="h-full flex flex-col justify-center">
                   {/* Title */}
                   <div className="text-center mb-8">
@@ -175,7 +185,7 @@ export default function LearningExperience() {
                           initial={{ scale: 1, opacity: 1 }}
                           animate={{ scale: 1, opacity: 1 }}
                         >
-                          ➜
+                          ←
                         </motion.div>
                         <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-pink-400 text-xs whitespace-nowrap">
                           انضم للدورة
@@ -186,21 +196,40 @@ export default function LearningExperience() {
                     {/* After Course */}
                     <div className="flex flex-col items-center">
                       <div className="relative mb-4">
-                        {/* Bar - Always visible */}
+                        {/* Bar - Animated */}
                         <motion.div
                           className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg"
-                          initial={{ height: "150px" }}
+                          initial={{ height: "0px" }}
                           animate={{ height: "150px" }}
+                          transition={{
+                            duration: 2,
+                            delay: 0.5,
+                            ease: "easeOut",
+                          }}
                         />
-                        {/* Grade Label */}
-                        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-2 py-1 rounded text-sm font-bold">
+                        {/* Grade Label - Animated */}
+                        <motion.div
+                          className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-2 py-1 rounded text-sm font-bold"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.5,
+                            delay: 2.2,
+                            ease: "easeOut",
+                          }}
+                        >
                           95%
-                        </div>
-                        {/* Success Sparkles */}
+                        </motion.div>
+                        {/* Success Sparkles - Animated */}
                         <motion.div
                           className="absolute -top-4 -right-2 text-yellow-400 text-lg"
-                          initial={{ scale: 1, opacity: 1 }}
+                          initial={{ scale: 0, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
+                          transition={{
+                            duration: 0.8,
+                            delay: 2.5,
+                            ease: "easeOut",
+                          }}
                         >
                           ✨
                         </motion.div>
