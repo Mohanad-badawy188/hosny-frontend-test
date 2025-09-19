@@ -164,9 +164,9 @@ function CourseCard({
           )}
         </CardHeader>
 
-        <CardContent className="p-6 flex-1">
+        <CardContent className="p-5 flex-1">
           {/* Course Title and Price */}
-          <div className="flex items-start justify-between mb-2">
+          <div className="flex items-start justify-between mb-1">
             <motion.h3
               className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
               whileHover={{ scale: 1.02 }}
@@ -211,11 +211,11 @@ function CourseCard({
           </div>
 
           {/* Teacher Name */}
-          <p className="text-sm text-gray-600 mb-2 font-medium">
+          <p className="text-sm text-gray-600 mb-1 font-medium">
             {course.teacher?.firstName} {course.teacher?.lastName}
           </p>
 
-          <div className="flex items-center justify-between text-sm text-gray-600 mb-3">
+          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
             <div className="flex items-center space-x-1">
               <Star className="w-4 h-4 text-yellow-500 fill-current" />
               <span>{course.rating.toFixed(1)}</span>
@@ -223,7 +223,7 @@ function CourseCard({
           </div>
 
           {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-3">
+          <div className="flex flex-wrap gap-2 mb-2">
             <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
               {course.level}
             </Badge>
@@ -388,7 +388,7 @@ export default function CoursesSection() {
         transition={{ duration: 0.8, delay: 0.3 }}
         className="mb-16 px-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {courses.slice(0, 6).map((course, index) => (
             <CourseCard key={course.id} course={course} index={index} isInView={isInView} />
           ))}
