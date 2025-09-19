@@ -17,7 +17,7 @@ interface CartDrawerProps {
 }
 
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
-  const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
+  const { state, removeFromCart, updateQuantity, clearCart } = useCart();
   const router = useRouter();
 
   const handleCheckout = () => {
@@ -52,9 +52,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <div className="flex items-center gap-3">
                 <ShoppingCart className="w-6 h-6 text-[#c44c6b]" />
                 <h2 className="text-xl font-bold text-gray-900">سلة التسوق</h2>
-                {cart.totalItems > 0 && (
+                {state.itemCount > 0 && (
                   <Badge className="bg-[#c44c6b] text-white">
-                    {cart.totalItems}
+                    {state.itemCount}
                   </Badge>
                 )}
               </div>
@@ -70,7 +70,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto">
-              {cart.items.length === 0 ? (
+              {state.items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center p-6">
                   <ShoppingCart className="w-16 h-16 text-gray-300 mb-4" />
                   <h3 className="text-lg font-semibold text-gray-600 mb-2">
@@ -82,9 +82,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 </div>
               ) : (
                 <div className="p-6 space-y-4">
-                  {cart.items.map((item) => (
+                  {state.items.map((item) => (
                     <motion.div
-                      key={item.id}
+                      key={item.course.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
@@ -182,14 +182,14 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             </div>
 
             {/* Footer */}
-            {cart.items.length > 0 && (
+            {state.items.length > 0 && (
               <div className="border-t bg-white p-6 space-y-4">
                 {/* Summary */}
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">المجموع الفرعي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="font-semibold">{formatMoney(cart.totalPrice)}</span>
+                      <span className="font-semibold">{formatMoney(state.total)}</span>
                       <Image
                         src="/SAR.svg"
                         alt="SAR"
@@ -199,26 +199,11 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       />
                     </div>
                   </div>
-                  {cart.totalDiscount > 0 && (
-                    <div className="flex justify-between text-sm text-green-600">
-                      <span>الخصم:</span>
-                      <div className="flex items-center gap-1">
-                        <span>-{formatMoney(cart.totalDiscount)}</span>
-                        <Image
-                          src="/SAR.svg"
-                          alt="SAR"
-                          width={10}
-                          height={10}
-                          className="object-contain"
-                        />
-                      </div>
-                    </div>
-                  )}
                   <Separator />
                   <div className="flex justify-between text-lg font-bold">
                     <span>المجموع الكلي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[#c44c6b]">{formatMoney(cart.finalPrice)}</span>
+                      <span className="text-[#c44c6b]">{formatMoney(state.total)}</span>
                       <Image
                         src="/SAR.svg"
                         alt="SAR"

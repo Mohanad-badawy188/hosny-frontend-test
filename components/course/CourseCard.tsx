@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Star, Clock, Play } from "lucide-react";
+import { Star, Clock, Play, ShoppingCart } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   formatPriceWithDiscount,
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
+import { useCart } from "@/contexts/CartContext";
 
 interface CourseCardProps {
   course: Course;
@@ -28,6 +29,7 @@ export default function CourseCard({
 }: CourseCardProps) {
   const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
+  const { addToCart, isInCart } = useCart();
   console.log(course);
   return (
     <Card
@@ -149,8 +151,15 @@ export default function CourseCard({
             isHovered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
-          <Button className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-bold py-3 shadow-lg hover:shadow-[#c44c6b]/25 transition-all duration-300">
-            عرض التفاصيل
+          <Button 
+            className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-bold py-3 shadow-lg hover:shadow-[#c44c6b]/25 transition-all duration-300"
+            onClick={(e) => {
+              e.stopPropagation();
+              addToCart(course);
+            }}
+          >
+            <ShoppingCart className="w-4 h-4 ml-2" />
+            أضف إلى السلة
           </Button>
         </div>
       </CardContent>

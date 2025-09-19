@@ -28,24 +28,24 @@ import Navbar from "@/components/navbar";
 
 export default function CartPage() {
   const router = useRouter();
-  const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
+  const { state, removeFromCart, updateQuantity, clearCart } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Debug logging
-  console.log("Cart page rendered, cart items:", cart.items.length);
+  console.log("Cart page rendered, cart items:", state.items.length);
 
   // Redirect if cart is empty (commented out for debugging)
   // useEffect(() => {
-  //   if (cart.items.length === 0) {
+  //   if (state.items.length === 0) {
   //     router.push("/all-courses");
   //   }
-  // }, [cart.items.length, router]);
+  // }, [state.items.length, router]);
 
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
       
-      const courseIds = cart.items.map(item => item.course.id);
+      const courseIds = state.items.map(item => item.course.id);
       const response = await handleCartCheckout(courseIds);
       
       toast.success("تم إنشاء طلب الشراء بنجاح! جاري التوجه لصفحة الدفع...", {
@@ -80,7 +80,7 @@ export default function CartPage() {
     }
   };
 
-  if (cart.items.length === 0) {
+  if (state.items.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50" dir="rtl">
         <Navbar />
@@ -119,13 +119,13 @@ export default function CartPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <ShoppingCart className="w-5 h-5 text-[#c44c6b]" />
-                    دوراتك المختارة ({cart.totalItems})
+                    دوراتك المختارة ({state.itemCount})
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {cart.items.map((item) => (
+                  {state.items.map((item) => (
                     <motion.div
-                      key={item.id}
+                      key={item.course.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="flex gap-4 p-4 bg-gray-50 rounded-lg"
@@ -269,7 +269,7 @@ export default function CartPage() {
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">المجموع الفرعي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold">{formatMoney(cart.totalPrice)}</span>
+                        <span className="font-semibold">{formatMoney(state.total)}</span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -279,26 +279,11 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
-                    {cart.totalDiscount > 0 && (
-                      <div className="flex justify-between text-sm text-green-600">
-                        <span>الخصم:</span>
-                        <div className="flex items-center gap-1">
-                          <span>-{formatMoney(cart.totalDiscount)}</span>
-                          <Image
-                            src="/SAR.svg"
-                            alt="SAR"
-                            width={12}
-                            height={12}
-                            className="object-contain"
-                          />
-                        </div>
-                      </div>
-                    )}
                     <Separator />
                     <div className="flex justify-between text-xl font-bold">
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#c44c6b]">{formatMoney(cart.finalPrice)}</span>
+                        <span className="text-[#c44c6b]">{formatMoney(state.total)}</span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -335,12 +320,12 @@ export default function CartPage() {
                   <div className="space-y-3">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">عدد الدورات:</span>
-                      <span className="font-semibold">{cart.totalItems}</span>
+                      <span className="font-semibold">{state.itemCount}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">المجموع الفرعي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold">{formatMoney(cart.totalPrice)}</span>
+                        <span className="font-semibold">{formatMoney(state.total)}</span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -350,26 +335,11 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
-                    {cart.totalDiscount > 0 && (
-                      <div className="flex justify-between text-sm text-green-600">
-                        <span>الخصم:</span>
-                        <div className="flex items-center gap-1">
-                          <span>-{formatMoney(cart.totalDiscount)}</span>
-                          <Image
-                            src="/SAR.svg"
-                            alt="SAR"
-                            width={10}
-                            height={10}
-                            className="object-contain"
-                          />
-                        </div>
-                      </div>
-                    )}
                     <Separator />
                     <div className="flex justify-between text-lg font-bold">
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#c44c6b]">{formatMoney(cart.finalPrice)}</span>
+                        <span className="text-[#c44c6b]">{formatMoney(state.total)}</span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"

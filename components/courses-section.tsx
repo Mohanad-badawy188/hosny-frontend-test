@@ -12,7 +12,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { Star, Clock, Users, Play } from "lucide-react";
+import { Star, Clock, Users, Play, ShoppingCart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
@@ -20,6 +20,7 @@ import {
   formatMoney,
   formatPriceWithDiscountPercentage,
 } from "@/components/helpers/formatMoney";
+import { useCart } from "@/contexts/CartContext";
 
 
 // Background component for gradient effects
@@ -75,6 +76,7 @@ function CourseCard({
   index: number;
   isInView: boolean;
 }) {
+  const { addToCart, isInCart } = useCart();
   const router = useRouter();
 
 
@@ -239,8 +241,15 @@ function CourseCard({
             whileTap={{ scale: 0.98 }}
             className="w-full"
           >
-            <Button className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
-              التسجيل الآن
+            <Button 
+              className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+              onClick={(e) => {
+                e.stopPropagation();
+                addToCart(course);
+              }}
+            >
+              <ShoppingCart className="w-4 h-4 ml-2" />
+              أضف إلى السلة
             </Button>
           </motion.div>
         </CardFooter>
