@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Phone, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import Image from "next/image";
 import { toast } from "react-toastify";
 import { verifyPhone, resendSmsVerification } from "@/server-actions/auth";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
@@ -105,15 +106,19 @@ export function SmsVerification({
             transition={{ duration: 0.6, delay: 0.2 }}
             className="flex justify-center mb-6"
           >
-            <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-600 rounded-xl flex items-center justify-center">
-              <Phone className="text-white w-8 h-8" />
-            </div>
+            <Image
+              src="/13-02.png"
+              alt="Logo"
+              width={160}
+              height={160}
+              className="object-contain"
+            />
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent"
+            className="text-3xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent"
           >
             تأكيد رقم الهاتف
           </motion.h1>
@@ -152,7 +157,7 @@ export function SmsVerification({
                 type="text"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="h-12 border-gray-200 focus:border-green-500 focus:ring-green-500 text-center text-lg tracking-widest"
+                className="h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b] text-center text-lg tracking-widest"
                 placeholder="أدخل رمز التحقق"
                 maxLength={6}
                 required
@@ -168,7 +173,7 @@ export function SmsVerification({
               <Button
                 type="submit"
                 disabled={isVerifying || !otp.trim()}
-                className="w-full h-12 bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                className="w-full h-12 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
               >
                 {isVerifying ? (
                   <>
@@ -195,7 +200,7 @@ export function SmsVerification({
                 variant="ghost"
                 onClick={handleResendOtp}
                 disabled={countdown > 0 || isResending}
-                className="text-green-600 hover:text-green-700"
+                className="text-[#c44c6b] hover:text-[#ad445f]"
               >
                 {isResending ? (
                   <>
