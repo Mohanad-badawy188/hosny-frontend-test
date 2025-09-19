@@ -104,6 +104,11 @@ export default function FeaturesSection() {
           ))}
         </div>
       </div>
+
+      {/* Luxury Separator Line */}
+      <div className="relative mt-16 mb-8">
+        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
+      </div>
     </section>
   );
 }

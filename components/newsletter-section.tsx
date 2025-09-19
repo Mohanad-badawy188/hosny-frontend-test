@@ -43,7 +43,7 @@ export default function NewsletterSection() {
     <section
       ref={ref}
       dir="rtl"
-      className="py-12 bg-gradient-to-br from-[#c04848] to-[#480048] relative overflow-hidden"
+      className="py-8 bg-gradient-to-br from-[#c04848] to-[#480048] relative overflow-hidden"
     >
       {/* Background Animations */}
       <motion.img
@@ -98,17 +98,17 @@ export default function NewsletterSection() {
             initial={{ opacity: 0, y: 50 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
-            className="mb-8"
+            className="mb-6"
           >
             <motion.div
               whileHover={{ scale: 1.1, rotate: 360 }}
               transition={{ duration: 0.6 }}
-              className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6"
+              className="flex items-center justify-center mx-auto mb-4"
             >
               <Mail className="w-8 h-8 text-white" />
             </motion.div>
 
-            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-3">
               اشترك في رسائل البريد
               <br />
               الإلكتروني لدينا
@@ -135,7 +135,7 @@ export default function NewsletterSection() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={isLoading || isSubmitted}
-                  className="w-full px-5 py-3 text-base bg-white/95 backdrop-blur-sm border-0 rounded-full focus:bg-white transition-all duration-300 text-gray-800 placeholder:text-gray-500 disabled:opacity-70"
+                  className="w-full px-5 py-3 text-base bg-white/95 backdrop-blur-sm border-0 rounded-lg focus:bg-white transition-all duration-300 text-gray-800 placeholder:text-gray-500 disabled:opacity-70"
                 />
               </motion.div>
 
@@ -147,7 +147,7 @@ export default function NewsletterSection() {
                   type="submit"
                   size="lg"
                   disabled={isLoading || isSubmitted}
-                  className="bg-white text-[#c44c6b] px-6 py-3 rounded-full font-semibold text-base shadow-xl hover:shadow-2xl transition-all duration-300 disabled:opacity-50"
+                  className="bg-white text-[#c44c6b] px-6 py-3 rounded-lg font-semibold text-base shadow-xl hover:shadow-2xl hover:bg-[#c44c6b] hover:text-white transition-all duration-300 disabled:opacity-50"
                 >
                   {isLoading ? (
                     <motion.span className="flex items-center">

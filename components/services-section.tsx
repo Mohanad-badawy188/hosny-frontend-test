@@ -237,6 +237,11 @@ export default function ServicesSection() {
           </div>
         </div>
       </div>
+
+      {/* Luxury Separator Line */}
+      <div className="relative mt-16 mb-0">
+        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
+      </div>
     </section>
   );
 }

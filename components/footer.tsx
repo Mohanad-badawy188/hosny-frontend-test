@@ -54,7 +54,7 @@ export default function Footer() {
         />
       </div>
 
-      <div className="container mx-auto px-4 pt-0 pb-4 relative z-10">
+      <div className="container mx-auto px-4 pt-4 pb-2 relative z-10">
         <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start">
           {/* Company Info */}
           <motion.div
@@ -65,9 +65,9 @@ export default function Footer() {
           >
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="flex items-center mb-1 mt-4"
+              className="flex items-center mb-2"
             >
-              <div className="w-32 h-32 flex items-center justify-center overflow-hidden">
+              <div className="w-24 h-24 flex items-center justify-center overflow-hidden">
                 <img
                   src="/13-02.png"
                   alt="Logo"
@@ -76,13 +76,13 @@ export default function Footer() {
               </div>
             </motion.div>
 
-            <p className="text-gray-400 leading-relaxed mb-2">
+            <p className="text-gray-400 leading-relaxed mb-3">
               منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق
               أهدافهم الأكاديمية والمهنية
             </p>
 
             {/* Contact Info */}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <motion.div
                 whileHover={{ x: 5 }}
                 className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
@@ -114,12 +114,12 @@ export default function Footer() {
               initial={{ opacity: 0, y: 50 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.8, delay: (index + 1) * 0.2 }}
-              className="md:pt-24 text-right ml-auto lg:col-span-2"
+              className="md:pt-16 text-right ml-auto lg:col-span-2"
             >
               <h3 className="text-xl font-bold mb-2 text-white">
                 {section.title}
               </h3>
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {section.links.map((link, linkIndex) => (
                   <motion.li
                     key={link}
@@ -153,11 +153,11 @@ export default function Footer() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 1 }}
-          className="border-t border-gray-800 pt-4 mt-4"
+          className="border-t border-gray-800 pt-3 mt-3"
         >
           <div className="flex flex-col md:flex-row justify-between items-center">
             {/* Social Links */}
-            <div className="flex items-center space-x-6 mb-6 md:mb-0">
+            <div className="flex items-center space-x-4 mb-4 md:mb-0">
               {socialLinks.map((social, index) => (
                 <motion.a
                   key={index}
@@ -171,7 +171,7 @@ export default function Footer() {
                     boxShadow: "0 0 20px rgba(236, 72, 153, 0.5)",
                   }}
                   whileTap={{ scale: 0.9 }}
-                  className={`w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-gray-400 ${social.color} transition-all duration-300 hover:bg-gray-700`}
+                  className={`w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-400 ${social.color} transition-all duration-300 hover:bg-gray-700`}
                 >
                   <social.icon className="w-5 h-5" />
                 </motion.a>

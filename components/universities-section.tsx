@@ -35,7 +35,7 @@ export default function UniversitiesSection() {
               className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
             />
             <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>اختر جامعتك</span>
+              <span className="text-black" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>اختر جامعتك</span>
             </span>
           </h2>
           <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>نتعاون مع أفضل الجامعات لتوفير تعليم عالي الجودة</p>
@@ -190,6 +190,11 @@ export default function UniversitiesSection() {
             اكتشف الجامعات
           </motion.button>
         </motion.div>
+      </div>
+
+      {/* Luxury Separator Line */}
+      <div className="relative mt-16 mb-8">
+        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
       </div>
     </section>
   )

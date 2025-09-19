@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { Plus, Minus } from "lucide-react";
+import Image from "next/image";
 
 // Individual FAQ Item Component
 function FAQItem({
@@ -23,7 +24,7 @@ function FAQItem({
 
   return (
     <div className="mb-4 cursor-pointer" onClick={toggleOpen}>
-      <div className="bg-[#f9f9f9] rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
+      <div className="bg-transparent rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200">
         <button
           className="w-full p-6 text-right flex items-center justify-between focus:outline-none group cursor-pointer hover:bg-gray-50 transition-colors"
           type="button"
@@ -82,63 +83,31 @@ export default function FAQSection() {
 
   return (
     <section ref={ref} dir="rtl">
-      <div className="py-20 bg-white relative overflow-hidden">
-        {/* Corner Gradient Fades */}
-        <div className="absolute z-10 inset-0 overflow-hidden">
-          {/* Top-left corner fade - curved */}
-          <div
-            className="absolute z-10 top-0 left-0 w-96 h-96"
-            style={{
-              background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-              opacity: 0.18,
-            }}
-          />
-
-          {/* Top-right corner fade - curved */}
-          <div
-            className="absolute z-10 top-0 right-0 w-96 h-96"
-            style={{
-              background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-              opacity: 0.18,
-            }}
-          />
-
-          {/* Bottom-left corner fade - curved */}
-          <div
-            className="absolute z-10 bottom-0 left-0 w-96 h-96"
-            style={{
-              background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-              opacity: 0.15,
-            }}
-          />
-
-          {/* Bottom-right corner fade - curved */}
-          <div
-            className="absolute z-10 bottom-0 right-0 w-96 h-96"
-            style={{
-              background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-              opacity: 0.15,
-            }}
-          />
-        </div>
-
+      <div className="py-8 bg-white">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-right mb-0"
         >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              الأسئلة الشائعة
+          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+            <Image
+              src="/favi.png"
+              alt="Bullet point"
+              width={80}
+              height={80}
+              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+            />
+            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الأسئلة الشائعة</span>
             </span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
             إجابات على أكثر الأسئلة شيوعاً حول منصتنا وخدماتنا
           </p>
         </motion.div>
       </div>
-      <div className="container mx-auto py-20">
+      <div className="container mx-auto py-4">
         <div className="max-w-4xl mx-auto">
           {faqs.length === 0 ? (
             <div className="text-center py-8">
