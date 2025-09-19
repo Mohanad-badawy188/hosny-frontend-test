@@ -32,19 +32,15 @@ export default function Header() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled ? "bg-white/95 backdrop-blur-lg shadow-xl border-b border-purple-100" : "bg-transparent"
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 bg-transparent"
       dir="rtl"
     >
-      <div className="container mx-auto px-4 py-4">
+      <div className="px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <motion.div
             whileHover={{
-              scale: 1.1,
-              rotate: [0, -5, 5, 0],
-              boxShadow: "0 10px 25px rgba(236, 72, 153, 0.3)",
+              scale: 1.05,
             }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 800, damping: 25 }}
@@ -56,7 +52,7 @@ export default function Header() {
               alt="Logo"
               width={144}
               height={144}
-              className="object-cover rounded-lg shadow-lg border border-white/40"
+              className="object-cover"
               priority
             />
           </motion.div>
@@ -66,8 +62,6 @@ export default function Header() {
             <motion.div
               whileHover={{
                 scale: 1.05,
-                boxShadow: "0 10px 25px rgba(236, 72, 153, 0.2)",
-                y: -2,
               }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 800, damping: 25 }}
@@ -89,14 +83,12 @@ export default function Header() {
             <motion.div
               whileHover={{
                 scale: 1.05,
-                boxShadow: "0 15px 30px rgba(236, 72, 153, 0.4)",
-                y: -2,
               }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 800, damping: 25 }}
             >
               <Button
-                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white shadow-lg hover:shadow-xl transition-all duration-150 relative overflow-hidden group"
+                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white transition-all duration-150 relative overflow-hidden group"
                 onClick={() => (window.location.href = "/signup")}
               >
                 <motion.div
