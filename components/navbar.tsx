@@ -17,8 +17,8 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false); // Demo state - replace with actual auth check
 
-  // Always show navbar on cart page and all-courses page
-  const shouldShowNavbar = isScrolled || pathname === "/cart" || pathname === "/all-courses";
+  // Always show navbar on cart page, all-courses page, and auth pages
+  const shouldShowNavbar = isScrolled || pathname === "/cart" || pathname === "/all-courses" || pathname === "/login" || pathname === "/signup";
 
   // Handle scroll detection
   useEffect(() => {

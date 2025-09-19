@@ -11,6 +11,8 @@ import { LoginOtpVerification } from "./login-otp-verification";
 import { loginRequest } from "@/server-actions/auth";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -54,33 +56,39 @@ export default function LoginForm() {
   if (showOtpVerification) {
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
+        className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 via-[#ad445f]/10 to-[#c44c6b]/5 relative overflow-hidden"
         dir="rtl"
       >
-        <BackgroundAnimations />
-        <LoginOtpVerification
-          email={email}
-          title="تسجيل الدخول"
-          subtitle="أدخل رمز التحقق المرسل إلى بريدك الإلكتروني"
-          onBack={handleBackToEmail}
-        />
+        <Navbar />
+        <div className="flex items-center justify-center p-4 pt-32 pb-24">
+          <BackgroundAnimations />
+          <LoginOtpVerification
+            email={email}
+            title="تسجيل الدخول"
+            subtitle="أدخل رمز التحقق المرسل إلى بريدك الإلكتروني"
+            onBack={handleBackToEmail}
+          />
+        </div>
+        <Footer />
       </div>
     );
   }
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
+      className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 via-[#ad445f]/10 to-[#c44c6b]/5 relative overflow-hidden"
       dir="rtl"
     >
-      <BackgroundAnimations />
+      <Navbar />
+      <div className="flex items-center justify-center p-4 pt-32 pb-24">
+        <BackgroundAnimations />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="w-full max-w-md"
-      >
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="w-full max-w-md"
+        >
         <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
           <LoginCardHeader
             title="مرحباً بعودتك"
@@ -96,7 +104,7 @@ export default function LoginForm() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:border-pink-500 focus:ring-pink-500 text-right"
+                  className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:border-[#c44c6b] focus:ring-[#c44c6b] text-right"
                   placeholder="أدخل بريدك الإلكتروني"
                   required
                   disabled={isLoading}
@@ -106,7 +114,7 @@ export default function LoginForm() {
               <button
                 type="submit"
                 disabled={isLoading || !email.trim()}
-                className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-12 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>
@@ -124,7 +132,7 @@ export default function LoginForm() {
               <button
                 type="button"
                 onClick={() => router.push("/signup")}
-                className="w-full h-12 border-2 border-pink-500 text-pink-600 hover:bg-pink-50 font-semibold rounded-lg transition-all duration-300"
+                className="w-full h-12 border-2 border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b]/10 font-semibold rounded-lg transition-all duration-300"
               >
                 إنشاء حساب جديد
               </button>
@@ -136,14 +144,16 @@ export default function LoginForm() {
                 href="https://gadaou.ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-gray-400 hover:text-pink-500 transition-colors duration-300 text-sm"
+                className="text-black hover:text-[#c44c6b] transition-colors duration-300 text-sm"
               >
                 Developed By Gadaou.AI
               </a>
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+        </motion.div>
+      </div>
+      <Footer />
     </div>
   );
 }

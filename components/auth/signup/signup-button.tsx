@@ -22,7 +22,7 @@ export function SignupButton({
       <Button
         type="submit"
         disabled={disabled || isLoading}
-        className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+        className="w-full h-12 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
       >
         {isLoading ? (
           <>

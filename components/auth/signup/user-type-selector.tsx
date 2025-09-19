@@ -26,7 +26,7 @@ export function UserTypeSelector({
           onClick={() => onUserTypeChange("student")}
           className={`p-3 rounded-lg border-2 transition-all duration-300 ${
             userType === "student"
-              ? "border-pink-500 bg-pink-50 text-pink-700"
+              ? "border-[#c44c6b] bg-[#c44c6b]/10 text-[#c44c6b]"
               : "border-gray-200 hover:border-gray-300"
           }`}
         >
@@ -37,7 +37,7 @@ export function UserTypeSelector({
           onClick={() => onUserTypeChange("teacher")}
           className={`p-3 rounded-lg border-2 transition-all duration-300 ${
             userType === "teacher"
-              ? "border-pink-500 bg-pink-50 text-pink-700"
+              ? "border-[#c44c6b] bg-[#c44c6b]/10 text-[#c44c6b]"
               : "border-gray-200 hover:border-gray-300"
           }`}
         >
