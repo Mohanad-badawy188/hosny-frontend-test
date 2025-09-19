@@ -63,7 +63,7 @@ export default function RootLayout({
       <head>
         <StructuredData />
       </head>
-      <body>
+      <body className="overflow-x-hidden">
         <CartProvider>
           {children}
           <ToastContainer

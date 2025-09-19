@@ -11,8 +11,8 @@ export default function ServicesSection() {
     >
 
       {/* Content */}
-      <div className="relative z-10 container mx-auto px-6">
-        <div className="text-right mb-8">
+      <div className="relative z-10">
+        <div className="text-right mb-8 px-6">
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
               src="/favi.png"
@@ -27,7 +27,7 @@ export default function ServicesSection() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-6">
           {/* Service Card 1 */}
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden">
             {/* Light effect from edges */}

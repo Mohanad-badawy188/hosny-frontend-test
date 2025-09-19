@@ -29,7 +29,7 @@ function CoursesBackground() {
     <div className="absolute inset-0 overflow-hidden">
       {/* Top-left corner fade - curved */}
       <div
-        className="absolute top-0 left-0 w-96 h-96"
+        className="absolute top-0 left-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
           background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
           opacity: 0.18,
@@ -38,7 +38,7 @@ function CoursesBackground() {
 
       {/* Top-right corner fade - curved */}
       <div
-        className="absolute top-0 right-0 w-96 h-96"
+        className="absolute top-0 right-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
           background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
           opacity: 0.18,
@@ -47,7 +47,7 @@ function CoursesBackground() {
 
       {/* Bottom-left corner fade - curved */}
       <div
-        className="absolute bottom-0 left-0 w-96 h-96"
+        className="absolute bottom-0 left-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
           background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
           opacity: 0.15,
@@ -56,7 +56,7 @@ function CoursesBackground() {
 
       {/* Bottom-right corner fade - curved */}
       <div
-        className="absolute bottom-0 right-0 w-96 h-96"
+        className="absolute bottom-0 right-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
           background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
           opacity: 0.15,

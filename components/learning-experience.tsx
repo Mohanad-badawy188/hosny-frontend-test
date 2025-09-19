@@ -59,7 +59,7 @@ export default function LearningExperience() {
       className="py-8 bg-white"
     >
 
-      <div className="container mx-auto px-6">
+      <div className="px-6">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <AnimatedText>
             <div>

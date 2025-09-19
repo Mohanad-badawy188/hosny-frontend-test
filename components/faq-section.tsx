@@ -82,13 +82,13 @@ export default function FAQSection() {
   }, []);
 
   return (
-    <section ref={ref} dir="rtl">
-      <div className="py-8 bg-white">
+    <section ref={ref} dir="rtl" className="py-8 bg-white">
+      <div>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-right mb-0"
+          className="text-right mb-8 px-6"
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
@@ -106,18 +106,19 @@ export default function FAQSection() {
             إجابات على أكثر الأسئلة شيوعاً حول منصتنا وخدماتنا
           </p>
         </motion.div>
-      </div>
-      <div className="container mx-auto py-4">
-        <div className="max-w-4xl mx-auto">
-          {faqs.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-gray-500">جاري تحميل الأسئلة الشائعة...</p>
-            </div>
-          ) : (
-            faqs.map((faq, index) => (
-              <FAQItem key={index} faq={faq} index={index} />
-            ))
-          )}
+
+        <div className="container mx-auto px-6">
+          <div className="max-w-4xl mx-auto">
+            {faqs.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-gray-500">جاري تحميل الأسئلة الشائعة...</p>
+              </div>
+            ) : (
+              faqs.map((faq, index) => (
+                <FAQItem key={index} faq={faq} index={index} />
+              ))
+            )}
+          </div>
         </div>
       </div>
     </section>

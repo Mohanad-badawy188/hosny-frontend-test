@@ -84,12 +84,12 @@ export default function StatsSection() {
       className="py-8 bg-white"
     >
 
-      <div className="container mx-auto px-4">
+      <div>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-right mb-8"
+          className="text-right mb-8 px-4"
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
@@ -108,7 +108,7 @@ export default function StatsSection() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 px-4">
           {stats.map((stat, index) => (
             <motion.div
               key={index}

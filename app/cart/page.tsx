@@ -25,6 +25,7 @@ import { handleCartCheckout } from "@/server-actions/payment";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 export default function CartPage() {
   const router = useRouter();
@@ -97,6 +98,9 @@ export default function CartPage() {
             </Button>
           </div>
         </div>
+        
+        {/* Footer */}
+        <Footer />
       </div>
     );
   }
@@ -394,6 +398,9 @@ export default function CartPage() {
           </div>
         </div>
       </div>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

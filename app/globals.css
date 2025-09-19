@@ -171,6 +171,16 @@
   body {
     @apply bg-background text-foreground;
   }
+  html, body {
+    overflow-x: hidden;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  .container {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
 }
 
 .perspective-1000 {

@@ -44,7 +44,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col"
+            className="fixed right-0 top-1 h-[calc(100vh-4px)] w-full sm:w-96 md:w-[28rem] bg-white shadow-2xl z-50 flex flex-col"
             dir="rtl"
           >
             {/* Header */}

@@ -45,12 +45,12 @@ export default function FeaturesSection() {
       dir="rtl"
     >
 
-      <div className="container mx-auto px-4">
+      <div>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-right mb-8"
+          className="text-right mb-8 px-4"
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
@@ -66,7 +66,7 @@ export default function FeaturesSection() {
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-8 px-4">
           {features.map((feature, index) => (
             <motion.div
               key={feature.title}
