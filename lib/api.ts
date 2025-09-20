@@ -42,7 +42,13 @@ export async function apiRequest<T = any>(
         redirect("/login");
       }
 
-      throw new Error(data.message || `HTTP error! status: ${response.status}`);
+      // Create an error object that preserves the original response data
+      const error = new Error(
+        data.message || `HTTP error! status: ${response.status}`
+      );
+      (error as any).response = { data };
+      (error as any).data = data;
+      throw error;
     }
 
     return data;

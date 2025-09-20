@@ -48,6 +48,15 @@ export interface Teacher {
   createdAt: string;
 }
 
+export interface VerificationUserData {
+  email: string;
+  phoneNumber: string;
+  role: "STUDENT" | "TEACHER" | "ADMIN";
+  name: string;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+}
+
 // Registration Actions
 export async function registerStudent(data: RegisterDto) {
   try {
@@ -102,8 +111,27 @@ export async function loginRequest(data: LoginRequestDto) {
       "/auth/login/request",
       data
     );
-    return { success: true, message: response.message };
-  } catch (error) {
+    return { success: true, message: response.message, data: response };
+  } catch (error: any) {
+    // Check if error contains user data (verification errors)
+    if (error?.response?.data || error?.data) {
+      const errorData = error.response?.data || error.data;
+      console.log("User data from error:", errorData);
+
+      return {
+        success: false,
+        error: errorData.message || "Login request failed",
+        user: {
+          email: errorData.email,
+          phoneNumber: errorData.phoneNumber,
+          role: errorData.role,
+          name: errorData.name,
+          isEmailVerified: errorData.isEmailVerified,
+          isPhoneVerified: errorData.isPhoneVerified,
+        } as VerificationUserData,
+      };
+    }
+
     return {
       success: false,
       error: error instanceof Error ? error.message : "Login request failed",

@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import BackgroundAnimations from "./background-animations";
 import LoginCardHeader from "./card-header";
 import { LoginOtpVerification } from "./login-otp-verification";
+import { LoginVerificationManager } from "./login-verification-manager";
 import { loginRequest } from "@/server-actions/auth";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,13 @@ export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [showOtpVerification, setShowOtpVerification] = useState(false);
+  const [showVerification, setShowVerification] = useState(false);
+  const [verificationData, setVerificationData] = useState<{
+    email: string;
+    phoneNumber: string;
+    userType: "student" | "teacher";
+    verificationType: "email" | "sms" | "both";
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -29,6 +37,63 @@ export default function LoginForm() {
     setIsLoading(true);
     try {
       const result = await loginRequest({ email });
+
+      // Check if account needs verification
+      if (
+        result.error ===
+        "حسابك غير مفعل بعد. يرجى انتظار تحقق البريد الإلكتروني."
+      ) {
+        // Account needs email verification (and possibly phone too)
+        if (result.user) {
+          const needsEmail = !result.user.isEmailVerified;
+          const needsPhone = !result.user.isPhoneVerified;
+
+          let verificationType: "email" | "sms" | "both";
+          if (needsEmail && needsPhone) {
+            verificationType = "both";
+          } else if (needsEmail) {
+            verificationType = "email";
+          } else {
+            verificationType = "sms";
+          }
+
+          console.log("Setting verification data:", {
+            email: result.user.email,
+            phoneNumber: result.user.phoneNumber,
+            userType: result.user.role === "STUDENT" ? "student" : "teacher",
+            verificationType,
+            isEmailVerified: result.user.isEmailVerified,
+            isPhoneVerified: result.user.isPhoneVerified,
+          });
+
+          setVerificationData({
+            email: result.user.email,
+            phoneNumber: result.user.phoneNumber || "",
+            userType: result.user.role === "STUDENT" ? "student" : "teacher",
+            verificationType,
+          });
+          setShowVerification(true);
+        } else {
+          toast.error("حدث خطأ في الحصول على معلومات الحساب");
+        }
+        return;
+      } else if (
+        result.error === "حسابك غير مفعل بعد. يرجى انتظار تحقق الهاتف."
+      ) {
+        // Account needs phone verification only
+        if (result.user) {
+          setVerificationData({
+            email: result.user.email,
+            phoneNumber: result.user.phoneNumber || "",
+            userType: result.user.role === "STUDENT" ? "student" : "teacher",
+            verificationType: "sms",
+          });
+          setShowVerification(true);
+        } else {
+          toast.error("حدث خطأ في الحصول على معلومات الحساب");
+        }
+        return;
+      }
 
       if (result.success) {
         toast.success(
@@ -49,6 +114,24 @@ export default function LoginForm() {
   const handleBackToEmail = () => {
     setShowOtpVerification(false);
   };
+
+  const handleBackToLogin = () => {
+    setShowVerification(false);
+    setVerificationData(null);
+  };
+
+  // Show verification flow if account needs verification
+  if (showVerification && verificationData) {
+    return (
+      <LoginVerificationManager
+        email={verificationData.email}
+        phoneNumber={verificationData.phoneNumber}
+        userType={verificationData.userType}
+        verificationType={verificationData.verificationType}
+        onBack={handleBackToLogin}
+      />
+    );
+  }
 
   // Show OTP verification if email was submitted successfully
   if (showOtpVerification) {
