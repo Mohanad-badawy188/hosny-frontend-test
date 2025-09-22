@@ -48,14 +48,18 @@ export default function LoginForm() {
           const needsEmail = !result.user.isEmailVerified;
           const needsPhone = !result.user.isPhoneVerified;
 
+          // Since phone verification is commented out, always use email verification
           let verificationType: "email" | "sms" | "both";
-          if (needsEmail && needsPhone) {
-            verificationType = "both";
-          } else if (needsEmail) {
-            verificationType = "email";
-          } else {
-            verificationType = "sms";
-          }
+          // if (needsEmail && needsPhone) {
+          //   verificationType = "both";
+          // } else if (needsEmail) {
+          //   verificationType = "email";
+          // } else {
+          //   verificationType = "sms";
+          // }
+
+          // Always use email verification regardless of what's needed
+          verificationType = "email";
 
           console.log("Setting verification data:", {
             email: result.user.email,
@@ -77,16 +81,33 @@ export default function LoginForm() {
           toast.error("حدث خطأ في الحصول على معلومات الحساب");
         }
         return;
+        // Commented out phone verification handling - now handled as email verification
+        // } else if (
+        //   result.error === "حسابك غير مفعل بعد. يرجى انتظار تحقق الهاتف."
+        // ) {
+        //   // Account needs phone verification only
+        //   if (result.user) {
+        //     setVerificationData({
+        //       email: result.user.email,
+        //       phoneNumber: result.user.phoneNumber || "",
+        //       userType: result.user.role === "STUDENT" ? "student" : "teacher",
+        //       verificationType: "sms",
+        //     });
+        //     setShowVerification(true);
+        //   } else {
+        //     toast.error("حدث خطأ في الحصول على معلومات الحساب");
+        //   }
+        //   return;
       } else if (
         result.error === "حسابك غير مفعل بعد. يرجى انتظار تحقق الهاتف."
       ) {
-        // Account needs phone verification only
+        // Account needs phone verification only, but we'll handle it as email verification
         if (result.user) {
           setVerificationData({
             email: result.user.email,
             phoneNumber: result.user.phoneNumber || "",
             userType: result.user.role === "STUDENT" ? "student" : "teacher",
-            verificationType: "sms",
+            verificationType: "email", // Changed from "sms" to "email"
           });
           setShowVerification(true);
         } else {

@@ -155,13 +155,33 @@ export async function loginVerify(data: LoginVerifyDto) {
 }
 
 // Email Verification
-export async function verifyEmail(data: { email: string; otp: string }) {
+export async function verifyEmail(data: {
+  email: string;
+  otp: string;
+  userType?: "student" | "teacher";
+}) {
   try {
-    const response = await api.post<{ message: string }>(
-      "/auth/verify-email",
-      data
-    );
-    return { success: true, message: response.message };
+    const response = await api.post<LoginResponse>("/auth/verify-email", {
+      email: data.email,
+      otp: data.otp,
+    });
+
+    // Set cookies for students (like phone verification did), teachers should login manually
+    if (data.userType === "student") {
+      const cookieStore = cookies();
+      if (response) {
+        cookieStore.set("token", response.access_token);
+        cookieStore.set("user", JSON.stringify(response.user));
+      }
+    }
+
+    return {
+      success: true,
+      message:
+        response.message ||
+        "Email verified successfully! Your account is now active.",
+      data: response, // Return the full response for access to tokens and user data
+    };
   } catch (error) {
     return {
       success: false,

@@ -13,12 +13,14 @@ interface EmailVerificationProps {
   email: string;
   onSuccess: () => void;
   onBack?: () => void;
+  userType?: "student" | "teacher";
 }
 
 export function EmailVerification({
   email,
   onSuccess,
   onBack,
+  userType,
 }: EmailVerificationProps) {
   const [otp, setOtp] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
@@ -44,7 +46,7 @@ export function EmailVerification({
     setIsVerifying(true);
 
     try {
-      const result = await verifyEmail({ email, otp });
+      const result = await verifyEmail({ email, otp, userType });
 
       if (result.success) {
         toast.success(result.message || "تم تأكيد البريد الإلكتروني بنجاح!");

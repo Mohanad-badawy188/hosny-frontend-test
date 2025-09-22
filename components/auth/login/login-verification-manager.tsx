@@ -40,13 +40,18 @@ export function LoginVerificationManager({
   const handleEmailVerificationSuccess = () => {
     toast.success("تم تأكيد البريد الإلكتروني بنجاح!");
 
-    if (verificationType === "both") {
-      toast.info("الآن يرجى تأكيد رقم الهاتف");
-      setCurrentStep("sms");
-    } else {
-      setCurrentStep("completed");
-      handleLoginSuccess();
-    }
+    // Comment out phone verification - end login flow here
+    // if (verificationType === "both") {
+    //   toast.info("الآن يرجى تأكيد رقم الهاتف");
+    //   setCurrentStep("sms");
+    // } else {
+    //   setCurrentStep("completed");
+    //   handleLoginSuccess();
+    // }
+
+    // Always end flow after email verification
+    setCurrentStep("completed");
+    handleLoginSuccess();
   };
 
   const handleSmsVerificationSuccess = () => {
@@ -92,27 +97,29 @@ export function LoginVerificationManager({
           email={email}
           onSuccess={handleEmailVerificationSuccess}
           onBack={handleBackToLogin}
+          userType={userType}
         />
       </div>
     );
   }
 
-  if (currentStep === "sms") {
-    return (
-      <div
-        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
-        dir="rtl"
-      >
-        <BackgroundAnimations />
-        <SmsVerification
-          phoneNumber={phoneNumber}
-          userType={userType}
-          onSuccess={handleSmsVerificationSuccess}
-          onBack={handleBackToEmail}
-        />
-      </div>
-    );
-  }
+  // Commented out SMS verification step
+  // if (currentStep === "sms") {
+  //   return (
+  //     <div
+  //       className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
+  //       dir="rtl"
+  //     >
+  //       <BackgroundAnimations />
+  //       <SmsVerification
+  //         phoneNumber={phoneNumber}
+  //         userType={userType}
+  //         onSuccess={handleSmsVerificationSuccess}
+  //         onBack={handleBackToEmail}
+  //       />
+  //     </div>
+  //   );
+  // }
 
   // Completed state - this will rarely be shown as we redirect quickly
   return (
