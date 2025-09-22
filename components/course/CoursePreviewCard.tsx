@@ -25,10 +25,12 @@ import { formatDate } from "../helpers/formatDate";
 import { formatLessonDuration } from "../helpers/formatHours";
 import CourseMediaDisplay from "./CourseMediaDisplay";
 import { getUser, User } from "@/server-actions/auth";
+import { TabbyPromo } from "@/components/payment";
 
 interface CoursePreviewCardProps {
   course: Course;
   onEnroll: () => void;
+  onEnrollWithTabby: () => void;
   isEnrolled?: boolean;
   isOwner?: boolean;
 }
@@ -36,6 +38,7 @@ interface CoursePreviewCardProps {
 export default function CoursePreviewCard({
   course,
   onEnroll,
+  onEnrollWithTabby,
   isEnrolled = false,
   isOwner = false,
 }: CoursePreviewCardProps) {
@@ -134,14 +137,46 @@ export default function CoursePreviewCard({
                   استمر في التعلم
                 </Button>
               ) : user ? (
-                // Logged in User View - Enroll Button
-                <Button
-                  onClick={onEnroll}
-                  className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-                >
-                  <Zap className="w-4 h-4 ml-2" />
-                  اشترك الآن
-                </Button>
+                // Logged in User View - Enroll Buttons
+                <div className="space-y-3">
+                  <Button
+                    onClick={onEnroll}
+                    className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                  >
+                    <Zap className="w-4 h-4 ml-2" />
+                    اشترك الآن
+                  </Button>
+                  <Button
+                    onClick={onEnrollWithTabby}
+                    className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                  >
+                    <Gift className="w-4 h-4 ml-2" />
+                    اشترك مع تابي
+                  </Button>
+
+                  {/* Tabby Promo */}
+                  {course.price && (
+                    <div className="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                      <TabbyPromo
+                        price={
+                          course.discountPercentage
+                            ? course.price -
+                              (course.price * course.discountPercentage) / 100
+                            : course.price
+                        }
+                        currency="SAR"
+                        lang="ar"
+                        className="w-full"
+                        publicKey={
+                          process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY || ""
+                        }
+                        merchantCode={
+                          process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE || ""
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
               ) : (
                 // Not logged in User View - Login to Enroll Button
                 <Button

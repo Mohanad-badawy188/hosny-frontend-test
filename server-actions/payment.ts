@@ -22,6 +22,15 @@ export async function paymentStatus(tapId: string) {
     throw new Error(error.message || "Failed to handle payment");
   }
 }
+export async function orderStatus(tapId: string) {
+  try {
+    const response = await api.get(`/payment/callback?tap_id=${tapId}`);
+    return response;
+  } catch (error: any) {
+    console.error("Error handling payment:", error);
+    throw new Error(error.message || "Failed to handle payment");
+  }
+}
 
 export async function handleDualCourseBundle(
   courseId: string,
@@ -44,5 +53,27 @@ export async function handleDualCourseBundle(
     }
 
     throw new Error(error.message || "Failed to create bundle purchase");
+  }
+}
+
+export async function handleTabbyPayment(courseId: string) {
+  try {
+    const response = await api.post(`/tabby/checkout`, {
+      courseId,
+    });
+    return response;
+  } catch (error: any) {
+    console.error("Error handling Tabby payment:", error);
+    throw new Error(error.message || "Failed to handle Tabby payment");
+  }
+}
+
+export async function getTabbyOrderStatus(orderId: string) {
+  try {
+    const response = await api.get(`/payment/order/${orderId}`);
+    return response;
+  } catch (error: any) {
+    console.error("Error getting Tabby order status:", error);
+    throw new Error(error.message || "Failed to get order status");
   }
 }

@@ -11,7 +11,6 @@ import Image from "next/image";
 import { formatHours } from "../helpers/formatHours";
 import {
   formatMoney,
-  formatPriceWithDiscount,
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
 
@@ -100,7 +99,6 @@ export default function CourseCard({
         <h3 className="text-xl font-bold text-gray-800 mb-3 line-clamp-2 group-hover:text-[#c44c6b] transition-colors duration-300">
           {course.title}
         </h3>
-
 
         {/* Instructor */}
         <div className="flex items-center space-x-2 space-x-reverse mb-4">

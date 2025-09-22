@@ -12,7 +12,8 @@ import {
 import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-import { handlePayment } from "@/server-actions/payment";
+
+import { handlePayment, handleTabbyPayment } from "@/server-actions/payment";
 
 export default function CourseOverviewPage() {
   const router = useRouter();
@@ -84,6 +85,22 @@ export default function CourseOverviewPage() {
     }
   };
 
+  const handleEnrollWithTabby = async () => {
+    // Don't allow enrollment if user is already enrolled or is the owner
+    if (course?.isEnrolled || course?.isOwner) {
+      return;
+    }
+
+    try {
+      const { checkout_url } = await handleTabbyPayment(courseId);
+      console.log(checkout_url);
+      window.location.href = checkout_url;
+    } catch (err) {
+      console.error("Error enrolling in course with Tabby:", err);
+      toast.error("حدث خطأ في التسجيل في الدورة");
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5 flex items-center justify-center">
@@ -136,6 +153,7 @@ export default function CourseOverviewPage() {
             <CoursePreviewCard
               course={course}
               onEnroll={handleEnrollNow}
+              onEnrollWithTabby={handleEnrollWithTabby}
               isEnrolled={course.isEnrolled}
               isOwner={course.isOwner}
             />
