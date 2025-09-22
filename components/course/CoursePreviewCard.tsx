@@ -200,14 +200,6 @@ export default function CoursePreviewCard({
                 // Regular User View - Show enrollment features
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                    <Infinity className="w-4 h-4 text-[#c44c6b]" />
-                    <span>وصول مدى الحياة</span>
-                  </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                    <Smartphone className="w-4 h-4 text-[#ad445f]" />
-                    <span>متاح على الجوال والكمبيوتر</span>
-                  </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Certificate className="w-4 h-4 text-[#c44c6b]" />
                     <span>شهادة إتمام معتمدة</span>
                   </div>
