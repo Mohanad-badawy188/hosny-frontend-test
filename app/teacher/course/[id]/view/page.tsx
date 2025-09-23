@@ -6,11 +6,13 @@ import { CourseOverview, CourseTabs } from "@/components/course";
 import { getCourse, getMyCourses } from "@/server-actions/teacher";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-import TeacherHeader from "@/components/teacher/TeacherHeader";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import {
   formatMoney,
   formatPriceWithDiscountPercentage,
 } from "@/components/helpers/formatMoney";
+import { Suspense } from "react";
 
 export default function TeacherCourseViewPage() {
   const router = useRouter();
@@ -109,12 +111,8 @@ export default function TeacherCourseViewPage() {
         <div className="absolute -bottom-20 -left-20 sm:-bottom-40 sm:-left-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
       </div>
 
-      {/* Teacher Header */}
-      <TeacherHeader
-        onCreateCourse={() => {
-          router.push("/teacher/create-course");
-        }}
-      />
+      {/* Navbar */}
+      <Navbar />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
@@ -328,6 +326,11 @@ export default function TeacherCourseViewPage() {
           </section>
         )}
       </div>
+
+      {/* Footer */}
+      <Suspense fallback={<div className="h-32 bg-gray-900"></div>}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

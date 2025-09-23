@@ -14,9 +14,11 @@ import {
   enrollStudent,
 } from "@/server-actions/teacher";
 import { Course, EditCourseData } from "@/types/course";
-import TeacherHeader from "@/components/teacher/TeacherHeader";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import EnrollStudentModal from "@/components/modals/EnrollStudentModal";
 import { toast } from "react-toastify";
+import { Suspense } from "react";
 
 export default function CoursePage() {
   const router = useRouter();
@@ -166,12 +168,8 @@ export default function CoursePage() {
       className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
       dir="rtl"
     >
-      {/* Header */}
-      <TeacherHeader
-        onCreateCourse={() => {
-          router.push("/teacher/create-course");
-        }}
-      />
+      {/* Navbar */}
+      <Navbar />
       {/* Course Banner */}
       <CourseBanner course={courseData} />
 
@@ -267,6 +265,11 @@ export default function CoursePage() {
         onEnroll={handleEnrollStudent}
         isEnrolling={isEnrolling}
       />
+
+      {/* Footer */}
+      <Suspense fallback={<div className="h-32 bg-gray-900"></div>}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

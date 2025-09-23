@@ -17,8 +17,8 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false); // Demo state - replace with actual auth check
 
-  // Always show navbar on cart page, all-courses page, auth pages, student pages, and course pages
-  const shouldShowNavbar = isScrolled || pathname === "/cart" || pathname === "/all-courses" || pathname === "/login" || pathname === "/signup" || pathname.startsWith("/student/") || pathname.startsWith("/course/");
+  // Always show navbar on cart page, all-courses page, auth pages, student pages, teacher pages, and course pages
+  const shouldShowNavbar = isScrolled || pathname === "/cart" || pathname === "/all-courses" || pathname === "/login" || pathname === "/signup" || pathname.startsWith("/student/") || pathname.startsWith("/teacher/") || pathname.startsWith("/course/") || pathname.startsWith("/admin/");
 
   // Handle scroll detection
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function Navbar() {
           opacity: shouldShowNavbar ? 1 : 0 
         }}
         transition={{ duration: 0.3, ease: "easeInOut", delay: 0.1 }}
-        className={`fixed top-1 left-0 right-0 z-40 bg-white shadow-lg ${
+        className={`fixed top-1 left-0 right-0 z-50 bg-white shadow-lg ${
           shouldShowNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
         dir="rtl"
@@ -127,7 +127,7 @@ export default function Navbar() {
               {/* Before Login - Register Button */}
               {!isLoggedIn && (
                 <Link
-                  href="/signup"
+                  href="/login"
                   className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
                 >
                   <span>التسجيل</span>
@@ -283,7 +283,7 @@ export default function Navbar() {
                   {/* Before Login - Register Button */}
                   {!isLoggedIn && (
                     <Link
-                      href="/signup"
+                      href="/login"
                       className="flex items-center gap-3 bg-[#c44c6b] text-white py-2 px-3 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
                       onClick={() => setIsMenuOpen(false)}
                     >
