@@ -272,11 +272,6 @@ export default function CourseTabs({ course }: CourseTabsProps) {
               <CardContent className="p-6 space-y-6" dir="rtl">
                 {[
                   {
-                    question: "هل يمكنني الوصول للدورة مدى الحياة؟",
-                    answer:
-                      "نعم، بمجرد شرائك للدورة ستحصل على وصول مدى الحياة لجميع المحتويات والتحديثات المستقبلية.",
-                  },
-                  {
                     question: "هل هناك شهادة إتمام؟",
                     answer:
                       "نعم، ستحصل على شهادة إتمام معتمدة بمجرد إنهائك لجميع دروس الدورة بنجاح.",

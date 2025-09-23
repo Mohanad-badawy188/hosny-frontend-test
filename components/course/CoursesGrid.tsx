@@ -60,12 +60,14 @@ export default function CoursesGrid({
         <BundleCard categories={categories} viewMode={viewMode} />
 
         {/* Regular Course Cards */}
-        {courses.map((course) => (
+        {courses.map((course, index) => (
           <CourseCard
             key={course.id}
             course={course}
             categories={categories}
             viewMode={viewMode}
+            index={index}
+            isInView={true}
           />
         ))}
       </div>
