@@ -92,7 +92,7 @@ export function OtpVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(60); // 1 minute countdown
+        setCountdown(120); // 2 minutes countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
@@ -222,7 +222,11 @@ export function OtpVerification({
                     جاري الإرسال...
                   </>
                 ) : countdown > 0 ? (
-                  `إعادة الإرسال خلال ${countdown} ثانية`
+                  `إعادة الإرسال خلال ${Math.floor(countdown / 60)}:${(
+                    countdown % 60
+                  )
+                    .toString()
+                    .padStart(2, "0")}`
                 ) : (
                   "إعادة إرسال الرمز"
                 )}
