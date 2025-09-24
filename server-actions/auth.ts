@@ -3,6 +3,7 @@
 import { api } from "@/lib/api";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { logServerActionError } from "@/lib/error-logger";
 
 // Types
 export interface RegisterDto {
@@ -98,9 +99,17 @@ export async function login(data: LoginDto) {
       cookieStore.set("token", response.access_token);
       cookieStore.set("user", JSON.stringify(response.user));
     }
-    return response;
-  } catch (error) {
-    throw error;
+    return { success: true, data: response };
+  } catch (error: any) {
+    logServerActionError(error, "login", { email: data.email });
+    return {
+      success: false,
+      error:
+        error?.response?.data?.message ||
+        error?.data?.message ||
+        error?.message ||
+        "Login failed",
+    };
   }
 }
 
@@ -116,7 +125,8 @@ export async function loginRequest(data: LoginRequestDto) {
     // Check if error contains user data (verification errors)
     if (error?.response?.data || error?.data) {
       const errorData = error.response?.data || error.data;
-      console.log("User data from error:", errorData);
+      // Log error details for debugging
+      logServerActionError(error, "loginRequest", { email: data.email });
 
       return {
         success: false,
@@ -148,9 +158,17 @@ export async function loginVerify(data: LoginVerifyDto) {
       cookieStore.set("token", response.access_token);
       cookieStore.set("user", JSON.stringify(response.user));
     }
-    return response;
-  } catch (error) {
-    throw error;
+    return { success: true, data: response };
+  } catch (error: any) {
+    logServerActionError(error, "loginVerify", { email: data.email });
+    return {
+      success: false,
+      error:
+        error?.response?.data?.message ||
+        error?.data?.message ||
+        error?.message ||
+        "Login verification failed",
+    };
   }
 }
 

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { logApiError } from "./error-logger";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -13,7 +14,10 @@ export async function apiRequest<T = any>(
   const token = cookieStore.get("token")?.value;
 
   const url = `${API_BASE_URL}${endpoint}`;
-  console.log("url", url);
+  // Log URL for debugging (only in development)
+  if (process.env.NODE_ENV === "development") {
+    console.log("API Request URL:", url);
+  }
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string>),
   };
@@ -32,7 +36,17 @@ export async function apiRequest<T = any>(
       headers,
     });
 
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+    } catch (jsonError) {
+      // If response is not JSON, create a meaningful error
+      data = {
+        message: `Server returned ${response.status} ${response.statusText}`,
+        status: response.status,
+      };
+    }
+
     if (!response.ok) {
       // Handle 401 Unauthorized - delete token and redirect to login
       if (response.status === 401) {
@@ -46,14 +60,41 @@ export async function apiRequest<T = any>(
       const error = new Error(
         data.message || `HTTP error! status: ${response.status}`
       );
-      (error as any).response = { data };
+      (error as any).response = { data, status: response.status };
       (error as any).data = data;
+      (error as any).status = response.status;
+
+      // Log error details using our error logger
+      logApiError(error, {
+        url,
+        status: response.status,
+        responseData: data,
+      });
+
       throw error;
     }
 
     return data;
-  } catch (error) {
-    console.error("API Request Error:", error);
+  } catch (error: any) {
+    // Log network errors and other issues
+    logApiError(error, {
+      url,
+    });
+
+    // Ensure error has proper structure for server actions
+    if (!error.response && !error.data) {
+      const enhancedError = new Error(
+        error.message || "Network error occurred"
+      );
+      (enhancedError as any).response = {
+        data: { message: error.message || "Network error occurred" },
+      };
+      (enhancedError as any).data = {
+        message: error.message || "Network error occurred",
+      };
+      throw enhancedError;
+    }
+
     throw error;
   }
 }

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { ArrowRight, Mail, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { verifyEmail, resendEmailVerification } from "@/server-actions/auth";
+import { logError } from "@/lib/error-logger";
 import { useRouter } from "next/navigation";
 
 interface OtpVerificationProps {
@@ -65,9 +66,17 @@ export function OtpVerification({
       } else {
         toast.error(result.error || "رمز التحقق غير صحيح");
       }
-    } catch (error) {
-      console.error("OTP verification error:", error);
-      toast.error("حدث خطأ أثناء التحقق من الرمز");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "otp-verification",
+        email,
+        otp: otp.substring(0, 2) + "****", // Partially hide OTP for security
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء التحقق من الرمز";
+      toast.error(errorMessage);
     } finally {
       setIsVerifying(false);
     }
@@ -88,9 +97,16 @@ export function OtpVerification({
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
       }
-    } catch (error) {
-      console.error("Resend OTP error:", error);
-      toast.error("حدث خطأ أثناء إرسال رمز التحقق");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "resend-otp",
+        email,
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء إرسال رمز التحقق";
+      toast.error(errorMessage);
     } finally {
       setIsResending(false);
     }

@@ -14,6 +14,7 @@ import { SignupButton } from "./signup-button";
 import { SignupFooter } from "./signup-footer";
 import { VerificationManager } from "../verification-manager";
 import { registerStudent, registerTeacher } from "@/server-actions/auth";
+import { logError } from "@/lib/error-logger";
 import { isValidPhoneNumber } from "react-phone-number-input";
 
 export function MainSignupForm() {
@@ -112,9 +113,19 @@ export function MainSignupForm() {
       } else {
         toast.error(result.error || "حدث خطأ أثناء إنشاء الحساب");
       }
-    } catch (error) {
-      console.error("Signup error:", error);
-      toast.error("حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "signup",
+        userType,
+        email: formData.email,
+        phoneNumber: formData.phoneNumber.substring(0, 3) + "****", // Partially hide phone for security
+      });
+
+      // Show user-friendly error message
+      const errorMessage =
+        error?.message || "حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى";
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
