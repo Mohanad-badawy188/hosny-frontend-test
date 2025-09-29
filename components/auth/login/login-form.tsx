@@ -13,6 +13,7 @@ import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import { SpamFolderTip } from "../spam-folder-tip";
 
 export default function LoginForm() {
   const router = useRouter();

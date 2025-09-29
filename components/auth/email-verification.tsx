@@ -9,6 +9,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import { verifyEmail, resendEmailVerification } from "@/server-actions/auth";
+import { SpamFolderTip } from "./spam-folder-tip";
 
 interface EmailVerificationProps {
   email: string;
@@ -129,8 +130,16 @@ export function EmailVerification({
             transition={{ duration: 0.6, delay: 0.8 }}
             className="text-sm text-gray-500 mt-2"
           >
-            تم إرسال الرمز إلى: <span className="font-semibold">{email}</span>
+            <span className="font-semibold">{email}</span>
           </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1 }}
+            className="mt-4 flex justify-center"
+          >
+            <SpamFolderTip />
+          </motion.div>
         </CardHeader>
 
         <CardContent>

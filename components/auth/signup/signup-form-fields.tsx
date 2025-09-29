@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Eye, EyeOff, Mail, Lock, User, Phone } from "lucide-react";
 import { useState } from "react";
 import PhoneInput from "react-phone-number-input";
+import { SpamFolderTip } from "../spam-folder-tip";
 
 export interface SignupFormData {
   firstName: string;

@@ -276,18 +276,6 @@ export default function CoursePreviewCard({
                   {formatLessonDuration(course.duration)}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">آخر تحديث</span>
-                <span className="font-medium">
-                  {formatDate(course.updatedAt)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">تاريخ الإنشاء</span>
-                <span className="font-medium">
-                  {formatDate(course.createdAt)}
-                </span>
-              </div>
             </div>
           </CardContent>
         </Card>
