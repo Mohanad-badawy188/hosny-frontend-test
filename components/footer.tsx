@@ -54,7 +54,7 @@ export default function Footer() {
         />
       </div>
 
-      <div className="container mx-auto px-4 pt-4 pb-2 relative z-10">
+      <div className="container mx-auto px-4 pt-1 pb-2 relative z-10">
         <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start">
           {/* Company Info */}
           <motion.div
@@ -157,7 +157,7 @@ export default function Footer() {
         >
           <div className="flex flex-col md:flex-row justify-between items-center">
             {/* Social Links */}
-            <div className="flex items-center space-x-4 mb-4 md:mb-0">
+            <div className="flex items-center gap-4 mb-4 md:mb-0">
               {socialLinks.map((social, index) => (
                 <motion.a
                   key={index}
