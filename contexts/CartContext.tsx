@@ -1,202 +1,148 @@
 "use client";
 
-import React, { createContext, useContext, useReducer, useEffect } from "react";
-import { Course } from "@/types/course";
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { Cart, CartContextType } from "@/types/cart";
 import { toast } from "@/hooks/use-toast";
-
-interface CartItem {
-  course: Course;
-  quantity: number;
-}
-
-interface CartState {
-  items: CartItem[];
-  total: number;
-  itemCount: number;
-}
-
-type CartAction =
-  | { type: "ADD_TO_CART"; course: Course }
-  | { type: "REMOVE_FROM_CART"; courseId: string }
-  | { type: "UPDATE_QUANTITY"; courseId: string; quantity: number }
-  | { type: "CLEAR_CART" }
-  | { type: "LOAD_CART"; items: CartItem[] };
-
-interface CartContextType {
-  state: CartState;
-  addToCart: (course: Course) => void;
-  removeFromCart: (courseId: string) => void;
-  updateQuantity: (courseId: string, quantity: number) => void;
-  clearCart: () => void;
-  isInCart: (courseId: string) => boolean;
-}
+import {
+  getCart,
+  addToCart as addToCartAPI,
+  removeFromCart as removeFromCartAPI,
+  clearCart as clearCartAPI,
+} from "@/server-actions/cart";
 
 const CartContext = createContext<CartContextType | null>(null);
 
-const initialState: CartState = {
-  items: [],
-  total: 0,
-  itemCount: 0,
-};
-
-function cartReducer(state: CartState, action: CartAction): CartState {
-  switch (action.type) {
-    case "ADD_TO_CART": {
-      const existingItem = state.items.find(
-        (item) => item.course.id === action.course.id
-      );
-
-      if (existingItem) {
-        // If item already exists, increase quantity
-        const updatedItems = state.items.map((item) =>
-          item.course.id === action.course.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-        return {
-          ...state,
-          items: updatedItems,
-          total: updatedItems.reduce(
-            (sum, item) => sum + item.course.price * item.quantity,
-            0
-          ),
-          itemCount: updatedItems.reduce((sum, item) => sum + item.quantity, 0),
-        };
-      } else {
-        // Add new item
-        const newItems = [...state.items, { course: action.course, quantity: 1 }];
-        return {
-          ...state,
-          items: newItems,
-          total: newItems.reduce(
-            (sum, item) => sum + item.course.price * item.quantity,
-            0
-          ),
-          itemCount: newItems.reduce((sum, item) => sum + item.quantity, 0),
-        };
-      }
-    }
-
-    case "REMOVE_FROM_CART": {
-      const updatedItems = state.items.filter(
-        (item) => item.course.id !== action.courseId
-      );
-      return {
-        ...state,
-        items: updatedItems,
-        total: updatedItems.reduce(
-          (sum, item) => sum + item.course.price * item.quantity,
-          0
-        ),
-        itemCount: updatedItems.reduce((sum, item) => sum + item.quantity, 0),
-      };
-    }
-
-    case "UPDATE_QUANTITY": {
-      if (action.quantity <= 0) {
-        return cartReducer(state, { type: "REMOVE_FROM_CART", courseId: action.courseId });
-      }
-
-      const updatedItems = state.items.map((item) =>
-        item.course.id === action.courseId
-          ? { ...item, quantity: action.quantity }
-          : item
-      );
-      return {
-        ...state,
-        items: updatedItems,
-        total: updatedItems.reduce(
-          (sum, item) => sum + item.course.price * item.quantity,
-          0
-        ),
-        itemCount: updatedItems.reduce((sum, item) => sum + item.quantity, 0),
-      };
-    }
-
-    case "CLEAR_CART":
-      return initialState;
-
-    case "LOAD_CART":
-      return {
-        ...state,
-        items: action.items,
-        total: action.items.reduce(
-          (sum, item) => sum + item.course.price * item.quantity,
-          0
-        ),
-        itemCount: action.items.reduce((sum, item) => sum + item.quantity, 0),
-      };
-
-    default:
-      return state;
-  }
-}
-
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const [cart, setCart] = useState<Cart | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Load cart from localStorage on mount
+  // Fetch cart on mount
   useEffect(() => {
-    const savedCart = localStorage.getItem("cart");
-    if (savedCart) {
-      try {
-        const parsedCart = JSON.parse(savedCart);
-        dispatch({ type: "LOAD_CART", items: parsedCart });
-      } catch (error) {
-        console.error("Error loading cart from localStorage:", error);
-      }
-    }
+    refreshCart();
   }, []);
 
-  // Save cart to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(state.items));
-  }, [state.items]);
-
-  const addToCart = (course: Course) => {
-    dispatch({ type: "ADD_TO_CART", course });
-    toast({
-      title: "تم إضافة الدورة إلى السلة",
-      description: `${course.title} تم إضافتها بنجاح`,
-      duration: 3000,
-    });
+  const refreshCart = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const cartData = await getCart();
+      setCart(cartData);
+    } catch (err: any) {
+      console.error("Error fetching cart:", err);
+      setError(err.message || "Failed to load cart");
+      // Initialize with empty cart structure on error
+      setCart({
+        id: "",
+        items: [],
+        summary: {
+          totalItems: 0,
+          subtotal: 0,
+          discount: 0,
+          total: 0,
+        },
+        createdAt: "",
+        updatedAt: "",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const removeFromCart = (courseId: string) => {
-    dispatch({ type: "REMOVE_FROM_CART", courseId });
-    toast({
-      title: "تم إزالة الدورة من السلة",
-      description: "تم إزالة الدورة بنجاح",
-      duration: 3000,
-    });
+  const addToCart = async (courseId: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const updatedCart = await addToCartAPI(courseId);
+      setCart(updatedCart);
+      toast({
+        title: "تم إضافة الدورة إلى السلة",
+        description: "تم إضافة الدورة بنجاح",
+        duration: 3000,
+      });
+    } catch (err: any) {
+      console.error("Error adding to cart:", err);
+      setError(err.message || "Failed to add to cart");
+      toast({
+        title: "خطأ",
+        description: err.message || "فشل في إضافة الدورة إلى السلة",
+        variant: "destructive",
+        duration: 3000,
+      });
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const updateQuantity = (courseId: string, quantity: number) => {
-    dispatch({ type: "UPDATE_QUANTITY", courseId, quantity });
+  const removeFromCart = async (courseId: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const updatedCart = await removeFromCartAPI(courseId);
+      setCart(updatedCart);
+      toast({
+        title: "تم إزالة الدورة من السلة",
+        description: "تم إزالة الدورة بنجاح",
+        duration: 3000,
+      });
+    } catch (err: any) {
+      console.error("Error removing from cart:", err);
+      setError(err.message || "Failed to remove from cart");
+      toast({
+        title: "خطأ",
+        description: err.message || "فشل في إزالة الدورة من السلة",
+        variant: "destructive",
+        duration: 3000,
+      });
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const clearCart = () => {
-    dispatch({ type: "CLEAR_CART" });
-    toast({
-      title: "تم مسح السلة",
-      description: "تم مسح جميع الدورات من السلة",
-      duration: 3000,
-    });
+  const clearCart = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const updatedCart = await clearCartAPI();
+      setCart(updatedCart);
+      toast({
+        title: "تم مسح السلة",
+        description: "تم مسح جميع الدورات من السلة",
+        duration: 3000,
+      });
+    } catch (err: any) {
+      console.error("Error clearing cart:", err);
+      setError(err.message || "Failed to clear cart");
+      toast({
+        title: "خطأ",
+        description: err.message || "فشل في مسح السلة",
+        variant: "destructive",
+        duration: 3000,
+      });
+      throw err;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const isInCart = (courseId: string) => {
-    return state.items.some((item) => item.course.id === courseId);
+    if (!cart) return false;
+    return cart.items.some((item) => item.courseId === courseId);
   };
 
   return (
     <CartContext.Provider
       value={{
-        state,
+        cart,
+        loading,
+        error,
         addToCart,
         removeFromCart,
-        updateQuantity,
         clearCart,
         isInCart,
+        refreshCart,
       }}
     >
       {children}

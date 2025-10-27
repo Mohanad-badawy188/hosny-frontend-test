@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShoppingCart, Trash2, Plus, Minus, CreditCard } from "lucide-react";
+import { X, ShoppingCart, Trash2, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -17,7 +16,7 @@ interface CartDrawerProps {
 }
 
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
-  const { state, removeFromCart, updateQuantity, clearCart } = useCart();
+  const { cart, loading, removeFromCart, clearCart } = useCart();
   const router = useRouter();
 
   const handleCheckout = () => {
@@ -52,9 +51,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <div className="flex items-center gap-3">
                 <ShoppingCart className="w-6 h-6 text-[#c44c6b]" />
                 <h2 className="text-xl font-bold text-gray-900">سلة التسوق</h2>
-                {state.itemCount > 0 && (
+                {cart && cart.summary.totalItems > 0 && (
                   <Badge className="bg-[#c44c6b] text-white">
-                    {state.itemCount}
+                    {cart.summary.totalItems}
                   </Badge>
                 )}
               </div>
@@ -70,7 +69,11 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto">
-              {state.items.length === 0 ? (
+              {loading ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="w-8 h-8 border-4 border-[#c44c6b] border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : !cart || cart.items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center p-6">
                   <ShoppingCart className="w-16 h-16 text-gray-300 mb-4" />
                   <h3 className="text-lg font-semibold text-gray-600 mb-2">
@@ -82,9 +85,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 </div>
               ) : (
                 <div className="p-6 space-y-4">
-                  {state.items.map((item) => (
+                  {cart.items.map((item) => (
                     <motion.div
-                      key={item.course.id}
+                      key={item.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
@@ -107,68 +110,39 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                             {item.course.title}
                           </h4>
                           <p className="text-xs text-gray-600 mb-2">
-                            {item.course.teacher?.firstName} {item.course.teacher?.lastName}
+                            {item.course.teacher?.firstName}{" "}
+                            {item.course.teacher?.lastName}
                           </p>
-                          
+
                           {/* Price */}
-                          <div className="flex items-center gap-2 mb-3">
-                            <div className="flex items-center gap-1">
-                              <span className="font-bold text-[#c44c6b] text-sm">
-                                {formatMoney(item.course.price)}
-                              </span>
-                              <Image
-                                src="/SAR.svg"
-                                alt="SAR"
-                                width={12}
-                                height={12}
-                                className="object-contain"
-                              />
-                            </div>
-                            {item.course.originalPrice && item.course.originalPrice > item.course.price && (
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
                               <div className="flex items-center gap-1">
-                                <span className="text-xs text-gray-500 line-through">
-                                  {formatMoney(item.course.originalPrice)}
+                                <span className="font-bold text-[#c44c6b] text-sm">
+                                  {formatMoney(item.price)}
                                 </span>
                                 <Image
                                   src="/SAR.svg"
                                   alt="SAR"
-                                  width={10}
-                                  height={10}
-                                  className="object-contain opacity-50"
+                                  width={12}
+                                  height={12}
+                                  className="object-contain"
                                 />
                               </div>
-                            )}
-                          </div>
-
-                          {/* Quantity Controls */}
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="w-8 h-8"
-                                onClick={() => updateQuantity(item.course.id, item.quantity - 1)}
-                              >
-                                <Minus className="w-3 h-3" />
-                              </Button>
-                              <span className="text-sm font-medium w-8 text-center">
-                                {item.quantity}
-                              </span>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="w-8 h-8"
-                                onClick={() => updateQuantity(item.course.id, item.quantity + 1)}
-                              >
-                                <Plus className="w-3 h-3" />
-                              </Button>
+                              {item.course.discountPercentage &&
+                                item.course.discountPercentage > 0 && (
+                                  <Badge className="bg-green-500 text-white text-xs">
+                                    -{item.course.discountPercentage}%
+                                  </Badge>
+                                )}
                             </div>
 
                             <Button
                               variant="ghost"
                               size="icon"
                               className="w-8 h-8 text-red-500 hover:text-red-700 hover:bg-red-50"
-                              onClick={() => removeFromCart(item.course.id)}
+                              onClick={() => removeFromCart(item.courseId)}
+                              disabled={loading}
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -182,14 +156,16 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             </div>
 
             {/* Footer */}
-            {state.items.length > 0 && (
+            {cart && cart.items.length > 0 && (
               <div className="border-t bg-white p-6 space-y-4">
                 {/* Summary */}
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">المجموع الفرعي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="font-semibold">{formatMoney(state.total)}</span>
+                      <span className="font-semibold">
+                        {formatMoney(cart.summary.subtotal)}
+                      </span>
                       <Image
                         src="/SAR.svg"
                         alt="SAR"
@@ -199,11 +175,30 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       />
                     </div>
                   </div>
+                  {cart.summary.discount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">الخصم:</span>
+                      <div className="flex items-center gap-1">
+                        <span className="font-semibold text-green-600">
+                          -{formatMoney(cart.summary.discount)}
+                        </span>
+                        <Image
+                          src="/SAR.svg"
+                          alt="SAR"
+                          width={12}
+                          height={12}
+                          className="object-contain"
+                        />
+                      </div>
+                    </div>
+                  )}
                   <Separator />
                   <div className="flex justify-between text-lg font-bold">
                     <span>المجموع الكلي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[#c44c6b]">{formatMoney(state.total)}</span>
+                      <span className="text-[#c44c6b]">
+                        {formatMoney(cart.summary.total)}
+                      </span>
                       <Image
                         src="/SAR.svg"
                         alt="SAR"
@@ -219,15 +214,17 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <div className="space-y-2">
                   <Button
                     onClick={handleCheckout}
+                    disabled={loading}
                     className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold"
                   >
                     <CreditCard className="w-4 h-4 mr-2" />
                     اتمام الطلب
                   </Button>
-                  
+
                   <Button
                     variant="outline"
                     onClick={clearCart}
+                    disabled={loading}
                     className="w-full"
                   >
                     مسح السلة

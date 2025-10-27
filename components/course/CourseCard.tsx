@@ -4,7 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Star, Clock, Play, ShoppingCart } from "lucide-react";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Course, Category } from "@/types/course";
@@ -140,7 +145,11 @@ export default function CourseCard({
                         ).originalPrice
                       }
                     </span>
-                    <img src="/SAR.svg" alt="SAR" className="w-4 h-4 opacity-50" />
+                    <img
+                      src="/SAR.svg"
+                      alt="SAR"
+                      className="w-4 h-4 opacity-50"
+                    />
                   </div>
                 </>
               ) : (
@@ -183,15 +192,16 @@ export default function CourseCard({
             whileTap={{ scale: 0.98 }}
             className="w-full"
           >
-            <Button 
+            <Button
               className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
               onClick={(e) => {
                 e.stopPropagation();
-                addToCart(course);
+                addToCart(course.id);
               }}
+              disabled={isInCart(course.id)}
             >
               <ShoppingCart className="w-4 h-4 ml-2" />
-              أضف إلى السلة
+              {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
             </Button>
           </motion.div>
         </CardFooter>

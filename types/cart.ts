@@ -2,25 +2,34 @@ import { Course } from "./course";
 
 export interface CartItem {
   id: string;
+  courseId: string;
+  price: number;
   course: Course;
-  quantity: number;
   addedAt: string;
 }
 
-export interface Cart {
-  items: CartItem[];
+export interface CartSummary {
   totalItems: number;
-  totalPrice: number;
-  totalDiscount: number;
-  finalPrice: number;
+  subtotal: number;
+  discount: number;
+  total: number;
+}
+
+export interface Cart {
+  id: string;
+  items: CartItem[];
+  summary: CartSummary;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CartContextType {
-  cart: Cart;
-  addToCart: (course: Course) => void;
-  removeFromCart: (courseId: string) => void;
-  updateQuantity: (courseId: string, quantity: number) => void;
-  clearCart: () => void;
+  cart: Cart | null;
+  loading: boolean;
+  error: string | null;
+  addToCart: (courseId: string) => Promise<void>;
+  removeFromCart: (courseId: string) => Promise<void>;
+  clearCart: () => Promise<void>;
   isInCart: (courseId: string) => boolean;
-  getCartItem: (courseId: string) => CartItem | undefined;
+  refreshCart: () => Promise<void>;
 }

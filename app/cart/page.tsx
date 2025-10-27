@@ -1,27 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { 
-  ShoppingCart, 
-  CreditCard, 
-  Shield, 
-  ArrowRight, 
-  ArrowLeft,
-  Trash2,
-  Plus,
-  Minus,
-  CheckCircle,
-  Lock
-} from "lucide-react";
+import { ShoppingCart, CreditCard, Shield, Trash2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCart } from "@/contexts/CartContext";
 import { formatMoney } from "@/components/helpers/formatMoney";
-import { handleCartCheckout } from "@/server-actions/payment";
+import { checkoutCart } from "@/server-actions/cart";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
@@ -29,26 +18,15 @@ import Footer from "@/components/footer";
 
 export default function CartPage() {
   const router = useRouter();
-  const { state, removeFromCart, updateQuantity, clearCart } = useCart();
+  const { cart, loading, removeFromCart } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
-
-  // Debug logging
-  console.log("Cart page rendered, cart items:", state.items.length);
-
-  // Redirect if cart is empty (commented out for debugging)
-  // useEffect(() => {
-  //   if (state.items.length === 0) {
-  //     router.push("/all-courses");
-  //   }
-  // }, [state.items.length, router]);
 
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
-      
-      const courseIds = state.items.map(item => item.course.id);
-      const response = await handleCartCheckout(courseIds);
-      
+
+      const response = await checkoutCart();
+
       toast.success("تم إنشاء طلب الشراء بنجاح! جاري التوجه لصفحة الدفع...", {
         position: "top-right",
         autoClose: 2000,
@@ -59,12 +37,12 @@ export default function CartPage() {
       });
 
       // Navigate to the payment URL
-      if (response.transactionUrl) {
+      if (response.url) {
         setTimeout(() => {
-          window.location.href = response.transactionUrl;
+          window.location.href = response.url;
         }, 1500);
       } else {
-        throw new Error("No transaction URL received");
+        throw new Error("No payment URL received");
       }
     } catch (error: any) {
       console.error("Checkout error:", error);
@@ -81,16 +59,32 @@ export default function CartPage() {
     }
   };
 
-  if (state.items.length === 0) {
+  if (loading && !cart) {
+    return (
+      <div className="min-h-screen bg-gray-50" dir="rtl">
+        <Navbar />
+        <div className="pt-20 flex items-center justify-center min-h-[60vh]">
+          <div className="w-12 h-12 border-4 border-[#c44c6b] border-t-transparent rounded-full animate-spin" />
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!cart || cart.items.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <ShoppingCart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-600 mb-2">سلة التسوق فارغة</h2>
-            <p className="text-gray-500 mb-6">أضف بعض الدورات لتبدأ رحلة التعلم</p>
-            <Button 
+            <h2 className="text-2xl font-bold text-gray-600 mb-2">
+              سلة التسوق فارغة
+            </h2>
+            <p className="text-gray-500 mb-6">
+              أضف بعض الدورات لتبدأ رحلة التعلم
+            </p>
+            <Button
               onClick={() => router.push("/all-courses")}
               className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white"
             >
@@ -98,7 +92,7 @@ export default function CartPage() {
             </Button>
           </div>
         </div>
-        
+
         {/* Footer */}
         <Footer />
       </div>
@@ -106,14 +100,18 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50 " dir="rtl">
       <Navbar />
       <div className="pt-20 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">سلة التسوق</h1>
-            <p className="text-gray-600">راجع دوراتك المختارة واكمل عملية الشراء</p>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              سلة التسوق
+            </h1>
+            <p className="text-gray-600">
+              راجع دوراتك المختارة واكمل عملية الشراء
+            </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -123,13 +121,13 @@ export default function CartPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <ShoppingCart className="w-5 h-5 text-[#c44c6b]" />
-                    دوراتك المختارة ({state.itemCount})
+                    دوراتك المختارة ({cart.summary.totalItems})
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {state.items.map((item) => (
+                  {cart.items.map((item) => (
                     <motion.div
-                      key={item.course.id}
+                      key={item.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="flex gap-4 p-4 bg-gray-50 rounded-lg"
@@ -150,25 +148,29 @@ export default function CartPage() {
                           {item.course.title}
                         </h3>
                         <p className="text-sm text-gray-600 mb-2">
-                          {item.course.teacher?.firstName} {item.course.teacher?.lastName}
+                          {item.course.teacher?.firstName}{" "}
+                          {item.course.teacher?.lastName}
                         </p>
-                        
+
                         {/* Course Level */}
                         <div className="flex items-center gap-2 mb-3">
                           <Badge className="bg-gradient-to-r from-[#c44c6b]/15 to-[#ad445f]/15 text-[#c44c6b] border border-[#c44c6b]/30 text-xs">
                             {item.course.level}
                           </Badge>
                           <span className="text-xs text-gray-500">
-                            {item.course.lessonsCount || item.course._count?.lessons || 0} درس
+                            {item.course.lessonsCount ||
+                              item.course._count?.lessons ||
+                              0}{" "}
+                            درس
                           </span>
                         </div>
 
-                        {/* Price and Quantity */}
+                        {/* Price */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <div className="flex items-center gap-1">
                               <span className="font-bold text-[#c44c6b] text-lg">
-                                {formatMoney(item.course.price)}
+                                {formatMoney(item.price)}
                               </span>
                               <Image
                                 src="/SAR.svg"
@@ -178,42 +180,12 @@ export default function CartPage() {
                                 className="object-contain"
                               />
                             </div>
-                            {item.course.originalPrice && item.course.originalPrice > item.course.price && (
-                              <div className="flex items-center gap-1">
-                                <span className="text-sm text-gray-500 line-through">
-                                  {formatMoney(item.course.originalPrice)}
-                                </span>
-                                <Image
-                                  src="/SAR.svg"
-                                  alt="SAR"
-                                  width={12}
-                                  height={12}
-                                  className="object-contain opacity-50"
-                                />
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="w-8 h-8"
-                              onClick={() => updateQuantity(item.course.id, item.quantity - 1)}
-                            >
-                              <Minus className="w-3 h-3" />
-                            </Button>
-                            <span className="text-sm font-medium w-8 text-center">
-                              {item.quantity}
-                            </span>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="w-8 h-8"
-                              onClick={() => updateQuantity(item.course.id, item.quantity + 1)}
-                            >
-                              <Plus className="w-3 h-3" />
-                            </Button>
+                            {item.course.discountPercentage &&
+                              item.course.discountPercentage > 0 && (
+                                <Badge className="bg-green-500 text-white text-xs">
+                                  -{item.course.discountPercentage}% خصم
+                                </Badge>
+                              )}
                           </div>
                         </div>
                       </div>
@@ -223,40 +195,13 @@ export default function CartPage() {
                         variant="ghost"
                         size="icon"
                         className="w-8 h-8 text-red-500 hover:text-red-700 hover:bg-red-50"
-                        onClick={() => removeFromCart(item.course.id)}
+                        onClick={() => removeFromCart(item.courseId)}
+                        disabled={loading}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </motion.div>
                   ))}
-                </CardContent>
-              </Card>
-
-              {/* Coupon Code Section */}
-              <Card className="mb-6">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-[#c44c6b]" />
-                    كود الخصم
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="أدخل كود الخصم هنا"
-                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-sm"
-                    />
-                    <Button
-                      variant="outline"
-                      className="px-6 py-3 text-sm font-medium"
-                    >
-                      تطبيق الكود
-                    </Button>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2">
-                    أدخل كود الخصم للحصول على خصم إضافي على طلبك
-                  </p>
                 </CardContent>
               </Card>
 
@@ -273,7 +218,9 @@ export default function CartPage() {
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">المجموع الفرعي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold">{formatMoney(state.total)}</span>
+                        <span className="font-semibold">
+                          {formatMoney(cart.summary.subtotal)}
+                        </span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -283,11 +230,30 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
+                    {cart.summary.discount > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">الخصم:</span>
+                        <div className="flex items-center gap-1">
+                          <span className="font-semibold text-green-600">
+                            -{formatMoney(cart.summary.discount)}
+                          </span>
+                          <Image
+                            src="/SAR.svg"
+                            alt="SAR"
+                            width={14}
+                            height={14}
+                            className="object-contain"
+                          />
+                        </div>
+                      </div>
+                    )}
                     <Separator />
                     <div className="flex justify-between text-xl font-bold">
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#c44c6b]">{formatMoney(state.total)}</span>
+                        <span className="text-[#c44c6b]">
+                          {formatMoney(cart.summary.total)}
+                        </span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -324,12 +290,16 @@ export default function CartPage() {
                   <div className="space-y-3">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">عدد الدورات:</span>
-                      <span className="font-semibold">{state.itemCount}</span>
+                      <span className="font-semibold">
+                        {cart.summary.totalItems}
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">المجموع الفرعي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold">{formatMoney(state.total)}</span>
+                        <span className="font-semibold">
+                          {formatMoney(cart.summary.subtotal)}
+                        </span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -339,11 +309,30 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
+                    {cart.summary.discount > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">الخصم:</span>
+                        <div className="flex items-center gap-1">
+                          <span className="font-semibold text-green-600">
+                            -{formatMoney(cart.summary.discount)}
+                          </span>
+                          <Image
+                            src="/SAR.svg"
+                            alt="SAR"
+                            width={12}
+                            height={12}
+                            className="object-contain"
+                          />
+                        </div>
+                      </div>
+                    )}
                     <Separator />
                     <div className="flex justify-between text-lg font-bold">
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#c44c6b]">{formatMoney(state.total)}</span>
+                        <span className="text-[#c44c6b]">
+                          {formatMoney(cart.summary.total)}
+                        </span>
                         <Image
                           src="/SAR.svg"
                           alt="SAR"
@@ -358,7 +347,7 @@ export default function CartPage() {
                   {/* Checkout Button */}
                   <Button
                     onClick={handleCheckout}
-                    disabled={isProcessing}
+                    disabled={isProcessing || loading}
                     className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold py-3 text-lg"
                   >
                     {isProcessing ? (
@@ -373,32 +362,13 @@ export default function CartPage() {
                       </>
                     )}
                   </Button>
-
-                  {/* Coupon Code */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-medium text-gray-700">كود الخصم</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="أدخل كود الخصم"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-sm"
-                      />
-                      <Button
-                        variant="outline"
-                        className="px-4 py-2 text-sm"
-                      >
-                        تطبيق
-                      </Button>
-                    </div>
-                  </div>
-
                 </CardContent>
               </Card>
             </div>
           </div>
         </div>
       </div>
-      
+
       {/* Footer */}
       <Footer />
     </div>

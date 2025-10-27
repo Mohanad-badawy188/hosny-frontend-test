@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FrontendQuizAnswer } from "./types";
+import { getVideoSourceUrl } from "@/lib/bunny-stream";
 
 interface QuestionRendererProps {
   question: QuizQuestion;
@@ -69,8 +70,9 @@ export default function QuestionRenderer({
             <video
               controls
               className="w-full rounded-lg border border-gray-200"
+              crossOrigin="anonymous"
             >
-              <source src={content} type="video/mp4" />
+              <source src={getVideoSourceUrl(content)} type="video/mp4" />
               متصفحك لا يدعم تشغيل الفيديو
             </video>
           </div>

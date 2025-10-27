@@ -18,20 +18,20 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL('https://husniacademy.com'),
+  metadataBase: new URL("https://husniacademy.com"),
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
   openGraph: {
     title: "منصة حسني - منصة تعليمية رائدة",
     description: "منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب",
-    url: 'https://husniacademy.com',
-    siteName: 'منصة حسني',
-    locale: 'ar_SA',
-    type: 'website',
+    url: "https://husniacademy.com",
+    siteName: "منصة حسني",
+    locale: "ar_SA",
+    type: "website",
   },
   twitter: {
-    card: 'summary_large_image',
+    card: "summary_large_image",
     title: "منصة حسني - منصة تعليمية رائدة",
     description: "منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب",
   },
@@ -41,9 +41,9 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   icons: {
@@ -63,7 +63,7 @@ export default function RootLayout({
       <head>
         <StructuredData />
       </head>
-      <body className="overflow-x-hidden">
+      <body className="overflow-x-hidden min-h-screen">
         <CartProvider>
           {children}
           <ToastContainer

@@ -20,11 +20,23 @@ export default function Footer() {
   const isInView = useInView(ref, { once: true });
 
   const socialLinks = [
-    { icon: MessageCircle, href: "https://wa.me/966503617817", color: "hover:text-green-600" },
+    {
+      icon: MessageCircle,
+      href: "https://wa.me/966503617817",
+      color: "hover:text-green-600",
+    },
     { icon: Twitter, href: "#", color: "hover:text-sky-500" },
-    { icon: Instagram, href: "https://www.instagram.com/husniacademy/", color: "hover:text-pink-600" },
+    {
+      icon: Instagram,
+      href: "https://www.instagram.com/husniacademy/",
+      color: "hover:text-pink-600",
+    },
     { icon: Linkedin, href: "#", color: "hover:text-blue-700" },
-    { icon: Youtube, href: "https://www.youtube.com/@Husniacademy", color: "hover:text-red-600" },
+    {
+      icon: Youtube,
+      href: "https://www.youtube.com/@Husniacademy",
+      color: "hover:text-red-600",
+    },
   ];
 
   const footerLinks = [
@@ -42,7 +54,7 @@ export default function Footer() {
   return (
     <footer
       ref={ref}
-      className="bg-gray-900 text-white relative overflow-hidden"
+      className="bg-gray-900 text-white relative overflow-hidden mt-auto"
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">

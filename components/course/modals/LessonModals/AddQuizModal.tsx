@@ -39,7 +39,7 @@ interface QuestionOptionWithFiles extends QuestionOption {
   optionImageFile?: File;
 }
 
-// S3 Image Uploader class for quiz questions
+// Quiz Image Uploader class for quiz questions
 class QuizImageUploader {
   private baseUrl: string;
   private authToken: string;
@@ -51,55 +51,33 @@ class QuizImageUploader {
 
   async uploadImage(file: File): Promise<string> {
     try {
-      // Step 1: Generate signed URL
-      const { signedUrl, s3Key } = await this.generateSignedUrl(file);
+      // Create FormData with the image file
+      const formData = new FormData();
+      formData.append("image", file);
 
-      // Step 2: Upload image directly to S3
-      await this.uploadToS3(signedUrl, file);
+      // Upload directly to the quiz-images endpoint
+      const response = await fetch(
+        `${this.baseUrl}/teacher/quiz-images/upload`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.authToken}`,
+          },
+          body: formData,
+        }
+      );
 
-      // Step 3: Return S3 URL
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to upload quiz image");
+      }
 
-      return s3Key;
+      const result = await response.json();
+
+      // Return the image URL from the response
+      return result.imageUrl || result.url || result.s3Key || "";
     } catch (error) {
       throw error;
-    }
-  }
-
-  private async generateSignedUrl(file: File) {
-    const response = await fetch(
-      `${this.baseUrl}/teacher/quiz-images/signed-url`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.authToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fileName: file.name,
-          contentType: file.type,
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to generate signed URL");
-    }
-
-    return response.json();
-  }
-
-  private async uploadToS3(signedUrl: string, file: File): Promise<void> {
-    const response = await fetch(signedUrl, {
-      method: "PUT",
-      body: file,
-      headers: {
-        "Content-Type": file.type,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to upload image to S3");
     }
   }
 }

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Play, Image as ImageIcon, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCourseIntroVideoUrl } from "@/server-actions/course";
+import { getVideoSourceUrl, isBunnyStreamUrl } from "@/lib/bunny-stream";
 
 interface CourseMediaDisplayProps {
   thumbnail?: string;
@@ -58,9 +59,12 @@ export default function CourseMediaDisplay({
           console.log("NEXT_PUBLIC_API_URL:", process.env.NEXT_PUBLIC_API_URL);
 
           // Handle relative URLs by prepending the API base URL
-          const fullVideoUrl = fetchedUrl.startsWith("http")
+          let fullVideoUrl = fetchedUrl.startsWith("http")
             ? fetchedUrl
             : `${process.env.NEXT_PUBLIC_API_URL}${fetchedUrl}`;
+
+          // Process through Bunny Stream helper
+          fullVideoUrl = getVideoSourceUrl(fullVideoUrl);
 
           console.log("Full video URL:", fullVideoUrl);
           setVideoUrl(fullVideoUrl);
@@ -107,6 +111,13 @@ export default function CourseMediaDisplay({
     );
   }
 
+  // Process video URL for Bunny Stream support
+  const processedVideoUrl = videoUrl
+    ? getVideoSourceUrl(videoUrl)
+    : introVideo
+    ? getVideoSourceUrl(introVideo)
+    : "";
+
   return (
     <div className={`relative group ${className}`}>
       {showVideo && (videoUrl || introVideo) ? (
@@ -129,10 +140,11 @@ export default function CourseMediaDisplay({
             </div>
           ) : (
             <video
-              src={videoUrl || introVideo}
+              src={processedVideoUrl}
               controls
               className="w-full h-full rounded-lg"
               poster={thumbnail}
+              crossOrigin="anonymous"
             />
           )}
           <Button
