@@ -57,7 +57,7 @@ export default function CoursesGrid({
         }`}
       >
         {/* Special Bundle Card - Always First */}
-        <BundleCard categories={categories} viewMode={viewMode} />
+        {/* <BundleCard categories={categories} viewMode={viewMode} /> */}
 
         {/* Regular Course Cards */}
         {courses.map((course, index) => (

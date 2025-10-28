@@ -17,7 +17,6 @@ import Image from "next/image";
 import { formatHours } from "../helpers/formatHours";
 import {
   formatMoney,
-  formatPriceWithDiscount,
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
 import { useCart } from "@/contexts/CartContext";
@@ -39,6 +38,11 @@ export default function CourseCard({
 }: CourseCardProps) {
   const { addToCart, isInCart } = useCart();
   const router = useRouter();
+
+  // Don't show the course if the student is enrolled
+  if (course.isEnrolled) {
+    return null;
+  }
 
   return (
     <motion.div
@@ -94,7 +98,7 @@ export default function CourseCard({
           </motion.div>
 
           {/* Discount Badge - Moved to left corner */}
-          {course.price && course.discountPercentage && (
+          {course.price && course.discountPercentage ? (
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
@@ -110,7 +114,7 @@ export default function CourseCard({
                 }
               </Badge>
             </motion.div>
-          )}
+          ) : null}
         </CardHeader>
 
         <CardContent className="p-5 flex-1">

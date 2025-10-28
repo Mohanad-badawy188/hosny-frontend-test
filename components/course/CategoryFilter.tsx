@@ -17,7 +17,6 @@ export default function CategoryFilter({
   loading = false,
   error = null,
 }: CategoryFilterProps) {
-
   if (loading) {
     return (
       <div className="mb-12">
@@ -74,10 +73,9 @@ export default function CategoryFilter({
                 : "border-gray-200 bg-white/80 hover:border-[#c44c6b]/30 hover:bg-gradient-to-br hover:from-[#c44c6b]/5 hover:to-[#ad445f]/5 text-gray-700 hover:text-[#c44c6b] backdrop-blur-sm"
             }`}
           >
-            <h4 className="font-bold text-sm mb-2 text-center leading-tight">{category.name}</h4>
-            <p className="text-xs opacity-70 text-center">
-              {category.count ? `${category.count} دورة` : "0 دورات"}
-            </p>
+            <h4 className="font-bold text-sm  text-center leading-tight">
+              {category.name}
+            </h4>
           </button>
         ))}
       </div>
