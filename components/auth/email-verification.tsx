@@ -15,12 +15,14 @@ interface EmailVerificationProps {
   email: string;
   onSuccess: () => void;
   onBack?: () => void;
+  userType?: "student" | "teacher";
 }
 
 export function EmailVerification({
   email,
   onSuccess,
   onBack,
+  userType,
 }: EmailVerificationProps) {
   const [otp, setOtp] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
@@ -46,7 +48,7 @@ export function EmailVerification({
     setIsVerifying(true);
 
     try {
-      const result = await verifyEmail({ email, otp });
+      const result = await verifyEmail({ email, otp, userType });
 
       if (result.success) {
         toast.success(result.message || "تم تأكيد البريد الإلكتروني بنجاح!");
@@ -54,9 +56,17 @@ export function EmailVerification({
       } else {
         toast.error(result.error || "رمز التحقق غير صحيح");
       }
-    } catch (error) {
-      console.error("Email verification error:", error);
-      toast.error("حدث خطأ أثناء التحقق من الرمز");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "email-verification",
+        email,
+        otp: otp.substring(0, 2) + "****", // Partially hide OTP for security
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء التحقق من الرمز";
+      toast.error(errorMessage);
     } finally {
       setIsVerifying(false);
     }
@@ -72,14 +82,21 @@ export function EmailVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(60); // 1 minute countdown
+        setCountdown(120); // 2 minutes countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
       }
-    } catch (error) {
-      console.error("Resend email OTP error:", error);
-      toast.error("حدث خطأ أثناء إرسال رمز التحقق");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "resend-email-otp",
+        email,
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء إرسال رمز التحقق";
+      toast.error(errorMessage);
     } finally {
       setIsResending(false);
     }
@@ -207,7 +224,11 @@ export function EmailVerification({
                     جاري الإرسال...
                   </>
                 ) : countdown > 0 ? (
-                  `إعادة إرسال رمز البريد خلال ${countdown} ثانية`
+                  `إعادة إرسال رمز البريد خلال ${Math.floor(countdown / 60)}:${(
+                    countdown % 60
+                  )
+                    .toString()
+                    .padStart(2, "0")}`
                 ) : (
                   "إعادة إرسال رمز البريد الإلكتروني"
                 )}

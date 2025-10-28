@@ -27,10 +27,29 @@ export function VerificationManager({
   const [currentStep, setCurrentStep] = useState<VerificationStep>("email");
 
   const handleEmailVerificationSuccess = () => {
-    toast.success(
-      "تم تأكيد البريد الإلكتروني بنجاح! الآن يرجى تأكيد رقم الهاتف."
-    );
-    setCurrentStep("sms");
+    // Comment out phone verification - end signup flow here
+    // toast.success(
+    //   "تم تأكيد البريد الإلكتروني بنجاح! الآن يرجى تأكيد رقم الهاتف."
+    // );
+    // setCurrentStep("sms");
+
+    // End signup flow after email verification and redirect appropriately
+    setCurrentStep("completed");
+
+    // Show appropriate success message based on user type
+    if (userType === "student") {
+      toast.success("تم إنشاء حسابك بنجاح! جاري توجيهك إلى لوحة التحكم...");
+      // Redirect to student dashboard
+      setTimeout(() => {
+        router.push("/student/dashboard");
+      }, 2000);
+    } else {
+      toast.success("تم إنشاء حسابك بنجاح! سيتم تفعيل حسابك من قبل الإدارة.");
+      // Redirect to login for teachers
+      setTimeout(() => {
+        router.push("/login");
+      }, 2000);
+    }
   };
 
   const handleSmsVerificationSuccess = () => {
@@ -94,6 +113,18 @@ export function VerificationManager({
       </div>
     );
   }
+
+  // Commented out SMS verification step
+  // if (currentStep === "sms") {
+  //   return (
+  //     <SmsVerification
+  //       phoneNumber={phoneNumber}
+  //       userType={userType}
+  //       onSuccess={handleSmsVerificationSuccess}
+  //       onBack={handleBackToEmail}
+  //     />
+  //   );
+  // }
 
   // Completed state - this will rarely be shown as we redirect quickly
   return (

@@ -9,6 +9,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import { verifyPhone, resendSmsVerification } from "@/server-actions/auth";
+import { logError } from "@/lib/error-logger";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
 
 interface SmsVerificationProps {
@@ -60,9 +61,17 @@ export function SmsVerification({
       } else {
         toast.error(result.error || "رمز التحقق غير صحيح");
       }
-    } catch (error) {
-      console.error("SMS verification error:", error);
-      toast.error("حدث خطأ أثناء التحقق من الرمز");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "sms-verification",
+        phoneNumber: phoneNumber.substring(0, 3) + "****", // Partially hide phone for security
+        otp: otp.substring(0, 2) + "****", // Partially hide OTP for security
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء التحقق من الرمز";
+      toast.error(errorMessage);
     } finally {
       setIsVerifying(false);
     }
@@ -78,14 +87,21 @@ export function SmsVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(60); // 1 minute countdown
+        setCountdown(120); // 2 minutes countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
       }
-    } catch (error) {
-      console.error("Resend SMS OTP error:", error);
-      toast.error("حدث خطأ أثناء إرسال رمز التحقق");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "resend-sms-otp",
+        phoneNumber: phoneNumber.substring(0, 3) + "****", // Partially hide phone for security
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء إرسال رمز التحقق";
+      toast.error(errorMessage);
     } finally {
       setIsResending(false);
     }
@@ -208,7 +224,11 @@ export function SmsVerification({
                     جاري الإرسال...
                   </>
                 ) : countdown > 0 ? (
-                  `إعادة إرسال رسالة نصية خلال ${countdown} ثانية`
+                  `إعادة إرسال رسالة نصية خلال ${Math.floor(countdown / 60)}:${(
+                    countdown % 60
+                  )
+                    .toString()
+                    .padStart(2, "0")}`
                 ) : (
                   "إعادة إرسال الرسالة النصية"
                 )}

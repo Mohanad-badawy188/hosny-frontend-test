@@ -9,6 +9,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import { loginVerify, loginRequest } from "@/server-actions/auth";
+import { logError } from "@/lib/error-logger";
 import { useRouter } from "next/navigation";
 import { SpamFolderTip } from "../spam-folder-tip";
 
@@ -52,17 +53,21 @@ export function LoginOtpVerification({
     setIsVerifying(true);
 
     try {
-      const response = await loginVerify({
+      const result = await loginVerify({
         email,
         otp,
       });
 
-      if (response) {
-        console.log("Login successful:", response);
+      if (result.success) {
+        // Log success in development
+        if (process.env.NODE_ENV === "development") {
+          console.log("Login successful:", result.data);
+        }
+
         toast.success("تم تسجيل الدخول بنجاح");
 
         // Navigate based on user role
-        const userRole = (response as any).user.role;
+        const userRole = result.data?.user?.role;
         if (userRole === "TEACHER") {
           router.push("/teacher/dashboard");
         } else if (userRole === "STUDENT") {
@@ -75,10 +80,20 @@ export function LoginOtpVerification({
         if (onSuccess) {
           onSuccess();
         }
+      } else {
+        // Handle server-side error response
+        toast.error(result.error || "رمز التحقق غير صحيح");
       }
-    } catch (error) {
-      console.error("OTP verification error:", error);
-      const trimmedErrorMessage = error.message?.trim();
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "login-otp-verification",
+        email,
+        otp: otp.substring(0, 2) + "****", // Partially hide OTP for security
+      });
+
+      // Show user-friendly error message
+      const trimmedErrorMessage = error?.message?.trim();
       const errorMessage =
         trimmedErrorMessage === "Invalid OTP"
           ? "رمز التحقق غير صحيح"
@@ -102,14 +117,21 @@ export function LoginOtpVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(60); // 1 minute countdown
+        setCountdown(120); // 2 minutes countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
       }
-    } catch (error) {
-      console.error("Resend OTP error:", error);
-      toast.error("حدث خطأ أثناء إرسال رمز التحقق");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "resend-login-otp",
+        email,
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء إرسال رمز التحقق";
+      toast.error(errorMessage);
     } finally {
       setIsResending(false);
     }
@@ -237,7 +259,11 @@ export function LoginOtpVerification({
                     جاري الإرسال...
                   </>
                 ) : countdown > 0 ? (
-                  `إعادة الإرسال خلال ${countdown} ثانية`
+                  `إعادة الإرسال خلال ${Math.floor(countdown / 60)}:${(
+                    countdown % 60
+                  )
+                    .toString()
+                    .padStart(2, "0")}`
                 ) : (
                   "إعادة إرسال الرمز"
                 )}

@@ -9,6 +9,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import { verifyEmail, resendEmailVerification } from "@/server-actions/auth";
+import { logError } from "@/lib/error-logger";
 import { useRouter } from "next/navigation";
 
 interface OtpVerificationProps {
@@ -66,9 +67,17 @@ export function OtpVerification({
       } else {
         toast.error(result.error || "رمز التحقق غير صحيح");
       }
-    } catch (error) {
-      console.error("OTP verification error:", error);
-      toast.error("حدث خطأ أثناء التحقق من الرمز");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "otp-verification",
+        email,
+        otp: otp.substring(0, 2) + "****", // Partially hide OTP for security
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء التحقق من الرمز";
+      toast.error(errorMessage);
     } finally {
       setIsVerifying(false);
     }
@@ -84,14 +93,21 @@ export function OtpVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(60); // 1 minute countdown
+        setCountdown(120); // 2 minutes countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
       }
-    } catch (error) {
-      console.error("Resend OTP error:", error);
-      toast.error("حدث خطأ أثناء إرسال رمز التحقق");
+    } catch (error: any) {
+      // Log error for debugging
+      logError(error, {
+        context: "resend-otp",
+        email,
+      });
+
+      // Show user-friendly error message
+      const errorMessage = error?.message || "حدث خطأ أثناء إرسال رمز التحقق";
+      toast.error(errorMessage);
     } finally {
       setIsResending(false);
     }
@@ -211,7 +227,11 @@ export function OtpVerification({
                     جاري الإرسال...
                   </>
                 ) : countdown > 0 ? (
-                  `إعادة الإرسال خلال ${countdown} ثانية`
+                  `إعادة الإرسال خلال ${Math.floor(countdown / 60)}:${(
+                    countdown % 60
+                  )
+                    .toString()
+                    .padStart(2, "0")}`
                 ) : (
                   "إعادة إرسال الرمز"
                 )}

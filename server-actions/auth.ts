@@ -3,6 +3,7 @@
 import { api } from "@/lib/api";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { logServerActionError } from "@/lib/error-logger";
 
 // Types
 export interface RegisterDto {
@@ -48,6 +49,15 @@ export interface Teacher {
   createdAt: string;
 }
 
+export interface VerificationUserData {
+  email: string;
+  phoneNumber: string;
+  role: "STUDENT" | "TEACHER" | "ADMIN";
+  name: string;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+}
+
 // Registration Actions
 export async function registerStudent(data: RegisterDto) {
   try {
@@ -89,9 +99,17 @@ export async function login(data: LoginDto) {
       cookieStore.set("token", response.access_token);
       cookieStore.set("user", JSON.stringify(response.user));
     }
-    return response;
-  } catch (error) {
-    throw error;
+    return { success: true, data: response };
+  } catch (error: any) {
+    logServerActionError(error, "login", { email: data.email });
+    return {
+      success: false,
+      error:
+        error?.response?.data?.message ||
+        error?.data?.message ||
+        error?.message ||
+        "Login failed",
+    };
   }
 }
 
@@ -102,8 +120,28 @@ export async function loginRequest(data: LoginRequestDto) {
       "/auth/login/request",
       data
     );
-    return { success: true, message: response.message };
-  } catch (error) {
+    return { success: true, message: response.message, data: response };
+  } catch (error: any) {
+    // Check if error contains user data (verification errors)
+    if (error?.response?.data || error?.data) {
+      const errorData = error.response?.data || error.data;
+      // Log error details for debugging
+      logServerActionError(error, "loginRequest", { email: data.email });
+
+      return {
+        success: false,
+        error: errorData.message || "Login request failed",
+        user: {
+          email: errorData.email,
+          phoneNumber: errorData.phoneNumber,
+          role: errorData.role,
+          name: errorData.name,
+          isEmailVerified: errorData.isEmailVerified,
+          isPhoneVerified: errorData.isPhoneVerified,
+        } as VerificationUserData,
+      };
+    }
+
     return {
       success: false,
       error: error instanceof Error ? error.message : "Login request failed",
@@ -120,20 +158,48 @@ export async function loginVerify(data: LoginVerifyDto) {
       cookieStore.set("token", response.access_token);
       cookieStore.set("user", JSON.stringify(response.user));
     }
-    return response;
-  } catch (error) {
-    throw error;
+    return { success: true, data: response };
+  } catch (error: any) {
+    logServerActionError(error, "loginVerify", { email: data.email });
+    return {
+      success: false,
+      error:
+        error?.response?.data?.message ||
+        error?.data?.message ||
+        error?.message ||
+        "Login verification failed",
+    };
   }
 }
 
 // Email Verification
-export async function verifyEmail(data: { email: string; otp: string }) {
+export async function verifyEmail(data: {
+  email: string;
+  otp: string;
+  userType?: "student" | "teacher";
+}) {
   try {
-    const response = await api.post<{ message: string }>(
-      "/auth/verify-email",
-      data
-    );
-    return { success: true, message: response.message };
+    const response = await api.post<LoginResponse>("/auth/verify-email", {
+      email: data.email,
+      otp: data.otp,
+    });
+
+    // Set cookies for students (like phone verification did), teachers should login manually
+    if (data.userType === "student") {
+      const cookieStore = cookies();
+      if (response) {
+        cookieStore.set("token", response.access_token);
+        cookieStore.set("user", JSON.stringify(response.user));
+      }
+    }
+
+    return {
+      success: true,
+      message:
+        response.message ||
+        "Email verified successfully! Your account is now active.",
+      data: response, // Return the full response for access to tokens and user data
+    };
   } catch (error) {
     return {
       success: false,
