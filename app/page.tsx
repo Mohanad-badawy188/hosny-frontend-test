@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Suspense, lazy } from "react";
 import HeroSection from "@/components/hero-section";
+import Navbar from "@/components/navbar";
 import ServicesSection from "@/components/services-section";
 import SubjectsSection from "@/components/subjects-section";
 import FeaturesSection from "@/components/features-section";
@@ -42,8 +43,14 @@ export default function Home() {
       transition={{ duration: 0.6 }}
       className="min-h-screen"
     >
+      <Navbar />
       <HeroSection />
       <ServicesSection />
+
+      <Suspense fallback={<SectionLoader />}>
+        <CoursesSection />
+      </Suspense>
+
       <SubjectsSection />
       <FeaturesSection />
       <LearningExperience />
@@ -51,10 +58,6 @@ export default function Home() {
       {/* Lazy loaded sections with Suspense */}
       <Suspense fallback={<SectionLoader />}>
         <UniversitiesSection />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <CoursesSection />
       </Suspense>
 
       <Suspense fallback={<SectionLoader />}>
@@ -79,4 +82,4 @@ export default function Home() {
     </motion.div>
   );
 }
-//gadaou.aiii
+//gadaou.ai

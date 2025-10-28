@@ -14,6 +14,8 @@ import {
 import { EnrolledCourse, getEnrolledCourses } from "@/server-actions/student";
 import { Course } from "@/types/course";
 import { toast } from "react-toastify";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 export default function StudentDashboard() {
   const [showSettings, setShowSettings] = useState(false);
@@ -44,6 +46,12 @@ export default function StudentDashboard() {
       className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
       dir="rtl"
     >
+      {/* Main Navbar */}
+      <Navbar />
+      
+      {/* Spacing to prevent overlap */}
+      <div className="pt-20"></div>
+      
       {/* Header */}
       <StudentHeader onSettingsClick={() => setShowSettings(true)} />
 
@@ -68,6 +76,9 @@ export default function StudentDashboard() {
         {/* Available Courses */}
         <RecommendedCourses />
       </div>
+
+      {/* Footer */}
+      <Footer />
 
       {/* Settings Modal */}
       {/* <ProfileSettingsModal

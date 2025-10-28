@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { CardHeader } from "@/components/ui/card";
+import Image from "next/image";
 
 interface CardHeaderProps {
   title: string;
@@ -15,15 +16,19 @@ export default function LoginCardHeader({ title, subtitle }: CardHeaderProps) {
         transition={{ duration: 0.6, delay: 0.2 }}
         className="flex justify-center mb-6"
       >
-        <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl flex items-center justify-center">
-          <span className="text-white font-bold text-2xl">ح</span>
-        </div>
+        <Image
+          src="/13-02.png"
+          alt="Logo"
+          width={160}
+          height={160}
+          className="object-contain"
+        />
       </motion.div>
       <motion.h1
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
-        className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent"
+        className="text-3xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent"
       >
         {title}
       </motion.h1>

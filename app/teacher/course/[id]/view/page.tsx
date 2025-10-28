@@ -6,11 +6,13 @@ import { CourseOverview, CourseTabs } from "@/components/course";
 import { getCourse, getMyCourses } from "@/server-actions/teacher";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-import TeacherHeader from "@/components/teacher/TeacherHeader";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import {
   formatMoney,
   formatPriceWithDiscountPercentage,
 } from "@/components/helpers/formatMoney";
+import { Suspense } from "react";
 
 export default function TeacherCourseViewPage() {
   const router = useRouter();
@@ -105,16 +107,12 @@ export default function TeacherCourseViewPage() {
     >
       {/* Subtle Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
+        <div className="absolute -top-20 -right-20 sm:-top-40 sm:-right-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-20 -left-20 sm:-bottom-40 sm:-left-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
       </div>
 
-      {/* Teacher Header */}
-      <TeacherHeader
-        onCreateCourse={() => {
-          router.push("/teacher/create-course");
-        }}
-      />
+      {/* Navbar */}
+      <Navbar />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
@@ -221,9 +219,12 @@ export default function TeacherCourseViewPage() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">السعر:</span>
-                    <span className="font-bold text-lg text-[#c44c6b]">
-                      {formatMoney(course.price)}
-                    </span>
+                    <div className="flex items-center gap-1">
+                      <span className="font-bold text-lg text-[#c44c6b]">
+                        {formatMoney(course.price)}
+                      </span>
+                      <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                    </div>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">الخصم:</span>
@@ -325,6 +326,11 @@ export default function TeacherCourseViewPage() {
           </section>
         )}
       </div>
+
+      {/* Footer */}
+      <Suspense fallback={<div className="h-32 bg-gray-900"></div>}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

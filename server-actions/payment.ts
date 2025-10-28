@@ -46,3 +46,15 @@ export async function handleDualCourseBundle(
     throw new Error(error.message || "Failed to create bundle purchase");
   }
 }
+
+export async function handleCartCheckout(courseIds: string[]) {
+  try {
+    const response = await api.post(`/checkout/cart`, {
+      courseIds,
+    });
+    return response;
+  } catch (error: any) {
+    console.error("Error handling cart checkout:", error);
+    throw new Error(error.message || "Failed to process cart checkout");
+  }
+}

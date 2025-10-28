@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Eye, EyeOff, Mail, Lock, User, Phone } from "lucide-react";
 import { useState } from "react";
 import PhoneInput from "react-phone-number-input";
+import { SpamFolderTip } from "../spam-folder-tip";
 
 export interface SignupFormData {
   firstName: string;
@@ -51,7 +52,7 @@ export function SignupFormFields({
             type="text"
             value={formData.firstName}
             onChange={(e) => handleInputChange("firstName", e.target.value)}
-            className="pr-10 h-12 border-gray-200 focus:border-pink-500 focus:ring-pink-500"
+            className="pr-10 h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b]"
             placeholder="أدخل اسمك الأول"
             required
           />
@@ -73,7 +74,7 @@ export function SignupFormFields({
             type="text"
             value={formData.lastName}
             onChange={(e) => handleInputChange("lastName", e.target.value)}
-            className="pr-10 h-12 border-gray-200 focus:border-pink-500 focus:ring-pink-500"
+            className="pr-10 h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b]"
             placeholder="أدخل اسمك الأخير"
             required
           />
@@ -95,7 +96,7 @@ export function SignupFormFields({
             type="email"
             value={formData.email}
             onChange={(e) => handleInputChange("email", e.target.value)}
-            className="pr-10 h-12 border-gray-200 focus:border-pink-500 focus:ring-pink-500"
+            className="pr-10 h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b]"
             placeholder="أدخل بريدك الإلكتروني"
             required
           />

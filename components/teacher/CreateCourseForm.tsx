@@ -184,8 +184,8 @@ export default function CreateCourseForm() {
     }
   };
 
-  // Direct S3 uploader class for handling video uploads
-  class DirectS3Uploader {
+  // Direct video uploader class for handling video uploads with Bunny Stream
+  class DirectVideoUploader {
     private baseUrl: string;
     private authToken: string;
     private onProgress?: (percentage: number, stage: string) => void;
@@ -201,80 +201,38 @@ export default function CreateCourseForm() {
 
     async uploadVideo(file: File): Promise<string> {
       try {
-        // Step 1: Generate signed URL
-        this.onProgress?.(5, "generating-url");
-        const { signedUrl, s3Key } = await this.generateSignedUrl(file);
+        this.onProgress?.(0, "uploading");
 
-        // Step 2: Upload video directly to S3 (progress tracked in uploadToS3)
-        this.onProgress?.(30, "uploading-to-s3");
-        await this.uploadToS3(signedUrl, file);
+        // Create FormData with the video file
+        const formData = new FormData();
+        formData.append("video", file);
 
-        // Step 3: Complete upload
+        // Upload directly to the videos endpoint
+        const response = await fetch(`${this.baseUrl}/teacher/videos/upload`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.authToken}`,
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || "Failed to upload video");
+        }
+
         this.onProgress?.(100, "completed");
-        return s3Key;
+        const result = await response.json();
+
+        // Return the video ID from the response
+        return result.videoId || result.url || result.s3Key || "";
       } catch (error) {
         throw error;
       }
     }
-
-    private async generateSignedUrl(file: File) {
-      const response = await fetch(
-        `${this.baseUrl}/teacher/videos/signed-url`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${this.authToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            fileName: file.name,
-            contentType: file.type,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Failed to generate signed URL");
-      }
-
-      return response.json();
-    }
-
-    private async uploadToS3(signedUrl: string, file: File): Promise<void> {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-
-        // Track upload progress
-        xhr.upload.addEventListener("progress", (event) => {
-          if (event.lengthComputable) {
-            const percentComplete = (event.loaded / event.total) * 100;
-            // Map progress from 30% to 95% (since we start at 30% after generating URL)
-            const mappedProgress = 30 + percentComplete * 0.65; // 30% + (0-100% * 0.65) = 30-95%
-            this.onProgress?.(Math.round(mappedProgress), "uploading-to-s3");
-          }
-        });
-
-        xhr.addEventListener("load", () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            resolve();
-          } else {
-            reject(new Error("Failed to upload video to S3"));
-          }
-        });
-
-        xhr.addEventListener("error", () => {
-          reject(new Error("Failed to upload video to S3"));
-        });
-
-        xhr.open("PUT", signedUrl);
-        xhr.setRequestHeader("Content-Type", file.type);
-        xhr.send(file);
-      });
-    }
   }
 
-  // Upload video directly to S3
+  // Upload video directly to Bunny Stream
   const uploadVideoDirectly = async (file: File): Promise<string> => {
     const token = getAuthToken();
     if (!token) {
@@ -282,7 +240,7 @@ export default function CreateCourseForm() {
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-    const uploader = new DirectS3Uploader(baseUrl, token);
+    const uploader = new DirectVideoUploader(baseUrl, token);
 
     // Set progress callback
     uploader.setProgressCallback((percentage, stage) => {
@@ -291,8 +249,8 @@ export default function CreateCourseForm() {
     });
 
     // Upload the video file
-    const s3Key = await uploader.uploadVideo(file);
-    return s3Key;
+    const videoId = await uploader.uploadVideo(file);
+    return videoId;
   };
 
   // Format duration for display
@@ -310,16 +268,8 @@ export default function CreateCourseForm() {
 
   const getStageText = (stage: string, progress: number) => {
     switch (stage) {
-      case "generating-url":
-        return "جاري إنشاء رابط الرفع...";
-      case "uploading-to-s3":
-        if (progress < 50) {
-          return "جاري رفع الفيديو...";
-        } else if (progress < 80) {
-          return "جاري رفع الفيديو...";
-        } else {
-          return "جاري إنهاء الرفع...";
-        }
+      case "uploading":
+        return "جاري رفع الفيديو...";
       case "completed":
         return "تم الرفع بنجاح!";
       default:
@@ -723,26 +673,18 @@ export default function CreateCourseForm() {
                     indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
                     rtl={true}
                   />
-                  {uploadStage === "uploading-to-s3" &&
-                    uploadProgress >= 80 && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
-                      </div>
-                    )}
+                  {uploadStage === "uploading" && uploadProgress >= 50 && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
+                    </div>
+                  )}
                 </div>
 
                 {/* Stage indicator */}
                 <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
                   <div
                     className={`w-2 h-2 rounded-full ${
-                      uploadStage === "generating-url"
-                        ? "bg-[#c44c6b]"
-                        : "bg-gray-300"
-                    }`}
-                  ></div>
-                  <div
-                    className={`w-2 h-2 rounded-full ${
-                      uploadStage === "uploading-to-s3"
+                      uploadStage === "uploading"
                         ? "bg-[#c44c6b]"
                         : "bg-gray-300"
                     }`}

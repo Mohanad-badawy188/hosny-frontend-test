@@ -6,13 +6,14 @@ import {
   CourseOverview,
   CourseTabs,
   CoursePreviewCard,
-  CourseHeader,
   RelatedCourses,
 } from "@/components/course";
 import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
 import { handlePayment } from "@/server-actions/payment";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 export default function CourseOverviewPage() {
   const router = useRouter();
@@ -86,30 +87,38 @@ export default function CourseOverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#c44c6b] mx-auto"></div>
-          <p className="mt-4 text-gray-600">جاري تحميل الدورة...</p>
+      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5" dir="rtl">
+        <Navbar />
+        <div className="pt-20 flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#c44c6b] mx-auto"></div>
+            <p className="mt-4 text-gray-600">جاري تحميل الدورة...</p>
+          </div>
         </div>
+        <Footer />
       </div>
     );
   }
 
   if (error || !course) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">حدث خطأ</h2>
-          <p className="text-gray-600 mb-4">
-            {error || "لم يتم العثور على الدورة"}
-          </p>
-          <button
-            onClick={() => router.back()}
-            className="bg-[#c44c6b] text-white px-6 py-2 rounded-lg hover:bg-[#ad445f] transition-colors"
-          >
-            العودة للدورات
-          </button>
+      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5" dir="rtl">
+        <Navbar />
+        <div className="pt-20 flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">حدث خطأ</h2>
+            <p className="text-gray-600 mb-4">
+              {error || "لم يتم العثور على الدورة"}
+            </p>
+            <button
+              onClick={() => router.back()}
+              className="bg-[#c44c6b] text-white px-6 py-2 rounded-lg hover:bg-[#ad445f] transition-colors"
+            >
+              العودة للدورات
+            </button>
+          </div>
         </div>
+        <Footer />
       </div>
     );
   }
@@ -119,14 +128,18 @@ export default function CourseOverviewPage() {
       className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5"
       dir="rtl"
     >
+      {/* Navbar */}
+      <Navbar />
+      
+      {/* Spacing to prevent overlap */}
+      <div className="pt-20"></div>
+
       {/* Subtle Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
+        <div className="absolute -top-20 -right-20 sm:-top-40 sm:-right-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-20 -left-20 sm:-bottom-40 sm:-left-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
       </div>
 
-      {/* Header */}
-      <CourseHeader course={course} />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
@@ -161,6 +174,9 @@ export default function CourseOverviewPage() {
           </section>
         )}
       </div>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

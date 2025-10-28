@@ -110,7 +110,7 @@ export default function HeroSection() {
         {/* Menu Button - LEFT side for RTL */}
         <button
           onClick={toggleMenu}
-          className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 hover:bg-[#ad445f] hover:shadow-xl"
+          className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg transition-all duration-300 hover:bg-[#ad445f]"
         >
           <span className="text-lg font-medium">القائمة</span>
           {isMenuOpen ? (
@@ -122,14 +122,16 @@ export default function HeroSection() {
 
         {/* Logo - RIGHT side for RTL */}
         <div className="flex items-center">
-          <Image
-            src="/13-02.png"
-            alt="Logo"
-            width={144}
-            height={144}
-            className="object-cover rounded-lg shadow-lg border border-white/40"
-            priority
-          />
+          <Link href="/" className="transition-transform duration-300 hover:scale-105">
+            <Image
+              src="/13-02.png"
+              alt="Logo"
+              width={144}
+              height={144}
+              className="object-cover"
+              priority
+            />
+          </Link>
         </div>
       </header>
 
@@ -235,14 +237,16 @@ export default function HeroSection() {
           </button>
 
           <div className="flex items-center">
-            <Image
-              src="/13-02.png"
-              alt="Logo"
-              width={144}
-              height={144}
-              className="object-cover rounded-lg shadow-lg border border-white/40"
-              priority
-            />
+            <Link href="/" className="transition-transform duration-300 hover:scale-105">
+              <Image
+                src="/13-02.png"
+                alt="Logo"
+                width={144}
+                height={144}
+                className="object-cover"
+                priority
+              />
+            </Link>
           </div>
         </header>
 

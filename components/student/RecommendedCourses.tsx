@@ -2,19 +2,12 @@
 
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Search,
   Filter,
-  ShoppingCart,
-  Star,
   Loader2,
-  Eye,
-  Play,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback } from "react";
 import { Course } from "@/types/course";
 import FilterModal, { FilterOptions } from "./FilterModal";
@@ -23,12 +16,7 @@ import {
   RecommendedCourse,
 } from "@/server-actions/student";
 import { toast } from "react-toastify";
-import { formatLessonDuration } from "../helpers/formatHours";
-import {
-  formatMoney,
-  formatPriceWithDiscountPercentage,
-} from "../helpers/formatMoney";
-import { handlePayment } from "@/server-actions/payment";
+import { CourseCard } from "@/components/course";
 
 export default function RecommendedCourses() {
   const [recommendedCourses, setRecommendedCourses] = useState<
@@ -39,7 +27,6 @@ export default function RecommendedCourses() {
   const [enrolledCategories, setEnrolledCategories] = useState<string[]>([]);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isEnrolling, setIsEnrolling] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<FilterOptions>({
     categories: [],
     dateRange: { from: "", to: "" },
@@ -47,8 +34,6 @@ export default function RecommendedCourses() {
     level: "",
     minRating: 0,
   });
-
-  const router = useRouter();
 
   const fetchRecommendedCourses = useCallback(
     async (filters?: FilterOptions) => {
@@ -142,18 +127,6 @@ export default function RecommendedCourses() {
     return true;
   });
 
-  const enrollCourse = async (courseId: string) => {
-    // Don't allow enrollment if user is already enrolled or is the owner
-
-    try {
-      const { transactionUrl } = await handlePayment(courseId);
-      console.log(transactionUrl);
-      window.location.href = transactionUrl;
-    } catch (err) {
-      console.error("Error enrolling in course:", err);
-      toast.error("حدث خطأ في التسجيل في الدورة");
-    }
-  };
   console.log(filteredCourses);
   return (
     <motion.div
@@ -198,121 +171,14 @@ export default function RecommendedCourses() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCourses.map((course, index) => (
-            <motion.div
+            <CourseCard
               key={course.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1 + index * 0.1 }}
-              whileHover={{ scale: 1.02 }}
-            >
-              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
-                <div className="relative">
-                  <img
-                    src={course.thumbnail || "/placeholder.svg"}
-                    alt={course.title}
-                    className="w-full h-48 object-contain"
-                  />
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                    <span className="text-base font-bold text-green-600">
-                      {course.discountPercentage && course.price
-                        ? formatPriceWithDiscountPercentage(
-                            course.price,
-                            course.discountPercentage
-                          ).currentPrice
-                        : formatMoney(course.price)}
-                    </span>
-                  </div>
-                  {/* Recommendation Badge */}
-                  <div className="absolute top-4 left-4">
-                    <span className="bg-[#595967f7] text-white text-xs px-2 py-1 rounded-full mt-1 block">
-                      {course?.level || "عام"}
-                    </span>
-                  </div>
-                  {/* Discount Badge */}
-                  {course.price && course.discountPercentage && (
-                    <div className="absolute bottom-4 right-4">
-                      <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
-                        {
-                          formatPriceWithDiscountPercentage(
-                            course.price,
-                            course.discountPercentage
-                          ).discountText
-                        }
-                      </Badge>
-                    </div>
-                  )}
-                </div>
-                <CardContent className="p-6">
-                  <h4 className="text-xl font-bold text-gray-800 mb-2">
-                    {course.title}
-                  </h4>
-                  <p className="text-gray-600 mb-2">
-                    {course.teacher.firstName} {course.teacher.lastName}
-                  </p>
-                  <div className="flex items-center space-x-2 space-x-reverse mb-4">
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                      {formatLessonDuration(course.totalDuration)}
-                    </span>
-                    {course.categories && course.categories.length > 0 && (
-                      <>
-                        {course.categories
-                          .slice(0, 2)
-                          .map((category, index) => (
-                            <span
-                              key={category.id}
-                              className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded"
-                            >
-                              {category.name}
-                            </span>
-                          ))}
-                        {course.categories.length > 2 && (
-                          <span className="text-xs bg-gray-200 text-gray-500 px-2 py-1 rounded">
-                            +{course.categories.length - 2} أكثر
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                      <span className="text-sm text-gray-600">
-                        {course.rating?.toFixed(2) || (0).toFixed(2)}
-                      </span>
-                    </div>
-                    <span className="text-sm text-gray-600">
-                      {course._count?.enrollments || 0} طالب
-                    </span>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button
-                      disabled={isEnrolling}
-                      className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b]"
-                      onClick={() => router.push(`/course/${course.id}`)}
-                    >
-                      {isEnrolling ? (
-                        <Loader2 className="animate-spin h-4 w-4 ml-2" />
-                      ) : (
-                        <>
-                          <Eye className="w-4 h-4 ml-2" />
-                          عرض الدورة
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      disabled={isEnrolling}
-                      className="w-full bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] hover:from-[#7c3aed] hover:to-[#8b5cf6]"
-                      onClick={() => enrollCourse(course.id)}
-                    >
-                      <ShoppingCart className="w-4 h-4 ml-2" />
-                      شراء الدورة
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+              course={course}
+              categories={[]}
+              viewMode="grid"
+              index={1 + index}
+              isInView={true}
+            />
           ))}
         </div>
       )}

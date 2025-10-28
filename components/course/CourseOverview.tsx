@@ -8,14 +8,17 @@ import {
   Globe,
   Play,
   Loader2,
+  Share2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Award, TrendingUp } from "lucide-react";
 import { Course } from "@/types/course";
 import { formatHours } from "../helpers/formatHours";
 import { getCourseIntroVideoUrl } from "@/server-actions/course";
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 interface CourseOverviewProps {
   course: Course;
@@ -47,6 +50,44 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
     fetchIntroVideo();
   }, [course.id, course.introVideo]);
 
+  const handleShare = async () => {
+    const courseUrl = `${window.location.origin}/course/${course.id}`;
+    const shareText = `تحقق من هذه الدورة الرائعة: ${course.title}`;
+    
+    const shareData = {
+      title: course.title,
+      text: shareText,
+      url: courseUrl,
+    };
+
+    try {
+      // Check if Web Share API is supported
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        await navigator.share(shareData);
+        toast.success("تم مشاركة الدورة بنجاح!");
+      } else {
+        // Fallback: Copy to clipboard
+        await navigator.clipboard.writeText(`${shareText}\n${courseUrl}`);
+        toast.success("تم نسخ رابط الدورة إلى الحافظة!");
+      }
+    } catch (error) {
+      console.error("Error sharing:", error);
+      // Final fallback: Copy to clipboard without async/await
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = `${shareText}\n${courseUrl}`;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+        toast.success("تم نسخ رابط الدورة إلى الحافظة!");
+      } catch (fallbackError) {
+        console.error("Fallback copy failed:", fallbackError);
+        toast.error("حدث خطأ في مشاركة الدورة");
+      }
+    }
+  };
+
   return (
     <div>
       {/* Breadcrumb */}
@@ -73,10 +114,20 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
         </Badge>
       </div>
 
-      {/* Title */}
-      <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 leading-tight text-gray-900">
-        {course.title}
-      </h1>
+      {/* Title and Share Button */}
+      <div className="flex items-center justify-between mb-3 sm:mb-4">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-gray-900">
+          {course.title}
+        </h1>
+        <Button
+          variant="outline"
+          className="border-gray-300 bg-white hover:bg-gray-50 transition-all duration-300"
+          onClick={handleShare}
+        >
+          <Share2 className="w-4 h-4 ml-2" />
+          مشاركة
+        </Button>
+      </div>
 
       {/* Stats */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm mb-4 sm:mb-6">

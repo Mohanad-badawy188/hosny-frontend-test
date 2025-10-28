@@ -15,29 +15,22 @@ export function formatMoney(
   const {
     showCurrency = true,
     showDecimals = true,
-    locale = "ar-SA",
+    locale = "en-US",
   } = options;
 
   // Handle null/undefined amounts
   if (amount == null) {
-    return "0 ريال";
+    return "0";
   }
 
-  // Format the number with Saudi locale
+  // Format the number with English locale
   const formatter = new Intl.NumberFormat(locale, {
-    style: showCurrency ? "currency" : "decimal",
-    currency: "SAR",
+    style: "decimal",
     minimumFractionDigits: showDecimals ? 2 : 0,
     maximumFractionDigits: showDecimals ? 2 : 0,
   });
 
-  let formatted = formatter.format(amount);
-
-  // If currency is hidden, we need to manually add the currency symbol
-  if (!showCurrency) {
-    formatted = `${formatted} ريال`;
-  }
-
+  const formatted = formatter.format(amount);
   return formatted;
 }
 
@@ -50,14 +43,14 @@ export function formatMoney(
  */
 export function formatMoneyCustom(
   amount: number,
-  currencySymbol: string = "ريال",
+  currencySymbol: string = "ر.س",
   showDecimals: boolean = true
 ): string {
   if (amount == null) {
     return `0 ${currencySymbol}`;
   }
 
-  const formatter = new Intl.NumberFormat("ar-SA", {
+  const formatter = new Intl.NumberFormat("en-US", {
     style: "decimal",
     minimumFractionDigits: showDecimals ? 2 : 0,
     maximumFractionDigits: showDecimals ? 2 : 0,

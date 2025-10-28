@@ -48,60 +48,33 @@ class DirectS3Uploader {
     this.onProgress = callback;
   }
 
-  async uploadAttachment(file: Blob): Promise<string> {
-    try {
-      // Step 1: Generate signed URL
-      this.onProgress?.(10, "generating-url");
-      const { signedUrl, s3Key } = await this.generateSignedUrl(file);
+  async uploadAttachment(file: Blob & { name?: string }): Promise<string> {
+    this.onProgress?.(0, "uploading");
 
-      // Step 2: Upload attachment directly to S3
-      this.onProgress?.(30, "uploading-to-s3");
-      await this.uploadToS3(signedUrl, file);
+    // Create FormData with the file
+    const formData = new FormData();
+    // Append the blob directly with the filename
+    formData.append("file", file as any, file.name || "attachment.zip");
 
-      // Step 3: Return S3 key for lesson creation
-      this.onProgress?.(100, "completed");
-      return s3Key;
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  private async generateSignedUrl(file: Blob & { name?: string }) {
-    const response = await fetch(
-      `${this.baseUrl}/teacher/attachments/signed-url`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.authToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fileName: file?.name,
-          contentType: file.type,
-        }),
-      }
-    );
-
+    // Upload directly to the new endpoint
+    const response = await fetch(`${this.baseUrl}/teacher/attachments/upload`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.authToken}`,
+      },
+      body: formData,
+    });
+    console.log(response);
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to generate signed URL");
+      throw new Error(errorData.message || "Failed to upload attachment");
     }
 
-    return response.json();
-  }
-
-  private async uploadToS3(signedUrl: string, file: Blob): Promise<void> {
-    const response = await fetch(signedUrl, {
-      method: "PUT",
-      body: file,
-      headers: {
-        "Content-Type": file.type,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to upload attachment to S3");
-    }
+    this.onProgress?.(100, "completed");
+    const result = await response.json();
+    console.log(result);
+    // Return the file ID or URL from the response
+    return result.attachmentUrl || result.url || result.s3Key || "";
   }
 }
 
@@ -257,13 +230,23 @@ export default function AddAttachmentModal({
       setUploadStage(stage);
     });
 
-    // Upload the ZIP file to S3 and get S3 key
-    const s3Key = await uploader.uploadAttachment(zipFile);
+    // Step 1: Upload the ZIP file to storage and get file URL/key
+    const attachmentUrl = await uploader.uploadAttachment(zipFile);
+    console.log(attachmentUrl);
+
+    if (!attachmentUrl) {
+      throw new Error("فشل في الحصول على رابط الملف");
+    }
+
+    console.log("تم رفع الملف بنجاح، الرابط:", attachmentUrl);
+
+    // Step 2: Create the lesson with the attachment URL
+    setUploadStage("creating-lesson");
+    setUploadProgress(90);
 
     // Calculate total size of all files
     const totalSize = attachmentFiles.reduce((sum, file) => sum + file.size, 0);
 
-    // Now create the lesson with the S3 key
     const payload = {
       title: data.title,
       description: data.description,
@@ -273,11 +256,13 @@ export default function AddAttachmentModal({
       notes: data.notes,
       duration: 0,
       attachment: {
-        attachmentUrl: s3Key,
+        attachmentUrl: attachmentUrl,
         attachmentSize: zipFile.size,
       },
     };
-    console.log(payload);
+
+    console.log("إنشاء الدرس بالمرفق:", payload);
+
     const lessonResponse = await fetch(
       `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
@@ -289,11 +274,14 @@ export default function AddAttachmentModal({
         body: JSON.stringify(payload),
       }
     );
-
+    console.log(lessonResponse);
     if (!lessonResponse.ok) {
       const errorData = await lessonResponse.json().catch(() => ({}));
-      throw new Error(errorData.message || "Failed to create lesson");
+      throw new Error(errorData.message || "فشل في إنشاء الدرس");
     }
+
+    setUploadProgress(100);
+    setUploadStage("completed");
 
     return lessonResponse.json();
   };
@@ -338,10 +326,10 @@ export default function AddAttachmentModal({
     switch (stage) {
       case "creating-zip":
         return "جاري إنشاء ملف ZIP...";
-      case "generating-url":
-        return "جاري إنشاء رابط الرفع...";
-      case "uploading-to-s3":
+      case "uploading":
         return "جاري رفع المرفقات...";
+      case "creating-lesson":
+        return "جاري إنشاء الدرس...";
       case "completed":
         return "تم الرفع بنجاح!";
       default:
@@ -649,7 +637,7 @@ export default function AddAttachmentModal({
                   indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
                   rtl={true}
                 />
-                {uploadStage === "uploading-to-s3" && uploadProgress >= 80 && (
+                {uploadStage === "uploading" && uploadProgress < 100 && (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
                   </div>
@@ -667,21 +655,19 @@ export default function AddAttachmentModal({
                 ></div>
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    uploadStage === "generating-url"
+                    uploadStage === "uploading" ? "bg-[#c44c6b]" : "bg-gray-300"
+                  }`}
+                ></div>
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    uploadStage === "creating-lesson"
                       ? "bg-[#c44c6b]"
                       : "bg-gray-300"
                   }`}
                 ></div>
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    uploadStage === "uploading-to-s3"
-                      ? "bg-[#c44c6b]"
-                      : "bg-gray-300"
-                  }`}
-                ></div>
-                <div
-                  className={`w-2 h-2 rounded-full ${
-                    uploadStage === "completed" ? "bg-[#c44c6b]" : "bg-gray-300"
+                    uploadStage === "completed" ? "bg-green-500" : "bg-gray-300"
                   }`}
                 ></div>
               </div>
@@ -709,11 +695,7 @@ export default function AddAttachmentModal({
               {isUploading ? (
                 <>
                   <Loader2 className="w-4 h-4 ml-2 animate-spin" />
-                  {uploadStage === "creating-zip"
-                    ? "جاري إنشاء ZIP..."
-                    : uploadStage === "completed"
-                    ? "جاري إنشاء الدرس..."
-                    : "جاري الرفع..."}
+                  {getStageText(uploadStage)}
                 </>
               ) : (
                 "إضافة المرفقات"

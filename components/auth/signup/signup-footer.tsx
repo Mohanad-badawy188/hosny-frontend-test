@@ -15,7 +15,7 @@ export function SignupFooter() {
         لديك حساب بالفعل؟{" "}
         <Link
           href="/login"
-          className="text-pink-600 hover:text-pink-700 font-semibold"
+          className="text-[#c44c6b] hover:text-[#ad445f] font-semibold"
         >
           تسجيل الدخول
         </Link>
@@ -27,7 +27,7 @@ export function SignupFooter() {
           href="https://gadaou.ai"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-gray-400 hover:text-pink-500 transition-colors duration-300 text-sm"
+          className="text-black hover:text-[#c44c6b] transition-colors duration-300 text-sm"
         >
           Developed By Gadaou.AI
         </a>

@@ -10,10 +10,10 @@ import {
   Sparkles,
   Gift,
   Zap,
-  Infinity,
   Smartphone,
   BadgeIcon as Certificate,
   Shield,
+  ShoppingCart,
 } from "lucide-react";
 import { Course } from "@/types/course";
 import Image from "next/image";
@@ -25,10 +25,11 @@ import { formatDate } from "../helpers/formatDate";
 import { formatLessonDuration } from "../helpers/formatHours";
 import CourseMediaDisplay from "./CourseMediaDisplay";
 import { getUser, User } from "@/server-actions/auth";
+import { useCart } from "@/contexts/CartContext";
 
 interface CoursePreviewCardProps {
   course: Course;
-  onEnroll: () => void;
+  onEnroll?: () => void;
   isEnrolled?: boolean;
   isOwner?: boolean;
 }
@@ -40,6 +41,8 @@ export default function CoursePreviewCard({
   isOwner = false,
 }: CoursePreviewCardProps) {
   const [user, setUser] = useState<User | null>(null);
+  const { addToCart, isInCart, loading: cartLoading } = useCart();
+
   useEffect(() => {
     const fetchUser = async () => {
       const user = await getUser();
@@ -47,6 +50,16 @@ export default function CoursePreviewCard({
     };
     fetchUser();
   }, []);
+
+  const handleAddToCart = async () => {
+    try {
+      await addToCart(course.id);
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+    }
+  };
+
+  const inCart = isInCart(course.id);
   return (
     <div>
       <Card className="shadow-xl border-gray-200 bg-white">
@@ -81,21 +94,31 @@ export default function CoursePreviewCard({
                 // Regular User View - Show price
                 <>
                   <div className="flex items-center space-x-3 space-x-reverse">
-                    <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-                      {course.discountPercentage && course.price
-                        ? formatPriceWithDiscountPercentage(
-                            course.price,
-                            course.discountPercentage
-                          ).currentPrice
-                        : formatMoney(course.price)}
-                    </span>
-                    {course.price && (
-                      <span className="text-sm text-gray-500 line-through">
-                        {formatMoney(course.price)}
+                    <div className="flex items-center gap-1">
+                      <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
+                        {course.discountPercentage && course.price
+                          ? formatPriceWithDiscountPercentage(
+                              course.price,
+                              course.discountPercentage
+                            ).currentPrice
+                          : formatMoney(course.price)}
                       </span>
-                    )}
+                      <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
+                    </div>
+                    {course.discountPercentage ? (
+                      <div className="flex items-center gap-1">
+                        <span className="text-sm text-gray-500 line-through">
+                          {formatMoney(course.price)}
+                        </span>
+                        <img
+                          src="/SAR.svg"
+                          alt="SAR"
+                          className="w-4 h-4 opacity-50"
+                        />
+                      </div>
+                    ) : null}
                   </div>
-                  {course.price && course.discountPercentage && (
+                  {course.price && course.discountPercentage ? (
                     <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold">
                       {
                         formatPriceWithDiscountPercentage(
@@ -104,7 +127,7 @@ export default function CoursePreviewCard({
                         ).discountText
                       }
                     </Badge>
-                  )}
+                  ) : null}
                 </>
               )}
             </div>
@@ -134,22 +157,27 @@ export default function CoursePreviewCard({
                   استمر في التعلم
                 </Button>
               ) : user ? (
-                // Logged in User View - Enroll Button
+                // Logged in User View - Add to Cart Button
                 <Button
-                  onClick={onEnroll}
-                  className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                  onClick={handleAddToCart}
+                  disabled={inCart || cartLoading}
+                  className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
-                  <Zap className="w-4 h-4 ml-2" />
-                  اشترك الآن
+                  <ShoppingCart className="w-4 h-4 ml-2" />
+                  {inCart
+                    ? "في السلة"
+                    : cartLoading
+                    ? "جاري الإضافة..."
+                    : "أضف للسلة"}
                 </Button>
               ) : (
-                // Not logged in User View - Login to Enroll Button
+                // Not logged in User View - Login to Add to Cart Button
                 <Button
                   onClick={() => (window.location.href = "/login")}
                   className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                 >
-                  <Zap className="w-4 h-4 ml-2" />
-                  سجل الدخول للتسجيل
+                  <ShoppingCart className="w-4 h-4 ml-2" />
+                  سجل الدخول لإضافة للسلة
                 </Button>
               )}
             </div>
@@ -197,8 +225,12 @@ export default function CoursePreviewCard({
                   </div>
                 </>
               ) : (
-                // Regular User View - Show enrollment features
+                // Regular User View - Show cart features
                 <>
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                    <ShoppingCart className="w-4 h-4 text-[#c44c6b]" />
+                    <span>إضافة سريعة للسلة</span>
+                  </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Certificate className="w-4 h-4 text-[#c44c6b]" />
                     <span>شهادة إتمام معتمدة</span>
@@ -269,18 +301,6 @@ export default function CoursePreviewCard({
                 <span className="text-gray-600">المدة الإجمالية</span>
                 <span className="font-medium">
                   {formatLessonDuration(course.duration)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">آخر تحديث</span>
-                <span className="font-medium">
-                  {formatDate(course.updatedAt)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">تاريخ الإنشاء</span>
-                <span className="font-medium">
-                  {formatDate(course.createdAt)}
                 </span>
               </div>
             </div>

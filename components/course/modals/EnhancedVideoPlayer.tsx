@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Hls from "hls.js";
 import {
   Play,
   Pause,
@@ -17,6 +18,7 @@ import {
   Tablet,
   Zap,
   Clock,
+  Gauge,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +30,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Slider } from "@/components/ui/slider";
+import { getVideoSourceUrl, isBunnyStreamUrl } from "@/lib/bunny-stream";
+import QualitySelector, { QualityLevel } from "@/components/ui/QualitySelector";
 
 interface EnhancedVideoPlayerProps {
   videoUrl: string;
@@ -42,6 +46,7 @@ export default function EnhancedVideoPlayer({
 }: EnhancedVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const hlsRef = useRef<Hls | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -53,6 +58,15 @@ export default function EnhancedVideoPlayer({
   const [showSettings, setShowSettings] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
+
+  // Process video URL to support Bunny Stream and other sources
+  const processedVideoUrl = getVideoSourceUrl(videoUrl);
+  const isBunnyStream = isBunnyStreamUrl(processedVideoUrl);
+
+  // HLS and Quality states
+  const [qualities, setQualities] = useState<QualityLevel[]>([]);
+  const [currentQuality, setCurrentQuality] = useState(-1); // -1 = auto
+  const [isHls, setIsHls] = useState(false);
 
   // Track progress milestones
   const [milestones, setMilestones] = useState({
@@ -72,6 +86,93 @@ export default function EnhancedVideoPlayer({
     { value: 1.75, label: "1.75x" },
     { value: 2, label: "2x" },
   ];
+
+  // Initialize HLS for .m3u8 streams
+  useEffect(() => {
+    if (!videoRef.current || !processedVideoUrl || isLoading) return;
+
+    const video = videoRef.current;
+    const isM3u8 = processedVideoUrl.includes(".m3u8");
+
+    // Clean up previous HLS instance
+    if (hlsRef.current) {
+      hlsRef.current.destroy();
+      hlsRef.current = null;
+    }
+
+    if (isM3u8) {
+      setIsHls(true);
+
+      if (Hls.isSupported()) {
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          backBufferLength: 90,
+        });
+
+        hls.loadSource(processedVideoUrl);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          // Extract quality levels
+          const levels = hls.levels.map((level, index) => ({
+            height: level.height,
+            bitrate: level.bitrate,
+            name: `${level.height}p`,
+          }));
+          setQualities(levels);
+
+          // Set to auto by default
+          hls.currentLevel = -1;
+          setCurrentQuality(-1);
+        });
+
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            switch (data.type) {
+              case Hls.ErrorTypes.NETWORK_ERROR:
+                console.error("HLS network error, trying to recover...");
+                hls.startLoad();
+                break;
+              case Hls.ErrorTypes.MEDIA_ERROR:
+                console.error("HLS media error, trying to recover...");
+                hls.recoverMediaError();
+                break;
+              default:
+                console.error("HLS fatal error, cannot recover");
+                hls.destroy();
+                break;
+            }
+          }
+        });
+
+        hlsRef.current = hls;
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        // Native HLS support (Safari)
+        video.src = processedVideoUrl;
+        setIsHls(true);
+      }
+    } else {
+      // Regular MP4 or other video
+      setIsHls(false);
+      video.src = processedVideoUrl;
+    }
+
+    return () => {
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+    };
+  }, [processedVideoUrl, isLoading]);
+
+  // Handle quality changes
+  const handleQualityChange = (qualityIndex: number) => {
+    if (hlsRef.current) {
+      hlsRef.current.currentLevel = qualityIndex; // -1 for auto
+      setCurrentQuality(qualityIndex);
+    }
+  };
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -342,8 +443,7 @@ export default function EnhancedVideoPlayer({
         <video
           ref={videoRef}
           className="w-full h-full min-h-[400px]"
-          src={videoUrl}
-          key={videoUrl}
+          key={processedVideoUrl}
           onLoadedMetadata={() => {
             if (videoRef.current) {
               setDuration(videoRef.current.duration);
@@ -356,6 +456,7 @@ export default function EnhancedVideoPlayer({
           controlsList="nodownload nofullscreen noremoteplaybook"
           disablePictureInPicture
           preload="metadata"
+          crossOrigin="anonymous"
         />
       )}
 
@@ -521,6 +622,22 @@ export default function EnhancedVideoPlayer({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Quality Selector */}
+          {isHls && qualities.length > 0 && (
+            <QualitySelector
+              qualities={qualities}
+              currentQuality={currentQuality}
+              onQualityChange={handleQualityChange}
+            >
+              <button
+                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                title="جودة الفيديو"
+              >
+                <Gauge className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </QualitySelector>
+          )}
 
           {/* Settings Menu */}
           <DropdownMenu>

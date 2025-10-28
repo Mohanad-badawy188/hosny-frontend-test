@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Star, Clock, Play } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { motion } from "framer-motion";
+import { Star, Clock, Play, ShoppingCart } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Course, Category } from "@/types/course";
@@ -11,168 +17,199 @@ import Image from "next/image";
 import { formatHours } from "../helpers/formatHours";
 import {
   formatMoney,
-  formatPriceWithDiscount,
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
+import { useCart } from "@/contexts/CartContext";
 
 interface CourseCardProps {
   course: Course;
   categories: Category[];
   viewMode: "grid" | "list";
+  index?: number;
+  isInView?: boolean;
 }
 
 export default function CourseCard({
   course,
   categories,
   viewMode,
+  index = 0,
+  isInView = true,
 }: CourseCardProps) {
+  const { addToCart, isInCart } = useCart();
   const router = useRouter();
-  const [isHovered, setIsHovered] = useState(false);
-  console.log(course);
+
+  // Don't show the course if the student is enrolled
+  if (course.isEnrolled) {
+    return null;
+  }
+
   return (
-    <Card
-      className={`group cursor-pointer border-gray-200/50 bg-white/90 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-[#c44c6b]/25 opacity-100 translate-y-0 ${
-        viewMode === "list" ? "flex" : ""
-      }`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <motion.div
+      key={course.id}
+      initial={{ opacity: 0, y: 50, rotateY: -15 }}
+      animate={
+        isInView
+          ? {
+              opacity: 1,
+              y: 0,
+              rotateY: 0,
+            }
+          : {}
+      }
+      transition={{
+        duration: 0.8,
+        delay: index * 0.2,
+        type: "spring",
+        stiffness: 100,
+      }}
+      whileHover={{
+        y: -15,
+        rotateY: 5,
+        boxShadow: "0 25px 50px rgba(0,0,0,0.15)",
+      }}
+      className="group cursor-pointer perspective-1000 h-full"
       onClick={() => router.push(`/course/${course.id}`)}
     >
-      <div
-        className={`relative overflow-hidden ${
-          viewMode === "list" ? "w-80 flex-shrink-0" : ""
-        }`}
-      >
-        {/* Course Image */}
-        <div
-          className={`bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden ${
-            viewMode === "list" ? "h-full" : "h-56"
-          }`}
-        >
-          <Image
-            height={300}
-            width={300}
-            src={course.thumbnail || "/placeholder.svg"}
-            alt={course.title}
-            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
-          />
-          {/* Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          {/* Play Button */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <div className="w-16 h-16 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full flex items-center justify-center backdrop-blur-sm hover:scale-110 transition-transform duration-300 shadow-2xl">
-              <Play className="w-6 h-6 text-white mr-1" />
+      <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col">
+        <CardHeader className="p-0 relative overflow-hidden">
+          <motion.div
+            whileHover={{ scale: 1.1 }}
+            transition={{ duration: 0.6 }}
+            className="relative"
+          >
+            <img
+              src={course.thumbnail || "/placeholder.svg"}
+              alt={course.title}
+              className="w-full h-56 object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
+
+            {/* Play Button Overlay */}
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              whileHover={{ scale: 1, opacity: 1 }}
+              className="absolute inset-0 flex items-center justify-center"
+            >
+              <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
+                <Play className="w-6 h-6 text-gray-700 ml-1" />
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Discount Badge - Moved to left corner */}
+          {course.price && course.discountPercentage ? (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: index * 0.2 + 0.7 }}
+              className="absolute top-4 left-4"
+            >
+              <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
+                {
+                  formatPriceWithDiscountPercentage(
+                    course.price,
+                    course.discountPercentage
+                  ).discountText
+                }
+              </Badge>
+            </motion.div>
+          ) : null}
+        </CardHeader>
+
+        <CardContent className="p-5 flex-1">
+          {/* Course Title and Price */}
+          <div className="flex items-start justify-between mb-1">
+            <motion.h3
+              className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
+              whileHover={{ scale: 1.02 }}
+            >
+              {course.title}
+            </motion.h3>
+            <div className="flex flex-col items-end ml-4 mt-1">
+              {course.discountPercentage && course.price ? (
+                <>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xl font-bold text-[#c44c6b]">
+                      {
+                        formatPriceWithDiscountPercentage(
+                          course.price,
+                          course.discountPercentage
+                        ).currentPrice
+                      }
+                    </span>
+                    <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-sm text-gray-500 line-through">
+                      {
+                        formatPriceWithDiscountPercentage(
+                          course.price,
+                          course.discountPercentage
+                        ).originalPrice
+                      }
+                    </span>
+                    <img
+                      src="/SAR.svg"
+                      alt="SAR"
+                      className="w-4 h-4 opacity-50"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <span className="text-xl font-bold text-[#c44c6b]">
+                    {formatMoney(course.price)}
+                  </span>
+                  <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Level Badge */}
-          <div className="absolute top-4 left-4">
-            <Badge className="bg-white/90 text-gray-800 backdrop-blur-sm border border-gray-200">
+          {/* Teacher Name */}
+          <p className="text-sm text-gray-600 mb-1 font-medium">
+            {course.teacher?.firstName} {course.teacher?.lastName}
+          </p>
+
+          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+            <div className="flex items-center space-x-1">
+              <Star className="w-4 h-4 text-yellow-500 fill-current" />
+              <span>{course.rating.toFixed(1)}</span>
+            </div>
+          </div>
+
+          {/* Tags */}
+          <div className="flex flex-wrap gap-2 mb-2">
+            <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
               {course.level}
             </Badge>
+            <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+              {course.lessonsCount || course._count?.lessons || 0} درس
+            </Badge>
           </div>
-        </div>
-      </div>
+        </CardContent>
 
-      <CardContent className={`p-8 ${viewMode === "list" ? "flex-1" : ""}`}>
-        {/* Categories */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {course.categories.slice(0, 3).map((category) => (
-            <Badge
-              key={category.id}
-              variant="secondary"
-              className="bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 text-[#c44c6b] border border-[#c44c6b]/20 hover:from-[#c44c6b]/20 hover:to-[#ad445f]/20 transition-all duration-200 text-xs font-medium px-3 py-1"
+        <CardFooter className="p-6 pt-0">
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="w-full"
+          >
+            <Button
+              className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+              onClick={(e) => {
+                e.stopPropagation();
+                addToCart(course.id);
+              }}
+              disabled={isInCart(course.id)}
             >
-              {category.name}
-            </Badge>
-          ))}
-          {course.categories.length > 3 && (
-            <Badge
-              variant="outline"
-              className="text-gray-500 border-gray-300 text-xs font-medium px-3 py-1"
-            >
-              +{course.categories.length - 3} أكثر
-            </Badge>
-          )}
-        </div>
-
-        {/* Title */}
-        <h3 className="text-xl font-bold text-gray-800 mb-3 line-clamp-2 group-hover:text-[#c44c6b] transition-colors duration-300">
-          {course.title}
-        </h3>
-
-
-        {/* Instructor */}
-        <div className="flex items-center space-x-2 space-x-reverse mb-4">
-          <Image
-            height={30}
-            width={30}
-            src={course.teacher.profileImage || "/placeholder.svg"}
-            alt={course.teacher.firstName}
-            className="w-6 h-6 rounded-full"
-          />
-          <span className="text-sm text-gray-700 font-medium">
-            {course.teacher.firstName} {course.teacher.lastName}
-          </span>
-        </div>
-
-        {/* Stats */}
-        <div className="flex items-center justify-between mb-6 text-sm">
-          <div className="flex items-center space-x-1 space-x-reverse bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-3 py-1 rounded-full border border-amber-500/30">
-            <Star className="w-4 h-4 text-amber-400 fill-current" />
-            <span className="font-bold text-amber-600">
-              {course.rating.toFixed(2)}
-            </span>
-            <span className="text-gray-600">
-              ({course.ratingCount?.toLocaleString()})
-            </span>
-          </div>
-          <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
-            <Clock className="w-4 h-4" />
-            <span>{formatHours(course.duration)}</span>
-          </div>
-        </div>
-
-        {/* Price */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3 space-x-reverse">
-            <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              {course.discountPercentage && course.price
-                ? formatPriceWithDiscountPercentage(
-                    course.price,
-                    course.discountPercentage
-                  ).currentPrice
-                : formatMoney(course.price)}
-            </span>
-            {course.price && (
-              <span className="text-sm text-gray-500 line-through">
-                {formatMoney(course.price)}
-              </span>
-            )}
-          </div>
-          {course.price && course.discountPercentage && (
-            <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold">
-              {
-                formatPriceWithDiscountPercentage(
-                  course.price,
-                  course.discountPercentage
-                ).discountText
-              }
-            </Badge>
-          )}
-        </div>
-
-        {/* Hover Effect */}
-        <div
-          className={`mt-6 transform transition-all duration-300 ${
-            isHovered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-          }`}
-        >
-          <Button className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-bold py-3 shadow-lg hover:shadow-[#c44c6b]/25 transition-all duration-300">
-            عرض التفاصيل
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+              <ShoppingCart className="w-4 h-4 ml-2" />
+              {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
+            </Button>
+          </motion.div>
+        </CardFooter>
+      </Card>
+    </motion.div>
   );
 }

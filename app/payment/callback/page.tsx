@@ -42,8 +42,8 @@ interface PaymentResponse {
       };
     };
     transaction?: {
-      created: string;
-      completed?: string;
+      created: string | number;
+      completed?: string | number;
     };
     response?: {
       code: string;
@@ -79,7 +79,8 @@ interface PaymentResponse {
       lastName: string;
       email: string;
     };
-  };
+  } | null;
+  error?: string;
 }
 
 function PaymentCallbackContent() {
@@ -158,18 +159,38 @@ function PaymentCallbackContent() {
   };
 
   const generatePDF = () => {
-    if (!paymentData) return;
+    if (!paymentData) {
+      console.error("Cannot generate PDF: missing payment data");
+      return;
+    }
 
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 20;
     let yPosition = margin;
 
-    // Helper function to add text with line breaks
+    // Helper function to add text with line breaks and check page boundaries
     const addText = (text: string, x: number, y: number, options: any = {}) => {
-      const lines = doc.splitTextToSize(text, pageWidth - 2 * margin);
-      doc.text(lines, x, y, options);
-      return y + lines.length * 5 + 5;
+      const maxWidth = pageWidth - 2 * margin;
+      const lines = doc.splitTextToSize(text, maxWidth);
+      const lineHeight = doc.getTextDimensions(lines[0] || "A").h + 2;
+
+      // Check if we need a new page
+      const estimatedHeight = lines.length * lineHeight;
+      if (y + estimatedHeight > pageHeight - margin) {
+        doc.addPage();
+        y = margin;
+      }
+
+      // Handle alignment
+      if (options.align === "center") {
+        doc.text(lines, pageWidth / 2, y, { align: "center" });
+      } else {
+        doc.text(lines, x, y, options);
+      }
+
+      return y + lines.length * lineHeight;
     };
 
     // Header
@@ -201,16 +222,31 @@ function PaymentCallbackContent() {
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     yPosition = addText(
-      `Receipt ID: ${paymentData.charge.id}`,
+      `Payment ID: ${paymentData.charge.id}`,
       margin,
       yPosition
     );
-    yPosition = addText(`Order ID: ${paymentData.order.id}`, margin, yPosition);
-    yPosition = addText(
-      `Date: ${formatDate(paymentData.order.createdAt)}`,
-      margin,
-      yPosition
-    );
+
+    if (paymentData.order) {
+      yPosition = addText(
+        `Order ID: ${paymentData.order.id}`,
+        margin,
+        yPosition
+      );
+      yPosition = addText(
+        `Date: ${formatDate(paymentData.order.createdAt)}`,
+        margin,
+        yPosition
+      );
+    } else if (paymentData.charge.transaction?.created) {
+      const timestamp =
+        typeof paymentData.charge.transaction.created === "string"
+          ? parseInt(paymentData.charge.transaction.created)
+          : paymentData.charge.transaction.created;
+      const date = new Date(timestamp);
+      yPosition = addText(`Date: ${date.toLocaleString()}`, margin, yPosition);
+    }
+
     yPosition = addText(
       `Status: ${paymentData.charge.status}`,
       margin,
@@ -219,25 +255,27 @@ function PaymentCallbackContent() {
 
     yPosition += 10;
 
-    // Course Information
-    doc.setFontSize(14);
-    doc.setFont("helvetica", "bold");
-    yPosition = addText("Course Information", margin, yPosition);
+    // Course Information (only if order exists)
+    if (paymentData.order) {
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      yPosition = addText("Course Information", margin, yPosition);
 
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    yPosition = addText(
-      `Course: ${paymentData.order.course.title}`,
-      margin,
-      yPosition
-    );
-    yPosition = addText(
-      `Course ID: ${paymentData.order.courseId}`,
-      margin,
-      yPosition
-    );
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      yPosition = addText(
+        `Course: ${paymentData.order.course.title}`,
+        margin,
+        yPosition
+      );
+      yPosition = addText(
+        `Course ID: ${paymentData.order.courseId}`,
+        margin,
+        yPosition
+      );
 
-    yPosition += 10;
+      yPosition += 10;
+    }
 
     // Payment Information
     doc.setFontSize(14);
@@ -277,21 +315,35 @@ function PaymentCallbackContent() {
 
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    yPosition = addText(
-      `Name: ${paymentData.order.user.firstName} ${paymentData.order.user.lastName}`,
-      margin,
-      yPosition
-    );
-    yPosition = addText(
-      `Email: ${paymentData.order.user.email}`,
-      margin,
-      yPosition
-    );
-    yPosition = addText(
-      `User ID: ${paymentData.order.user.id}`,
-      margin,
-      yPosition
-    );
+
+    if (paymentData.order) {
+      yPosition = addText(
+        `Name: ${paymentData.order.user.firstName} ${paymentData.order.user.lastName}`,
+        margin,
+        yPosition
+      );
+      yPosition = addText(
+        `Email: ${paymentData.order.user.email}`,
+        margin,
+        yPosition
+      );
+      yPosition = addText(
+        `User ID: ${paymentData.order.user.id}`,
+        margin,
+        yPosition
+      );
+    } else if (paymentData.charge.customer) {
+      yPosition = addText(
+        `Name: ${paymentData.charge.customer.first_name}`,
+        margin,
+        yPosition
+      );
+      yPosition = addText(
+        `Email: ${paymentData.charge.customer.email}`,
+        margin,
+        yPosition
+      );
+    }
 
     if (paymentData.charge.customer?.phone) {
       yPosition = addText(
@@ -309,12 +361,22 @@ function PaymentCallbackContent() {
     yPosition = addText("Thank you for your purchase!", margin, yPosition, {
       align: "center",
     });
-    yPosition = addText(
-      "This receipt serves as proof of payment for your course enrollment.",
-      margin,
-      yPosition,
-      { align: "center" }
-    );
+
+    if (paymentData.order) {
+      yPosition = addText(
+        "This receipt serves as proof of payment for your course enrollment.",
+        margin,
+        yPosition,
+        { align: "center" }
+      );
+    } else {
+      yPosition = addText(
+        "Please contact our support team if you have any questions about your payment.",
+        margin,
+        yPosition,
+        { align: "center" }
+      );
+    }
 
     // Add a line separator
     doc.setLineWidth(0.5);
@@ -330,9 +392,15 @@ function PaymentCallbackContent() {
     );
 
     // Save the PDF
-    const fileName = `receipt-${paymentData.order.course.title
-      .replace(/\s+/g, "-")
-      .toLowerCase()}-${paymentData.charge.id}.pdf`;
+    let fileName: string;
+    if (paymentData.order) {
+      fileName = `receipt-${paymentData.order.course.title
+        .replace(/\s+/g, "-")
+        .toLowerCase()}-${paymentData.charge.id}.pdf`;
+    } else {
+      fileName = `payment-receipt-${paymentData.charge.id}.pdf`;
+    }
+
     doc.save(fileName);
   };
   console.log(paymentData);
@@ -389,13 +457,183 @@ function PaymentCallbackContent() {
     );
   }
 
+  // Handle case where payment succeeded but order is missing
+  if (!paymentData.order) {
+    const isPaymentSuccessful = paymentData.charge.status === "CAPTURED";
+
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="max-w-2xl mx-auto px-4">
+          <Card
+            className={`${
+              isPaymentSuccessful ? "border-yellow-200 bg-yellow-50/30" : ""
+            }`}
+          >
+            <CardHeader>
+              <div className="flex items-center gap-3 mb-4">
+                {isPaymentSuccessful ? (
+                  <CheckCircle className="h-12 w-12 text-green-500" />
+                ) : (
+                  <AlertCircle className="h-12 w-12 text-yellow-500" />
+                )}
+                <div>
+                  <CardTitle className="text-2xl">
+                    {isPaymentSuccessful
+                      ? "Payment Successful"
+                      : "Payment Information"}
+                  </CardTitle>
+                  <CardDescription className="mt-1">
+                    {paymentData.error || "Order record not found"}
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p className="text-sm text-blue-800 font-medium mb-2">
+                  What happened?
+                </p>
+                <p className="text-sm text-blue-700">
+                  {isPaymentSuccessful
+                    ? "Your payment was successfully processed, but we couldn't find your course enrollment. This can happen if there was a sync issue between the payment gateway and our system."
+                    : "Your payment information couldn't be fully processed."}
+                </p>
+              </div>
+
+              <Card className="bg-gray-50">
+                <CardHeader>
+                  <CardTitle className="text-lg">Payment Details</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Payment ID
+                      </label>
+                      <p className="text-sm text-gray-900">
+                        {paymentData.charge.id}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Status
+                      </label>
+                      <Badge
+                        className={getStatusColor(paymentData.charge.status)}
+                      >
+                        {paymentData.charge.status}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Amount
+                    </label>
+                    <p className="text-lg font-semibold text-gray-900">
+                      {formatAmount(
+                        paymentData.charge.amount,
+                        paymentData.charge.currency
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">
+                      Description
+                    </label>
+                    <p className="text-sm text-gray-900">
+                      {paymentData.charge.description}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {paymentData.charge.customer && (
+                <Card className="bg-gray-50">
+                  <CardHeader>
+                    <CardTitle className="text-lg">
+                      Customer Information
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Name
+                      </label>
+                      <p className="text-sm text-gray-900">
+                        {paymentData.charge.customer.first_name}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Email
+                      </label>
+                      <p className="text-sm text-gray-900">
+                        {paymentData.charge.customer.email}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <p className="text-sm text-yellow-800 font-semibold mb-2">
+                  What to do next?
+                </p>
+                <ul className="text-sm text-yellow-700 space-y-1 list-disc list-inside">
+                  <li>Don't worry - your payment is secure and confirmed</li>
+                  <li>
+                    Contact our support team with your Payment ID:{" "}
+                    <span className="font-mono font-semibold">
+                      {paymentData.charge.id}
+                    </span>
+                  </li>
+                  <li>
+                    We'll manually process your enrollment within 24 hours
+                  </li>
+                  <li>
+                    You'll receive an email confirmation once it's resolved
+                  </li>
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-center">
+            <Button
+              onClick={() => router.push("/student/dashboard")}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              Go to Dashboard
+            </Button>
+            <Button
+              onClick={() => router.push("/all-courses")}
+              variant="outline"
+            >
+              Browse Courses
+            </Button>
+            <Button onClick={generatePDF} variant="outline">
+              📄 Download Receipt
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Type guard: at this point we know paymentData.order is not null
+  if (!paymentData.order) {
+    return null; // This should never happen due to early return above
+  }
+
+  const order = paymentData.order;
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-2xl mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
           {paymentData.charge.status === "CAPTURED" &&
-          paymentData.order.status === "PAID" ? (
+          order.status === "PAID" ? (
             <div className="relative">
               {/* Success Animation Background */}
 
@@ -450,8 +688,8 @@ function PaymentCallbackContent() {
               <Image
                 height={64}
                 width={64}
-                src={paymentData.order.course.thumbnail || "/placeholder.jpg"}
-                alt={paymentData.order.course.title}
+                src={order.course.thumbnail || "/placeholder.jpg"}
+                alt={order.course.title}
                 className="w-16 h-16 rounded-lg object-cover"
                 onError={(e) => {
                   e.currentTarget.src = "/placeholder.jpg";
@@ -459,10 +697,10 @@ function PaymentCallbackContent() {
               />
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  {paymentData.order.course.title}
+                  {order.course.title}
                 </h3>
                 <p className="text-sm text-gray-600">
-                  Course ID: {paymentData.order.courseId}
+                  Course ID: {order.courseId}
                 </p>
               </div>
             </div>
@@ -472,14 +710,14 @@ function PaymentCallbackContent() {
                 <label className="text-sm font-medium text-gray-500">
                   Order ID
                 </label>
-                <p className="text-sm text-gray-900">{paymentData.order.id}</p>
+                <p className="text-sm text-gray-900">{order.id}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">
                   Order Status
                 </label>
-                <Badge className={getStatusColor(paymentData.order.status)}>
-                  {paymentData.order.status}
+                <Badge className={getStatusColor(order.status)}>
+                  {order.status}
                 </Badge>
               </div>
             </div>
@@ -566,7 +804,7 @@ function PaymentCallbackContent() {
                   Created
                 </label>
                 <p className="text-sm text-gray-900">
-                  {formatDate(paymentData.order.createdAt)}
+                  {formatDate(order.createdAt)}
                 </p>
               </div>
               <div>
@@ -574,7 +812,7 @@ function PaymentCallbackContent() {
                   Updated
                 </label>
                 <p className="text-sm text-gray-900">
-                  {formatDate(paymentData.order.updatedAt)}
+                  {formatDate(order.updatedAt)}
                 </p>
               </div>
             </div>
@@ -593,23 +831,18 @@ function PaymentCallbackContent() {
             <div>
               <label className="text-sm font-medium text-gray-500">Name</label>
               <p className="text-sm text-gray-900">
-                {paymentData.order.user.firstName}{" "}
-                {paymentData.order.user.lastName}
+                {order.user.firstName} {order.user.lastName}
               </p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-500">Email</label>
-              <p className="text-sm text-gray-900">
-                {paymentData.order.user.email}
-              </p>
+              <p className="text-sm text-gray-900">{order.user.email}</p>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-500">
                 User ID
               </label>
-              <p className="text-sm text-gray-900">
-                {paymentData.order.user.id}
-              </p>
+              <p className="text-sm text-gray-900">{order.user.id}</p>
             </div>
             {paymentData.charge.customer?.phone && (
               <div>
@@ -652,7 +885,7 @@ function PaymentCallbackContent() {
 
         {/* Success Message for CAPTURED */}
         {paymentData.charge.status === "CAPTURED" &&
-          paymentData.order.status === "PAID" && (
+          order.status === "PAID" && (
             <Card className="mb-6 border-green-200 bg-gradient-to-r from-green-50 to-emerald-50">
               <CardContent className="p-6 text-center">
                 <div className="flex items-center justify-center mb-3">
@@ -661,7 +894,7 @@ function PaymentCallbackContent() {
                   </div>
                   <div className="text-left">
                     <h3 className="text-lg font-semibold text-green-800">
-                      Welcome to {paymentData.order.course.title}!
+                      Welcome to {order.course.title}!
                     </h3>
                     <p className="text-sm text-green-600">
                       You now have full access to all course materials
@@ -675,12 +908,10 @@ function PaymentCallbackContent() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           {paymentData.charge.status === "CAPTURED" &&
-          paymentData.order.status === "PAID" ? (
+          order.status === "PAID" ? (
             <>
               <Button
-                onClick={() =>
-                  router.push(`/student/course/${paymentData.order.courseId}`)
-                }
+                onClick={() => router.push(`/student/course/${order.courseId}`)}
                 className="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
               >
                 🎓 Start Learning
@@ -704,9 +935,7 @@ function PaymentCallbackContent() {
             paymentData.charge.status === "DECLINED" ? (
             <>
               <Button
-                onClick={() =>
-                  router.push(`/course/${paymentData.order.courseId}`)
-                }
+                onClick={() => router.push(`/course/${order.courseId}`)}
                 className="flex-1 sm:flex-none"
               >
                 Try Again

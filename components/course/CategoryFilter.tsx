@@ -1,8 +1,6 @@
 "use client";
 
 import { Category } from "@/types/course";
-import { Loader2 } from "lucide-react";
-import Image from "next/image";
 
 interface CategoryFilterProps {
   categories: Category[];
@@ -19,38 +17,20 @@ export default function CategoryFilter({
   loading = false,
   error = null,
 }: CategoryFilterProps) {
-  // Helper function to get category icon
-  const getCategoryIcon = (categoryName: string): string => {
-    const iconMap: { [key: string]: string } = {
-      "تطوير البرمجيات": "💻",
-      "الذكاء الاصطناعي": "🤖",
-      التصميم: "🎨",
-      "الأمن السيبراني": "🔒",
-      "تطوير التطبيقات": "📱",
-      "علم البيانات": "📊",
-      "إدارة الأعمال": "💼",
-      "التسويق الرقمي": "📈",
-      "جميع الفئات": "📚",
-    };
-
-    return iconMap[categoryName] || "📚";
-  };
-
   if (loading) {
     return (
       <div className="mb-12">
         <h3 className="text-3xl font-bold text-gray-800 mb-8">
           تصفح حسب الفئة
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-          {[...Array(5)].map((_, index) => (
+        <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+          {[...Array(8)].map((_, index) => (
             <div
               key={index}
-              className="p-6 rounded-2xl border-2 border-gray-200 bg-white/80 animate-pulse"
+              className="p-3 rounded-lg border border-gray-200 bg-white/80 animate-pulse"
             >
-              <div className="text-3xl mb-3 bg-gray-300 h-8 rounded"></div>
               <div className="h-4 bg-gray-300 rounded mb-2"></div>
-              <div className="h-3 bg-gray-300 rounded w-1/2"></div>
+              <div className="h-3 bg-gray-300 rounded w-3/4 mx-auto"></div>
             </div>
           ))}
         </div>
@@ -82,34 +62,20 @@ export default function CategoryFilter({
       <h3 className="text-3xl font-bold text-gray-800 mb-8 opacity-100 translate-y-0 transition-all duration-300">
         تصفح حسب الفئة
       </h3>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
         {categories.map((category) => (
           <button
             key={category.id}
             onClick={() => onCategoryChange(category.id)}
-            className={`p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 opacity-100 translate-y-0 ${
+            className={`p-3 rounded-lg border transition-all duration-200 hover:shadow-md hover:-translate-y-1 opacity-100 translate-y-0 ${
               selectedCategory === category.id
-                ? "border-[#c44c6b] bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 text-white shadow-2xl shadow-[#c44c6b]/25"
-                : "border-gray-200 bg-white/80 hover:border-gray-300 hover:bg-white text-gray-700 hover:text-gray-900 backdrop-blur-sm"
+                ? "border-[#c44c6b] bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 text-[#c44c6b] shadow-lg shadow-[#c44c6b]/25"
+                : "border-gray-200 bg-white/80 hover:border-[#c44c6b]/30 hover:bg-gradient-to-br hover:from-[#c44c6b]/5 hover:to-[#ad445f]/5 text-gray-700 hover:text-[#c44c6b] backdrop-blur-sm"
             }`}
           >
-            <div className="text-3xl mb-3 flex items-center justify-center">
-              {category.image ? (
-                <Image
-                  height={100}
-                  width={100}
-                  src={category.image}
-                  alt={category.name}
-                  className=" object-contain "
-                />
-              ) : (
-                getCategoryIcon(category.name)
-              )}
-            </div>
-            <h4 className="font-bold text-sm mb-2">{category.name}</h4>
-            <p className="text-xs opacity-70">
-              {category.count ? `${category.count} دورة` : "دورات"}
-            </p>
+            <h4 className="font-bold text-sm  text-center leading-tight">
+              {category.name}
+            </h4>
           </button>
         ))}
       </div>

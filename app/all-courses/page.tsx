@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, Suspense, lazy } from "react";
 import { motion } from "framer-motion";
 import {
   getCourses,
@@ -9,11 +9,26 @@ import {
 } from "@/server-actions/course";
 import { Course, Category } from "@/types/course";
 import {
-  AllCoursesHeader,
   CategoryFilter,
-  CourseFilters,
   CoursesGrid,
 } from "@/components/course";
+import Navbar from "@/components/navbar";
+
+// Lazy load footer like in homepage
+const Footer = lazy(() => import("@/components/footer"));
+
+// Loading component for lazy-loaded sections (same as homepage)
+const SectionLoader = () => (
+  <div className="py-20">
+    <div className="container mx-auto px-6">
+      <div className="animate-pulse">
+        <div className="h-8 bg-gray-200 rounded mb-4"></div>
+        <div className="h-4 bg-gray-200 rounded mb-2"></div>
+        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      </div>
+    </div>
+  </div>
+);
 
 export default function AllCoursesPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -186,56 +201,15 @@ export default function AllCoursesPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10"
+      className="min-h-screen bg-white"
       dir="rtl"
     >
-      {/* Animated Background Elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-[#c44c6b]/10 to-[#ad445f]/10 rounded-full blur-3xl"></div>
+      {/* Navbar */}
+      <Navbar />
 
-        {/* Floating Images */}
-        <motion.img
-          src="/float.png"
-          alt="float"
-          className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
-          animate={{ y: [-12, 12, -12], x: [-6, 6, -6], rotate: [0, 6, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.img
-          src="/float.png"
-          alt="float"
-          className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
-          animate={{ y: [8, -8, 8], x: [4, -4, 4], rotate: [0, 4, 0] }}
-          transition={{
-            duration: 11,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1.5,
-          }}
-        />
-        <motion.img
-          src="/float.png"
-          alt="float"
-          className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
-          animate={{ y: [-18, 18, -18], x: [-9, 9, -9], rotate: [0, 9, 0] }}
-          transition={{
-            duration: 13,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 3,
-          }}
-        />
-      </div>
 
-      {/* Header - Always visible, no loading */}
-      <AllCoursesHeader
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-      />
 
-      <div className="max-w-7xl mx-auto px-6 py-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 py-8 pt-24 relative z-10">
         {/* Categories - Separate loading state */}
         <CategoryFilter
           categories={allCategories}
@@ -245,18 +219,6 @@ export default function AllCoursesPage() {
           error={categoriesError}
         />
 
-        {/* Filters and Controls - Only show if categories are loaded */}
-        {!categoriesLoading && !categoriesError && (
-          <CourseFilters
-            selectedLevel={selectedLevel}
-            onLevelChange={setSelectedLevel}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            coursesCount={sortedCourses.length}
-          />
-        )}
 
         {/* Courses Grid - Separate loading state */}
         <CoursesGrid
@@ -269,6 +231,11 @@ export default function AllCoursesPage() {
           onLoadMore={loadMoreCourses}
         />
       </div>
+
+      {/* Footer - Lazy loaded like homepage */}
+      <Suspense fallback={<SectionLoader />}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

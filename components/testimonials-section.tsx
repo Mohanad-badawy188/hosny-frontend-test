@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef } from "react"
+import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 import { Star, Quote } from "lucide-react"
 
@@ -66,116 +67,37 @@ export default function TestimonialsSection() {
   const secondRow = [...testimonials, ...testimonials]
 
   return (
-    <section ref={ref} className="py-24 bg-white relative overflow-hidden">
-      {/* Corner Gradient Fades */}
-      <div className="absolute inset-0 overflow-hidden">
-        {/* Top-left corner fade - curved */}
-        <div 
-          className="absolute top-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18
-          }}
-        />
-        
-        {/* Top-right corner fade - curved */}
-        <div 
-          className="absolute top-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18
-          }}
-        />
-        
-        {/* Bottom-left corner fade - curved */}
-        <div 
-          className="absolute bottom-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15
-          }}
-        />
-        
-        {/* Bottom-right corner fade - curved */}
-        <div 
-          className="absolute bottom-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15
-          }}
-        />
-      </div>
+    <section ref={ref} className="py-8 bg-white">
 
-      {/* Floating background elements */}
-      <motion.img 
-        src="/float.png" 
-        alt="float" 
-        className="absolute top-16 left-16 w-32 opacity-20 pointer-events-none select-none"
-        animate={{
-          y: [-12, 12, -12],
-          x: [-6, 6, -6],
-          rotate: [0, 6, 0],
-        }}
-        transition={{
-          duration: 9,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-      <motion.img 
-        src="/float.png" 
-        alt="float" 
-        className="absolute top-1/3 right-24 w-24 opacity-10 pointer-events-none select-none"
-        animate={{
-          y: [8, -8, 8],
-          x: [4, -4, 4],
-          rotate: [0, 4, 0],
-        }}
-        transition={{
-          duration: 11,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1.5,
-        }}
-      />
-      <motion.img 
-        src="/float.png" 
-        alt="float" 
-        className="absolute bottom-12 right-1/4 w-40 opacity-15 pointer-events-none select-none"
-        animate={{
-          y: [-18, 18, -18],
-          x: [-9, 9, -9],
-          rotate: [0, 9, 0],
-        }}
-        transition={{
-          duration: 13,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 3,
-        }}
-      />
-
-      <div className="container mx-auto px-4">
+      {/* Title Section */}
+      <div className="container mx-auto px-4 mb-16">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-right"
         >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              ماذا قال طلابنا عن المنصة؟
+          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+            <Image
+              src="/favi.png"
+              alt="Bullet point"
+              width={80}
+              height={80}
+              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+            />
+            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>ماذا قال طلابنا عن المنصة؟</span>
             </span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
             اكتشف تجارب طلابنا وآرائهم حول رحلتهم التعليمية معنا
           </p>
         </motion.div>
+      </div>
 
-        {/* Enhanced Auto-scrolling testimonials */}
-        <div className="space-y-12 pb-8 overflow-hidden">
-          {/* First row - Left to Right */}
-          <div className="relative">
+      {/* Floating Auto-scrolling testimonials */}
+      {/* First row - Left to Right */}
+      <div className="relative mb-16">
             <motion.div
               className="flex gap-8"
               animate={{
@@ -193,16 +115,12 @@ export default function TestimonialsSection() {
                   key={index} 
                   className="flex-shrink-0 w-96"
                   whileHover={{ 
-                    scale: 1.05,
+                    scale: 1.02,
+                    y: -5,
                     transition: { duration: 0.3 }
                   }}
                 >
-                  <Card className="h-full border-0 shadow-2xl bg-white/80 backdrop-blur-sm relative overflow-hidden group hover:shadow-3xl transition-all duration-300">
-                    {/* Enhanced Background Gradient */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
-                    
-                    {/* Animated border gradient */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300 rounded-lg`} />
+                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#c44c6b]/30 transition-all duration-300">
 
                     <CardContent className="p-6 relative" dir="rtl">
                       {/* Enhanced Quote Icon */}
@@ -222,8 +140,8 @@ export default function TestimonialsSection() {
 
                       {/* Author Info at Top */}
                       <div className="mb-4">
-                        <h4 className="font-bold text-gray-800 text-base group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
-                        <p className="text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
+                        <h4 className="font-black text-gray-800 text-xl group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
+                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
                       </div>
 
                       {/* Enhanced Rating */}
@@ -268,16 +186,12 @@ export default function TestimonialsSection() {
                   key={index} 
                   className="flex-shrink-0 w-96"
                   whileHover={{ 
-                    scale: 1.05,
+                    scale: 1.02,
+                    y: -5,
                     transition: { duration: 0.3 }
                   }}
                 >
-                  <Card className="h-full border-0 shadow-2xl bg-white/80 backdrop-blur-sm relative overflow-hidden group hover:shadow-3xl transition-all duration-300">
-                    {/* Enhanced Background Gradient */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-10 group-hover:opacity-15 transition-opacity duration-300`} />
-                    
-                    {/* Animated border gradient */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${testimonial.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300 rounded-lg`} />
+                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#c44c6b]/30 transition-all duration-300">
 
                     <CardContent className="p-6 relative" dir="rtl">
                       {/* Enhanced Quote Icon */}
@@ -297,8 +211,8 @@ export default function TestimonialsSection() {
 
                       {/* Author Info at Top */}
                       <div className="mb-4">
-                        <h4 className="font-bold text-gray-800 text-base group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
-                        <p className="text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
+                        <h4 className="font-black text-gray-800 text-xl group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
+                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
                       </div>
 
                       {/* Enhanced Rating */}
@@ -323,7 +237,10 @@ export default function TestimonialsSection() {
               ))}
             </motion.div>
           </div>
-        </div>
+
+      {/* Luxury Separator Line */}
+      <div className="relative mt-16 mb-8">
+        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
       </div>
     </section>
   )

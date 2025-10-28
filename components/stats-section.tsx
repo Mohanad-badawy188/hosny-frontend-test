@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
+import Image from "next/image"
 
 export default function StatsSection() {
   const ref = useRef(null)
@@ -80,91 +81,34 @@ export default function StatsSection() {
   return (
     <section
       ref={ref}
-      className="py-20 bg-white relative overflow-hidden"
+      className="py-8 bg-white"
     >
-      {/* Corner Gradient Fades */}
-      <div className="absolute inset-0 overflow-hidden">
-        {/* Top-left corner fade - curved */}
-        <div 
-          className="absolute top-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
-            opacity: 0.18
-          }}
-        />
-        
-        {/* Top-right corner fade - curved */}
-        <div 
-          className="absolute top-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
-            opacity: 0.18
-          }}
-        />
-        
-        {/* Bottom-left corner fade - curved */}
-        <div 
-          className="absolute bottom-0 left-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
-            opacity: 0.15
-          }}
-        />
-        
-        {/* Bottom-right corner fade - curved */}
-        <div 
-          className="absolute bottom-0 right-0 w-96 h-96"
-          style={{
-            background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
-            opacity: 0.15
-          }}
-        />
-      </div>
 
-      {/* Background Animations */}
-      <motion.div
-        animate={{
-          rotate: 360,
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          duration: 15,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-        className="absolute top-10 left-10 w-20 h-20 bg-gradient-to-r from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full opacity-30"
-      />
-      <motion.div
-        animate={{
-          rotate: -360,
-          scale: [1.1, 1, 1.1],
-        }}
-        transition={{
-          duration: 20,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-        className="absolute bottom-10 right-10 w-16 h-16 bg-gradient-to-r from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full opacity-30"
-      />
-
-      <div className="container mx-auto px-4">
+      <div>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-right mb-8 px-4"
         >
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
-              أرقام وإحصائيات
+          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
+            <Image
+              src="/favi.png"
+              alt="Bullet point"
+              width={80}
+              height={80}
+              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
+            />
+            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
+              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>أرقام وإحصائيات</span>
             </span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
             نفتخر بإنجازاتنا ونتائجنا المميزة في رحلة التعليم والتطوير
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 px-4">
           {stats.map((stat, index) => (
             <motion.div
               key={index}
@@ -185,60 +129,36 @@ export default function StatsSection() {
                 stiffness: 100,
               }}
               whileHover={{
-                scale: 1.05,
-                rotateY: 10,
-                boxShadow: "0 25px 50px rgba(0,0,0,0.15)",
+                scale: 1.02,
+                y: -5,
               }}
               className="group cursor-pointer perspective-1000"
             >
-              <div className="bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden transform-gpu">
-                {/* Background Gradient on Hover */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}
-                />
+              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden border border-gray-100">
+                {/* Light effect from edges */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
+                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+                </div>
 
-                {/* Icon */}
-                <motion.div
-                  whileHover={{
-                    y: -1,
-                    scale: 1.02,
-                  }}
-                  transition={{
-                    duration: 0.2,
-                    ease: "easeInOut",
-                  }}
-                  className="text-4xl mb-4"
-                >
-                  {stat.icon}
-                </motion.div>
+                <div className="relative z-10 text-center">
+                  {/* Icon */}
+                  <div className="text-4xl mb-4 group-hover:scale-110 transition-transform duration-500">
+                    {stat.icon}
+                  </div>
 
-                {/* Number */}
-                <motion.div
-                  className={`text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}
-                  whileHover={{ scale: 1.1 }}
-                >
-                  {stat.number}
-                </motion.div>
+                  {/* Number */}
+                  <div className="text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-500">
+                    {stat.number}
+                  </div>
 
-                {/* Label */}
-                <motion.p
-                  className="text-gray-600 font-medium group-hover:text-gray-700 transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                >
-                  {stat.label}
-                </motion.p>
-
-                {/* Decorative Elements */}
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileHover={{ scale: 1 }}
-                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full"
-                />
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileHover={{ scale: 1 }}
-                  className="absolute bottom-4 left-4 w-2 h-2 bg-gradient-to-r from-[#ad445f] to-[#c44c6b] rounded-full"
-                />
+                  {/* Label */}
+                  <p className="text-gray-600 font-medium group-hover:text-[#c44c6b] transition-colors duration-500">
+                    {stat.label}
+                  </p>
+                </div>
               </div>
             </motion.div>
           ))}

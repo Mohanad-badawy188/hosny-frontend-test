@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import TeacherHeader from "@/components/teacher/TeacherHeader";
+import { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import WelcomeSection from "@/components/teacher/WelcomeSection";
 import StatsCards from "@/components/teacher/StatsCards";
 import CoursesSection from "@/components/teacher/CoursesSection";
@@ -167,11 +168,11 @@ export default function TeacherDashboard() {
       className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
       dir="rtl"
     >
-      {/* Header */}
-      <TeacherHeader onCreateCourse={handleCreateCourse} />
+      {/* Navbar */}
+      <Navbar />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-24">
         {/* Welcome Section */}
         <WelcomeSection />
 
@@ -199,6 +200,11 @@ export default function TeacherDashboard() {
         onConfirm={confirmDeleteCourse}
         onCancel={() => setShowDeleteConfirm(false)}
       />
+
+      {/* Footer */}
+      <Suspense fallback={<div className="h-32 bg-gray-900"></div>}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }
