@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CourseCard, BundleCard } from "./index";
 import { Course, Category } from "@/types/course";
 import { Loader2 } from "lucide-react";
+import { useCart } from "@/contexts/CartContext";
+import { getUser } from "@/server-actions/auth";
+import { LoginPromptModal } from "../modals/LoginPromptModal";
 
 interface CoursesGridProps {
   courses: Course[];
@@ -24,6 +28,22 @@ export default function CoursesGrid({
   hasMore = false,
   onLoadMore,
 }: CoursesGridProps) {
+  const { addToCart } = useCart();
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  const handleAddToCart = async (courseId: string) => {
+    try {
+      const user = await getUser();
+      if (!user) {
+        setShowLoginModal(true);
+        return;
+      }
+      await addToCart(courseId);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   if (error) {
     return (
       <div className="text-center py-12">
@@ -68,6 +88,7 @@ export default function CoursesGrid({
             viewMode={viewMode}
             index={index}
             isInView={true}
+            onAddToCartClick={handleAddToCart}
           />
         ))}
       </div>
@@ -104,6 +125,12 @@ export default function CoursesGrid({
           <p className="text-gray-500">تم عرض جميع الدورات المتاحة</p>
         </div>
       )}
+
+      {/* Login Prompt Modal */}
+      <LoginPromptModal
+        open={showLoginModal}
+        onOpenChange={setShowLoginModal}
+      />
     </>
   );
 }

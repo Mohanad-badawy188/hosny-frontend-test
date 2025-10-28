@@ -21,6 +21,8 @@ import {
   formatPriceWithDiscountPercentage,
 } from "@/components/helpers/formatMoney";
 import { useCart } from "@/contexts/CartContext";
+import { getUser } from "@/server-actions/auth";
+import { LoginPromptModal } from "@/components/modals/LoginPromptModal";
 
 // Background component for gradient effects
 function CoursesBackground() {
@@ -70,10 +72,12 @@ function CourseCard({
   course,
   index,
   isInView,
+  onAddToCartClick,
 }: {
   course: Course;
   index: number;
   isInView: boolean;
+  onAddToCartClick: (courseId: string) => void;
 }) {
   const { addToCart, isInCart } = useCart();
   const router = useRouter();
@@ -247,7 +251,7 @@ function CourseCard({
               className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
               onClick={(e) => {
                 e.stopPropagation();
-                addToCart(course.id);
+                onAddToCartClick(course.id);
               }}
               disabled={isInCart(course.id)}
             >
@@ -268,6 +272,7 @@ export default function CoursesSection() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -289,6 +294,21 @@ export default function CoursesSection() {
 
     fetchCourses();
   }, []);
+
+  const { addToCart } = useCart();
+
+  const handleAddToCart = async (courseId: string) => {
+    try {
+      const user = await getUser();
+      if (!user) {
+        setShowLoginModal(true);
+        return;
+      }
+      await addToCart(courseId);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
 
   if (loading) {
     return (
@@ -485,6 +505,7 @@ export default function CoursesSection() {
               course={course}
               index={index}
               isInView={isInView}
+              onAddToCartClick={handleAddToCart}
             />
           ))}
         </div>
@@ -513,6 +534,12 @@ export default function CoursesSection() {
       <div className="relative mt-16 mb-8">
         <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
       </div>
+
+      {/* Login Prompt Modal */}
+      <LoginPromptModal
+        open={showLoginModal}
+        onOpenChange={setShowLoginModal}
+      />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Card,
@@ -17,6 +18,8 @@ import {
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
 import { useCart } from "@/contexts/CartContext";
+import { getUser } from "@/server-actions/auth";
+import { LoginPromptModal } from "../modals/LoginPromptModal";
 
 interface RelatedCoursesProps {
   courses: Course[];
@@ -25,6 +28,20 @@ interface RelatedCoursesProps {
 export default function RelatedCourses({ courses }: RelatedCoursesProps) {
   const router = useRouter();
   const { addToCart, isInCart } = useCart();
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  const handleAddToCart = async (courseId: string) => {
+    try {
+      const user = await getUser();
+      if (!user) {
+        setShowLoginModal(true);
+        return;
+      }
+      await addToCart(courseId);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
 
   return (
     <section className="mt-16">
@@ -182,7 +199,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                     className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     onClick={(e) => {
                       e.stopPropagation();
-                      addToCart(course.id);
+                      handleAddToCart(course.id);
                     }}
                     disabled={isInCart(course.id)}
                   >
@@ -195,6 +212,12 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
           </motion.div>
         ))}
       </div>
+
+      {/* Login Prompt Modal */}
+      <LoginPromptModal
+        open={showLoginModal}
+        onOpenChange={setShowLoginModal}
+      />
     </section>
   );
 }

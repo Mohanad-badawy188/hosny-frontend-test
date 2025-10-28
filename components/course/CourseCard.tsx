@@ -29,15 +29,28 @@ interface CourseCardProps {
   isInView?: boolean;
 }
 
+interface CourseCardWithModalProps extends CourseCardProps {
+  onAddToCartClick?: (courseId: string) => void;
+}
+
 export default function CourseCard({
   course,
   categories,
   viewMode,
   index = 0,
   isInView = true,
-}: CourseCardProps) {
+  onAddToCartClick,
+}: CourseCardWithModalProps) {
   const { addToCart, isInCart } = useCart();
   const router = useRouter();
+
+  const handleAddToCart = async (courseId: string) => {
+    if (onAddToCartClick) {
+      onAddToCartClick(courseId);
+    } else {
+      await addToCart(courseId);
+    }
+  };
 
   // Don't show the course if the student is enrolled
   if (course.isEnrolled) {
@@ -200,7 +213,7 @@ export default function CourseCard({
               className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
               onClick={(e) => {
                 e.stopPropagation();
-                addToCart(course.id);
+                handleAddToCart(course.id);
               }}
               disabled={isInCart(course.id)}
             >

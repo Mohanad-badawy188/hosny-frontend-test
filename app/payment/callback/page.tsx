@@ -688,8 +688,8 @@ function PaymentCallbackContent() {
               <Image
                 height={64}
                 width={64}
-                src={order.course.thumbnail || "/placeholder.jpg"}
-                alt={order.course.title}
+                src={order.course?.thumbnail || "/placeholder.jpg"}
+                alt={order.course?.title}
                 className="w-16 h-16 rounded-lg object-cover"
                 onError={(e) => {
                   e.currentTarget.src = "/placeholder.jpg";
@@ -697,10 +697,10 @@ function PaymentCallbackContent() {
               />
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  {order.course.title}
+                  {order.course?.title}
                 </h3>
                 <p className="text-sm text-gray-600">
-                  Course ID: {order.courseId}
+                  Course ID: {order.course?.id}
                 </p>
               </div>
             </div>

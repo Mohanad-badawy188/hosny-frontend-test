@@ -34,6 +34,29 @@ export function MainSignupForm() {
     // confirmPassword: "",
   });
 
+  const validateEmail = (email: string) => {
+    const allowedDomains = [
+      "gmail.com",
+      "outlook.com",
+      "hotmail.com",
+      "yahoo.com",
+      "icloud.com",
+      "live.com",
+      "ksu.edu.sa",
+      "kau.edu.sa",
+      "imamu.edu.sa",
+      "uqu.edu.sa",
+      "qu.edu.sa",
+      "kfupm.edu.sa",
+      "upm.edu.sa",
+      "ucj.edu.sa",
+      "kfu.edu.sa",
+    ];
+
+    const emailDomain = email.trim().toLowerCase().split("@")[1];
+    return allowedDomains.includes(emailDomain);
+  };
+
   const validateForm = () => {
     if (!formData.firstName.trim()) {
       toast.error("يرجى إدخال الاسم الأول");
@@ -48,6 +71,15 @@ export function MainSignupForm() {
       toast.error("يرجى إدخال البريد الإلكتروني");
       return false;
     }
+
+    // Validate email domain
+    if (!validateEmail(formData.email)) {
+      toast.error(
+        "نعتذر، البريد الإلكتروني المدخل غير مدعوم. يرجى استخدام بريد إلكتروني من النطاقات المدعومة"
+      );
+      return false;
+    }
+
     if (!formData.phoneNumber.trim()) {
       toast.error("يرجى إدخال رقم الهاتف");
       return false;
