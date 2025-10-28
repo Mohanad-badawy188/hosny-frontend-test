@@ -46,7 +46,7 @@ export default function CartPage() {
       }
     } catch (error: any) {
       console.error("Checkout error:", error);
-      toast.error(error.message || "حدث خطأ أثناء معالجة الطلب", {
+      toast.error("حدث خطأ أثناء معالجة الطلب", {
         position: "top-right",
         autoClose: 3000,
         hideProgressBar: false,
