@@ -50,8 +50,8 @@ export default function Header() {
             <Image
               src="/13-02.png"
               alt="Logo"
-              width={144}
-              height={144}
+              width={160}
+              height={160}
               className="object-cover"
               priority
             />

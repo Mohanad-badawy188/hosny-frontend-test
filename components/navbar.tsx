@@ -167,13 +167,13 @@ export default function Navbar() {
               {/* Logo */}
               <Link
                 href="/"
-                className="flex items-center transition-transform duration-300 hover:scale-105"
+                className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
               >
                 <Image
                   src="/13-02.png"
                   alt="Logo"
-                  width={60}
-                  height={60}
+                  width={115}
+                  height={115}
                   className="object-cover"
                   priority
                 />
@@ -288,14 +288,14 @@ export default function Navbar() {
                   <div className="flex justify-center mb-4">
                     <Link
                       href="/"
-                      className="flex items-center transition-transform duration-300 hover:scale-105"
+                      className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <Image
                         src="/13-02.png"
                         alt="Logo"
-                        width={60}
-                        height={60}
+                        width={115}
+                        height={115}
                         className="object-cover"
                         priority
                       />

@@ -66,7 +66,7 @@ export default function Footer() {
         />
       </div>
 
-      <div className="container mx-auto px-4 pt-1 pb-2 relative z-10">
+      <div className="container mx-auto px-4 -mt-4 pb-2 relative z-10">
         <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start">
           {/* Company Info */}
           <motion.div
@@ -77,9 +77,9 @@ export default function Footer() {
           >
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="flex items-center mb-2"
+              className="flex items-center mb-0"
             >
-              <div className="w-24 h-24 flex items-center justify-center overflow-hidden">
+              <div className="w-32 h-32 flex items-center justify-center overflow-hidden">
                 <img
                   src="/13-02.png"
                   alt="Logo"
@@ -88,7 +88,7 @@ export default function Footer() {
               </div>
             </motion.div>
 
-            <p className="text-gray-400 leading-relaxed mb-3">
+            <p className="text-gray-400 leading-relaxed mb-2">
               منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق
               أهدافهم الأكاديمية والمهنية
             </p>
