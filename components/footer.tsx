@@ -54,7 +54,7 @@ export default function Footer() {
   return (
     <footer
       ref={ref}
-      className="bg-gray-900 text-white relative overflow-hidden mt-auto"
+      className="bg-gray-900 text-white relative overflow-hidden mt-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
@@ -66,8 +66,8 @@ export default function Footer() {
         />
       </div>
 
-      <div className="container mx-auto px-4 -mt-4 pb-2 relative z-10">
-        <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start">
+      <div className="container mx-auto px-4 -mt-4 pb-2 relative z-10 overflow-hidden">
+        <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start overflow-hidden">
           {/* Company Info */}
           <motion.div
             initial={{ opacity: 0, y: 50 }}

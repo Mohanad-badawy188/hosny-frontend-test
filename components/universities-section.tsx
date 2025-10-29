@@ -19,7 +19,7 @@ export default function UniversitiesSection() {
 
   return (
     <section ref={ref} className="py-8 bg-white">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 overflow-hidden">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -168,29 +168,29 @@ export default function UniversitiesSection() {
             </motion.div>
           ))}
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 1.2 }}
-          className="text-center mt-16 relative z-10"
-        >
-          <motion.button
-            onClick={() => {
-              // Navigate to all-courses page
-              router.push("/all-courses");
-            }}
-            whileHover={{
-              scale: 1.05,
-              boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
-            }}
-            whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-20"
-          >
-            اكتشف الجامعات
-          </motion.button>
-        </motion.div>
       </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.8, delay: 1.2 }}
+        className="text-center mt-16 relative z-50"
+      >
+        <motion.button
+          onClick={() => {
+            // Navigate to all-courses page
+            router.push("/all-courses");
+          }}
+          whileHover={{
+            scale: 1.05,
+            boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
+          }}
+          whileTap={{ scale: 0.95 }}
+          className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-50"
+        >
+          اكتشف الجامعات
+        </motion.button>
+      </motion.div>
 
       {/* Luxury Separator Line */}
       <div className="relative mt-16 mb-8">
