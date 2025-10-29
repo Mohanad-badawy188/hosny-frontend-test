@@ -218,7 +218,7 @@ export default function Navbar() {
                   href="/login"
                   className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
                 >
-                  <span>التسجيل</span>
+                  <span>تسجيل الدخول</span>
                 </Link>
               )}
 
@@ -347,7 +347,7 @@ export default function Navbar() {
                       className="flex items-center gap-3 bg-[#c44c6b] text-white py-2 px-3 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      <span>التسجيل</span>
+                      <span>تسجيل الدخول</span>
                     </Link>
                   )}
 
