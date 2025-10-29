@@ -198,7 +198,11 @@ export default function CourseCard({
               {course.level}
             </Badge>
             <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
-              {course.lessonsCount || course._count?.lessons || 0} درس
+              {course.lessonsCount ||
+                course._count?.lessons ||
+                course?.totalLessons ||
+                0}{" "}
+              درس
             </Badge>
           </div>
         </CardContent>

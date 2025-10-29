@@ -123,7 +123,11 @@ export default function QuizPreviewModal({
 
   return (
     <Dialog open={show} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl w-full h-[80vh] p-0" dir="rtl">
+      <DialogContent
+        closeButton={false}
+        className="max-w-4xl w-full h-[80vh] p-0"
+        dir="rtl"
+      >
         {isTakingQuiz ? (
           // Quiz Taking Interface
           <div className="h-full">

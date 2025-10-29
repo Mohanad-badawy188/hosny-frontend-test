@@ -63,7 +63,11 @@ export default function VideoPreviewModal({
 
   return (
     <Dialog open={show} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl w-full h-[90vh] p-0" dir="rtl">
+      <DialogContent
+        closeButton={false}
+        className="max-w-4xl w-full h-[90vh] p-0"
+        dir="rtl"
+      >
         <DialogHeader className="p-6 pb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3 space-x-reverse">

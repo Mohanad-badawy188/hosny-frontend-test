@@ -21,6 +21,7 @@ interface QualitySelectorProps {
   currentQuality: number; // -1 for auto
   onQualityChange: (index: number) => void;
   children: React.ReactNode;
+  container?: HTMLElement | null;
 }
 
 export default function QualitySelector({
@@ -28,6 +29,7 @@ export default function QualitySelector({
   currentQuality,
   onQualityChange,
   children,
+  container,
 }: QualitySelectorProps) {
   const getQualityLabel = (quality: QualityLevel) => {
     if (quality.height >= 2160) return "4K";
@@ -46,7 +48,11 @@ export default function QualitySelector({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48" align="center">
+      <DropdownMenuContent
+        className="w-48"
+        align="center"
+        container={container}
+      >
         <DropdownMenuLabel>جودة الفيديو</DropdownMenuLabel>
         <DropdownMenuSeparator />
 
@@ -95,4 +101,3 @@ export default function QualitySelector({
     </DropdownMenu>
   );
 }
-

@@ -510,7 +510,8 @@ export default function EnhancedVideoPlayer({
       <div
         className={`controls absolute bottom-0 left-0 right-0 p-2 sm:p-4 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300 ${
           showControls ? "opacity-100" : "opacity-0"
-        }`}
+        } ${isFullscreen ? "z-[9999]" : "z-50"}`}
+        style={isFullscreen ? { pointerEvents: "auto" } : undefined}
       >
         {/* Progress Bar */}
         <div
@@ -608,7 +609,11 @@ export default function EnhancedVideoPlayer({
                 <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-32" align="center">
+            <DropdownMenuContent
+              className="w-32"
+              align="center"
+              container={isFullscreen ? containerRef.current : undefined}
+            >
               <DropdownMenuLabel>سرعة التشغيل</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {speedOptions.map((option) => (
@@ -629,6 +634,7 @@ export default function EnhancedVideoPlayer({
               qualities={qualities}
               currentQuality={currentQuality}
               onQualityChange={handleQualityChange}
+              container={isFullscreen ? containerRef.current : undefined}
             >
               <button
                 className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
@@ -649,7 +655,11 @@ export default function EnhancedVideoPlayer({
                 <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48" align="center">
+            <DropdownMenuContent
+              className="w-48"
+              align="center"
+              container={isFullscreen ? containerRef.current : undefined}
+            >
               <DropdownMenuLabel>إعدادات الفيديو</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => skipTime(-30)}>
