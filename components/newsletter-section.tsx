@@ -43,7 +43,7 @@ export default function NewsletterSection() {
     <section
       ref={ref}
       dir="rtl"
-      className="py-8 bg-gradient-to-br from-[#c04848] to-[#480048] relative overflow-hidden"
+      className="py-8 bg-gradient-to-br from-[#c04848] to-[#480048] relative !overflow-visible"
     >
       {/* Background Animations */}
       <motion.img
