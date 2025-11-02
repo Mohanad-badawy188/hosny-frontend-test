@@ -2,16 +2,13 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
-import { SignupHeader } from "./signup-header";
 import { UserTypeSelector } from "./user-type-selector";
 import { SignupFormFields, type SignupFormData } from "./signup-form-fields";
 import { TermsCheckbox } from "./terms-checkbox";
-import { SignupButton } from "./signup-button";
-import { SignupFooter } from "./signup-footer";
 import { VerificationManager } from "../verification-manager";
 import { registerStudent, registerTeacher } from "@/server-actions/auth";
 import { logError } from "@/lib/error-logger";
@@ -182,15 +179,28 @@ export function MainSignupForm() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      className="w-full max-w-md"
-    >
-      <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
-        <SignupHeader />
-        <CardContent>
+    <div className="min-h-screen flex" dir="rtl">
+      {/* Left Side - Signup Form Section (35-40% width) */}
+      <div className="w-full lg:w-[40%] xl:w-[35%] bg-white flex items-center justify-center p-8">
+        <div className="w-full max-w-md">
+          {/* Logo */}
+          <div className="flex justify-center mb-8">
+            <Image
+              src="/13-02.png"
+              alt="Logo"
+              width={120}
+              height={120}
+              className="object-contain"
+              priority
+            />
+          </div>
+
+          {/* Title */}
+          <h2 className="text-2xl xl:text-3xl font-bold text-gray-900 text-center mb-8">
+            إنشاء حساب جديد
+          </h2>
+
+          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
             <UserTypeSelector
               userType={userType}
@@ -207,12 +217,74 @@ export function MainSignupForm() {
               onCheckedChange={setTermsAccepted}
             />
 
-            <SignupButton isLoading={isLoading} disabled={isLoading} />
-          </form>
+            {/* Signup Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full h-12 bg-[#c44c6b] hover:bg-[#ad445f] text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <>
+                  <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin ml-2"></span>
+                  جاري إنشاء الحساب...
+                </>
+              ) : (
+                "إنشاء الحساب"
+              )}
+            </button>
 
-          <SignupFooter />
-        </CardContent>
-      </Card>
-    </motion.div>
+            {/* Login Link */}
+            <div className="text-center mt-6">
+              <span className="text-sm text-[#c44c6b]">
+                لديك حساب بالفعل؟{" "}
+                <button
+                  type="button"
+                  onClick={() => router.push("/login")}
+                  className="text-[#c44c6b] hover:text-[#ad445f] font-bold underline"
+                >
+                  تسجيل الدخول
+                </button>
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {/* Right Side - Background Image Section (60-65% width) */}
+      <div className="hidden lg:flex lg:w-[60%] xl:w-[65%] relative">
+        {/* Background Image */}
+        <Image
+          src="/hsony-bg.jpeg"
+          alt="Background"
+          fill
+          className="object-cover"
+          priority
+        />
+        
+        {/* Blur overlay effect */}
+        <div className="absolute inset-0 backdrop-blur-sm bg-black/10"></div>
+        
+        {/* Text Overlay */}
+        <div className="relative z-10 flex flex-col justify-end p-12 pb-16 text-white">
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-4xl xl:text-5xl font-bold mb-6 leading-tight"
+          >
+            اكتشف تجربة تعلّم جامعي مختلفة!
+          </motion.h1>
+          
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-lg xl:text-xl text-white/90 mb-8 leading-relaxed max-w-xl"
+          >
+            نوفر لك دروسًا مصممة خصيصًا لمقررات الجامعات، بأسلوب واضح، شيّق، وعملي.
+          </motion.p>
+        </div>
+      </div>
+    </div>
   );
 }

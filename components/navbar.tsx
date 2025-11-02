@@ -164,20 +164,20 @@ export default function Navbar() {
           <div className="flex items-center justify-center">
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center space-x-6 space-x-reverse">
-              {/* Logo */}
-              <Link
-                href="/"
-                className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
-              >
-                <Image
-                  src="/13-02.png"
-                  alt="Logo"
-                  width={115}
-                  height={115}
-                  className="object-cover"
-                  priority
-                />
-              </Link>
+              {/* User Profile */}
+              {user && (
+                <button
+                  ref={profileButtonRef}
+                  onClick={handleProfileClick}
+                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 px-3 py-2 rounded-lg hover:bg-gray-50"
+                >
+                  <span className="font-medium">{userName}</span>
+                  <div className="w-8 h-8 bg-[#c44c6b] rounded-full flex items-center justify-center">
+                    <UserIcon className="w-4 h-4 text-white" />
+                  </div>
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              )}
 
               {/* Home Button */}
               <Link
@@ -244,20 +244,20 @@ export default function Navbar() {
                 </Link>
               )}
 
-              {/* User Profile */}
-              {user && (
-                <button
-                  ref={profileButtonRef}
-                  onClick={handleProfileClick}
-                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 px-3 py-2 rounded-lg hover:bg-gray-50"
-                >
-                  <span className="font-medium">{userName}</span>
-                  <div className="w-8 h-8 bg-[#c44c6b] rounded-full flex items-center justify-center">
-                    <UserIcon className="w-4 h-4 text-white" />
-                  </div>
-                  <ChevronDown className="w-4 h-4" />
-                </button>
-              )}
+              {/* Logo */}
+              <Link
+                href="/"
+                className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
+              >
+                <Image
+                  src="/13-02.png"
+                  alt="Logo"
+                  width={115}
+                  height={115}
+                  className="object-cover"
+                  priority
+                />
+              </Link>
             </div>
 
             {/* Mobile Menu Button */}
@@ -284,23 +284,17 @@ export default function Navbar() {
                 className="lg:hidden mt-4 border-t border-gray-200 pt-4"
               >
                 <div className="flex flex-col space-y-3">
-                  {/* Logo - Mobile */}
-                  <div className="flex justify-center mb-4">
-                    <Link
-                      href="/"
-                      className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <Image
-                        src="/13-02.png"
-                        alt="Logo"
-                        width={115}
-                        height={115}
-                        className="object-cover"
-                        priority
-                      />
-                    </Link>
-                  </div>
+                  {/* User Profile Info - Mobile */}
+                  {user && (
+                    <div className="flex items-center gap-3 py-2 px-3">
+                      <div className="w-8 h-8 bg-[#c44c6b] rounded-full flex items-center justify-center">
+                        <UserIcon className="w-4 h-4 text-white" />
+                      </div>
+                      <span className="font-medium text-gray-700">
+                        {userName}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Search Bar - Mobile */}
                   <div className="relative mb-4">
@@ -375,17 +369,23 @@ export default function Navbar() {
                     </Link>
                   )}
 
-                  {/* User Profile Info - Mobile */}
-                  {user && (
-                    <div className="flex items-center gap-3 py-2 px-3">
-                      <div className="w-8 h-8 bg-[#c44c6b] rounded-full flex items-center justify-center">
-                        <UserIcon className="w-4 h-4 text-white" />
-                      </div>
-                      <span className="font-medium text-gray-700">
-                        {userName}
-                      </span>
-                    </div>
-                  )}
+                  {/* Logo - Mobile */}
+                  <div className="flex justify-center mb-4">
+                    <Link
+                      href="/"
+                      className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <Image
+                        src="/13-02.png"
+                        alt="Logo"
+                        width={115}
+                        height={115}
+                        className="object-cover"
+                        priority
+                      />
+                    </Link>
+                  </div>
                 </div>
               </motion.div>
             )}

@@ -4,21 +4,19 @@ import type React from "react";
 
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import BackgroundAnimations from "./background-animations";
-import LoginCardHeader from "./card-header";
+import Image from "next/image";
+import { Eye, EyeOff } from "lucide-react";
 import { LoginOtpVerification } from "./login-otp-verification";
 import { LoginVerificationManager } from "./login-verification-manager";
 import { loginRequest } from "@/server-actions/auth";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import Navbar from "@/components/navbar";
-import Footer from "@/components/footer";
-import { SpamFolderTip } from "../spam-folder-tip";
 
 export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [showOtpVerification, setShowOtpVerification] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [verificationData, setVerificationData] = useState<{
@@ -53,14 +51,6 @@ export default function LoginForm() {
 
           // Since phone verification is commented out, always use email verification
           let verificationType: "email" | "sms" | "both";
-          // if (needsEmail && needsPhone) {
-          //   verificationType = "both";
-          // } else if (needsEmail) {
-          //   verificationType = "email";
-          // } else {
-          //   verificationType = "sms";
-          // }
-
           // Always use email verification regardless of what's needed
           verificationType = "email";
 
@@ -84,23 +74,6 @@ export default function LoginForm() {
           toast.error("حدث خطأ في الحصول على معلومات الحساب");
         }
         return;
-        // Commented out phone verification handling - now handled as email verification
-        // } else if (
-        //   result.error === "حسابك غير مفعل بعد. يرجى انتظار تحقق الهاتف."
-        // ) {
-        //   // Account needs phone verification only
-        //   if (result.user) {
-        //     setVerificationData({
-        //       email: result.user.email,
-        //       phoneNumber: result.user.phoneNumber || "",
-        //       userType: result.user.role === "STUDENT" ? "student" : "teacher",
-        //       verificationType: "sms",
-        //     });
-        //     setShowVerification(true);
-        //   } else {
-        //     toast.error("حدث خطأ في الحصول على معلومات الحساب");
-        //   }
-        //   return;
       } else if (
         result.error === "حسابك غير مفعل بعد. يرجى انتظار تحقق الهاتف."
       ) {
@@ -164,9 +137,7 @@ export default function LoginForm() {
         className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 via-[#ad445f]/10 to-[#c44c6b]/5 relative overflow-hidden"
         dir="rtl"
       >
-        <Navbar />
         <div className="flex items-center justify-center p-4 pt-32 pb-24">
-          <BackgroundAnimations />
           <LoginOtpVerification
             email={email}
             title="تسجيل الدخول"
@@ -174,91 +145,157 @@ export default function LoginForm() {
             onBack={handleBackToEmail}
           />
         </div>
-        <Footer />
       </div>
     );
   }
 
   return (
-    <div
-      className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 via-[#ad445f]/10 to-[#c44c6b]/5 relative overflow-hidden"
-      dir="rtl"
-    >
-      <Navbar />
-      <div className="flex items-center justify-center p-4 pt-32 pb-24">
-        <BackgroundAnimations />
+    <div className="min-h-screen flex" dir="rtl">
+      {/* Left Side - Login Form Section (35-40% width) */}
+      <div className="w-full lg:w-[40%] xl:w-[35%] bg-white flex items-center justify-center p-8">
+        <div className="w-full max-w-md">
+          {/* Logo */}
+          <div className="flex justify-center mb-8">
+            <Image
+              src="/13-02.png"
+              alt="Logo"
+              width={120}
+              height={120}
+              className="object-contain"
+              priority
+            />
+          </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="w-full max-w-md"
-        >
-        <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
-          <LoginCardHeader
-            title="مرحباً بعودتك"
-            subtitle="أدخل بريدك الإلكتروني لتسجيل الدخول"
-          />
-          <CardContent>
-            <form onSubmit={handleEmailSubmit} className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  البريد الإلكتروني
-                </label>
+          {/* Title */}
+          <h2 className="text-2xl xl:text-3xl font-bold text-gray-900 text-center mb-8">
+            تسجيل الدخول
+          </h2>
+
+          {/* Form */}
+          <form onSubmit={handleEmailSubmit} className="space-y-6">
+            {/* Email Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
+                البريد الإلكتروني
+              </label>
+              <input
+                type="text"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+                placeholder="اكتب هنا"
+                required
+                disabled={isLoading}
+              />
+            </div>
+
+            {/* Password Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
+                كلمة المرور
+              </label>
+              <div className="relative">
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:border-[#c44c6b] focus:ring-[#c44c6b] text-right"
-                  placeholder="أدخل بريدك الإلكتروني"
-                  required
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full h-12 px-4 pr-12 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+                  placeholder="كلمة المرور"
                   disabled={isLoading}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={isLoading || !email.trim()}
-                className="w-full h-12 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
-                    جاري الإرسال...
-                  </>
-                ) : (
-                  "إرسال رمز التحقق"
-                )}
-              </button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-gray-600 mb-4">ليس لديك حساب؟</p>
+            {/* Forgot Password Link */}
+            <div className="text-right">
               <button
                 type="button"
-                onClick={() => router.push("/signup")}
-                className="w-full h-12 border-2 border-[#c44c6b] text-[#c44c6b] hover:bg-[#c44c6b]/10 font-semibold rounded-lg transition-all duration-300"
+                onClick={() => router.push("/login?forgot=true")}
+                className="text-sm text-[#c44c6b] hover:text-[#ad445f] transition-colors"
               >
-                إنشاء حساب جديد
+                نسيت كلمة المرور؟
               </button>
             </div>
 
-            {/* Developed By Gadaou.AI */}
-            <div className="mt-6 text-center">
-              <a
-                href="https://gadaou.ai"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:text-[#c44c6b] transition-colors duration-300 text-sm"
-              >
-                Developed By Gadaou.AI
-              </a>
+            {/* Login Button */}
+            <button
+              type="submit"
+              disabled={isLoading || !email.trim()}
+              className="w-full h-12 bg-[#c44c6b] hover:bg-[#ad445f] text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <>
+                  <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin ml-2"></span>
+                  جاري تسجيل الدخول...
+                </>
+              ) : (
+                "تسجيل الدخول"
+              )}
+            </button>
+
+            {/* Sign Up Link */}
+            <div className="text-center mt-6">
+              <span className="text-sm text-[#c44c6b]">
+                ليس لديك حساب ؟{" "}
+                <button
+                  type="button"
+                  onClick={() => router.push("/signup")}
+                  className="text-[#c44c6b] hover:text-[#ad445f] font-bold underline"
+                >
+                  إنشاء حساب
+                </button>
+              </span>
             </div>
-          </CardContent>
-        </Card>
-        </motion.div>
+          </form>
+        </div>
       </div>
-      <Footer />
+
+      {/* Right Side - Background Image Section (60-65% width) */}
+      <div className="hidden lg:flex lg:w-[60%] xl:w-[65%] relative">
+        {/* Background Image */}
+        <Image
+          src="/hsony-bg.jpeg"
+          alt="Background"
+          fill
+          className="object-cover"
+          priority
+        />
+        
+        {/* Blur overlay effect */}
+        <div className="absolute inset-0 backdrop-blur-sm bg-black/10"></div>
+        
+        {/* Text Overlay */}
+        <div className="relative z-10 flex flex-col justify-end p-12 pb-16 text-white">
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-4xl xl:text-5xl font-bold mb-6 leading-tight"
+          >
+            اكتشف تجربة تعلّم جامعي مختلفة!
+          </motion.h1>
+          
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-lg xl:text-xl text-white/90 mb-8 leading-relaxed max-w-xl"
+          >
+            نوفر لك دروسًا مصممة خصيصًا لمقررات الجامعات، بأسلوب واضح، شيّق، وعملي.
+          </motion.p>
+        </div>
+      </div>
     </div>
   );
 }
