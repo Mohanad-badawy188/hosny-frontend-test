@@ -133,12 +133,6 @@ function CourseCard({
               src={course.thumbnail || "/placeholder.svg"}
               alt={course.title}
               className="w-full h-56 object-cover"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                if (target.src !== '/placeholder.svg') {
-                  target.src = '/placeholder.svg';
-                }
-              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
