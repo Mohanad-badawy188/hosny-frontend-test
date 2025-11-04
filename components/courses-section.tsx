@@ -133,8 +133,12 @@ function CourseCard({
               src={course.thumbnail || "/placeholder.svg"}
               alt={course.title}
               className="w-full h-56 object-cover"
-              loading="lazy"
+              width={400}
+              height={224}
+              loading={index < 3 ? "eager" : "lazy"}
               decoding="async"
+              referrerPolicy="no-referrer-when-downgrade"
+              fetchPriority={index < 3 ? "high" : "auto"}
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 if (target.src !== '/placeholder.svg') {
