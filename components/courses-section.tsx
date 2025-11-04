@@ -127,12 +127,15 @@ function CourseCard({
           <motion.div
             whileHover={{ scale: 1.1 }}
             transition={{ duration: 0.6 }}
-            className="relative"
+            className="relative w-full"
           >
             <img
               src={course.thumbnail || "/placeholder.svg"}
               alt={course.title}
               className="w-full h-56 object-cover"
+              width={400}
+              height={224}
+              loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
