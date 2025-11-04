@@ -129,14 +129,18 @@ function CourseCard({
             transition={{ duration: 0.6 }}
             className="relative overflow-hidden"
           >
-            <Image
+            <img
               src={course.thumbnail || "/placeholder.svg"}
               alt={course.title}
-              width={400}
-              height={224}
               className="w-full h-56 object-cover"
               loading="lazy"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              decoding="async"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                if (target.src !== '/placeholder.svg') {
+                  target.src = '/placeholder.svg';
+                }
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
