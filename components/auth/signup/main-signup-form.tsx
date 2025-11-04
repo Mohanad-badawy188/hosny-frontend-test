@@ -35,19 +35,19 @@ export function MainSignupForm() {
   // Image carousel data with images and corresponding text
   const carouselItems = [
     {
-      image: "/hsony-bg.jpeg",
+      image: "/hsony-bgg.jpg",
       title: "اكتشف تجربة تعلّم جامعي مختلفة!",
       description:
         "نوفر لك دروسًا مصممة خصيصًا لمقررات الجامعات، بأسلوب واضح، شيّق، وعملي.",
     },
     {
-      image: "/hsony-bg.jpeg",
+      image: "/ii2.jpeg",
       title: "تعلم من أفضل المعلمين",
       description:
         "تعلّم في أي وقت، ومن أي مكان، مع شروحات دقيقة، وملفات مساندة، واختبارات تفاعلية تساعدك على التميّز بثقة.",
     },
     {
-      image: "/hsony-bg.jpeg",
+      image: "/ii3.jpeg",
       title: "ابدأ رحلتك التعليمية الآن",
       description:
         "ابدأ رحلتك الأكاديمية اليوم مع منصة حسني — تعليم موثوق بضمان يحفظ حقوقك.",
@@ -212,8 +212,8 @@ export function MainSignupForm() {
 
   return (
     <div className="min-h-screen flex" dir="rtl">
-      {/* Left Side - Signup Form Section (35-40% width) */}
-      <div className="w-full lg:w-[40%] xl:w-[35%] bg-white flex items-center justify-center p-8">
+      {/* Left Side - Signup Form Section (40-45% width) */}
+      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
@@ -229,6 +229,7 @@ export function MainSignupForm() {
                 height={160}
                 className="object-contain"
                 priority
+                loading="eager"
               />
             </button>
           </div>
@@ -288,8 +289,8 @@ export function MainSignupForm() {
         </div>
       </div>
 
-      {/* Right Side - Background Image Section (60-65% width) */}
-      <div className="hidden lg:flex lg:w-[60%] xl:w-[65%] relative overflow-hidden">
+      {/* Right Side - Background Image Section (55-60% width) */}
+      <div className="hidden lg:flex lg:w-[55%] xl:w-[60%] relative overflow-hidden">
         {/* Image Carousel */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -306,12 +307,15 @@ export function MainSignupForm() {
               fill
               className="object-cover"
               priority={currentImageIndex === 0}
+              loading={currentImageIndex === 0 ? "eager" : "lazy"}
+              sizes="100vw"
+              quality={100}
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* Blur overlay effect */}
-        <div className="absolute inset-0 backdrop-blur-sm bg-black/10"></div>
+        {/* Overlay effect */}
+        <div className="absolute inset-0 bg-black/10"></div>
 
         {/* Text Overlay */}
         <div className="relative z-10 flex flex-col justify-end p-12 pb-16 text-white">
@@ -323,7 +327,7 @@ export function MainSignupForm() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.6 }}
             >
-              <h1 className="text-4xl xl:text-5xl font-bold mb-6 leading-tight">
+              <h1 className="text-4xl xl:text-5xl font-bold mb-6 leading-tight text-white">
                 {carouselItems[currentImageIndex].title}
               </h1>
               <p className="text-lg xl:text-xl text-white/90 mb-8 leading-relaxed max-w-xl">

@@ -5,7 +5,6 @@ import type React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Eye, EyeOff } from "lucide-react";
 import { LoginOtpVerification } from "./login-otp-verification";
 import { LoginVerificationManager } from "./login-verification-manager";
 import { loginRequest } from "@/server-actions/auth";
@@ -15,8 +14,6 @@ import { useRouter } from "next/navigation";
 export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [showOtpVerification, setShowOtpVerification] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [verificationData, setVerificationData] = useState<{
@@ -31,19 +28,19 @@ export default function LoginForm() {
   // Image carousel data with images and corresponding text
   const carouselItems = [
     {
-      image: "/hsony-bg.jpeg",
+      image: "/hsony-bgg.jpg",
       title: "اكتشف تجربة تعلّم جامعي مختلفة!",
       description:
         "نوفر لك دروسًا مصممة خصيصًا لمقررات الجامعات، بأسلوب واضح، شيّق، وعملي.",
     },
     {
-      image: "/hsony-bg.jpeg",
+      image: "/ii2.jpeg",
       title: "تعلم من أفضل المعلمين",
       description:
         "تعلّم في أي وقت، ومن أي مكان، مع شروحات دقيقة، وملفات مساندة، واختبارات تفاعلية تساعدك على التميّز بثقة.",
     },
     {
-      image: "/hsony-bg.jpeg",
+      image: "/ii3.jpeg",
       title: "ابدأ رحلتك التعليمية الآن",
       description:
         "ابدأ رحلتك الأكاديمية اليوم مع منصة حسني — تعليم موثوق بضمان يحفظ حقوقك.",
@@ -183,8 +180,8 @@ export default function LoginForm() {
 
   return (
     <div className="min-h-screen flex" dir="rtl">
-      {/* Left Side - Login Form Section (35-40% width) */}
-      <div className="w-full lg:w-[40%] xl:w-[35%] bg-white flex items-center justify-center p-8">
+      {/* Left Side - Login Form Section (40-45% width) */}
+      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
@@ -200,6 +197,7 @@ export default function LoginForm() {
                 height={160}
                 className="object-contain"
                 priority
+                loading="eager"
               />
             </button>
           </div>
@@ -225,45 +223,6 @@ export default function LoginForm() {
                 required
                 disabled={isLoading}
               />
-            </div>
-
-            {/* Password Field */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
-                كلمة المرور
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-12 px-4 pr-12 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
-                  placeholder="كلمة المرور"
-                  disabled={isLoading}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Forgot Password Link */}
-            <div className="text-right">
-              <button
-                type="button"
-                onClick={() => router.push("/login?forgot=true")}
-                className="text-sm text-[#c44c6b] hover:text-[#ad445f] transition-colors"
-              >
-                نسيت كلمة المرور؟
-              </button>
             </div>
 
             {/* Login Button */}
@@ -299,8 +258,8 @@ export default function LoginForm() {
         </div>
       </div>
 
-      {/* Right Side - Background Image Section (60-65% width) */}
-      <div className="hidden lg:flex lg:w-[60%] xl:w-[65%] relative overflow-hidden">
+      {/* Right Side - Background Image Section (55-60% width) */}
+      <div className="hidden lg:flex lg:w-[55%] xl:w-[60%] relative overflow-hidden">
         {/* Image Carousel */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -317,12 +276,15 @@ export default function LoginForm() {
               fill
               className="object-cover"
               priority={currentImageIndex === 0}
+              loading={currentImageIndex === 0 ? "eager" : "lazy"}
+              sizes="100vw"
+              quality={100}
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* Blur overlay effect */}
-        <div className="absolute inset-0 backdrop-blur-sm bg-black/10"></div>
+        {/* Overlay effect */}
+        <div className="absolute inset-0 bg-black/10"></div>
 
         {/* Text Overlay */}
         <div className="relative z-10 flex flex-col justify-end p-12 pb-16 text-white">
@@ -334,7 +296,7 @@ export default function LoginForm() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.6 }}
             >
-              <h1 className="text-4xl xl:text-5xl font-bold mb-6 leading-tight">
+              <h1 className="text-4xl xl:text-5xl font-bold mb-6 leading-tight text-white">
                 {carouselItems[currentImageIndex].title}
               </h1>
               <p className="text-lg xl:text-xl text-white/90 mb-8 leading-relaxed max-w-xl">

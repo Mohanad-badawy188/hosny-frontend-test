@@ -158,6 +158,8 @@ export function LoginOtpVerification({
               width={160}
               height={160}
               className="object-contain"
+              priority
+              loading="eager"
             />
           </motion.div>
           <motion.h1
