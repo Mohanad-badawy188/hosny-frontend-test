@@ -127,7 +127,7 @@ function CourseCard({
           <motion.div
             whileHover={{ scale: 1.1 }}
             transition={{ duration: 0.6 }}
-            className="relative overflow-hidden"
+            className="relative"
           >
             <img
               src={course.thumbnail || "/placeholder.svg"}
