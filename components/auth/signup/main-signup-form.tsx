@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -22,6 +22,7 @@ export function MainSignupForm() {
   const [registeredPhoneNumber, setRegisteredPhoneNumber] = useState("");
   const [userType, setUserType] = useState<"student" | "teacher">("student");
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [formData, setFormData] = useState<SignupFormData>({
     firstName: "",
     lastName: "",
@@ -30,6 +31,37 @@ export function MainSignupForm() {
     // password: "",
     // confirmPassword: "",
   });
+
+  // Image carousel data with images and corresponding text
+  const carouselItems = [
+    {
+      image: "/hsony-bg.jpeg",
+      title: "اكتشف تجربة تعلّم جامعي مختلفة!",
+      description:
+        "نوفر لك دروسًا مصممة خصيصًا لمقررات الجامعات، بأسلوب واضح، شيّق، وعملي.",
+    },
+    {
+      image: "/hsony-bg.jpeg",
+      title: "تعلم من أفضل المعلمين",
+      description:
+        "تعلّم في أي وقت، ومن أي مكان، مع شروحات دقيقة، وملفات مساندة، واختبارات تفاعلية تساعدك على التميّز بثقة.",
+    },
+    {
+      image: "/hsony-bg.jpeg",
+      title: "ابدأ رحلتك التعليمية الآن",
+      description:
+        "ابدأ رحلتك الأكاديمية اليوم مع منصة حسني — تعليم موثوق بضمان يحفظ حقوقك.",
+    },
+  ];
+
+  // Auto-scroll images every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % carouselItems.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [carouselItems.length]);
 
   const validateEmail = (email: string) => {
     const allowedDomains = [
@@ -185,14 +217,20 @@ export function MainSignupForm() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
-            <Image
-              src="/13-02.png"
-              alt="Logo"
-              width={120}
-              height={120}
-              className="object-contain"
-              priority
-            />
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              className="cursor-pointer hover:opacity-80 transition-opacity"
+            >
+              <Image
+                src="/13-02.png"
+                alt="Logo"
+                width={160}
+                height={160}
+                className="object-contain"
+                priority
+              />
+            </button>
           </div>
 
           {/* Title */}
@@ -221,7 +259,7 @@ export function MainSignupForm() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-12 bg-[#c44c6b] hover:bg-[#ad445f] text-white font-semibold rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-12 bg-[#c44c6b] hover:bg-[#ad445f] text-white font-semibold rounded-full transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -235,12 +273,12 @@ export function MainSignupForm() {
 
             {/* Login Link */}
             <div className="text-center mt-6">
-              <span className="text-sm text-[#c44c6b]">
+              <span className="text-sm text-gray-600">
                 لديك حساب بالفعل؟{" "}
                 <button
                   type="button"
                   onClick={() => router.push("/login")}
-                  className="text-[#c44c6b] hover:text-[#ad445f] font-bold underline"
+                  className="text-[#c44c6b] hover:text-[#ad445f] font-bold"
                 >
                   تسجيل الدخول
                 </button>
@@ -251,38 +289,65 @@ export function MainSignupForm() {
       </div>
 
       {/* Right Side - Background Image Section (60-65% width) */}
-      <div className="hidden lg:flex lg:w-[60%] xl:w-[65%] relative">
-        {/* Background Image */}
-        <Image
-          src="/hsony-bg.jpeg"
-          alt="Background"
-          fill
-          className="object-cover"
-          priority
-        />
-        
+      <div className="hidden lg:flex lg:w-[60%] xl:w-[65%] relative overflow-hidden">
+        {/* Image Carousel */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentImageIndex}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8 }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={carouselItems[currentImageIndex].image}
+              alt="Background"
+              fill
+              className="object-cover"
+              priority={currentImageIndex === 0}
+            />
+          </motion.div>
+        </AnimatePresence>
+
         {/* Blur overlay effect */}
         <div className="absolute inset-0 backdrop-blur-sm bg-black/10"></div>
-        
+
         {/* Text Overlay */}
         <div className="relative z-10 flex flex-col justify-end p-12 pb-16 text-white">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl xl:text-5xl font-bold mb-6 leading-tight"
-          >
-            اكتشف تجربة تعلّم جامعي مختلفة!
-          </motion.h1>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg xl:text-xl text-white/90 mb-8 leading-relaxed max-w-xl"
-          >
-            نوفر لك دروسًا مصممة خصيصًا لمقررات الجامعات، بأسلوب واضح، شيّق، وعملي.
-          </motion.p>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`text-${currentImageIndex}`}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.6 }}
+            >
+              <h1 className="text-4xl xl:text-5xl font-bold mb-6 leading-tight">
+                {carouselItems[currentImageIndex].title}
+              </h1>
+              <p className="text-lg xl:text-xl text-white/90 mb-8 leading-relaxed max-w-xl">
+                {carouselItems[currentImageIndex].description}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Carousel Indicators */}
+          <div className="flex gap-2 mt-4">
+            {carouselItems.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setCurrentImageIndex(index)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === currentImageIndex
+                    ? "w-8 bg-white"
+                    : "w-2 bg-white/50 hover:bg-white/75"
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>

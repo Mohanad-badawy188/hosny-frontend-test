@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 
@@ -23,6 +24,49 @@ export function SignupFormFields({
 }: SignupFormFieldsProps) {
   // const [showPassword, setShowPassword] = useState(false);
   // const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const phoneInputRef = useRef<HTMLDivElement>(null);
+
+  // Replace Saudi Arabia flag with custom image
+  useEffect(() => {
+    const replaceSaudiFlag = () => {
+      if (phoneInputRef.current) {
+        const flagImages = phoneInputRef.current.querySelectorAll(
+          '.PhoneInputCountryIcon img'
+        );
+        flagImages.forEach((img) => {
+          const imgElement = img as HTMLImageElement;
+          if (
+            imgElement.src &&
+            (imgElement.src.includes('SA') ||
+              imgElement.src.includes('sa') ||
+              imgElement.src.includes('saudi'))
+          ) {
+            imgElement.src = '/saudi-arabia-flag.webp';
+          }
+        });
+      }
+    };
+
+    // Replace immediately
+    replaceSaudiFlag();
+
+    // Also replace after a short delay to catch any delayed rendering
+    const timeout = setTimeout(replaceSaudiFlag, 100);
+
+    // Use MutationObserver to watch for DOM changes
+    const observer = new MutationObserver(replaceSaudiFlag);
+    if (phoneInputRef.current) {
+      observer.observe(phoneInputRef.current, {
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    return () => {
+      clearTimeout(timeout);
+      observer.disconnect();
+    };
+  }, []);
 
   const handleInputChange = (field: keyof SignupFormData, value: string) => {
     onFormDataChange({
@@ -42,7 +86,7 @@ export function SignupFormFields({
           type="text"
           value={formData.firstName}
           onChange={(e) => handleInputChange("firstName", e.target.value)}
-          className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
           placeholder="اكتب هنا"
           required
         />
@@ -57,7 +101,7 @@ export function SignupFormFields({
           type="text"
           value={formData.lastName}
           onChange={(e) => handleInputChange("lastName", e.target.value)}
-          className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
           placeholder="اكتب هنا"
           required
         />
@@ -72,7 +116,7 @@ export function SignupFormFields({
           type="email"
           value={formData.email}
           onChange={(e) => handleInputChange("email", e.target.value)}
-          className="w-full h-12 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
           placeholder="اكتب هنا"
           required
         />
@@ -83,7 +127,11 @@ export function SignupFormFields({
         <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
           رقم الهاتف
         </label>
-        <div className="relative [&_.PhoneInput]:w-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:h-12 [&_.PhoneInputInput]:px-4 [&_.PhoneInputInput]:border [&_.PhoneInputInput]:border-gray-200 [&_.PhoneInputInput]:rounded-lg [&_.PhoneInputInput]:focus:outline-none [&_.PhoneInputInput]:focus:ring-2 [&_.PhoneInputInput]:focus:ring-[#c44c6b]/20 [&_.PhoneInputInput]:focus:border-[#c44c6b]" dir="ltr">
+        <div
+          ref={phoneInputRef}
+          className="relative [&_.PhoneInput]:w-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:h-12 [&_.PhoneInputInput]:px-4 [&_.PhoneInputInput]:border [&_.PhoneInputInput]:border-gray-200 [&_.PhoneInputInput]:rounded-full [&_.PhoneInputInput]:focus:outline-none [&_.PhoneInputInput]:focus:ring-2 [&_.PhoneInputInput]:focus:ring-[#c44c6b]/20 [&_.PhoneInputInput]:focus:border-[#c44c6b]"
+          dir="ltr"
+        >
           <PhoneInput
             international
             countryCallingCodeEditable={false}

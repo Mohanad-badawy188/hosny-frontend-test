@@ -18,7 +18,7 @@ export function UserTypeSelector({
         <button
           type="button"
           onClick={() => onUserTypeChange("student")}
-          className={`p-3 rounded-lg border-2 transition-all duration-300 text-right ${
+          className={`p-3 rounded-full border-2 transition-all duration-300 text-right ${
             userType === "student"
               ? "border-[#c44c6b] bg-[#c44c6b]/10 text-[#c44c6b]"
               : "border-gray-200 hover:border-gray-300"
@@ -29,7 +29,7 @@ export function UserTypeSelector({
         <button
           type="button"
           onClick={() => onUserTypeChange("teacher")}
-          className={`p-3 rounded-lg border-2 transition-all duration-300 text-right ${
+          className={`p-3 rounded-full border-2 transition-all duration-300 text-right ${
             userType === "teacher"
               ? "border-[#c44c6b] bg-[#c44c6b]/10 text-[#c44c6b]"
               : "border-gray-200 hover:border-gray-300"

@@ -11,21 +11,24 @@
   align-items: center !important;
   height: 3rem !important;
   border: 1px solid #e5e7eb !important;
-  border-radius: 0.375rem !important;
+  border-radius: 9999px !important;
   background-color: white !important;
   padding: 0 0.75rem !important;
   transition: all 0.15s ease-in-out !important;
 }
 
 .PhoneInput:focus-within {
-  border-color: #ec4899 !important;
-  box-shadow: 0 0 0 1px #ec4899 !important;
+  border-color: #c44c6b !important;
+  box-shadow: 0 0 0 2px rgba(196, 76, 107, 0.2) !important;
 }
 
 .PhoneInput .PhoneInputCountrySelect {
-  margin-right: 0.5rem !important;
+  margin-right: 0.75rem !important;
   border: none !important;
   background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
 }
 
 .PhoneInput .PhoneInputCountrySelectArrow {
@@ -48,8 +51,63 @@
 }
 
 .PhoneInput .PhoneInputCountryIcon {
-  width: 1.25rem !important;
-  height: 1rem !important;
+  width: 1.75rem !important;
+  height: 1.25rem !important;
+  object-fit: cover !important;
+  border-radius: 2px !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
+
+.PhoneInput .PhoneInputCountryIcon img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  image-rendering: auto !important;
+}
+
+/* Specific styling for Saudi Arabia flag to make it clearer and larger */
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="SA"]),
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="sa"]),
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="saudi"]),
+.PhoneInput .PhoneInputCountryIcon[data-country="SA"] {
+  width: 2.25rem !important;
+  height: 1.5rem !important;
+  min-width: 2.25rem !important;
+  min-height: 1.5rem !important;
+}
+
+/* Replace Saudi Arabia flag with custom image */
+.PhoneInput .PhoneInputCountryIcon img[src*="SA"],
+.PhoneInput .PhoneInputCountryIcon img[src*="sa"],
+.PhoneInput .PhoneInputCountryIcon img[src*="saudi"] {
+  width: 2.25rem !important;
+  height: 1.5rem !important;
+  image-rendering: high-quality !important;
+  -webkit-image-rendering: high-quality !important;
+  object-fit: contain !important;
+  content: url('/saudi-arabia-flag.webp') !important;
+}
+
+/* Fallback: If the img element doesn't respond to content, use background-image */
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="SA"]) img,
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="sa"]) img,
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="saudi"]) img {
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="SA"]),
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="sa"]),
+.PhoneInput .PhoneInputCountryIcon:has(img[src*="saudi"]) {
+  background-image: url('/saudi-arabia-flag.webp') !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  width: 2.25rem !important;
+  height: 1.5rem !important;
 }
 
 /* Custom animations for payment success */

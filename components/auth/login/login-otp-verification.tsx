@@ -117,7 +117,7 @@ export function LoginOtpVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(120); // 2 minutes countdown
+        setCountdown(60); // 1 minute countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
@@ -251,7 +251,9 @@ export function LoginOtpVerification({
                 variant="ghost"
                 onClick={handleResendOtp}
                 disabled={countdown > 0 || isResending}
-                className="text-[#c44c6b] hover:text-[#ad445f]"
+                className={`text-[#c44c6b] hover:text-[#ad445f] transition-opacity duration-300 ${
+                  countdown > 0 ? "opacity-50 cursor-not-allowed" : ""
+                }`}
               >
                 {isResending ? (
                   <>
