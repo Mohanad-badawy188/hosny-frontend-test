@@ -81,6 +81,16 @@ function CourseCard({
 }) {
   const { addToCart, isInCart } = useCart();
   const router = useRouter();
+  const [isSafari, setIsSafari] = useState(false);
+  const [imageError, setImageError] = useState(false);
+
+  // Detect Safari browser
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const userAgent = navigator.userAgent.toLowerCase();
+      setIsSafari(/safari/.test(userAgent) && !/chrome/.test(userAgent));
+    }
+  }, []);
 
   const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
@@ -135,15 +145,18 @@ function CourseCard({
               className="w-full h-56 object-cover"
               width={400}
               height={224}
-              loading={index < 3 ? "eager" : "lazy"}
+              loading={isSafari || index < 3 ? "eager" : "lazy"}
               decoding="async"
-              referrerPolicy="no-referrer-when-downgrade"
-              fetchPriority={index < 3 ? "high" : "auto"}
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
-                if (target.src !== '/placeholder.svg') {
+                if (!target.src.endsWith('/placeholder.svg')) {
                   target.src = '/placeholder.svg';
+                  target.onerror = null; // Prevent infinite loop
                 }
+              }}
+              style={{
+                display: 'block',
+                maxWidth: '100%',
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
