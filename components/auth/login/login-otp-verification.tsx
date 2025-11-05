@@ -34,6 +34,11 @@ export function LoginOtpVerification({
   const [isResending, setIsResending] = useState(false);
   const [countdown, setCountdown] = useState(0);
 
+  // Start countdown when component mounts (when user clicks next from email page)
+  useEffect(() => {
+    setCountdown(60); // Start with 60 seconds countdown
+  }, []);
+
   // Start countdown for resend button
   useEffect(() => {
     if (countdown > 0) {
