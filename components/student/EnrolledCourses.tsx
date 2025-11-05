@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Eye, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { EnrolledCourse } from "@/server-actions/student";
 
@@ -78,13 +78,6 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                   >
                     <Play className="w-4 h-4 ml-2" />
                     متابعة التعلم
-                  </Button>
-                  <Button
-                    className="w-full bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] hover:from-[#7c3aed] hover:to-[#8b5cf6]"
-                    onClick={() => router.push(`/course/${course.courseId}`)}
-                  >
-                    <Eye className="w-4 h-4 ml-2" />
-                    عرض الدورة
                   </Button>
                 </div>
               </CardContent>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
 import { formatMoney } from "@/components/helpers/formatMoney";
 import { checkoutCart } from "@/server-actions/cart";
@@ -20,6 +21,7 @@ export default function CartPage() {
   const router = useRouter();
   const { cart, loading, removeFromCart } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
 
   const handleCheckout = async () => {
     try {
@@ -102,7 +104,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-gray-50 " dir="rtl">
       <Navbar />
-      <div className="pt-20 pb-8">
+      <div className="pt-28 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
@@ -342,6 +344,20 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
+                  </div>
+
+                  {/* Discount Coupon Code */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      كود الخصم
+                    </label>
+                    <Input
+                      type="text"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                      placeholder="أدخل كود الخصم"
+                      className="h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b]/20 text-right"
+                    />
                   </div>
 
                   {/* Checkout Button */}
