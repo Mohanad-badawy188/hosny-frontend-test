@@ -34,7 +34,7 @@ export default function Navbar() {
   });
   const profileButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Always show navbar on cart page, all-courses page, auth pages, student pages, teacher pages, and course pages
+  // Always show navbar on cart page, all-courses page, auth pages, student pages, teacher pages, course pages, and teacher profile pages
   const shouldShowNavbar =
     isScrolled ||
     pathname === "/cart" ||
@@ -43,6 +43,7 @@ export default function Navbar() {
     pathname === "/signup" ||
     pathname.startsWith("/student/") ||
     pathname.startsWith("/teacher/") ||
+    pathname.startsWith("/teacher-profile/") ||
     pathname.startsWith("/course/") ||
     pathname.startsWith("/admin/");
 
