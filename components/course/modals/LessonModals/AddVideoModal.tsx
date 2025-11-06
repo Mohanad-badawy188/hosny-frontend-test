@@ -29,8 +29,8 @@ interface AddVideoModalProps {
   editLesson?: Lesson;
 }
 
-// Direct video uploader class for handling video uploads
-class DirectS3Uploader {
+// Direct video uploader class for handling video uploads to Bunny Stream via signed URL
+class DirectBunnyStreamUploader {
   private baseUrl: string;
   private authToken: string;
   private onProgress?: (percentage: number, stage: string) => void;
@@ -46,31 +46,159 @@ class DirectS3Uploader {
 
   async uploadVideo(file: File): Promise<string> {
     try {
+      // Step 1: Get signed URL from backend
       this.onProgress?.(0, "uploading");
 
-      // Create FormData with the video file
-      const formData = new FormData();
-      formData.append("video", file);
+      const signedUrlResponse = await fetch(
+        `${this.baseUrl}/teacher/videos/signed-url`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.authToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type || "video/mp4",
+          }),
+        }
+      );
 
-      // Upload directly to the videos endpoint
-      const response = await fetch(`${this.baseUrl}/teacher/videos/upload`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.authToken}`,
-        },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Failed to upload video");
+      if (!signedUrlResponse.ok) {
+        const errorData = await signedUrlResponse.json().catch(() => ({}));
+        throw new Error(
+          errorData.message || "Failed to get signed URL for upload"
+        );
       }
 
-      this.onProgress?.(100, "completed");
-      const result = await response.json();
+      const signedUrlData = await signedUrlResponse.json();
+      const uploadUrl = signedUrlData.uploadUrl;
+      const videoId = signedUrlData.videoId;
+      // Use uploadInstructions headers if available, otherwise fall back to headers
+      const headers =
+        signedUrlData.uploadInstructions?.headers || signedUrlData.headers;
 
-      // Return the video URL from the response
-      return result.videoId || result.url || result.s3Key || "";
+      if (!uploadUrl || !videoId) {
+        throw new Error(
+          "Invalid response from server: missing uploadUrl or videoId"
+        );
+      }
+
+      if (!headers) {
+        throw new Error("Invalid response from server: missing headers");
+      }
+
+      console.log("Bunny Stream Upload Info:", {
+        uploadUrl,
+        videoId,
+        fileSize: file.size,
+        fileName: file.name,
+        contentType: file.type,
+        headers: Object.keys(headers),
+      });
+
+      // Step 2: Upload file directly to Bunny Stream using PUT request
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+
+        // Track upload progress with smooth updates
+        let lastPercentage = 0;
+        let uploadComplete = false;
+
+        xhr.upload.addEventListener("progress", (event) => {
+          if (event.lengthComputable) {
+            const percentage = Math.floor((event.loaded / event.total) * 100);
+            // Only update if percentage actually changed to avoid unnecessary updates
+            if (
+              percentage !== lastPercentage &&
+              percentage >= 0 &&
+              percentage <= 100
+            ) {
+              lastPercentage = percentage;
+              this.onProgress?.(percentage, "uploading");
+
+              // When upload reaches 100%, switch to processing stage
+              if (percentage === 100 && !uploadComplete) {
+                uploadComplete = true;
+                this.onProgress?.(100, "processing");
+              }
+            }
+          }
+        });
+
+        // Handle completion (Bunny Stream is processing the video)
+        xhr.addEventListener("load", () => {
+          console.log("Upload response:", {
+            status: xhr.status,
+            statusText: xhr.statusText,
+            responseHeaders: xhr.getAllResponseHeaders(),
+            responseText: xhr.responseText?.substring(0, 200),
+          });
+
+          // PUT request typically returns 200 OK or 204 No Content for successful uploads
+          if (xhr.status === 200 || xhr.status === 204 || xhr.status === 201) {
+            this.onProgress?.(100, "completed");
+            // Return the video ID from the response
+            resolve(videoId);
+          } else {
+            try {
+              const errorData = JSON.parse(xhr.responseText);
+              reject(
+                new Error(
+                  errorData.message ||
+                    `Failed to upload video to Bunny Stream (Status: ${xhr.status})`
+                )
+              );
+            } catch {
+              reject(
+                new Error(
+                  `Upload failed with status ${xhr.status}. Response: ${
+                    xhr.responseText || "No response"
+                  }`
+                )
+              );
+            }
+          }
+        });
+
+        // Handle errors
+        xhr.addEventListener("error", () => {
+          reject(new Error("Network error during upload to Bunny Stream"));
+        });
+
+        xhr.addEventListener("abort", () => {
+          reject(new Error("Upload was aborted"));
+        });
+
+        // Handle timeout
+        xhr.addEventListener("timeout", () => {
+          reject(new Error("Upload timeout - the upload took too long"));
+        });
+
+        // Set a reasonable timeout (30 minutes for large files)
+        xhr.timeout = 30 * 60 * 1000;
+
+        // Upload using PUT request to Bunny Stream
+        xhr.open("PUT", uploadUrl);
+
+        // Set required headers: AccessKey and Content-Type
+        if (headers.AccessKey) {
+          xhr.setRequestHeader("AccessKey", headers.AccessKey);
+        }
+
+        const contentType = headers["Content-Type"] || file.type || "video/mp4";
+        xhr.setRequestHeader("Content-Type", contentType);
+
+        console.log("Sending upload request with headers:", {
+          uploadUrl,
+          accessKey: headers.AccessKey ? "***" : "missing",
+          contentType,
+          fileSize: file.size,
+        });
+
+        // Send the file as binary data
+        xhr.send(file);
+      });
     } catch (error) {
       throw error;
     }
@@ -267,7 +395,7 @@ export default function AddVideoModal({
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-    const uploader = new DirectS3Uploader(baseUrl, token);
+    const uploader = new DirectBunnyStreamUploader(baseUrl, token);
 
     // Set progress callback
     uploader.setProgressCallback((percentage, stage) => {
@@ -281,10 +409,10 @@ export default function AddVideoModal({
       throw new Error("No video file provided");
     }
 
-    // Upload video to S3 and get S3 key
-    const s3Key = await uploader.uploadVideo(videoFile);
+    // Upload video directly to Bunny Stream and get video ID
+    const videoId = await uploader.uploadVideo(videoFile);
 
-    // Now create the lesson with the S3 key
+    // Now create the lesson with the Bunny Stream video ID
     const payload = {
       title: data.title,
       description: data.description,
@@ -294,7 +422,7 @@ export default function AddVideoModal({
       notes: data.notes,
       duration: +data.duration,
       video: {
-        videoUrl: s3Key,
+        videoUrl: videoId,
         duration: +data.duration,
       },
     };
@@ -334,8 +462,8 @@ export default function AddVideoModal({
         throw new Error("لم يتم العثور على رمز المصادقة");
       }
 
-      const uploader = new DirectS3Uploader(
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001",
+      const uploader = new DirectBunnyStreamUploader(
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000",
         authToken
       );
 
@@ -405,10 +533,12 @@ export default function AddVideoModal({
         // Update existing lesson
         await updateVideoDirectly(formData, data, editLesson.id);
         toast.success("تم تعديل الفيديو بنجاح");
+        toast.info("سيتم تفعيل الفيديو خلال 3-5 دقائق");
       } else {
         // Create new lesson
         await uploadVideoDirectly(formData, data);
         toast.success("تم إضافة الفيديو بنجاح");
+        toast.info("سيتم تفعيل الفيديو خلال 3-5 دقائق");
       }
 
       reset();
@@ -438,6 +568,8 @@ export default function AddVideoModal({
     switch (stage) {
       case "uploading":
         return "جاري رفع الفيديو...";
+      case "processing":
+        return "جاري معالجة الفيديو...";
       case "completed":
         return "تم الرفع بنجاح!";
       default:
@@ -814,18 +946,24 @@ export default function AddVideoModal({
                   indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
                   rtl={true}
                 />
-                {uploadStage === "uploading" && uploadProgress < 100 && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
-                  </div>
-                )}
               </div>
 
               {/* Stage indicator */}
               <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    uploadStage === "uploading" ? "bg-[#c44c6b]" : "bg-gray-300"
+                    uploadStage === "uploading" ||
+                    uploadStage === "processing" ||
+                    uploadStage === "completed"
+                      ? "bg-[#c44c6b]"
+                      : "bg-gray-300"
+                  }`}
+                ></div>
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    uploadStage === "processing" || uploadStage === "completed"
+                      ? "bg-yellow-500"
+                      : "bg-gray-300"
                   }`}
                 ></div>
                 <div
