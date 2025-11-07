@@ -17,7 +17,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch cart on mount
+  // Fetch cart on mount g
   useEffect(() => {
     refreshCart();
   }, []);
