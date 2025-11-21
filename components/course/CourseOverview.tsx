@@ -19,6 +19,7 @@ import { formatHours } from "../helpers/formatHours";
 import { getCourseIntroVideoUrl } from "@/server-actions/course";
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
+import Image from "next/image";
 
 interface CourseOverviewProps {
   course: Course;
@@ -107,13 +108,6 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
         </div>
       </div>
 
-      {/* Badges */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-3 py-1 shadow-sm">
-          {course.level}
-        </Badge>
-      </div>
-
       {/* Title and Share Button */}
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-gray-900">
@@ -145,10 +139,6 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
         <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
           <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
           <span>{course.totalLessons || 0} درس</span>
-        </div>
-        <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
-          <Globe className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span>{course.language}</span>
         </div>
       </div>
 
@@ -202,14 +192,17 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
 
       {/* Instructor */}
       <div className="flex items-center space-x-3 space-x-reverse bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">
-        <Avatar className="w-10 h-10 sm:w-12 sm:h-12">
-          <AvatarImage src={course.teacher?.profileImage} />
-          <AvatarFallback className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white">
-            {course.teacher?.firstName?.charAt(0) || "د"}
-          </AvatarFallback>
-        </Avatar>
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden">
+          <Image
+            src={course.teacher?.profileImage || "/placeholder-user.jpg"}
+            alt={`${course.teacher?.firstName} ${course.teacher?.lastName}`}
+            width={40}
+            height={40}
+            className="w-full h-full object-cover"
+          />
+        </div>
         <div>
-          <p className="font-semibold text-gray-900 text-sm sm:text-base">
+          <p className="font-semibold text-gray-900 text-base sm:text-lg">
             {course.teacher?.firstName} {course.teacher?.lastName}
           </p>
         </div>

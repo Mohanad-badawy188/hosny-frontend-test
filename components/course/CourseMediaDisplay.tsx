@@ -158,15 +158,15 @@ export default function CourseMediaDisplay({
           </Button>
         </div>
       ) : (
-        <div className="relative">
+        <div className="relative w-full h-full">
           {thumbnail ? (
             <img
               src={thumbnail}
               alt="Course thumbnail"
-              className="w-full h-48 object-contain rounded-lg"
+              className="w-full h-full object-cover rounded-lg"
             />
           ) : (
-            <div className="bg-gray-100 rounded-lg flex items-center justify-center h-48">
+            <div className="bg-gray-100 rounded-lg flex items-center justify-center w-full h-full">
               <div className="text-center text-gray-500">
                 <ImageIcon className="w-12 h-12 mx-auto mb-2" />
                 <p className="text-sm">لا توجد صورة</p>

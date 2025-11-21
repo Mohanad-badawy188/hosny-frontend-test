@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Star, Clock, Play, ShoppingCart } from "lucide-react";
+import { Star, Clock, Play, ShoppingCart, User } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -110,13 +110,13 @@ export default function CourseCard({
             </motion.div>
           </motion.div>
 
-          {/* Discount Badge - Moved to left corner */}
+          {/* Discount Badge - Moved to left bottom corner */}
           {course.price && course.discountPercentage ? (
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: index * 0.2 + 0.7 }}
-              className="absolute top-4 left-4"
+              className="absolute bottom-4 left-4"
             >
               <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
                 {
@@ -139,11 +139,11 @@ export default function CourseCard({
             >
               {course.title}
             </motion.h3>
-            <div className="flex flex-col items-end ml-4 mt-1">
+            <div className="flex flex-col items-end ml-1 mt-0">
               {course.discountPercentage && course.price ? (
                 <>
                   <div className="flex items-center gap-1">
-                    <span className="text-xl font-bold text-[#c44c6b]">
+                    <span className="text-2xl font-bold text-[#c44c6b]">
                       {
                         formatPriceWithDiscountPercentage(
                           course.price,
@@ -151,7 +151,7 @@ export default function CourseCard({
                         ).currentPrice
                       }
                     </span>
-                    <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                    <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="text-sm text-gray-500 line-through">
@@ -171,24 +171,44 @@ export default function CourseCard({
                 </>
               ) : (
                 <div className="flex items-center gap-1">
-                  <span className="text-xl font-bold text-[#c44c6b]">
+                  <span className="text-2xl font-bold text-[#c44c6b]">
                     {formatMoney(course.price)}
                   </span>
-                  <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                  <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
                 </div>
               )}
             </div>
           </div>
 
           {/* Teacher Name */}
-          <p className="text-sm text-gray-600 mb-1 font-medium">
-            {course.teacher?.firstName} {course.teacher?.lastName}
-          </p>
+          <div 
+            className="flex items-center gap-2 text-base text-gray-600 mb-3 font-medium -mt-4 cursor-pointer hover:text-[#c44c6b] transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (course.teacher?.id) {
+                router.push(`/teacher-profile/${course.teacher.id}`);
+              }
+            }}
+          >
+            <User className="w-4 h-4" />
+            <p>
+              {course.teacher?.firstName} {course.teacher?.lastName}
+            </p>
+          </div>
 
-          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+          <div className="flex items-center justify-between text-sm text-gray-600 mb-3">
             <div className="flex items-center space-x-1">
-              <Star className="w-4 h-4 text-yellow-500 fill-current" />
-              <span>{course.rating.toFixed(1)}</span>
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-4 h-4 ${
+                    i < Math.round(course.rating)
+                      ? "text-yellow-500 fill-current"
+                      : "text-gray-300"
+                  }`}
+                />
+              ))}
+              <span className="mr-1">{course.rating.toFixed(1)}</span>
             </div>
           </div>
 
@@ -204,6 +224,11 @@ export default function CourseCard({
                 0}{" "}
               درس
             </Badge>
+            {course.duration && (
+              <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+                {Math.round(course.duration / 60)} ساعة
+              </Badge>
+            )}
           </div>
         </CardContent>
 
