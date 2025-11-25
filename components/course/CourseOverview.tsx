@@ -100,7 +100,7 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
             <Badge
               key={item.id}
               variant="outline"
-              className="border-[#c44c6b]/30 text-[#c44c6b] bg-[#c44c6b]/10 hover:bg-[#c44c6b]/20 transition-colors mr-2"
+              className="border-white/40 text-gray-700 bg-gradient-to-br from-[#dbe1e3]/35 via-[#dbe1e3]/30 to-[#dbe1e3]/35 backdrop-blur-2xl hover:from-[#dbe1e3]/40 hover:via-[#dbe1e3]/35 hover:to-[#dbe1e3]/40 transition-all duration-300 mr-2 shadow-lg ring-1 ring-white/20"
             >
               {item.name}
             </Badge>
@@ -125,12 +125,12 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
 
       {/* Stats */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm mb-4 sm:mb-6">
-        <div className="flex items-center space-x-1 space-x-reverse bg-gradient-to-r from-[#c44c6b]/10 to-[#ad445f]/10 px-2 sm:px-3 py-1 sm:py-2 rounded-full border border-[#c44c6b]/20">
-          <Star className="w-3 h-3 sm:w-4 sm:h-4 text-[#c44c6b] fill-current" />
-          <span className="font-bold text-[#c44c6b]">
+        <div className="flex items-center space-x-1 space-x-reverse bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl px-2 sm:px-3 py-1 sm:py-2 rounded-full border border-white/40 shadow-2xl ring-1 ring-white/20">
+          <Star className="w-3 h-3 sm:w-4 sm:h-4 text-gray-700 fill-current" />
+          <span className="font-bold text-gray-900">
             {course.rating.toFixed(2)}
           </span>
-          <span className="text-[#ad445f]">({course.ratingCount} تقييم)</span>
+          <span className="text-gray-600">({course.ratingCount} تقييم)</span>
         </div>
         <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
           <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -148,7 +148,7 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-gray-100">
               <div className="flex items-center space-x-2 space-x-reverse">
-                <Play className="w-5 h-5 text-[#c44c6b]" />
+                <Play className="w-5 h-5 text-gray-700" />
                 <h3 className="text-lg font-semibold text-gray-900">
                   فيديو التعريف بالدورة
                 </h3>
@@ -158,7 +158,7 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
               {isLoadingVideo ? (
                 <div className="flex items-center justify-center h-48 bg-gray-50 rounded-lg">
                   <div className="text-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-[#c44c6b] mx-auto mb-2" />
+                    <Loader2 className="w-8 h-8 animate-spin text-gray-700 mx-auto mb-2" />
                     <p className="text-gray-600 text-sm">
                       جاري تحميل الفيديو...
                     </p>

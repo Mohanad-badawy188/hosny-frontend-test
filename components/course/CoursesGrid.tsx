@@ -72,8 +72,8 @@ export default function CoursesGrid({
       <div
         className={`${
           viewMode === "grid"
-            ? "grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-            : "space-y-8"
+            ? "grid md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-16"
+            : "space-y-16"
         }`}
       >
         {/* Special Bundle Card - Always First */}

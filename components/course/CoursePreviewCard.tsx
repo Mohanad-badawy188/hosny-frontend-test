@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -66,42 +67,51 @@ export default function CoursePreviewCard({
   const inCart = isInCart(course.id);
   return (
     <div>
-      <Card className="shadow-xl border-gray-200 bg-white">
+      <Card className="overflow-visible border border-[#dbe1e3]/70 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white h-full flex flex-col rounded-2xl">
         <div className="relative">
           {/* Preview Image/Video */}
-          <div className="aspect-video bg-gray-100 rounded-t-lg group relative overflow-hidden">
-            <CourseMediaDisplay
-              thumbnail={course.thumbnail}
-              introVideo={course.introVideo}
-              videoDuration={course.introVideoDuration}
-              courseId={course.id}
-              className="w-full h-full absolute inset-0"
-            />
-            {isOwner ? (
-              <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-blue-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
-                <Shield className="w-3 h-3 inline ml-1" />
-                مالك الدورة
-              </div>
-            ) : null}
-            {isEnrolled && !isOwner ? (
-              <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-green-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
-                <Certificate className="w-3 h-3 inline ml-1" />
-                مسجل في الدورة
-              </div>
-            ) : null}
-            {/* Discount Badge - Left bottom corner */}
-            {!isOwner && !isEnrolled && course.price && course.discountPercentage ? (
-              <div className="absolute bottom-4 left-4">
-                <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs sm:text-sm">
-                  {
-                    formatPriceWithDiscountPercentage(
-                      course.price,
-                      course.discountPercentage
-                    ).discountText
-                  }
+          <div className="p-4 pb-0 relative">
+            <motion.div
+              whileHover={{ scale: 1.05, y: -5 }}
+              transition={{ duration: 0.4 }}
+              className="relative -mt-12 mb-4 mx-6 rounded-xl overflow-hidden shadow-2xl transform translate-y-0 aspect-video bg-gray-100 group"
+              style={{
+                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+              }}
+            >
+              <CourseMediaDisplay
+                thumbnail={course.thumbnail}
+                introVideo={course.introVideo}
+                videoDuration={course.introVideoDuration}
+                courseId={course.id}
+                className="w-full h-full absolute inset-0"
+              />
+              {isOwner ? (
+                <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-blue-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
+                  <Shield className="w-3 h-3 inline ml-1" />
+                  مالك الدورة
+                </div>
+              ) : null}
+              {isEnrolled && !isOwner ? (
+                <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-green-600 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow-sm">
+                  <Certificate className="w-3 h-3 inline ml-1" />
+                  مسجل في الدورة
+                </div>
+              ) : null}
+              {/* Discount Badge - Left bottom corner */}
+              {!isOwner && !isEnrolled && course.price && course.discountPercentage ? (
+                <div className="absolute bottom-4 left-4">
+                  <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs sm:text-sm">
+                    {
+                      formatPriceWithDiscountPercentage(
+                        course.price,
+                        course.discountPercentage
+                      ).discountText
+                    }
                 </Badge>
               </div>
             ) : null}
+            </motion.div>
           </div>
 
           <CardContent className="p-4 sm:p-6">
@@ -292,7 +302,7 @@ export default function CoursePreviewCard({
 
             {/* Course Tags */}
             <div className="flex flex-wrap gap-2 mt-4">
-              <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1">
                 {course.lessonsCount ||
                   course._count?.lessons ||
                   course?.totalLessons ||
@@ -300,11 +310,11 @@ export default function CoursePreviewCard({
                 درس
               </Badge>
               {course.duration && (
-                <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+                <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1">
                   {Math.round(course.duration / 60)} ساعة
                 </Badge>
               )}
-              <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1">
                 جامعة
               </Badge>
             </div>
