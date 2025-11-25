@@ -375,7 +375,7 @@ export default function TeacherProfilePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.5 }}
         >
-          <div className="flex items-center gap-3 mb-8">
+          <div className="flex items-center gap-3 mb-16">
             <div className="w-1 h-12 bg-gradient-to-b from-[#c44c6b] to-[#ad445f] rounded-full"></div>
             <h2 className="text-2xl md:text-3xl font-bold text-gray-800">
               دورات {teacher.firstName} {teacher.lastName}
@@ -392,7 +392,7 @@ export default function TeacherProfilePage() {
               <p className="text-gray-500 text-sm">سيتم إضافة الدورات قريباً</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 max-w-6xl mx-auto">
               {courses.map((course, index) => (
                 <CourseCard
                   key={course.id}
