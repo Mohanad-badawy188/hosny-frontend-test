@@ -293,7 +293,7 @@ export default function CoursesSection() {
         transition={{ duration: 0.8, delay: 0.3 }}
         className="mb-16 px-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 max-w-6xl mx-auto">
           {courses.slice(0, 6).map((course, index) => (
             <CourseCard
               key={course.id}

@@ -89,7 +89,7 @@ export default function CourseCard({
           <motion.div
             whileHover={{ scale: 1.05, y: -5 }}
             transition={{ duration: 0.4 }}
-            className="relative -mt-12 mb-4 mx-6 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
+            className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
             style={{
               boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
             }}
@@ -242,7 +242,7 @@ export default function CourseCard({
             className="w-full"
           >
             <Button
-              className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+              className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white"
               onClick={(e) => {
                 e.stopPropagation();
                 handleAddToCart(course.id);
