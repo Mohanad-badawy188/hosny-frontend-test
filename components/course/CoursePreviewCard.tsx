@@ -302,7 +302,7 @@ export default function CoursePreviewCard({
 
             {/* Course Tags */}
             <div className="flex flex-wrap gap-2 mt-4">
-              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1">
+              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
                 {course.lessonsCount ||
                   course._count?.lessons ||
                   course?.totalLessons ||
@@ -310,11 +310,11 @@ export default function CoursePreviewCard({
                 درس
               </Badge>
               {course.duration && (
-                <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1">
+                <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
                   {Math.round(course.duration / 60)} ساعة
                 </Badge>
               )}
-              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1">
+              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
                 جامعة
               </Badge>
             </div>
