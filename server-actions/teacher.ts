@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
 import { redirect } from "next/navigation";
+import { Voucher, CreateVoucherData, UpdateVoucherData } from "@/types/voucher";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -774,4 +775,61 @@ export async function getCourseStudents(
     `/teacher/courses/${courseId}/enrolled-students`
   );
   return response;
+}
+
+// Voucher Management
+export async function createVoucher(data: CreateVoucherData): Promise<Voucher> {
+  const voucher = await makeRequest("/teacher/vouchers", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/vouchers");
+  revalidatePath("/teacher/dashboard");
+  return voucher;
+}
+
+export async function getMyVouchers(): Promise<Voucher[]> {
+  const response = await makeRequest("/teacher/vouchers");
+  // Handle different response formats
+  if (Array.isArray(response)) {
+    return response;
+  } else if (response && Array.isArray(response.vouchers)) {
+    return response.vouchers;
+  } else if (response && Array.isArray(response.data)) {
+    return response.data;
+  } else {
+    // Return empty array if response is not in expected format
+    console.error("Unexpected vouchers response format:", response);
+    return [];
+  }
+}
+
+export async function getVoucher(voucherId: string): Promise<Voucher> {
+  const response = await makeRequest(`/teacher/vouchers/${voucherId}`);
+  return response;
+}
+
+export async function updateVoucher(
+  voucherId: string,
+  data: UpdateVoucherData
+): Promise<Voucher> {
+  const voucher = await makeRequest(`/teacher/vouchers/${voucherId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/vouchers");
+  return voucher;
+}
+
+export async function deleteVoucher(voucherId: string): Promise<void> {
+  await makeRequest(`/teacher/vouchers/${voucherId}`, { method: "DELETE" });
+  revalidatePath("/teacher/vouchers");
 }

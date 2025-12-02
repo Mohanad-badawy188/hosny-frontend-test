@@ -8,6 +8,7 @@ import {
   addToCart as addToCartAPI,
   removeFromCart as removeFromCartAPI,
   clearCart as clearCartAPI,
+  applyVoucher as applyVoucherAPI,
 } from "@/server-actions/cart";
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -132,6 +133,38 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return cart.items.some((item) => item.courseId === courseId);
   };
 
+  const applyVoucher = async (voucherCode: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const updatedCart = await applyVoucherAPI(voucherCode);
+      setCart(updatedCart);
+      return updatedCart;
+    } catch (err: any) {
+      console.error("Error applying voucher:", err);
+      setError(err.message || "Failed to apply voucher");
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeVoucher = () => {
+    // Remove voucher client-side only (no API call)
+    if (cart) {
+      const updatedCart: Cart = {
+        ...cart,
+        voucher: undefined,
+        summary: {
+          ...cart.summary,
+          discount: 0,
+          total: cart.summary.subtotal,
+        },
+      };
+      setCart(updatedCart);
+    }
+  };
+
   return (
     <CartContext.Provider
       value={{
@@ -143,6 +176,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         isInCart,
         refreshCart,
+        applyVoucher,
+        removeVoucher,
       }}
     >
       {children}

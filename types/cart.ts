@@ -15,10 +15,17 @@ export interface CartSummary {
   total: number;
 }
 
+export interface CartVoucher {
+  code: string;
+  discountAmount: number;
+  discountPercentage?: number;
+}
+
 export interface Cart {
   id: string;
   items: CartItem[];
   summary: CartSummary;
+  voucher?: CartVoucher;
   createdAt: string;
   updatedAt: string;
 }
@@ -32,4 +39,6 @@ export interface CartContextType {
   clearCart: () => Promise<void>;
   isInCart: (courseId: string) => boolean;
   refreshCart: () => Promise<void>;
+  applyVoucher: (voucherCode: string) => Promise<Cart>;
+  removeVoucher: () => void;
 }
