@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -129,12 +128,8 @@ export default function RecommendedCourses() {
 
   console.log(filteredCourses);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.8 }}
-    >
-      <div className=" sm:flex items-center justify-between mb-6">
+    <div>
+      <div className=" sm:flex items-center justify-between mb-12">
         <div>
           <h3 className="text-2xl font-bold text-gray-800 mb-5 lg:mb-0">
             الدورات الموصى بها
@@ -169,7 +164,7 @@ export default function RecommendedCourses() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-12">
           {filteredCourses.map((course, index) => (
             <CourseCard
               key={course.id}
@@ -189,6 +184,6 @@ export default function RecommendedCourses() {
         onApplyFilters={handleApplyFilters}
         currentFilters={currentFilters}
       />
-    </motion.div>
+    </div>
   );
 }

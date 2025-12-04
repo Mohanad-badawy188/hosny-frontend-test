@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Play } from "lucide-react";
@@ -15,22 +14,11 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
   const router = useRouter();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
-      className="mb-8"
-    >
+    <div className="mb-8">
       <h3 className="text-2xl font-bold text-gray-800 mb-6">دوراتي</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {courses.map((course, index) => (
-          <motion.div
-            key={course.id}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.6 + index * 0.1 }}
-            whileHover={{ scale: 1.02 }}
-          >
+          <div key={course.id}>
             <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
               <div className="relative">
                 <img
@@ -82,9 +70,9 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

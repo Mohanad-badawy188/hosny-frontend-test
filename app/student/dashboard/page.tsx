@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Award, Clock, TrendingUp, Loader2 } from "lucide-react";
 import {
-  StudentHeader,
   WelcomeSection,
   StatsCards,
   EnrolledCourses,
   EmptyEnrolledCourses,
   RecommendedCourses,
-  ProfileSettingsModal,
 } from "@/components/student";
 import { EnrolledCourse, getEnrolledCourses } from "@/server-actions/student";
 import { Course } from "@/types/course";
@@ -18,7 +16,6 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
 export default function StudentDashboard() {
-  const [showSettings, setShowSettings] = useState(false);
   const [isGettingEnrolledCourses, setIsGettingEnrolledCourses] =
     useState(false);
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
@@ -43,7 +40,8 @@ export default function StudentDashboard() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      className="min-h-screen"
+      style={{ backgroundColor: '#fbfbfe' }}
       dir="rtl"
     >
       {/* Main Navbar */}
@@ -51,9 +49,6 @@ export default function StudentDashboard() {
       
       {/* Spacing to prevent overlap */}
       <div className="pt-20"></div>
-      
-      {/* Header */}
-      <StudentHeader onSettingsClick={() => setShowSettings(true)} />
 
       <div className="container mx-auto px-4 py-8">
         {/* Welcome Section */}
@@ -79,12 +74,6 @@ export default function StudentDashboard() {
 
       {/* Footer */}
       <Footer />
-
-      {/* Settings Modal */}
-      {/* <ProfileSettingsModal
-        isOpen={showSettings}
-        onCancel={handleCancelSettings}
-      /> */}
     </div>
   );
 }

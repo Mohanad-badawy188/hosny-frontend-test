@@ -146,7 +146,7 @@ export default function CourseCard({
               {course.discountPercentage && course.price ? (
                 <>
                   <div className="flex items-center gap-1">
-                    <span className="text-2xl font-bold text-[#c44c6b]">
+                    <span className="text-2xl font-bold" style={{ color: '#fda04a' }}>
                       {
                         formatPriceWithDiscountPercentage(
                           course.price,
@@ -174,7 +174,7 @@ export default function CourseCard({
                 </>
               ) : (
                 <div className="flex items-center gap-1">
-                  <span className="text-2xl font-bold text-[#c44c6b]">
+                  <span className="text-2xl font-bold" style={{ color: '#fda04a' }}>
                     {formatMoney(course.price)}
                   </span>
                   <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
@@ -206,9 +206,10 @@ export default function CourseCard({
                   key={i}
                   className={`w-4 h-4 ${
                     i < Math.round(course.rating)
-                      ? "text-yellow-500 fill-current"
+                      ? "fill-current"
                       : "text-gray-300"
                   }`}
+                  style={i < Math.round(course.rating) ? { color: '#fda04a' } : {}}
                 />
               ))}
               <span className="mr-1">{course.rating.toFixed(1)}</span>
@@ -217,10 +218,28 @@ export default function CourseCard({
 
           {/* Tags */}
           <div className="flex flex-wrap gap-2 mb-2">
-            <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
+            <Badge 
+              className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer" 
+              style={{ backgroundColor: '#dbe1e3' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#dbe1e3';
+              }}
+            >
               {course.level}
             </Badge>
-            <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
+            <Badge 
+              className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer" 
+              style={{ backgroundColor: '#dbe1e3' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#dbe1e3';
+              }}
+            >
               {course.lessonsCount ||
                 course._count?.lessons ||
                 course?.totalLessons ||
@@ -228,7 +247,16 @@ export default function CourseCard({
               درس
             </Badge>
             {course.duration && (
-              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
+              <Badge 
+                className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer" 
+                style={{ backgroundColor: '#dbe1e3' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#873b6f';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#dbe1e3';
+                }}
+              >
                 {Math.round(course.duration / 60)} ساعة
               </Badge>
             )}
@@ -242,7 +270,14 @@ export default function CourseCard({
             className="w-full"
           >
             <Button
-              className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white"
+              className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+              style={{ backgroundColor: '#dbe1e3' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#dbe1e3';
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 handleAddToCart(course.id);
