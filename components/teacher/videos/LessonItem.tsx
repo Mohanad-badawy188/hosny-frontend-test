@@ -76,11 +76,26 @@ export default function LessonItem({
   return (
     <button
       onClick={() => onSelectLesson(lesson)}
-      className={`w-full p-3 sm:p-4 text-right hover:bg-pink-100 transition-colors border-b border-gray-100 last:border-b-0 ${
+      className={`w-full py-2 px-3 sm:py-2.5 sm:px-3 text-right transition-colors border-b border-gray-100 last:border-b-0 ${
         currentLesson?.id === lesson.id
-          ? "bg-pink-100 border-r-4 border-r-pink-500"
+          ? "border-r-4 border-r-pink-500"
           : ""
       }`}
+      style={{
+        backgroundColor: currentLesson?.id === lesson.id ? '#e4d5e1' : 'transparent'
+      }}
+      onMouseEnter={(e) => {
+        if (currentLesson?.id !== lesson.id) {
+          e.currentTarget.style.backgroundColor = '#e4d5e1';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (currentLesson?.id !== lesson.id) {
+          e.currentTarget.style.backgroundColor = 'transparent';
+        } else {
+          e.currentTarget.style.backgroundColor = '#e4d5e1';
+        }
+      }}
     >
       <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse ">
         <div className="flex-shrink-0 me-3">

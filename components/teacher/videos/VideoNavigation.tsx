@@ -29,7 +29,14 @@ export default function VideoNavigation({
       <Button
         onClick={onNextLesson}
         disabled={!hasNext}
-        className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        className="text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        style={{ backgroundColor: '#873b6f' }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#7a3563';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#873b6f';
+        }}
       >
         الدرس التالي
         <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 mr-1 rotate-180" />

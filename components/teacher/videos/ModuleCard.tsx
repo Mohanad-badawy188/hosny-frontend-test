@@ -53,15 +53,22 @@ export default function ModuleCard({
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
       {/* Module Header */}
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-b border-purple-100">
+      <div className="border-b" style={{ backgroundColor: '#e4d5e1' }}>
         <button
           onClick={() => onToggleModule(module.id)}
-          className="w-full p-3 sm:p-4 text-right hover:bg-purple-100/50 transition-colors"
+          className="w-full py-2 px-3 sm:py-2.5 sm:px-3 text-right transition-colors"
+          style={{ backgroundColor: '#e4d5e1' }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#d4c5d1';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#e4d5e1';
+          }}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
-              <div className="w-6 h-6 me-3 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xs sm:text-sm font-bold text-white shadow-sm">
-                {module.order}
+              <div className="w-6 h-6 me-3 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm font-bold text-black shadow-sm" style={{ backgroundColor: '#e6dee4', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: '1' }}>
+                <span style={{ display: 'block', textAlign: 'center' }}>{module.order}</span>
               </div>
               <div className="text-right">
                 <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1">
@@ -80,9 +87,9 @@ export default function ModuleCard({
             </div>
             <div className="flex items-center space-x-1 sm:space-x-2 space-x-reverse">
               {module.isExpanded ? (
-                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4 text-purple-600" />
+                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: '#873b6f' }} />
               ) : (
-                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-purple-600" />
+                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: '#873b6f' }} />
               )}
             </div>
           </div>

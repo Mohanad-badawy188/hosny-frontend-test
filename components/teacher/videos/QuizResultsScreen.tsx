@@ -90,7 +90,14 @@ export default function QuizResultsScreen({
             </Button>
             <Button
               onClick={onReviewQuiz}
-              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white"
+              className="flex-1 text-white"
+              style={{ backgroundColor: '#873b6f' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#7a3563';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
             >
               مراجعة الإجابات الصحيحة
             </Button>

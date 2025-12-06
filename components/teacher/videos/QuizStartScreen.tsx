@@ -135,8 +135,15 @@ export default function QuizStartScreen({
         <div className="w-full max-w-md space-y-3">
           <Button
             onClick={onStartQuiz}
-            className="w-full bg-yellow-600 hover:bg-yellow-700 text-white"
+            className="w-full text-white"
             size="lg"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#7a3563';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
             <Play className="w-5 h-5 ml-2" />
             بدء الاختبار

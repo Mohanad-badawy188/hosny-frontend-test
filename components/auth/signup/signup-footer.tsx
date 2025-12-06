@@ -15,7 +15,7 @@ export function SignupFooter() {
         لديك حساب بالفعل؟{" "}
         <Link
           href="/login"
-          className="text-[#c44c6b] hover:text-[#ad445f] font-semibold"
+          className="text-[#873b6f] hover:text-[#7a3563] font-semibold"
         >
           تسجيل الدخول
         </Link>
