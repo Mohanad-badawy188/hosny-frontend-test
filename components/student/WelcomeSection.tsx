@@ -59,7 +59,7 @@ export default function WelcomeSection() {
     <div className="mb-10">
       {/* Welcome Card */}
       <Card className="border-0 shadow-xl mb-8 overflow-hidden rounded-2xl" style={{ 
-        background: 'linear-gradient(135deg, #5C2D80 0%, #7C3AED 50%, #8B5CF6 100%)',
+        background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)',
       }}>
         <CardContent className="p-6 relative">
           {/* Star/Sparkle Graphic - Top Right */}
@@ -105,7 +105,7 @@ export default function WelcomeSection() {
                 
                 {/* Number on Right */}
                 <div className="flex-shrink-0">
-                  <p className="text-gray-400 text-base font-normal">
+                  <p className="text-black text-base font-normal">
                     {stat.value}
                   </p>
                 </div>

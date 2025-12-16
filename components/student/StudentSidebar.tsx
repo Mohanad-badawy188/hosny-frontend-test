@@ -136,7 +136,7 @@ export default function StudentSidebar() {
       <div className="pt-6 px-6 pb-6">
         {/* Welcome Card with Progress */}
         <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
-          background: 'linear-gradient(135deg, #5C2D80 0%, #7C3AED 50%, #8B5CF6 100%)'
+          background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)'
         }}>
           <CardContent className="p-6 relative">
             {/* Circular Avatar with Progress Ring */}
@@ -168,16 +168,12 @@ export default function StudentSidebar() {
                 </svg>
                 {/* Avatar */}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Avatar className="w-[7.75rem] h-[7.75rem] border-2" style={{ borderColor: '#A78BFA' }}>
+                  <Avatar className="w-[7.75rem] h-[7.75rem]">
                     <AvatarImage src="/car.png" alt={user?.name || "User"} className="object-contain scale-[1.75]" />
                     <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
                       {getUserInitials(user?.name)}
                     </AvatarFallback>
                   </Avatar>
-                </div>
-                {/* Progress Percentage */}
-                <div className="absolute -top-1 -left-1 bg-[#A78BFA] text-white text-xs font-bold rounded-full w-8 h-8 flex items-center justify-center">
-                  {overallProgress}%
                 </div>
               </div>
             </div>
@@ -229,12 +225,15 @@ export default function StudentSidebar() {
             </div>
 
             {/* Calendar Grid */}
-            <div className="grid grid-cols-7 gap-0.5 mb-3">
+                <div className="grid grid-cols-7 gap-0.5 mb-3">
               {calendarDays.map((day, index) => {
-                const isSelected = selectedDate && day !== null && 
-                  selectedDate.getDate() === day && 
+                const isSelected =
+                  selectedDate &&
+                  day !== null &&
+                  selectedDate.getDate() === day &&
                   selectedDate.getMonth() === currentDate.getMonth() &&
                   selectedDate.getFullYear() === currentDate.getFullYear();
+
                 return (
                   <div
                     key={index}
@@ -243,11 +242,19 @@ export default function StudentSidebar() {
                       day === null
                         ? "bg-transparent"
                         : isSelected
-                        ? "bg-[#A78BFA] text-white font-bold"
+                        ? "font-bold text-gray-900"
                         : day === today
                         ? "bg-[#5C2D80] text-white font-bold"
                         : "bg-gray-50 hover:bg-gray-100 text-gray-700 cursor-pointer"
                     }`}
+                    style={
+                      isSelected || day === today
+                        ? {
+                            backgroundImage:
+                              "linear-gradient(135deg, rgba(248, 250, 252, 0.9) 0%, rgba(233, 213, 255, 0.8) 45%, rgba(251, 207, 232, 0.8) 100%)",
+                          }
+                        : undefined
+                    }
                   >
                     {day}
                   </div>

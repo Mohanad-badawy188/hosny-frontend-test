@@ -15,7 +15,11 @@ import {
   Heart,
 } from "lucide-react";
 
-export default function Footer() {
+interface FooterProps {
+  variant?: "default" | "luxury";
+}
+
+export default function Footer({ variant = "default" }: FooterProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
 
@@ -39,6 +43,14 @@ export default function Footer() {
     },
   ];
 
+  const footerBackgroundStyle =
+    variant === "luxury"
+      ? {
+          backgroundImage:
+            "linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)",
+        }
+      : { backgroundColor: "#873b6f" };
+
   const footerLinks = [
     {
       title: "الموارد",
@@ -55,7 +67,7 @@ export default function Footer() {
     <footer
       ref={ref}
       className="text-white relative overflow-hidden mt-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-      style={{ backgroundColor: '#873b6f' }}
+      style={footerBackgroundStyle}
     >
       <div className="container mx-auto px-4 pt-0 pb-4 relative z-10 overflow-hidden">
         <div className="grid grid-cols-3 lg:grid-cols-4 gap-4 items-start overflow-hidden">

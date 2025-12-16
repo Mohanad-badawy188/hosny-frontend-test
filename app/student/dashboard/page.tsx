@@ -70,10 +70,10 @@ export default function StudentDashboard() {
           <RecommendedCourses />
         </div>
 
-        {/* Footer - Aligned with content */}
+        {/* Footer - Aligned with content and luxury gradient */}
         <div className="max-w-7xl mx-auto">
           <div className="[&_footer_.container]:px-6 [&_footer_.container]:max-lg:px-4 [&_footer_.container]:max-w-full">
-            <Footer />
+            <Footer variant="luxury" />
           </div>
         </div>
       </div>
