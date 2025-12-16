@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Award, Clock, TrendingUp, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
   WelcomeSection,
-  StatsCards,
   EnrolledCourses,
   EmptyEnrolledCourses,
   RecommendedCourses,
+  StudentSidebar,
 } from "@/components/student";
 import { EnrolledCourse, getEnrolledCourses } from "@/server-actions/student";
-import { Course } from "@/types/course";
 import { toast } from "react-toastify";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
@@ -36,44 +35,44 @@ export default function StudentDashboard() {
     fetchEnrolledCourses();
   }, []);
 
-  console.log(enrolledCourses);
-
   return (
     <div
-      className="min-h-screen"
-      style={{ backgroundColor: '#fbfbfe' }}
+      className="min-h-screen bg-gray-50"
       dir="rtl"
     >
       {/* Main Navbar */}
       <Navbar />
       
-      {/* Spacing to prevent overlap */}
-      <div className="pt-20"></div>
+      {/* Sidebar */}
+      <StudentSidebar />
 
-      <div className="container mx-auto px-4 py-8">
-        {/* Welcome Section */}
-        <WelcomeSection />
+      {/* Main Content - Adjusted for sidebar */}
+      <div className="mr-80 max-lg:mr-0 transition-all duration-300">
+        {/* Spacing to prevent overlap */}
+        <div className="pt-20"></div>
 
-        {/* Stats Cards */}
-        <StatsCards />
+        <div className="max-w-7xl mx-auto px-6 py-8 max-lg:px-4">
+          {/* Welcome Section with integrated stats cards */}
+          <WelcomeSection />
 
-        {/* My Courses */}
-        {isGettingEnrolledCourses ? (
-          <div className="flex justify-center items-center h-full min-h-[500px]">
-            <Loader2 className="animate-spin h-20 w-32 text-pink-800" />
-          </div>
-        ) : enrolledCourses.length === 0 ? (
-          <EmptyEnrolledCourses />
-        ) : (
-          <EnrolledCourses courses={enrolledCourses} />
-        )}
+          {/* My Courses */}
+          {isGettingEnrolledCourses ? (
+            <div className="flex justify-center items-center h-full min-h-[500px]">
+              <Loader2 className="animate-spin h-12 w-12 text-[#873b6f]" />
+            </div>
+          ) : enrolledCourses.length === 0 ? (
+            <EmptyEnrolledCourses />
+          ) : (
+            <EnrolledCourses courses={enrolledCourses} />
+          )}
 
-        {/* Available Courses */}
-        <RecommendedCourses />
+          {/* Available Courses */}
+          <RecommendedCourses />
+        </div>
+
+        {/* Footer */}
+        <Footer />
       </div>
-
-      {/* Footer */}
-      <Footer />
     </div>
   );
 }

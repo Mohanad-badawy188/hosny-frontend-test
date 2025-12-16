@@ -129,23 +129,25 @@ export default function RecommendedCourses() {
   console.log(filteredCourses);
   return (
     <div>
-      <div className=" sm:flex items-center justify-between mb-12">
-        <div>
-          <h3 className="text-2xl font-bold text-gray-800 mb-5 lg:mb-0">
-            الدورات الموصى بها
-          </h3>
-        </div>
-        <div className="flex items-center justify-between sm:justify-start space-x-4">
-          <div className="relative">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4">
+        <h3 className="text-3xl font-bold text-gray-900">
+          الدورات الموصى بها
+        </h3>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <Input
               placeholder="البحث عن دورة..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pr-10 w-64"
+              className="pr-10 w-full sm:w-64 border-gray-300 focus:border-[#873b6f] focus:ring-[#873b6f]"
             />
           </div>
-          <Button variant="outline" onClick={() => setIsFilterModalOpen(true)}>
+          <Button 
+            variant="outline" 
+            onClick={() => setIsFilterModalOpen(true)}
+            className="border-gray-300 hover:bg-gray-50 hover:border-[#873b6f]"
+          >
             <Filter className="w-4 h-4 ml-2" />
             تصفية
           </Button>
@@ -164,7 +166,7 @@ export default function RecommendedCourses() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCourses.map((course, index) => (
             <CourseCard
               key={course.id}
