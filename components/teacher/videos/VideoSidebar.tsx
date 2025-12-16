@@ -98,7 +98,7 @@ export default function VideoSidebar({
     <div
       className={`${
         sidebarCollapsed ? "w-12 sm:w-16" : "w-full lg:w-64"
-      } bg-white border-l border-slate-300 transition-all duration-300 flex flex-col shadow-lg fixed top-20 right-0 h-[calc(100vh-5rem)] z-40`}
+      } bg-white border border-slate-300 rounded-3xl transition-all duration-300 flex flex-col shadow-lg fixed top-24 right-1 bottom-4 z-40`}
     >
       {/* Sidebar Header */}
       <div className="p-1 sm:p-2 border-b border-gray-200">

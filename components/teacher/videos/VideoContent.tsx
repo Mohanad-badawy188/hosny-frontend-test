@@ -1,17 +1,7 @@
 "use client";
 
-import {
-  Clock,
-  Video,
-  MessageSquare,
-  File,
-  Target,
-  FileText,
-  Radio,
-} from "lucide-react";
+import { Clock, Video, File, Target, FileText, Radio } from "lucide-react";
 import { Lesson } from "@/types/course";
-import VideoDiscussion from "./VideoDiscussion";
-import { useEffect, useState } from "react";
 import { formatLessonDuration } from "@/components/helpers/formatHours";
 
 interface VideoContentProps {
@@ -19,17 +9,6 @@ interface VideoContentProps {
 }
 
 export default function VideoContent({ currentLesson }: VideoContentProps) {
-  const [commentsCount, setCommentsCount] = useState(0);
-
-  // Initialize comments count from lesson data
-  useEffect(() => {
-    setCommentsCount(currentLesson?._count?.comments || 0);
-  }, [currentLesson]);
-
-  const handleCommentsCountChange = (count: number) => {
-    setCommentsCount(count);
-  };
-
   if (!currentLesson) return null;
   console.log(currentLesson);
   return (
@@ -66,25 +45,15 @@ export default function VideoContent({ currentLesson }: VideoContentProps) {
                   <Radio className="w-3 h-3 sm:w-4 sm:h-4" />
                 )}
                 <span>
-                  {currentLesson.type === "VIDEO" && "فيديو عالي الجودة"}
                   {currentLesson.type === "ATTACHMENT" && "ملف مرفق"}
                   {currentLesson.type === "QUIZ" && "اختبار تفاعلي"}
                   {currentLesson.type === "DOCUMENT" && "مستند"}
                   {currentLesson.type === "LIVE_SESSION" && "جلسة مباشرة"}
                 </span>
               </div>
-              <div className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-600">
-                <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span>{commentsCount} تعليق</span>
-              </div>
             </div>
           </div>
         </div>
-
-        <VideoDiscussion
-          currentLesson={currentLesson}
-          onCommentsCountChange={handleCommentsCountChange}
-        />
       </div>
     </div>
   );

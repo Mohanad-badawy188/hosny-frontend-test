@@ -132,7 +132,10 @@ export default function StudentSidebar() {
   const notifications = getNotificationsForDate(selectedDate);
 
   return (
-    <div className="hidden lg:block fixed right-4 top-24 bottom-1 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl" dir="rtl">
+    <div
+      className="hidden lg:block fixed right-1 top-24 bottom-1 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      dir="rtl"
+    >
       <div className="pt-6 px-6 pb-6">
         {/* Welcome Card with Progress */}
         <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
