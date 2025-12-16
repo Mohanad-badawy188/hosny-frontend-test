@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Star, Clock, Play, ShoppingCart, User } from "lucide-react";
+import { Star, Clock, Play, ShoppingCart } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -85,11 +85,11 @@ export default function CourseCard({
       onClick={() => router.push(`/course/${course.id}`)}
     >
       <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl">
-        <CardHeader className="p-4 pb-0 relative">
+        <CardHeader className="p-3 pb-0 relative">
           <motion.div
             whileHover={{ scale: 1.05, y: -5 }}
             transition={{ duration: 0.4 }}
-            className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
+            className="relative -mt-12 mb-2 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
             style={{
               boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
             }}
@@ -97,7 +97,7 @@ export default function CourseCard({
             <img
               src={course.thumbnail || "/placeholder.svg"}
               alt={course.title}
-              className="w-full h-56 object-cover"
+              className="w-full h-40 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
@@ -133,11 +133,11 @@ export default function CourseCard({
           </motion.div>
         </CardHeader>
 
-        <CardContent className="p-5 flex-1">
+        <CardContent className="p-3 flex-1 flex flex-col gap-1.5">
           {/* Course Title and Price */}
-          <div className="flex items-start justify-between mb-1">
+          <div className="flex items-start justify-between">
             <motion.h3
-              className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
+              className="text-lg font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
               whileHover={{ scale: 1.02 }}
             >
               {course.title}
@@ -185,7 +185,6 @@ export default function CourseCard({
 
           {/* Teacher Name */}
           <div 
-            className="flex items-center gap-2 text-base text-gray-600 mb-3 font-medium -mt-4 cursor-pointer hover:text-[#c44c6b] transition-colors"
             onClick={(e) => {
               e.stopPropagation();
               if (course.teacher?.id) {
@@ -193,13 +192,12 @@ export default function CourseCard({
               }
             }}
           >
-            <User className="w-4 h-4" />
-            <p>
+            <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f] cursor-pointer">
               {course.teacher?.firstName} {course.teacher?.lastName}
-            </p>
+            </span>
           </div>
 
-          <div className="flex items-center justify-between text-sm text-gray-600 mb-3">
+          <div className="flex items-center justify-between text-sm text-gray-600">
             <div className="flex items-center space-x-1">
               {[...Array(5)].map((_, i) => (
                 <Star
@@ -217,7 +215,7 @@ export default function CourseCard({
           </div>
 
           {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-2">
+          <div className="flex flex-wrap gap-2">
             <Badge 
               className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer" 
               style={{ backgroundColor: '#dbe1e3' }}
@@ -263,7 +261,7 @@ export default function CourseCard({
           </div>
         </CardContent>
 
-        <CardFooter className="p-6 pt-0">
+        <CardFooter className="p-3 pt-0">
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

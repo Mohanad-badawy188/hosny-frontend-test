@@ -132,7 +132,7 @@ export default function StudentSidebar() {
   const notifications = getNotificationsForDate(selectedDate);
 
   return (
-    <div className="hidden lg:block fixed right-4 top-24 bottom-6 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl" dir="rtl">
+    <div className="hidden lg:block fixed right-4 top-24 bottom-1 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl" dir="rtl">
       <div className="pt-6 px-6 pb-6">
         {/* Welcome Card with Progress */}
         <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
@@ -168,8 +168,8 @@ export default function StudentSidebar() {
                 </svg>
                 {/* Avatar */}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Avatar className="w-28 h-28 border-2" style={{ borderColor: '#A78BFA' }}>
-                    <AvatarImage src="/car.png" alt={user?.name || "User"} />
+                  <Avatar className="w-[7.75rem] h-[7.75rem] border-2" style={{ borderColor: '#A78BFA' }}>
+                    <AvatarImage src="/car.png" alt={user?.name || "User"} className="object-contain scale-[1.75]" />
                     <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
                       {getUserInitials(user?.name)}
                     </AvatarFallback>

@@ -52,7 +52,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                   <img
                     src={course.course.thumbnail || "/placeholder.svg"}
                     alt={course.course.title}
-                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   
@@ -64,29 +64,63 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                   </div>
                 </motion.div>
               </CardHeader>
-              <CardContent className="p-6 flex-1 flex flex-col">
-                <h4 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
+              <CardContent className="p-3 flex-1 flex flex-col gap-1.5">
+                <h4 className="text-base font-bold text-gray-900 line-clamp-2">
                   {course.course.title}
                 </h4>
-                <p className="text-gray-600 mb-5 text-sm">
-                  {course.course.teacher.firstName}{" "}
-                  {course.course.teacher.lastName}
-                </p>
+                <div>
+                  <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f]">
+                    {course.course.teacher.firstName}{" "}
+                    {course.course.teacher.lastName}
+                  </span>
+                </div>
 
-                {/* Progress Bar */}
-                <div className="mb-5 flex-1">
-                  <div className="flex justify-between text-xs text-gray-600 mb-2">
-                    <span className="font-medium">
+                {/* Circular Progress Bar */}
+                <div className="flex-1 flex items-center gap-3">
+                  {/* Text Content */}
+                  <div className="flex-1">
+                    <span className="text-xs font-medium text-gray-600">
                       {course.course.totalCompletedLessons} من{" "}
                       {course.course.totalLessons} دروس
                     </span>
-                    <span className="font-bold text-[#873b6f]">{course.progress}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
-                    <div
-                      className="bg-gradient-to-r from-[#873b6f] to-[#7a3563] h-full rounded-full transition-all duration-500 shadow-sm"
-                      style={{ width: `${course.progress}%` }}
-                    />
+                  
+                  {/* Circular Progress Indicator */}
+                  <div className="relative w-14 h-14 flex-shrink-0">
+                    <svg className="w-14 h-14 transform -rotate-90" viewBox="0 0 100 100">
+                      {/* Background circle */}
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        stroke="#e5e7eb"
+                        strokeWidth="8"
+                      />
+                      <defs>
+                        <linearGradient id={`gradient-${course.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#873b6f" />
+                          <stop offset="100%" stopColor="#7a3563" />
+                        </linearGradient>
+                      </defs>
+                      {/* Progress circle */}
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        stroke={`url(#gradient-${course.id})`}
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeDasharray={`${2 * Math.PI * 40}`}
+                        strokeDashoffset={`${2 * Math.PI * 40 * (1 - course.progress / 100)}`}
+                        className="transition-all duration-500"
+                      />
+                    </svg>
+                    {/* Percentage in center */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="text-[10px] font-bold text-[#873b6f]">{course.progress}%</span>
+                    </div>
                   </div>
                 </div>
                 <Button

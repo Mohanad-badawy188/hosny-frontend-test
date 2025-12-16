@@ -129,7 +129,7 @@ export default function RecommendedCourses() {
   console.log(filteredCourses);
   return (
     <div>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-16 gap-4">
         <h3 className="text-3xl font-bold text-gray-900">
           الدورات الموصى بها
         </h3>

@@ -70,8 +70,12 @@ export default function StudentDashboard() {
           <RecommendedCourses />
         </div>
 
-        {/* Footer */}
-        <Footer />
+        {/* Footer - Aligned with content */}
+        <div className="max-w-7xl mx-auto">
+          <div className="[&_footer_.container]:px-6 [&_footer_.container]:max-lg:px-4 [&_footer_.container]:max-w-full">
+            <Footer />
+          </div>
+        </div>
       </div>
     </div>
   );

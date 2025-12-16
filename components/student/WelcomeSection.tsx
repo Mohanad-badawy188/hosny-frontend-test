@@ -2,7 +2,7 @@
 
 import { getUser, User } from "@/server-actions/auth";
 import { useEffect, useState } from "react";
-import { BookOpen, Award, Clock, TrendingUp, Sparkles, MoreVertical } from "lucide-react";
+import { BookOpen, Award, Clock, TrendingUp, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { getStudentStats, StudentStats } from "@/server-actions/student";
 
@@ -91,24 +91,23 @@ export default function WelcomeSection() {
           >
             <CardContent className="p-4">
               <div className="flex items-center gap-4">
-                {/* Circular Icon on Left */}
-                <div className={`w-12 h-12 rounded-full ${stat.iconBg} flex items-center justify-center flex-shrink-0`}>
-                  <stat.icon className={`w-6 h-6 ${stat.iconColor}`} />
+                {/* Icon on Left */}
+                <div className="flex-shrink-0">
+                  <stat.icon className="w-6 h-6" style={{ color: '#fda04a' }} />
                 </div>
                 
                 {/* Text Content in Center */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-gray-400 text-xs mb-1 font-normal">
-                    {stat.value}
-                  </p>
-                  <p className="text-gray-900 text-sm font-bold truncate">
+                  <p className="text-gray-900 text-base font-bold truncate">
                     {stat.title}
                   </p>
                 </div>
                 
-                {/* Vertical Ellipsis on Right */}
+                {/* Number on Right */}
                 <div className="flex-shrink-0">
-                  <MoreVertical className="w-4 h-4 text-gray-400" />
+                  <p className="text-gray-400 text-base font-normal">
+                    {stat.value}
+                  </p>
                 </div>
               </div>
             </CardContent>
