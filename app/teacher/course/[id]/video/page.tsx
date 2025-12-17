@@ -186,7 +186,7 @@ export default function TeacherVideoPage() {
         onLogout={() => router.push("/teacher/dashboard")}
       />
 
-      <div className="flex flex-col lg:flex-row h-full min-h-[500px]">
+      <div className="flex flex-col lg:flex-row">
         <VideoSidebar
           modules={modules}
           currentLesson={currentLesson}
@@ -198,7 +198,7 @@ export default function TeacherVideoPage() {
 
         <div className="flex-1">
           <div
-            className="flex-shrink-0 w-full p-2 sm:p-4"
+            className="flex-shrink-0 w-full px-2 sm:px-4 lg:px-6 pt-1 pb-0"
             key={currentVideoUrl}
           >
             {currentLesson?.type === "VIDEO" ? (
@@ -221,11 +221,11 @@ export default function TeacherVideoPage() {
             )}
           </div>
 
-          <div className=" min-h-0">
+          <div className="min-h-0">
             <VideoContent currentLesson={currentLesson} />
           </div>
 
-          <div className=" p-2 sm:p-4 lg:p-6 mt-auto">
+          <div className="px-2 sm:px-4 lg:px-6 pb-0">
             <VideoNavigation
               modules={modules}
               currentLesson={currentLesson}

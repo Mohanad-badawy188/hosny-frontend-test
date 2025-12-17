@@ -436,13 +436,13 @@ export default function VideoPlayer({
       dir="ltr"
       key={videoUrl}
       ref={containerRef}
-      className="relative w-full bg-black rounded-lg overflow-hidden "
+      className="relative w-full h-[320px] sm:h-[360px] lg:h-[400px] bg-black rounded-lg overflow-hidden"
     >
       {/* Video Element */}
       {!isLoading && videoUrl && (
         <video
           ref={videoRef}
-          className="w-full h-full min-h-[400px]"
+          className="w-full h-full"
           key={processedVideoUrl}
           onLoadedMetadata={() => {
             if (videoRef.current) {

@@ -76,7 +76,7 @@ export default function LessonItem({
   return (
     <button
       onClick={() => onSelectLesson(lesson)}
-      className={`w-full py-2 px-3 sm:py-2.5 sm:px-3 text-right transition-colors border-b border-gray-100 last:border-b-0 ${
+      className={`w-full py-1 px-2.5 sm:py-1.5 sm:px-3 text-right transition-colors border-b border-gray-100 last:border-b-0 ${
         currentLesson?.id === lesson.id
           ? "border-r-4 border-r-pink-500"
           : ""
@@ -97,8 +97,8 @@ export default function LessonItem({
         }
       }}
     >
-      <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse ">
-        <div className="flex-shrink-0 me-3">
+      <div className="flex items-center space-x-1.5 sm:space-x-2 space-x-reverse">
+        <div className="flex-shrink-0 me-2">
           {user?.role === "STUDENT" && lesson.userProgress?.[0]?.isCompleted ? (
             <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
           ) : currentLesson?.id === lesson.id ? (
@@ -139,7 +139,7 @@ export default function LessonItem({
           >
             {lesson.title}
           </h5>
-          <div className="flex items-center justify-between mt-1">
+          <div className="flex items-center justify-between mt-0.5">
             <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
               {getLessonIcon(lesson.type)}
               <span>{getLessonTypeLabel(lesson.type)}</span>

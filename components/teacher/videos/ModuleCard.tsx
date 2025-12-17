@@ -51,7 +51,7 @@ export default function ModuleCard({
   onStartQuiz,
 }: ModuleCardProps) {
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
+    <div className="border border-gray-200 rounded-2xl overflow-hidden">
       {/* Module Header */}
       <div className="border-b" style={{ backgroundColor: '#e4d5e1' }}>
         <button

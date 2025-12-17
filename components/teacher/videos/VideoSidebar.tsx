@@ -98,7 +98,7 @@ export default function VideoSidebar({
     <div
       className={`${
         sidebarCollapsed ? "w-12 sm:w-16" : "w-full lg:w-64"
-      } bg-white border border-slate-300 rounded-3xl transition-all duration-300 flex flex-col shadow-lg fixed top-24 right-1 bottom-4 z-40`}
+      } bg-white border border-slate-300 rounded-3xl transition-all duration-300 flex flex-col shadow-lg fixed top-24 right-1 bottom-1 z-40`}
     >
       {/* Sidebar Header */}
       <div className="p-1 sm:p-2 border-b border-gray-200">
@@ -130,7 +130,7 @@ export default function VideoSidebar({
 
       {/* Modules List */}
       {!sidebarCollapsed && (
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <div className="p-0.5 sm:p-1 space-y-1 sm:space-y-1.5">
             {modulesWithLocalState.map((module, moduleIndex) => (
               <ModuleCard

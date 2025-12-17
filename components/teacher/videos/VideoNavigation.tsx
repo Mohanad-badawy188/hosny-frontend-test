@@ -25,7 +25,7 @@ export default function VideoNavigation({
   const hasPrevious = currentIndex > 0;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between  mt-4 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
       <Button
         onClick={onNextLesson}
         disabled={!hasNext}
