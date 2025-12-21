@@ -2,9 +2,11 @@
 
 import { getUser, User } from "@/server-actions/auth";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, User as UserIcon, UserCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { getStudentStats, StudentStats } from "@/server-actions/student";
 import { getEnrolledCourses } from "@/server-actions/student";
 
@@ -14,6 +16,13 @@ export default function StudentSidebar() {
   const [overallProgress, setOverallProgress] = useState(52);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  
+  // Selection flow state
+  const [showSelection, setShowSelection] = useState(false);
+  const [selectionStep, setSelectionStep] = useState(1); // 1: gender, 2: university/department
+  const [selectedGender, setSelectedGender] = useState<'male' | 'female' | null>(null);
+  const [universityName, setUniversityName] = useState('');
+  const [departmentName, setDepartmentName] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -34,9 +43,32 @@ export default function StudentSidebar() {
       } catch (error) {
         console.error("Error fetching enrolled courses:", error);
       }
+      
+      // Check if user has completed selection
+      const hasCompletedSelection = localStorage.getItem('student_selection_completed');
+      if (!hasCompletedSelection) {
+        setShowSelection(true);
+      }
     };
     fetchData();
   }, []);
+  
+  const handleGenderSelect = (gender: 'male' | 'female') => {
+    setSelectedGender(gender);
+    setSelectionStep(2);
+  };
+  
+  const handleCompleteSelection = () => {
+    if (universityName.trim() && departmentName.trim()) {
+      // Save to localStorage
+      localStorage.setItem('student_selection_completed', 'true');
+      localStorage.setItem('student_gender', selectedGender || '');
+      localStorage.setItem('student_university', universityName);
+      localStorage.setItem('student_department', departmentName);
+      
+      setShowSelection(false);
+    }
+  };
 
   // Calendar functions
   const monthNames = [
@@ -137,61 +169,133 @@ export default function StudentSidebar() {
       dir="rtl"
     >
       <div className="pt-6 px-6 pb-6">
-        {/* Welcome Card with Progress */}
-        <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
-          background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)'
-        }}>
-          <CardContent className="p-6 relative">
-            {/* Circular Avatar with Progress Ring */}
-            <div className="flex justify-center mb-4">
-              <div className="relative w-32 h-32">
-                {/* Progress Ring */}
-                <svg className="absolute inset-0 w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
-                  {/* Background circle */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="45"
-                    fill="none"
-                    stroke="rgba(255, 255, 255, 0.2)"
-                    strokeWidth="6"
-                  />
-                  {/* Progress circle */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="45"
-                    fill="none"
-                    stroke="#A78BFA"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                    strokeDasharray={`${2 * Math.PI * 45}`}
-                    strokeDashoffset={`${2 * Math.PI * 45 * (1 - overallProgress / 100)}`}
-                  />
-                </svg>
-                {/* Avatar */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Avatar className="w-[7.75rem] h-[7.75rem]">
-                    <AvatarImage src="/car.png" alt={user?.name || "User"} className="object-contain scale-[1.75]" />
-                    <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
-                      {getUserInitials(user?.name)}
-                    </AvatarFallback>
-                  </Avatar>
+        {/* Selection Flow */}
+        {showSelection ? (
+          <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
+            background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)'
+          }}>
+            <CardContent className="p-6">
+              {selectionStep === 1 ? (
+                <div className="text-center">
+                  <h3 className="text-xl font-bold text-white mb-6">
+                    اختر الجنس
+                  </h3>
+                  <div className="flex gap-4 justify-center">
+                    <button
+                      onClick={() => handleGenderSelect('male')}
+                      className="flex flex-col items-center gap-3 p-6 bg-white/10 hover:bg-white/20 rounded-xl transition-all border-2 border-transparent hover:border-white/30"
+                    >
+                      <UserIcon className="w-12 h-12 text-white" />
+                      <span className="text-white font-medium">ذكر</span>
+                    </button>
+                    <button
+                      onClick={() => handleGenderSelect('female')}
+                      className="flex flex-col items-center gap-3 p-6 bg-white/10 hover:bg-white/20 rounded-xl transition-all border-2 border-transparent hover:border-white/30"
+                    >
+                      <UserCircle className="w-12 h-12 text-white" />
+                      <span className="text-white font-medium">أنثى</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-white mb-4 text-center">
+                    معلومات الجامعة
+                  </h3>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-white/90 text-sm mb-2">
+                        اسم الجامعة
+                      </label>
+                      <Input
+                        type="text"
+                        value={universityName}
+                        onChange={(e) => setUniversityName(e.target.value)}
+                        placeholder="أدخل اسم الجامعة"
+                        className="bg-white/90 border-white/20 text-gray-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-white/90 text-sm mb-2">
+                        اسم القسم
+                      </label>
+                      <Input
+                        type="text"
+                        value={departmentName}
+                        onChange={(e) => setDepartmentName(e.target.value)}
+                        placeholder="أدخل اسم القسم"
+                        className="bg-white/90 border-white/20 text-gray-900"
+                      />
+                    </div>
+                    <Button
+                      onClick={handleCompleteSelection}
+                      disabled={!universityName.trim() || !departmentName.trim()}
+                      className="w-full bg-white text-[#4b154c] hover:bg-white/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      إتمام
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          /* Welcome Card with Progress */
+          <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
+            background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)'
+          }}>
+            <CardContent className="p-6 relative">
+              {/* Circular Avatar with Progress Ring */}
+              <div className="flex justify-center mb-4">
+                <div className="relative w-32 h-32">
+                  {/* Progress Ring */}
+                  <svg className="absolute inset-0 w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                    {/* Background circle */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="45"
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.2)"
+                      strokeWidth="6"
+                    />
+                    {/* Progress circle */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="45"
+                      fill="none"
+                      stroke="#A78BFA"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={`${2 * Math.PI * 45}`}
+                      strokeDashoffset={`${2 * Math.PI * 45 * (1 - overallProgress / 100)}`}
+                    />
+                  </svg>
+                  {/* Avatar */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Avatar className="w-[7.75rem] h-[7.75rem]">
+                      <AvatarImage src="/car.png" alt={user?.name || "User"} className="object-contain scale-[1.75]" />
+                      <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
+                        {getUserInitials(user?.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Greeting Text */}
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-white mb-2">
-                {getGreeting()} {user?.name || "المستخدم"}
-              </h3>
-              <p className="text-white/90 text-sm">
-                واصل تعلمك لتحقيق هدفك!
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+              {/* Greeting Text */}
+              <div className="text-center">
+                <h3 className="text-lg font-bold text-white mb-2">
+                  {getGreeting()} {user?.name || "المستخدم"}
+                </h3>
+                <p className="text-white/90 text-sm">
+                  واصل تعلمك لتحقيق هدفك!
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Calendar and Notifications Section */}
         <Card className="border border-gray-200 shadow-sm mb-6 rounded-xl">

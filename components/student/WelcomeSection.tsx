@@ -56,10 +56,10 @@ export default function WelcomeSection() {
   ];
   
   return (
-    <div className="mb-10">
+    <div className="mb-6">
       {/* Welcome Card */}
       <Card className="border-0 shadow-xl mb-8 overflow-hidden rounded-2xl" style={{ 
-        background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)',
+        background: 'linear-gradient(90deg, rgba(75, 21, 76, 0.85) 0%, rgba(122, 32, 86, 0.85) 45%, rgba(168, 47, 94, 0.85) 100%)',
       }}>
         <CardContent className="p-6 relative">
           {/* Star/Sparkle Graphic - Top Right */}
