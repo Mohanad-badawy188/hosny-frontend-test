@@ -78,10 +78,11 @@ export default function LessonItem({
       onClick={() => onSelectLesson(lesson)}
       className={`w-full py-1 px-2.5 sm:py-1.5 sm:px-3 text-right transition-colors border-b border-gray-100 last:border-b-0 ${
         currentLesson?.id === lesson.id
-          ? "border-r-4 border-r-pink-500"
+          ? "border-r-4"
           : ""
       }`}
       style={{
+        borderRightColor: currentLesson?.id === lesson.id ? '#fda04a' : 'transparent',
         backgroundColor: currentLesson?.id === lesson.id ? '#e4d5e1' : 'transparent'
       }}
       onMouseEnter={(e) => {
@@ -103,17 +104,17 @@ export default function LessonItem({
             <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
           ) : currentLesson?.id === lesson.id ? (
             lesson.type === "VIDEO" ? (
-              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+              <Play className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "QUIZ" ? (
-              <Target className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+              <Target className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "ATTACHMENT" ? (
-              <File className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+              <File className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "DOCUMENT" ? (
-              <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+              <FileText className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "LIVE_SESSION" ? (
-              <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+              <Radio className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : (
-              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" />
+              <Play className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             )
           ) : lesson.type === "VIDEO" ? (
             <Video className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
@@ -133,7 +134,7 @@ export default function LessonItem({
           <h5
             className={`text-xs sm:text-sm font-medium line-clamp-1 ${
               currentLesson?.id === lesson.id
-                ? "text-pink-700 font-semibold"
+                ? "text-gray-900 font-semibold"
                 : "text-gray-700"
             }`}
           >

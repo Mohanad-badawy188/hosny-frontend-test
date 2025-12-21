@@ -157,7 +157,7 @@ export default function Navbar() {
                 <button
                   ref={profileButtonRef}
                   onClick={handleProfileClick}
-                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 px-3 py-2 rounded-lg hover:bg-gray-50 -mr-6"
+                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-all duration-300 px-4 py-2 rounded-full hover:bg-gray-50 border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md -mr-6"
                 >
                   <span className="font-medium">{userName}</span>
                   <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
@@ -276,12 +276,16 @@ export default function Navbar() {
                 <div className="flex flex-col space-y-3">
                   {/* User Profile Info - Mobile */}
                   {user && (
-                    <div className="flex items-center gap-3 py-2 px-3">
+                    <button
+                      ref={profileButtonRef}
+                      onClick={handleProfileClick}
+                      className="flex items-center gap-3 py-2 px-4 rounded-full border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md transition-all duration-300 w-full text-right"
+                    >
                       <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
                       <span className="font-medium text-gray-700">
                         {userName}
                       </span>
-                    </div>
+                    </button>
                   )}
 
                   {/* Search Bar - Mobile */}

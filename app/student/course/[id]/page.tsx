@@ -262,11 +262,11 @@ export default function StudentCoursePage() {
               )}
             </div>
 
-            <div className="min-h-0">
-              <VideoContent currentLesson={currentLesson} />
+            <div className="min-h-0 mt-4">
+              <VideoContent currentLesson={currentLesson} modules={modules} />
             </div>
 
-            <div className="px-2 sm:px-4 lg:px-6 pb-1">
+            <div className="px-2 sm:px-4 lg:px-6 pb-1 mt-4">
               <VideoNavigation
                 modules={modules}
                 currentLesson={currentLesson}

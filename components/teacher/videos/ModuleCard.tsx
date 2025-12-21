@@ -50,24 +50,33 @@ export default function ModuleCard({
   onSelectLesson,
   onStartQuiz,
 }: ModuleCardProps) {
+  // Check if this module contains the current lesson
+  const isSelectedModule = currentLesson 
+    ? module.lessons.some((lesson) => lesson.id === currentLesson.id)
+    : false;
+
+  const moduleBgColor = isSelectedModule ? '#e4d5e1' : 'white';
+  const moduleHoverBgColor = isSelectedModule ? '#d4c5d1' : '#f5f5f5';
+  const numberBgColor = isSelectedModule ? '#e6dee4' : '#f0f0f0';
+
   return (
     <div className="border border-gray-200 rounded-2xl overflow-hidden">
       {/* Module Header */}
-      <div className="border-b" style={{ backgroundColor: '#e4d5e1' }}>
+      <div className="border-b" style={{ backgroundColor: moduleBgColor }}>
         <button
           onClick={() => onToggleModule(module.id)}
           className="w-full py-2 px-3 sm:py-2.5 sm:px-3 text-right transition-colors"
-          style={{ backgroundColor: '#e4d5e1' }}
+          style={{ backgroundColor: moduleBgColor }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#d4c5d1';
+            e.currentTarget.style.backgroundColor = moduleHoverBgColor;
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#e4d5e1';
+            e.currentTarget.style.backgroundColor = moduleBgColor;
           }}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
-              <div className="w-6 h-6 me-3 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm font-bold text-black shadow-sm" style={{ backgroundColor: '#e6dee4', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: '1' }}>
+              <div className="w-6 h-6 me-3 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm font-bold text-black shadow-sm" style={{ backgroundColor: numberBgColor, display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: '1' }}>
                 <span style={{ display: 'block', textAlign: 'center' }}>{module.order}</span>
               </div>
               <div className="text-right">
@@ -87,9 +96,9 @@ export default function ModuleCard({
             </div>
             <div className="flex items-center space-x-1 sm:space-x-2 space-x-reverse">
               {module.isExpanded ? (
-                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: '#873b6f' }} />
+                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#873b6f' : '#6b7280' }} />
               ) : (
-                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: '#873b6f' }} />
+                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#873b6f' : '#6b7280' }} />
               )}
             </div>
           </div>

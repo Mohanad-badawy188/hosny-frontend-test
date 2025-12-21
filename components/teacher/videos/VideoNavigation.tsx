@@ -42,12 +42,6 @@ export default function VideoNavigation({
         <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 mr-1 rotate-180" />
       </Button>
 
-      <div className="text-center order-first sm:order-none">
-        <div className="text-xs sm:text-sm text-gray-600 text-right">
-          الدرس {currentIndex + 1} من {allLessons.length}
-        </div>
-      </div>
-
       <Button
         onClick={onPreviousLesson}
         variant="outline"

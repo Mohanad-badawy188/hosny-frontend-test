@@ -1,16 +1,26 @@
 "use client";
 
 import { Clock, Video, File, Target, FileText, Radio } from "lucide-react";
-import { Lesson } from "@/types/course";
+import { Lesson, Module } from "@/types/course";
 import { formatLessonDuration } from "@/components/helpers/formatHours";
 
 interface VideoContentProps {
   currentLesson: Lesson | null;
+  modules?: Module[];
 }
 
-export default function VideoContent({ currentLesson }: VideoContentProps) {
+export default function VideoContent({ currentLesson, modules = [] }: VideoContentProps) {
   if (!currentLesson) return null;
   console.log(currentLesson);
+  
+  // Calculate lesson number
+  const allLessons = modules.flatMap((m) => m.lessons);
+  const currentIndex = allLessons.findIndex(
+    (lesson) => lesson.id === currentLesson?.id
+  );
+  const lessonNumber = currentIndex + 1;
+  const totalLessons = allLessons.length;
+  
   return (
     <div className="flex-1">
       <div className="bg-white shadow-lg rounded-2xl mx-2 sm:mx-4 lg:mx-6">
@@ -51,6 +61,11 @@ export default function VideoContent({ currentLesson }: VideoContentProps) {
                     {currentLesson.type === "DOCUMENT" && "مستند"}
                     {currentLesson.type === "LIVE_SESSION" && "جلسة مباشرة"}
                   </span>
+                  {totalLessons > 0 && (
+                    <span className="text-xs sm:text-sm text-gray-600 mr-2">
+                      • الدرس {lessonNumber} من {totalLessons}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
