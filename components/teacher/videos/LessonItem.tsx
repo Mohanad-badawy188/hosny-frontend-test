@@ -83,18 +83,18 @@ export default function LessonItem({
       }`}
       style={{
         borderRightColor: currentLesson?.id === lesson.id ? '#fda04a' : 'transparent',
-        backgroundColor: currentLesson?.id === lesson.id ? '#e4d5e1' : 'transparent'
+        backgroundColor: currentLesson?.id === lesson.id ? '#e5e7eb' : 'transparent'
       }}
       onMouseEnter={(e) => {
         if (currentLesson?.id !== lesson.id) {
-          e.currentTarget.style.backgroundColor = '#e4d5e1';
+          e.currentTarget.style.backgroundColor = '#e5e7eb';
         }
       }}
       onMouseLeave={(e) => {
         if (currentLesson?.id !== lesson.id) {
           e.currentTarget.style.backgroundColor = 'transparent';
         } else {
-          e.currentTarget.style.backgroundColor = '#e4d5e1';
+          e.currentTarget.style.backgroundColor = '#e5e7eb';
         }
       }}
     >

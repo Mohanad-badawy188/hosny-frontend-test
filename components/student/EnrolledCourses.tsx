@@ -16,10 +16,10 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
 
   return (
     <div className="mb-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-12">
         <h3 className="text-3xl font-bold text-gray-900">دوراتي</h3>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
         {courses.map((course, index) => (
           <motion.div
             key={course.id}
@@ -42,19 +42,33 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
             }}
             className="group cursor-pointer perspective-1000 h-full"
           >
-            <Card className="overflow-hidden border border-gray-200 shadow-lg hover:shadow-2xl transition-all duration-300 bg-white h-full flex flex-col rounded-2xl group">
-              <CardHeader className="p-0 relative">
+            <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl group">
+              <CardHeader className="p-3 pb-0 relative">
                 <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ duration: 0.3 }}
-                  className="relative overflow-hidden"
+                  whileHover={{ scale: 1.05, y: -5 }}
+                  transition={{ duration: 0.4 }}
+                  className="relative -mt-12 mb-2 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
+                  style={{
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+                  }}
                 >
                   <img
                     src={course.course.thumbnail || "/placeholder.svg"}
                     alt={course.course.title}
-                    className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-40 object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
+
+                  {/* Play Button Overlay */}
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileHover={{ scale: 1, opacity: 1 }}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
+                      <Play className="w-6 h-6 text-gray-700 ml-1" />
+                    </div>
+                  </motion.div>
                   
                   {/* Progress Badge */}
                   <div className="absolute top-4 right-4 bg-white rounded-full px-4 py-1.5 shadow-lg">
@@ -86,16 +100,16 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                   </div>
                   
                   {/* Circular Progress Indicator */}
-                  <div className="relative w-14 h-14 flex-shrink-0 -mt-3">
-                    <svg className="w-14 h-14 transform -rotate-90" viewBox="0 0 100 100">
+                  <div className="relative w-16 h-16 flex-shrink-0 -mt-3">
+                    <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 100 100">
                       {/* Background circle */}
                       <circle
                         cx="50"
                         cy="50"
-                        r="40"
+                        r="42"
                         fill="none"
                         stroke="#e5e7eb"
-                        strokeWidth="8"
+                        strokeWidth="10"
                       />
                       <defs>
                         <linearGradient id={`gradient-${course.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -107,19 +121,19 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                       <circle
                         cx="50"
                         cy="50"
-                        r="40"
+                        r="42"
                         fill="none"
                         stroke={`url(#gradient-${course.id})`}
-                        strokeWidth="8"
+                        strokeWidth="10"
                         strokeLinecap="round"
-                        strokeDasharray={`${2 * Math.PI * 40}`}
-                        strokeDashoffset={`${2 * Math.PI * 40 * (1 - course.progress / 100)}`}
+                        strokeDasharray={`${2 * Math.PI * 42}`}
+                        strokeDashoffset={`${2 * Math.PI * 42 * (1 - course.progress / 100)}`}
                         className="transition-all duration-500"
                       />
                     </svg>
                     {/* Percentage in center */}
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-[10px] font-bold text-[#873b6f]">{course.progress}%</span>
+                      <span className="text-sm font-bold text-[#873b6f]">{course.progress}%</span>
                     </div>
                   </div>
                 </div>

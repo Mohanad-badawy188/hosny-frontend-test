@@ -55,9 +55,9 @@ export default function ModuleCard({
     ? module.lessons.some((lesson) => lesson.id === currentLesson.id)
     : false;
 
-  const moduleBgColor = isSelectedModule ? '#e4d5e1' : 'white';
-  const moduleHoverBgColor = isSelectedModule ? '#d4c5d1' : '#f5f5f5';
-  const numberBgColor = isSelectedModule ? '#e6dee4' : '#f0f0f0';
+  const moduleBgColor = isSelectedModule ? '#e5e7eb' : 'white';
+  const moduleHoverBgColor = isSelectedModule ? '#d1d5db' : '#f5f5f5';
+  const numberBgColor = isSelectedModule ? '#f3f4f6' : '#f0f0f0';
 
   return (
     <div className="border border-gray-200 rounded-2xl overflow-hidden">
@@ -96,9 +96,9 @@ export default function ModuleCard({
             </div>
             <div className="flex items-center space-x-1 sm:space-x-2 space-x-reverse">
               {module.isExpanded ? (
-                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#873b6f' : '#6b7280' }} />
+                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#6b7280' : '#6b7280' }} />
               ) : (
-                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#873b6f' : '#6b7280' }} />
+                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#6b7280' : '#6b7280' }} />
               )}
             </div>
           </div>

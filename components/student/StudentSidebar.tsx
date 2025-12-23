@@ -2,7 +2,7 @@
 
 import { getUser, User } from "@/server-actions/auth";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, User as UserIcon, UserCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, User as UserIcon, UserCircle, BookOpen, FileText, ClipboardList } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -143,6 +143,35 @@ export default function StudentSidebar() {
     return `${day} ${month} ${year}`;
   };
 
+  // Helper function to get icon for notification type
+  const getNotificationIcon = (title: string) => {
+    if (title.includes("درس جديد")) {
+      return BookOpen;
+    } else if (title.includes("اختبار")) {
+      return ClipboardList;
+    } else if (title.includes("واجب")) {
+      return FileText;
+    }
+    return BookOpen; // Default icon
+  };
+
+  // Helper function to get icon color for notification type
+  const getNotificationIconColor = (title: string) => {
+    return "text-yellow-600";
+  };
+
+  // Helper function to get icon background color for notification type
+  const getNotificationIconBg = (title: string) => {
+    if (title.includes("درس جديد")) {
+      return "bg-blue-100";
+    } else if (title.includes("اختبار")) {
+      return "bg-yellow-100";
+    } else if (title.includes("واجب")) {
+      return "bg-green-100";
+    }
+    return "bg-gray-100"; // Default background
+  };
+
   // Mock notifications data (replace with actual data when available)
   // This would typically come from an API based on selectedDate
   const getNotificationsForDate = (date: Date | null) => {
@@ -175,6 +204,45 @@ export default function StudentSidebar() {
             background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)'
           }}>
             <CardContent className="p-6">
+              {/* Progress Bar */}
+              <div className="mb-6">
+                {/* Progress Track */}
+                <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden mb-3">
+                  <div 
+                    className="h-full bg-white rounded-full transition-all duration-500 ease-out"
+                    style={{ width: `${(selectionStep / 2) * 100}%` }}
+                  />
+                </div>
+                {/* Step Indicators */}
+                <div className="flex items-center justify-between mt-3">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                      selectionStep >= 1 ? 'bg-white text-[#4b154c]' : 'bg-white/20 text-white/60'
+                    }`}>
+                      {selectionStep > 1 ? '✓' : '1'}
+                    </div>
+                    <span className={`text-xs font-medium transition-all ${
+                      selectionStep >= 1 ? 'text-white' : 'text-white/60'
+                    }`}>
+                      الجنس
+                    </span>
+                  </div>
+                  <div className="flex-1 h-0.5 mx-2 bg-white/20" />
+                  <div className="flex items-center gap-2">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                      selectionStep >= 2 ? 'bg-white text-[#4b154c]' : 'bg-white/20 text-white/60'
+                    }`}>
+                      2
+                    </div>
+                    <span className={`text-xs font-medium transition-all ${
+                      selectionStep >= 2 ? 'text-white' : 'text-white/60'
+                    }`}>
+                      الجامعة
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               {selectionStep === 1 ? (
                 <div className="text-center">
                   <h3 className="text-xl font-bold text-white mb-6">
@@ -345,20 +413,17 @@ export default function StudentSidebar() {
                   <div
                     key={index}
                     onClick={() => day !== null && handleDateClick(day)}
-                    className={`aspect-square flex items-center justify-center text-[9px] rounded-md transition-all ${
+                    className={`aspect-square flex items-center justify-center text-[9px] rounded-md transition-all font-bold ${
                       day === null
                         ? "bg-transparent"
-                        : isSelected
-                        ? "font-bold text-gray-900"
-                        : day === today
-                        ? "bg-[#5C2D80] text-white font-bold"
+                        : isSelected || day === today
+                        ? "text-white"
                         : "bg-gray-50 hover:bg-gray-100 text-gray-700 cursor-pointer"
                     }`}
                     style={
                       isSelected || day === today
                         ? {
-                            backgroundImage:
-                              "linear-gradient(135deg, rgba(248, 250, 252, 0.9) 0%, rgba(233, 213, 255, 0.8) 45%, rgba(251, 207, 232, 0.8) 100%)",
+                            backgroundColor: '#fda04a'
                           }
                         : undefined
                     }
@@ -382,28 +447,27 @@ export default function StudentSidebar() {
             {selectedDate && (
               <div className="space-y-3">
                 {notifications.length > 0 ? (
-                  notifications.map((notification) => (
-                    <Card key={notification.id} className="border border-gray-200 shadow-sm rounded-xl">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3 flex-1">
-                            <Avatar className="w-12 h-12">
-                              <AvatarImage src={notification.avatar} alt={notification.teacher} />
-                              <AvatarFallback className="bg-gray-200 text-gray-600">
-                                {notification.teacher.split(" ").map(n => n[0]).join("")}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1 min-w-0">
-                              <h4 className="text-sm font-semibold text-gray-900 truncate">
-                                {notification.title}
-                              </h4>
-                              <p className="text-xs text-gray-500">{notification.teacher} • {notification.time}</p>
+                  notifications.map((notification) => {
+                    const IconComponent = getNotificationIcon(notification.title);
+                    const iconColor = getNotificationIconColor(notification.title);
+                    return (
+                      <Card key={notification.id} className="border border-gray-200 shadow-sm rounded-xl">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3 flex-1">
+                              <IconComponent className={`w-5 h-5 ${iconColor} flex-shrink-0`} />
+                              <div className="flex-1 min-w-0">
+                                <h4 className="text-sm font-semibold text-gray-900 truncate">
+                                  {notification.title}
+                                </h4>
+                                <p className="text-xs text-gray-500">{notification.teacher} • {notification.time}</p>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
+                        </CardContent>
+                      </Card>
+                    );
+                  })
                 ) : (
                   <div className="text-center py-4">
                     <p className="text-xs text-gray-500">لا توجد إشعارات لهذا اليوم</p>
