@@ -312,12 +312,12 @@ export default function StudentSidebar() {
           <Card className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl" style={{ 
             background: 'linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)'
           }}>
-            <CardContent className="p-6 relative">
+            <CardContent className="p-5 relative">
               {/* Circular Avatar with Progress Ring */}
-              <div className="flex justify-center mb-4">
-                <div className="relative w-32 h-32">
+              <div className="flex justify-center mb-3">
+                <div className="relative w-28 h-28">
                   {/* Progress Ring */}
-                  <svg className="absolute inset-0 w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                  <svg className="absolute inset-0 w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
                     {/* Background circle */}
                     <circle
                       cx="50"
@@ -342,7 +342,7 @@ export default function StudentSidebar() {
                   </svg>
                   {/* Avatar */}
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <Avatar className="w-[7.75rem] h-[7.75rem]">
+                    <Avatar className="w-[6.75rem] h-[6.75rem]">
                       <AvatarImage src="/car.png" alt={user?.name || "User"} className="object-contain scale-[1.75]" />
                       <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
                         {getUserInitials(user?.name)}
@@ -354,12 +354,9 @@ export default function StudentSidebar() {
 
               {/* Greeting Text */}
               <div className="text-center">
-                <h3 className="text-lg font-bold text-white mb-2">
+                <h3 className="text-base font-bold text-white">
                   {getGreeting()} {user?.name || "المستخدم"}
                 </h3>
-                <p className="text-white/90 text-sm">
-                  واصل تعلمك لتحقيق هدفك!
-                </p>
               </div>
             </CardContent>
           </Card>
@@ -460,7 +457,9 @@ export default function StudentSidebar() {
                                 <h4 className="text-sm font-semibold text-gray-900 truncate">
                                   {notification.title}
                                 </h4>
-                                <p className="text-xs text-gray-500">{notification.teacher} • {notification.time}</p>
+                                <p className="text-xs text-gray-500">
+                                  {selectedDate ? formatSelectedDate(selectedDate) : ''} • {notification.time}
+                                </p>
                               </div>
                             </div>
                           </div>

@@ -6,11 +6,28 @@ import { BookOpen, Award, Clock, TrendingUp, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { getStudentStats, StudentStats } from "@/server-actions/student";
 
+const motivationalSentences = [
+  "كل درس تكمله يقربك من هدفك",
+  "خطوة واحدة اليوم تصنع فرقا كبيرًا غدًا ابدأ اليوم...",
+  "مستقبلك ينتظرك",
+  "الاستمرار البسيط يصنع النجاح الكبير",
+  "لا تنتظر الدافع ابدأ وسيأتي معك",
+  "أنت أقرب مما تتخيل...",
+  "أكمل، هذا يوم ممتاز لتتقدّم خطوة",
+  "مستواك يتحسّن... لا تتوقف الآن",
+  "هدفك أقرب مما تتصور"
+];
+
 export default function WelcomeSection() {
   const [user, setUser] = useState<User | null>(null);
   const [statsData, setStatsData] = useState<StudentStats>();
+  const [randomSentence, setRandomSentence] = useState<string>("");
   
   useEffect(() => {
+    // Select a random sentence on component mount
+    const randomIndex = Math.floor(Math.random() * motivationalSentences.length);
+    setRandomSentence(motivationalSentences[randomIndex]);
+    
     const fetchUser = async () => {
       const user = await getUser();
       setUser(user);
@@ -69,14 +86,9 @@ export default function WelcomeSection() {
 
           {/* Content Container */}
           <div className="relative z-10">
-            {/* Hi Name Label - Top Left */}
-            <p className="text-base font-medium text-white/90 mb-4">
-              هلا {user?.name || ''}
-            </p>
-            
             {/* Main Headline */}
             <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight">
-              طور مهاراتك مع الدورات التدريبية الاحترافية
+              {randomSentence || "طور مهاراتك مع الدورات التدريبية الاحترافية"}
             </h2>
           </div>
         </CardContent>
