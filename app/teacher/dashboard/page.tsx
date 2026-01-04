@@ -18,7 +18,7 @@ import { toast } from "react-toastify";
 import { Course, EditCourseData } from "@/types/course";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Ticket } from "lucide-react";
+import { FileText, Ticket } from "lucide-react";
 
 export default function TeacherDashboard() {
   const [showCreateCourse, setShowCreateCourse] = useState(false);
@@ -187,6 +187,14 @@ export default function TeacherDashboard() {
           >
             <Ticket className="w-4 h-4" />
             إدارة الكوبونات
+          </Button>
+          <Button
+            onClick={() => router.push("/teacher/notifications")}
+            variant="outline"
+            className="border-purple-500 text-purple-600 hover:bg-purple-50 flex items-center gap-2"
+          >
+            <FileText className="w-4 h-4" />
+            الإشعارات
           </Button>
         </div>
 

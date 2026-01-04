@@ -6,6 +6,7 @@ import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
 import { redirect } from "next/navigation";
 import { Voucher, CreateVoucherData, UpdateVoucherData } from "@/types/voucher";
+import { Notification, CreateNotificationData, UpdateNotificationData } from "@/types/notification";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -832,4 +833,68 @@ export async function updateVoucher(
 export async function deleteVoucher(voucherId: string): Promise<void> {
   await makeRequest(`/teacher/vouchers/${voucherId}`, { method: "DELETE" });
   revalidatePath("/teacher/vouchers");
+}
+
+// Notification Management
+export async function createNotification(
+  courseId: string,
+  data: CreateNotificationData
+): Promise<Notification> {
+  const notification = await makeRequest(
+    `/teacher/courses/${courseId}/notifications`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
+
+  revalidatePath("/teacher/notifications");
+  return notification;
+}
+
+export async function getMyNotifications(): Promise<Notification[]> {
+  const response = await makeRequest("/teacher/notifications");
+  // Handle different response formats
+  if (Array.isArray(response)) {
+    return response;
+  } else if (response && Array.isArray(response.notifications)) {
+    return response.notifications;
+  } else if (response && Array.isArray(response.data)) {
+    return response.data;
+  } else {
+    // Return empty array if response is not in expected format
+    console.error("Unexpected notifications response format:", response);
+    return [];
+  }
+}
+
+export async function updateNotification(
+  notificationId: string,
+  data: UpdateNotificationData
+): Promise<Notification> {
+  const notification = await makeRequest(
+    `/teacher/notifications/${notificationId}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
+
+  revalidatePath("/teacher/notifications");
+  return notification;
+}
+
+export async function deleteNotification(
+  notificationId: string
+): Promise<void> {
+  await makeRequest(`/teacher/notifications/${notificationId}`, {
+    method: "DELETE",
+  });
+  revalidatePath("/teacher/notifications");
 }

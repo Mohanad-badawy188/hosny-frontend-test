@@ -10,6 +10,7 @@ import {
   clearCart as clearCartAPI,
   applyVoucher as applyVoucherAPI,
 } from "@/server-actions/cart";
+import { getUser } from "@/server-actions/auth";
 
 const CartContext = createContext<CartContextType | null>(null);
 
@@ -25,6 +26,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const refreshCart = async () => {
     try {
+      const user = await getUser();
+      const isTeacher = user?.role === "TEACHER";
+      if (isTeacher) return;
       setLoading(true);
       setError(null);
       const cartData = await getCart();
