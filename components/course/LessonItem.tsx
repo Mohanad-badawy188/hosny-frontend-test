@@ -11,6 +11,7 @@ import {
   Radio,
   Clock,
   Award,
+  GripVertical,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "../helpers/formatDate";
@@ -25,6 +26,10 @@ interface LessonItemProps {
   courseId: string;
   moduleId: string;
   refetchCourse: () => void;
+  dragHandleProps?: {
+    attributes: any;
+    listeners: any;
+  };
 }
 
 export default function LessonItem({
@@ -32,6 +37,7 @@ export default function LessonItem({
   courseId,
   moduleId,
   refetchCourse,
+  dragHandleProps,
 }: LessonItemProps) {
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(false);
@@ -141,6 +147,15 @@ export default function LessonItem({
       <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
         <div className="flex items-center space-x-2.5 space-x-reverse">
           <div className="flex items-center space-x-2 space-x-reverse">
+            {dragHandleProps && (
+              <div
+                {...dragHandleProps.attributes}
+                {...dragHandleProps.listeners}
+                className="flex items-center cursor-grab active:cursor-grabbing hover:bg-slate-200 p-1.5 rounded transition-colors"
+              >
+                <GripVertical className="w-4 h-4 text-slate-400" />
+              </div>
+            )}
             <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold text-sm">
               {lesson.order}
             </div>

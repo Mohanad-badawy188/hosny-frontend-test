@@ -11,6 +11,7 @@ export default function StatsCards() {
   useEffect(() => {
     const fetchStats = async () => {
       const stats = await getDashboardStats();
+      console.log("stats", stats);
       setStatsData(stats);
     };
     fetchStats();
@@ -26,7 +27,7 @@ export default function StatsCards() {
     {
       icon: Users,
       title: "إجمالي الطلاب",
-      value: statsData?.totalStudents,
+      value: statsData?.totalEnrollments,
       color: "from-[#c44c6b] to-[#ad445f]",
     },
     {

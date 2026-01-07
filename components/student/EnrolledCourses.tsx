@@ -49,7 +49,8 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                   transition={{ duration: 0.4 }}
                   className="relative -mt-12 mb-2 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
                   style={{
-                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+                    boxShadow:
+                      "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",
                   }}
                 >
                   <img
@@ -69,7 +70,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                       <Play className="w-6 h-6 text-gray-700 ml-1" />
                     </div>
                   </motion.div>
-                  
+
                   {/* Progress Badge */}
                   <div className="absolute top-4 right-4 bg-white rounded-full px-4 py-1.5 shadow-lg">
                     <span className="text-sm font-bold text-[#873b6f]">
@@ -82,7 +83,16 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                 <h4 className="text-base font-bold text-gray-900 line-clamp-2">
                   {course.course.title}
                 </h4>
-                <div>
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (course.course.teacher?.id) {
+                      router.push(
+                        `/teacher-profile/${course.course.teacher.id}`
+                      );
+                    }
+                  }}
+                >
                   <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f]">
                     {course.course.teacher.firstName}{" "}
                     {course.course.teacher.lastName}
@@ -98,10 +108,13 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                       {course.course.totalLessons} دروس
                     </span>
                   </div>
-                  
+
                   {/* Circular Progress Indicator */}
                   <div className="relative w-16 h-16 flex-shrink-0 -mt-3">
-                    <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 100 100">
+                    <svg
+                      className="w-16 h-16 transform -rotate-90"
+                      viewBox="0 0 100 100"
+                    >
                       {/* Background circle */}
                       <circle
                         cx="50"
@@ -112,7 +125,13 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                         strokeWidth="10"
                       />
                       <defs>
-                        <linearGradient id={`gradient-${course.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient
+                          id={`gradient-${course.id}`}
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="0%"
+                        >
                           <stop offset="0%" stopColor="#873b6f" />
                           <stop offset="100%" stopColor="#7a3563" />
                         </linearGradient>
@@ -127,13 +146,17 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                         strokeWidth="10"
                         strokeLinecap="round"
                         strokeDasharray={`${2 * Math.PI * 42}`}
-                        strokeDashoffset={`${2 * Math.PI * 42 * (1 - course.progress / 100)}`}
+                        strokeDashoffset={`${
+                          2 * Math.PI * 42 * (1 - course.progress / 100)
+                        }`}
                         className="transition-all duration-500"
                       />
                     </svg>
                     {/* Percentage in center */}
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-sm font-bold text-[#873b6f]">{course.progress}%</span>
+                      <span className="text-sm font-bold text-[#873b6f]">
+                        {course.progress}%
+                      </span>
                     </div>
                   </div>
                 </div>

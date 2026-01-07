@@ -3,29 +3,36 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { BookOpen, User, GraduationCap, Award, Loader2, Star, Clock } from "lucide-react";
+import {
+  BookOpen,
+  User,
+  GraduationCap,
+  Award,
+  Loader2,
+  Star,
+  Clock,
+} from "lucide-react";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { CourseCard } from "@/components/course";
 import { Course, Category } from "@/types/course";
 import { User as UserType } from "@/types/user";
-import { getTeacherById, getCoursesByTeacher, getCategories } from "@/server-actions/course";
+import { getCategories } from "@/server-actions/course";
+import { getTeacherProfile } from "@/server-actions/teacher";
 
 export default function TeacherProfilePage() {
   const params = useParams();
   const teacherId = params.id as string;
-  
+
   const [teacher, setTeacher] = useState<UserType | null>(null);
   const [bio, setBio] = useState<string>("");
   const [courses, setCourses] = useState<Course[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [studentsCount, setStudentsCount] = useState<number>(0);
-  const [totalRating, setTotalRating] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch teacher data and courses - Using mock data for development
+  // Fetch teacher data and courses from API
   useEffect(() => {
     const fetchTeacherData = async () => {
       setLoading(true);
@@ -33,178 +40,45 @@ export default function TeacherProfilePage() {
       try {
         const categoriesData = await getCategories();
         setCategories(categoriesData || []);
-        
-        // Mock teacher data
-        const mockTeacher: UserType = {
-          id: teacherId,
-          email: "teacher@example.com",
+
+        // Fetch teacher profile from API
+        const profileData = await getTeacherProfile(teacherId);
+
+        // Map teacher data
+        const teacherData: UserType = {
+          id: profileData.teacher.id,
+          email: profileData.teacher.email,
           role: "TEACHER",
-          firstName: "أحمد",
-          lastName: "محمد",
-          phoneNumber: "+966501234567",
-          profileImage: "/placeholder-user.jpg",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          firstName: profileData.teacher.firstName,
+          lastName: profileData.teacher.lastName,
+          phoneNumber: profileData.teacher.phoneNumber || "",
+          profileImage: profileData.teacher.profileImage || undefined,
+          createdAt: profileData.teacher.createdAt,
+          updatedAt: profileData.teacher.createdAt,
         };
-        
-        // Mock courses data
-        const mockCourses: Course[] = [
-          {
-            id: "1",
-            title: "دورة البرمجة المتقدمة",
-            description: "تعلم البرمجة من الصفر إلى الاحتراف",
-            categories: [],
-            price: 299,
-            level: "متقدم",
-            duration: 1200,
-            thumbnail: "/placeholder.jpg",
-            status: "PUBLISHED",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            teacher: mockTeacher,
-            modules: [],
-            rating: 4.8,
-            ratingCount: 1250,
-            lessonsCount: 45,
-            comments: [],
-            discountPercentage: 20,
-          },
-          {
-            id: "2",
-            title: "تعلم تطوير الويب",
-            description: "دورة شاملة لتطوير تطبيقات الويب الحديثة",
-            categories: [],
-            price: 399,
-            level: "متوسط",
-            duration: 1800,
-            thumbnail: "/placeholder.jpg",
-            status: "PUBLISHED",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            teacher: mockTeacher,
-            modules: [],
-            rating: 4.9,
-            ratingCount: 890,
-            lessonsCount: 60,
-            comments: [],
-            discountPercentage: 15,
-          },
-          {
-            id: "3",
-            title: "أساسيات قواعد البيانات",
-            description: "تعلم تصميم وإدارة قواعد البيانات",
-            categories: [],
-            price: 249,
-            level: "مبتدئ",
-            duration: 900,
-            thumbnail: "/placeholder.jpg",
-            status: "PUBLISHED",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            teacher: mockTeacher,
-            modules: [],
-            rating: 4.7,
-            ratingCount: 650,
-            lessonsCount: 30,
-            comments: [],
-          },
-          {
-            id: "4",
-            title: "تعلم React.js من الصفر",
-            description: "دورة متكاملة لتعلم مكتبة React",
-            categories: [],
-            price: 349,
-            level: "متوسط",
-            duration: 1500,
-            thumbnail: "/placeholder.jpg",
-            status: "PUBLISHED",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            teacher: mockTeacher,
-            modules: [],
-            rating: 4.6,
-            ratingCount: 720,
-            lessonsCount: 50,
-            comments: [],
-            discountPercentage: 25,
-          },
-          {
-            id: "5",
-            title: "أساسيات الأمان السيبراني",
-            description: "تعلم حماية الأنظمة والشبكات",
-            categories: [],
-            price: 449,
-            level: "متقدم",
-            duration: 2000,
-            thumbnail: "/placeholder.jpg",
-            status: "PUBLISHED",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            teacher: mockTeacher,
-            modules: [],
-            rating: 4.9,
-            ratingCount: 1100,
-            lessonsCount: 75,
-            comments: [],
-            discountPercentage: 10,
-          },
-          {
-            id: "6",
-            title: "تعلم Node.js و Express",
-            description: "بناء تطبيقات خادم قوية باستخدام Node.js",
-            categories: [],
-            price: 379,
-            level: "متوسط",
-            duration: 1600,
-            thumbnail: "/placeholder.jpg",
-            status: "PUBLISHED",
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            teacher: mockTeacher,
-            modules: [],
-            rating: 4.8,
-            ratingCount: 950,
-            lessonsCount: 55,
-            comments: [],
-          },
-        ];
-        
-        // Try to get real data first, fallback to mock
-        try {
-          const allCourses = await getCourses({});
-          const courseWithTeacher = allCourses.courses.find(
-            (course) => course.teacher?.id === teacherId
-          );
-          
-          if (courseWithTeacher?.teacher) {
-            // Use real teacher data
-            setTeacher(courseWithTeacher.teacher);
-            
-            const teacherCourses = allCourses.courses.filter(
-              (course) => course.teacher?.id === teacherId
-            );
-            
-            const totalStudents = teacherCourses.reduce((sum, course) => {
-              return sum + (course._count?.enrollments || course.students || 0);
-            }, 0);
-            setStudentsCount(totalStudents);
-            setCourses(teacherCourses);
-            setBio("معلم محترف مع سنوات عديدة من الخبرة في التدريس والتعليم. متخصص في تقديم محتوى تعليمي عالي الجودة.");
-          } else {
-            // Use mock data
-            setTeacher(mockTeacher);
-            setStudentsCount(3250);
-            setCourses(mockCourses);
-            setBio("معلم محترف مع سنوات عديدة من الخبرة في التدريس والتعليم. متخصص في تقديم محتوى تعليمي عالي الجودة.");
-          }
-        } catch (err) {
-          // If API fails, use mock data
-          console.log("Using mock data:", err);
-          setTeacher(mockTeacher);
-          setStudentsCount(3250);
-          setCourses(mockCourses);
-          setBio("معلم محترف مع سنوات عديدة من الخبرة في التدريس والتعليم. متخصص في تقديم محتوى تعليمي عالي الجودة.");
-        }
+
+        setTeacher(teacherData);
+        setBio(profileData.teacher.bio || "");
+
+        // Filter and map courses - only show published courses on public profile
+        // Also ensure teacher data is set on each course
+        const publishedCourses = profileData.courses
+          .filter((course) => course.status === "PUBLISHED")
+          .map((course) => ({
+            ...course,
+            teacher: {
+              id: profileData.teacher.id,
+              firstName: profileData.teacher.firstName,
+              lastName: profileData.teacher.lastName,
+              email: profileData.teacher.email,
+              role: "TEACHER" as const,
+              phoneNumber: profileData.teacher.phoneNumber || "",
+              profileImage: profileData.teacher.profileImage || undefined,
+              createdAt: profileData.teacher.createdAt,
+              updatedAt: profileData.teacher.createdAt,
+            },
+          }));
+        setCourses(publishedCourses);
       } catch (err: any) {
         console.error("Error fetching teacher data:", err);
         setError(err.message || "حدث خطأ في تحميل بيانات المعلم");
@@ -219,9 +93,11 @@ export default function TeacherProfilePage() {
   }, [teacherId]);
 
   const coursesCount = courses.length;
-  const averageRating = courses.length > 0 
-    ? courses.reduce((sum, course) => sum + (course.rating || 0), 0) / courses.length 
-    : 0;
+  const averageRating =
+    courses.length > 0
+      ? courses.reduce((sum, course) => sum + (course.rating || 0), 0) /
+        courses.length
+      : 0;
 
   // Loading state
   if (loading) {
@@ -251,7 +127,9 @@ export default function TeacherProfilePage() {
               {error || "المعلم غير موجود"}
             </p>
             <p className="text-gray-500 text-sm">
-              {error ? "حدث خطأ في تحميل الصفحة" : "لا يمكن العثور على هذا المعلم"}
+              {error
+                ? "حدث خطأ في تحميل الصفحة"
+                : "لا يمكن العثور على هذا المعلم"}
             </p>
           </div>
         </div>
@@ -317,23 +195,12 @@ export default function TeacherProfilePage() {
                 <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-[#c44c6b]/20">
                   <BookOpen className="w-5 h-5 text-[#c44c6b]" />
                   <span className="text-gray-700 font-semibold">
-                    <span className="text-[#c44c6b] text-lg font-bold">{coursesCount}</span>{" "}
+                    <span className="text-[#c44c6b] text-lg font-bold">
+                      {coursesCount}
+                    </span>{" "}
                     دورة
                   </span>
                 </div>
-
-                {/* Students Count */}
-                {studentsCount > 0 && (
-                  <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-[#c44c6b]/20">
-                    <GraduationCap className="w-5 h-5 text-[#c44c6b]" />
-                    <span className="text-gray-700 font-semibold">
-                      <span className="text-[#c44c6b] text-lg font-bold">
-                        {studentsCount.toLocaleString()}
-                      </span>{" "}
-                      طالب
-                    </span>
-                  </div>
-                )}
 
                 {/* Average Rating */}
                 {averageRating > 0 && (
@@ -358,9 +225,13 @@ export default function TeacherProfilePage() {
                 >
                   <div className="flex items-center gap-2 mb-3">
                     <User className="w-5 h-5 text-[#c44c6b]" />
-                    <h2 className="text-lg font-bold text-gray-800">نبذة عن المعلم</h2>
+                    <h2 className="text-lg font-bold text-gray-800">
+                      نبذة عن المعلم
+                    </h2>
                   </div>
-                  <p className="text-gray-600 leading-relaxed text-base">{bio}</p>
+                  <p className="text-gray-600 leading-relaxed text-base">
+                    {bio}
+                  </p>
                 </motion.div>
               )}
             </div>
@@ -381,14 +252,18 @@ export default function TeacherProfilePage() {
               دورات {teacher.firstName} {teacher.lastName}
             </h2>
             {coursesCount > 0 && (
-              <span className="text-gray-500 text-lg">({coursesCount} دورة)</span>
+              <span className="text-gray-500 text-lg">
+                ({coursesCount} دورة)
+              </span>
             )}
           </div>
 
           {courses.length === 0 ? (
             <div className="text-center py-16 bg-gray-50 rounded-xl">
               <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600 text-lg font-semibold mb-2">لا توجد دورات متاحة حالياً</p>
+              <p className="text-gray-600 text-lg font-semibold mb-2">
+                لا توجد دورات متاحة حالياً
+              </p>
               <p className="text-gray-500 text-sm">سيتم إضافة الدورات قريباً</p>
             </div>
           ) : (

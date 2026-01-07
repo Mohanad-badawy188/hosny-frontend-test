@@ -6,7 +6,11 @@ import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
 import { redirect } from "next/navigation";
 import { Voucher, CreateVoucherData, UpdateVoucherData } from "@/types/voucher";
-import { Notification, CreateNotificationData, UpdateNotificationData } from "@/types/notification";
+import {
+  Notification,
+  CreateNotificationData,
+  UpdateNotificationData,
+} from "@/types/notification";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -15,6 +19,7 @@ export interface DashboardStats {
   totalStudents: number;
   totalRevenue: number;
   averageRating: number;
+  totalEnrollments: number;
 }
 
 export interface CreateCourseData {
@@ -299,6 +304,57 @@ export async function getCourse(courseId: string): Promise<Course> {
   return course;
 }
 
+// ===== PUBLIC TEACHER PROFILE =====
+
+export interface TeacherProfileResponse {
+  teacher: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    profileImage?: string | null;
+    bio?: string | null;
+    phoneNumber?: string | null;
+    createdAt: string;
+    university?: {
+      id: string;
+      name: string;
+      image?: string | null;
+    } | null;
+    field?: {
+      id: string;
+      name: string;
+    } | null;
+  };
+  courses: Course[];
+  totalCourses: number;
+}
+
+/**
+ * Get teacher profile by ID (public endpoint)
+ * This endpoint is accessible without authentication
+ */
+export async function getTeacherProfile(
+  teacherId: string
+): Promise<TeacherProfileResponse> {
+  try {
+    // Use api helper from lib/api.ts for public endpoints
+    const { api } = await import("@/lib/api");
+    const response = await api.get<TeacherProfileResponse>(
+      `/courses/teachers/${teacherId}/profile`
+    );
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching teacher profile:", error);
+    throw new Error(
+      error?.response?.data?.message ||
+        error?.data?.message ||
+        error?.message ||
+        "Failed to fetch teacher profile"
+    );
+  }
+}
+
 export async function updateCourse(
   courseId: string,
   data: UpdateCourseData
@@ -446,7 +502,12 @@ export async function updateLesson(
 
   if (data.title) formData.append("title", data.title);
   if (data.description) formData.append("description", data.description);
-  if (data.order) formData.append("order", data.order.toString());
+  if (data.order !== undefined && data.order !== null) {
+    formData.append("order", data.order.toString());
+  }
+  if (data.duration !== undefined && data.duration !== null) {
+    formData.append("duration", data.duration.toString());
+  }
   if (data.video) formData.append("video", data.video);
 
   const lesson = await makeMultipartRequest(
@@ -897,4 +958,53 @@ export async function deleteNotification(
     method: "DELETE",
   });
   revalidatePath("/teacher/notifications");
+}
+
+// Bio Management
+export interface TeacherBioResponse {
+  bio: string;
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    profileImage?: string | null;
+    bio?: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+export interface UpdateBioResponse {
+  message: string;
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string | null;
+    profileImage?: string | null;
+    bio?: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+export async function getTeacherBio(): Promise<TeacherBioResponse> {
+  return makeRequest("/teacher/profile/bio");
+}
+
+export async function updateTeacherBio(
+  bio: string
+): Promise<UpdateBioResponse> {
+  const response = await makeRequest("/teacher/profile/bio", {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ bio }),
+  });
+
+  revalidatePath("/teacher/dashboard");
+  return response;
 }

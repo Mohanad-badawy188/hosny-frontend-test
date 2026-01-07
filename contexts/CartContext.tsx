@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Cart, CartContextType } from "@/types/cart";
 import { toast } from "@/hooks/use-toast";
 import {
@@ -15,6 +16,7 @@ import { getUser } from "@/server-actions/auth";
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const user = await getUser();
       const isTeacher = user?.role === "TEACHER";
-      if (isTeacher) return;
+      if (isTeacher || !user) return;
       setLoading(true);
       setError(null);
       const cartData = await getCart();
@@ -56,6 +58,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = async (courseId: string) => {
     try {
+      // Check if user is authenticated
+      const user = await getUser();
+      if (!user) {
+        // Redirect to login page if not authenticated
+        router.push("/login");
+        toast({
+          title: "يجب تسجيل الدخول",
+          description: "يرجى تسجيل الدخول لإضافة الدورات إلى السلة",
+          variant: "destructive",
+          duration: 3000,
+        });
+        return;
+      }
+
       setLoading(true);
       setError(null);
       const updatedCart = await addToCartAPI(courseId);
@@ -68,12 +84,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch (err: any) {
       console.error("Error adding to cart:", err);
       setError(err.message || "Failed to add to cart");
-      toast({
-        title: "خطأ",
-        description: err.message || "فشل في إضافة الدورة إلى السلة",
-        variant: "destructive",
-        duration: 3000,
-      });
+
+      // Check if error is due to authentication (401)
+      if (err?.status === 401 || err?.response?.status === 401) {
+        router.push("/login");
+        toast({
+          title: "يجب تسجيل الدخول",
+          description: "يرجى تسجيل الدخول لإضافة الدورات إلى السلة",
+          variant: "destructive",
+          duration: 3000,
+        });
+      } else {
+        toast({
+          title: "خطأ",
+          description: err.message || "فشل في إضافة الدورة إلى السلة",
+          variant: "destructive",
+          duration: 3000,
+        });
+      }
       throw err;
     } finally {
       setLoading(false);
