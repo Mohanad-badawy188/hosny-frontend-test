@@ -205,7 +205,8 @@ export default function Navbar() {
               {!user && (
                 <Link
                   href="/login"
-                  className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                  className="flex items-center gap-2 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300"
+                  style={{ backgroundColor: '#873b6f' }}
                 >
                   <span>تسجيل الدخول</span>
                 </Link>
@@ -334,7 +335,8 @@ export default function Navbar() {
                   {!user && (
                     <Link
                       href="/login"
-                      className="flex items-center gap-3 bg-[#c44c6b] text-white py-2 px-3 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                      className="flex items-center gap-3 text-white py-2 px-3 rounded-lg font-medium transition-all duration-300"
+                      style={{ backgroundColor: '#873b6f' }}
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <span>تسجيل الدخول</span>

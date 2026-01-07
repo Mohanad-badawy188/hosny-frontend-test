@@ -192,7 +192,6 @@ export default function AttachmentPreviewModal({
                 </div>
                 <p className="text-gray-600 text-sm mb-2">{error}</p>
                 <Button
-                  variant="outline"
                   size="sm"
                   onClick={() => {
                     setError(null);
@@ -215,6 +214,14 @@ export default function AttachmentPreviewModal({
                         .catch(() => setError("حدث خطأ في تحميل المرفق"))
                         .finally(() => setIsLoading(false));
                     }
+                  }}
+                  className="text-white"
+                  style={{ backgroundColor: '#873b6f' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#7a3563';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#873b6f';
                   }}
                 >
                   إعادة المحاولة

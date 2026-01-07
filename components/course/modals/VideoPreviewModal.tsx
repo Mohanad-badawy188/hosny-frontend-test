@@ -112,7 +112,6 @@ export default function VideoPreviewModal({
                   </div>
                   <p className="text-white text-sm mb-2">{error}</p>
                   <Button
-                    variant="outline"
                     size="sm"
                     onClick={() => {
                       setError(null);
@@ -128,7 +127,14 @@ export default function VideoPreviewModal({
                           .finally(() => setIsLoading(false));
                       }
                     }}
-                    className="text-white border-white hover:bg-white hover:text-black"
+                    className="text-white"
+                    style={{ backgroundColor: '#873b6f' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#7a3563';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '#873b6f';
+                    }}
                   >
                     إعادة المحاولة
                   </Button>
