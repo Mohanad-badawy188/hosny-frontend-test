@@ -5,6 +5,12 @@ import { revalidatePath } from "next/cache";
 import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
 import { redirect } from "next/navigation";
+import { Voucher, CreateVoucherData, UpdateVoucherData } from "@/types/voucher";
+import {
+  Notification,
+  CreateNotificationData,
+  UpdateNotificationData,
+} from "@/types/notification";
 
 export interface DashboardStats {
   totalCourses: number;
@@ -13,6 +19,7 @@ export interface DashboardStats {
   totalStudents: number;
   totalRevenue: number;
   averageRating: number;
+  totalEnrollments: number;
 }
 
 export interface CreateCourseData {
@@ -297,6 +304,57 @@ export async function getCourse(courseId: string): Promise<Course> {
   return course;
 }
 
+// ===== PUBLIC TEACHER PROFILE =====
+
+export interface TeacherProfileResponse {
+  teacher: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    profileImage?: string | null;
+    bio?: string | null;
+    phoneNumber?: string | null;
+    createdAt: string;
+    university?: {
+      id: string;
+      name: string;
+      image?: string | null;
+    } | null;
+    field?: {
+      id: string;
+      name: string;
+    } | null;
+  };
+  courses: Course[];
+  totalCourses: number;
+}
+
+/**
+ * Get teacher profile by ID (public endpoint)
+ * This endpoint is accessible without authentication
+ */
+export async function getTeacherProfile(
+  teacherId: string
+): Promise<TeacherProfileResponse> {
+  try {
+    // Use api helper from lib/api.ts for public endpoints
+    const { api } = await import("@/lib/api");
+    const response = await api.get<TeacherProfileResponse>(
+      `/courses/teachers/${teacherId}/profile`
+    );
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching teacher profile:", error);
+    throw new Error(
+      error?.response?.data?.message ||
+        error?.data?.message ||
+        error?.message ||
+        "Failed to fetch teacher profile"
+    );
+  }
+}
+
 export async function updateCourse(
   courseId: string,
   data: UpdateCourseData
@@ -444,7 +502,12 @@ export async function updateLesson(
 
   if (data.title) formData.append("title", data.title);
   if (data.description) formData.append("description", data.description);
-  if (data.order) formData.append("order", data.order.toString());
+  if (data.order !== undefined && data.order !== null) {
+    formData.append("order", data.order.toString());
+  }
+  if (data.duration !== undefined && data.duration !== null) {
+    formData.append("duration", data.duration.toString());
+  }
   if (data.video) formData.append("video", data.video);
 
   const lesson = await makeMultipartRequest(
@@ -773,5 +836,175 @@ export async function getCourseStudents(
   const response = await makeRequest(
     `/teacher/courses/${courseId}/enrolled-students`
   );
+  return response;
+}
+
+// Voucher Management
+export async function createVoucher(data: CreateVoucherData): Promise<Voucher> {
+  const voucher = await makeRequest("/teacher/vouchers", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/vouchers");
+  revalidatePath("/teacher/dashboard");
+  return voucher;
+}
+
+export async function getMyVouchers(): Promise<Voucher[]> {
+  const response = await makeRequest("/teacher/vouchers");
+  // Handle different response formats
+  if (Array.isArray(response)) {
+    return response;
+  } else if (response && Array.isArray(response.vouchers)) {
+    return response.vouchers;
+  } else if (response && Array.isArray(response.data)) {
+    return response.data;
+  } else {
+    // Return empty array if response is not in expected format
+    console.error("Unexpected vouchers response format:", response);
+    return [];
+  }
+}
+
+export async function getVoucher(voucherId: string): Promise<Voucher> {
+  const response = await makeRequest(`/teacher/vouchers/${voucherId}`);
+  return response;
+}
+
+export async function updateVoucher(
+  voucherId: string,
+  data: UpdateVoucherData
+): Promise<Voucher> {
+  const voucher = await makeRequest(`/teacher/vouchers/${voucherId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  revalidatePath("/teacher/vouchers");
+  return voucher;
+}
+
+export async function deleteVoucher(voucherId: string): Promise<void> {
+  await makeRequest(`/teacher/vouchers/${voucherId}`, { method: "DELETE" });
+  revalidatePath("/teacher/vouchers");
+}
+
+// Notification Management
+export async function createNotification(
+  courseId: string,
+  data: CreateNotificationData
+): Promise<Notification> {
+  const notification = await makeRequest(
+    `/teacher/courses/${courseId}/notifications`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
+
+  revalidatePath("/teacher/notifications");
+  return notification;
+}
+
+export async function getMyNotifications(): Promise<Notification[]> {
+  const response = await makeRequest("/teacher/notifications");
+  // Handle different response formats
+  if (Array.isArray(response)) {
+    return response;
+  } else if (response && Array.isArray(response.notifications)) {
+    return response.notifications;
+  } else if (response && Array.isArray(response.data)) {
+    return response.data;
+  } else {
+    // Return empty array if response is not in expected format
+    console.error("Unexpected notifications response format:", response);
+    return [];
+  }
+}
+
+export async function updateNotification(
+  notificationId: string,
+  data: UpdateNotificationData
+): Promise<Notification> {
+  const notification = await makeRequest(
+    `/teacher/notifications/${notificationId}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
+
+  revalidatePath("/teacher/notifications");
+  return notification;
+}
+
+export async function deleteNotification(
+  notificationId: string
+): Promise<void> {
+  await makeRequest(`/teacher/notifications/${notificationId}`, {
+    method: "DELETE",
+  });
+  revalidatePath("/teacher/notifications");
+}
+
+// Bio Management
+export interface TeacherBioResponse {
+  bio: string;
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    profileImage?: string | null;
+    bio?: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+export interface UpdateBioResponse {
+  message: string;
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string | null;
+    profileImage?: string | null;
+    bio?: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+export async function getTeacherBio(): Promise<TeacherBioResponse> {
+  return makeRequest("/teacher/profile/bio");
+}
+
+export async function updateTeacherBio(
+  bio: string
+): Promise<UpdateBioResponse> {
+  const response = await makeRequest("/teacher/profile/bio", {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ bio }),
+  });
+
+  revalidatePath("/teacher/dashboard");
   return response;
 }

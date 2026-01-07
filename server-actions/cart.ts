@@ -68,11 +68,41 @@ export async function clearCart(): Promise<Cart> {
 }
 
 /**
+ * Apply a voucher code to the cart
+ */
+export async function applyVoucher(voucherCode: string): Promise<Cart> {
+  try {
+    const response = await api.post(`/cart/apply-voucher`, {
+      voucherCode,
+    });
+    return response;
+  } catch (error: any) {
+    console.error("Error applying voucher:", error);
+    throw new Error(error.message || "Failed to apply voucher");
+  }
+}
+
+/**
+ * Remove voucher from cart
+ */
+export async function removeVoucher(): Promise<Cart> {
+  try {
+    const response = await api.post(`/cart/remove-voucher`, {});
+    return response;
+  } catch (error: any) {
+    console.error("Error removing voucher:", error);
+    throw new Error(error.message || "Failed to remove voucher");
+  }
+}
+
+/**
  * Checkout the cart and create payment
  */
-export async function checkoutCart() {
+export async function checkoutCart(voucherCode?: string) {
   try {
-    const response = await api.post(`/checkout/cart`, {});
+    const response = await api.post(`/checkout/cart`, {
+      voucherCode,
+    });
     return response;
   } catch (error: any) {
     console.error("Error checking out cart:", error);

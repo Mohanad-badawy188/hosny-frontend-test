@@ -11,6 +11,7 @@ import {
   Radio,
   Clock,
   Award,
+  GripVertical,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "../helpers/formatDate";
@@ -25,6 +26,10 @@ interface LessonItemProps {
   courseId: string;
   moduleId: string;
   refetchCourse: () => void;
+  dragHandleProps?: {
+    attributes: any;
+    listeners: any;
+  };
 }
 
 export default function LessonItem({
@@ -32,6 +37,7 @@ export default function LessonItem({
   courseId,
   moduleId,
   refetchCourse,
+  dragHandleProps,
 }: LessonItemProps) {
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(false);
@@ -138,9 +144,18 @@ export default function LessonItem({
 
   return (
     <>
-      <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
-        <div className="flex items-center space-x-3 space-x-reverse">
+      <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
+        <div className="flex items-center space-x-2.5 space-x-reverse">
           <div className="flex items-center space-x-2 space-x-reverse">
+            {dragHandleProps && (
+              <div
+                {...dragHandleProps.attributes}
+                {...dragHandleProps.listeners}
+                className="flex items-center cursor-grab active:cursor-grabbing hover:bg-slate-200 p-1.5 rounded transition-colors"
+              >
+                <GripVertical className="w-4 h-4 text-slate-400" />
+              </div>
+            )}
             <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold text-sm">
               {lesson.order}
             </div>
@@ -167,7 +182,7 @@ export default function LessonItem({
             </div>
           </div>
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-0.5">
               <h4 className="font-semibold text-slate-900">{lesson.title}</h4>
               <Badge
                 variant="outline"
@@ -187,7 +202,7 @@ export default function LessonItem({
               )}
             </div>
             <p className="text-sm text-slate-600">{lesson.description}</p>
-            <div className="flex items-center gap-4 mt-2">
+            <div className="flex items-center gap-3 mt-1">
               <div className="flex items-center gap-1 text-xs text-slate-500">
                 <Clock className="w-3 h-3" />
                 {lesson.duration} دقيقة

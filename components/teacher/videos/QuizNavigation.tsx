@@ -94,14 +94,28 @@ export default function QuizNavigation({
         {reviewMode ? (
           <Button
             onClick={onExitReview}
-            className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+            className="text-white flex items-center gap-2"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#7a3563';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
             العودة للنتائج
           </Button>
         ) : isLastQuestion ? (
           <Button
             onClick={onSubmitQuiz}
-            className="bg-yellow-600 hover:bg-yellow-700 text-white flex items-center gap-2"
+            className="text-white flex items-center gap-2"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#7a3563';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
             إنهاء الاختبار
           </Button>
@@ -109,7 +123,16 @@ export default function QuizNavigation({
           <Button
             onClick={onNextQuestion}
             disabled={!canGoNext()}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 text-white"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              if (!e.currentTarget.disabled) {
+                e.currentTarget.style.backgroundColor = '#7a3563';
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
             التالي
             <ChevronLeft className="w-4 h-4" />

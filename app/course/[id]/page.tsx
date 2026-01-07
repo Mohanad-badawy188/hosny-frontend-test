@@ -87,7 +87,7 @@ export default function CourseOverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5" dir="rtl">
+      <div className="min-h-screen bg-white" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-screen">
           <div className="text-center">
@@ -102,7 +102,7 @@ export default function CourseOverviewPage() {
 
   if (error || !course) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5" dir="rtl">
+      <div className="min-h-screen bg-white" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-screen">
           <div className="text-center">
@@ -125,7 +125,7 @@ export default function CourseOverviewPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-[#c44c6b]/5 via-white to-[#ad445f]/5"
+      className="min-h-screen bg-white"
       dir="rtl"
     >
       {/* Navbar */}
@@ -134,26 +134,23 @@ export default function CourseOverviewPage() {
       {/* Spacing to prevent overlap */}
       <div className="pt-20"></div>
 
-      {/* Subtle Background Elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-20 -right-20 sm:-top-40 sm:-right-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#c44c6b]/20 to-[#ad445f]/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-20 -left-20 sm:-bottom-40 sm:-left-40 w-40 h-40 sm:w-80 sm:h-80 bg-gradient-to-br from-[#ad445f]/20 to-[#c44c6b]/20 rounded-full blur-3xl"></div>
-      </div>
-
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
-        {/* Main Layout Grid */}
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
-          <div className="lg:col-span-1 order-1 lg:order-1">
-            <CoursePreviewCard
-              course={course}
-              onEnroll={handleEnrollNow}
-              isEnrolled={course.isEnrolled}
-              isOwner={course.isOwner}
-            />
+          {/* Sticky Course Card Column */}
+          <div className="lg:col-span-1 order-1 lg:order-1 mt-8">
+            <div className="lg:sticky lg:top-8">
+              <CoursePreviewCard
+                course={course}
+                onEnroll={handleEnrollNow}
+                isEnrolled={course.isEnrolled}
+                isOwner={course.isOwner}
+              />
+            </div>
           </div>
-          {/* Left Column - Course Overview and Tabs */}
+          
+          {/* Main Content Column */}
           <div className="lg:col-span-2 order-2 lg:order-1">
             {/* Course Overview */}
             <CourseOverview course={course} />
@@ -163,8 +160,6 @@ export default function CourseOverviewPage() {
               <CourseTabs course={course} />
             </div>
           </div>
-
-          {/* Right Column - Course Preview Card */}
         </div>
 
         {/* Related Courses */}

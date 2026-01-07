@@ -11,11 +11,10 @@ import {
   getEnrolledCourse,
   getAttachmentUrl,
 } from "@/server-actions/student";
-import { logout } from "@/server-actions/auth";
 import { QuizTakingInterface } from "@/components/student/quiz-taking-interface";
 import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
 import QuizViewer from "@/components/teacher/videos/QuizViewer";
-import VideoHeader from "@/components/teacher/videos/VideoHeader";
+import Navbar from "@/components/navbar";
 import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
 import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
 import VideoContent from "@/components/teacher/videos/VideoContent";
@@ -189,7 +188,8 @@ export default function StudentCoursePage() {
   if (takingQuiz && currentQuiz) {
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+        className="min-h-screen"
+        style={{ backgroundColor: '#fbfbfe' }}
         dir="rtl"
       >
         <QuizTakingInterface
@@ -204,7 +204,8 @@ export default function StudentCoursePage() {
   if (!course || isLoading)
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center"
+        className="min-h-screen flex items-center justify-center"
+        style={{ backgroundColor: '#fbfbfe' }}
         dir="rtl"
       >
         <div className="text-center">
@@ -216,17 +217,16 @@ export default function StudentCoursePage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      className="min-h-screen"
+      style={{ backgroundColor: '#fbfbfe' }}
       dir="rtl"
     >
-      <VideoHeader
-        course={course}
-        courseId={courseId}
-        onBackToCourse={() => router.push(`/student/dashboard`)}
-        onLogout={() => logout()}
-      />
+      <Navbar />
+      
+      {/* Spacing to prevent overlap with fixed navbar */}
+      <div className="pt-20"></div>
 
-      <div className="flex flex-col lg:flex-row h-full min-h-[500px]">
+      <div className="flex flex-col lg:flex-row relative">
         <VideoSidebar
           modules={modules}
           currentLesson={currentLesson}
@@ -236,42 +236,44 @@ export default function StudentCoursePage() {
           onToggleModule={toggleModule}
         />
 
-        <div className="flex-1">
-          <div
-            className="flex-shrink-0 w-full p-2 sm:p-4"
-            key={currentVideoUrl || currentAttachmentUrl}
-          >
-            {currentLesson?.type === "VIDEO" ? (
-              <VideoPlayer
-                onProgressMilestone={handleProgressMilestone}
-                videoUrl={currentVideoUrl || ""}
-                isLoading={isLoading}
-              />
-            ) : currentLesson?.type === "ATTACHMENT" ? (
-              <AttachmentViewer
-                lesson={currentLesson}
-                attachmentUrl={currentAttachmentUrl}
-              />
-            ) : currentLesson?.type === "QUIZ" ? (
-              <QuizViewer lesson={currentLesson} />
-            ) : (
-              <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
-              </div>
-            )}
-          </div>
+        <div className="flex-1 lg:mr-64">
+          <div className="max-w-5xl mx-auto">
+            <div
+              className="flex-shrink-0 w-full px-2 sm:px-4 lg:px-6 pt-2 pb-0"
+              key={currentVideoUrl || currentAttachmentUrl}
+            >
+              {currentLesson?.type === "VIDEO" ? (
+                <VideoPlayer
+                  onProgressMilestone={handleProgressMilestone}
+                  videoUrl={currentVideoUrl || ""}
+                  isLoading={isLoading}
+                />
+              ) : currentLesson?.type === "ATTACHMENT" ? (
+                <AttachmentViewer
+                  lesson={currentLesson}
+                  attachmentUrl={currentAttachmentUrl}
+                />
+              ) : currentLesson?.type === "QUIZ" ? (
+                <QuizViewer lesson={currentLesson} />
+              ) : (
+                <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                  <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
+                </div>
+              )}
+            </div>
 
-          <div className=" min-h-0">
-            <VideoContent currentLesson={currentLesson} />
-          </div>
+            <div className="min-h-0 mt-4">
+              <VideoContent currentLesson={currentLesson} modules={modules} />
+            </div>
 
-          <div className=" p-2 sm:p-4 lg:p-6 mt-auto">
-            <VideoNavigation
-              modules={modules}
-              currentLesson={currentLesson}
-              onNextLesson={handleNextLesson}
-              onPreviousLesson={handlePreviousLesson}
-            />
+            <div className="px-2 sm:px-4 lg:px-6 pb-1 mt-4">
+              <VideoNavigation
+                modules={modules}
+                currentLesson={currentLesson}
+                onNextLesson={handleNextLesson}
+                onPreviousLesson={handlePreviousLesson}
+              />
+            </div>
           </div>
         </div>
       </div>

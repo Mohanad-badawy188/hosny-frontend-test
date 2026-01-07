@@ -1,25 +1,20 @@
 /**
- * Formats minutes into a human-readable hours and minutes string in Arabic
+ * Formats minutes into a human-readable hours string in Arabic (rounded)
  * @param minutes - The number of minutes to format
- * @returns Formatted string in Arabic (e.g., "2 ساعة و 30 دقيقة")
+ * @returns Formatted string in Arabic (e.g., "2 ساعة")
  */
 export function formatHours(minutes: number): string {
   if (minutes < 0) {
-    return "0 دقيقة";
+    return "0 ساعة";
   }
 
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
+  const hours = Math.round(minutes / 60);
 
   if (hours === 0) {
-    return `${remainingMinutes} دقيقة`;
+    return "1 ساعة";
   }
 
-  if (remainingMinutes === 0) {
-    return `${hours} ساعة`;
-  }
-
-  return `${hours} ساعة و ${remainingMinutes} دقيقة`;
+  return `${hours} ساعة`;
 }
 
 /**

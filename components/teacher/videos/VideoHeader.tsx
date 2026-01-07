@@ -4,6 +4,7 @@ import { ArrowRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Course, EnrolledCourse } from "@/types/course";
+import { useRouter } from "next/navigation";
 
 interface VideoHeaderProps {
   course?: Course;
@@ -20,6 +21,10 @@ export default function VideoHeader({
   enrolledCourse,
   onLogout,
 }: VideoHeaderProps) {
+  const router = useRouter();
+  const teacher = course?.teacher || enrolledCourse?.course.teacher;
+  const teacherId = course?.teacher?.id || enrolledCourse?.course.teacher?.id;
+  
   console.log(course);
   return (
     <div className="bg-white shadow-sm border-b">
@@ -28,7 +33,7 @@ export default function VideoHeader({
           <div className="flex items-center">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
               <img
-                src="/logoo.png"
+                src="/logo new 2.png"
                 alt="Logo"
                 className="w-full h-full object-contain scale-150"
               />
@@ -37,15 +42,21 @@ export default function VideoHeader({
               <h1 className="text-2xl font-bold text-gray-900">
                 {course ? course.title : enrolledCourse?.course.title}
               </h1>
-              <p className="text-sm text-gray-600">
-                بواسطة{" "}
-                {course
-                  ? course.teacher.firstName
-                  : enrolledCourse?.course.teacher.firstName}{" "}
-                {course
-                  ? course.teacher.lastName
-                  : enrolledCourse?.course.teacher.lastName}
-              </p>
+              {teacher && (
+                <div 
+                  className="text-sm text-gray-600 cursor-pointer hover:text-[#873b6f] transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (teacherId) {
+                      router.push(`/teacher-profile/${teacherId}`);
+                    }
+                  }}
+                >
+                  <p>
+                    م.{teacher.firstName} {teacher.lastName}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-3">

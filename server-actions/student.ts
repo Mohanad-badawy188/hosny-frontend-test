@@ -386,3 +386,135 @@ export async function getAttachmentUrl(lessonId: string): Promise<{
     throw new Error(error.message || "Failed to fetch attachment URL");
   }
 }
+
+// University and Field Types
+export interface Field {
+  id: string;
+  name: string;
+}
+
+export interface University {
+  id: string;
+  name: string;
+  image?: string | null;
+  fields: Field[];
+}
+
+export interface UniversitiesResponse {
+  universities: University[];
+  total: number;
+}
+
+export interface UpdateStudentProfileDto {
+  gender?: "MALE" | "FEMALE" | "OTHER" | null;
+  universityId?: string | null;
+  fieldId?: string | null;
+}
+
+export interface UpdatedUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  profileImage?: string | null;
+  bio?: string | null;
+  gender?: "MALE" | "FEMALE" | "OTHER" | null;
+  universityId?: string | null;
+  fieldId?: string | null;
+  university?: {
+    id: string;
+    name: string;
+    image?: string | null;
+  } | null;
+  field?: {
+    id: string;
+    name: string;
+    universityId: string;
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateStudentProfileResponse {
+  message: string;
+  user: UpdatedUser;
+}
+
+/**
+ * Get all universities with their fields
+ * Used for populating university and field selection dropdowns
+ */
+export async function getUniversities(): Promise<UniversitiesResponse> {
+  try {
+    const response = await api.get<UniversitiesResponse>(
+      "/student/universities"
+    );
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching universities:", error);
+    throw new Error(error.message || "Failed to fetch universities");
+  }
+}
+
+/**
+ * Update student profile information
+ * Updates gender, university, and/or field
+ */
+export async function updateStudentProfile(
+  data: UpdateStudentProfileDto
+): Promise<UpdateStudentProfileResponse> {
+  try {
+    const response = await api.put<UpdateStudentProfileResponse>(
+      "/student/profile",
+      data
+    );
+    return response;
+  } catch (error: any) {
+    console.error("Error updating student profile:", error);
+    throw new Error(error.message || "Failed to update student profile");
+  }
+}
+
+// Notification Types
+export interface StudentNotification {
+  id: string;
+  courseId: string;
+  header: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  course?: {
+    id: string;
+    title: string;
+  };
+}
+
+/**
+ * Get student notifications
+ * Returns all notifications for the authenticated student
+ */
+export async function getStudentNotifications(): Promise<
+  StudentNotification[]
+> {
+  try {
+    const response = await api.get<StudentNotification[]>(
+      "/student/notifications"
+    );
+    console.log("response", response);
+    // Handle different response formats
+    if (Array.isArray(response)) {
+      return response;
+    } else if (response && Array.isArray((response as any).notifications)) {
+      return (response as any).notifications;
+    } else if (response && Array.isArray((response as any).data)) {
+      return (response as any).data;
+    } else {
+      console.error("Unexpected notifications response format:", response);
+      return [];
+    }
+  } catch (error: any) {
+    console.error("Error fetching student notifications:", error);
+    throw new Error(error.message || "Failed to fetch student notifications");
+  }
+}

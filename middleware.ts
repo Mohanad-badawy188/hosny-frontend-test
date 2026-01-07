@@ -13,11 +13,17 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get("token")?.value;
   const userCookie = request.cookies.get("user")?.value;
 
+  // Public routes that should not be protected (even if they start with protected prefixes)
+  const publicRoutes = ["/teacher-profile"];
+  const isPublicRoute = publicRoutes.some((route) =>
+    pathname.startsWith(route)
+  );
+
   // Routes that require authentication
   const protectedRoutes = ["/student", "/teacher", "/admin"];
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathname.startsWith(route)
-  );
+  ) && !isPublicRoute; // Exclude public routes
 
   // If accessing protected route without token or user, redirect to login
   if (isProtectedRoute && (!token || !userCookie)) {
@@ -43,8 +49,9 @@ export function middleware(request: NextRequest) {
         }
       }
 
-      if (pathname.startsWith("/teacher") && userRole !== "TEACHER") {
+      if (pathname.startsWith("/teacher") && !pathname.startsWith("/teacher-profile") && userRole !== "TEACHER") {
         // If not a teacher trying to access teacher routes, redirect based on their role
+        // Exclude teacher-profile routes as they are public
         if (userRole === "STUDENT") {
           return NextResponse.redirect(
             new URL("/student/dashboard", request.url)

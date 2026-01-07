@@ -48,7 +48,8 @@ export default function CategoryFilter({
           <p className="text-red-600 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-6 py-2 rounded-lg"
+            className="text-white px-6 py-2 rounded-lg"
+            style={{ backgroundColor: '#873b6f' }}
           >
             إعادة المحاولة
           </button>

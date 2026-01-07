@@ -238,10 +238,6 @@ export default function VideoDiscussion({
   return (
     <Card className="border-gray-200 shadow-lg">
       <CardContent className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4 text-right">
-          مناقشة الدرس
-        </h3>
-
         {/* Add new comment */}
         <div className="mb-6">
           <Textarea
@@ -256,7 +252,16 @@ export default function VideoDiscussion({
             <Button
               onClick={handleAddComment}
               disabled={!newComment.trim() || submitting}
-              className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+              className="text-white"
+              style={{ backgroundColor: '#873b6f' }}
+              onMouseEnter={(e) => {
+                if (!e.currentTarget.disabled) {
+                  e.currentTarget.style.backgroundColor = '#7a3563';
+                }
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
             >
               <MessageSquare className="w-4 h-4 mr-1" />
               {submitting ? "جاري الإرسال..." : "إرسال التعليق"}
@@ -272,10 +277,10 @@ export default function VideoDiscussion({
               <p>جاري تحميل التعليقات...</p>
             </div>
           ) : comments.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>لا توجد تعليقات بعد</p>
-              <p className="text-sm">كن أول من يعلق على هذا الدرس</p>
+            <div className="text-center py-4 text-gray-500">
+              <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <p className="text-sm">لا توجد تعليقات بعد</p>
+              <p className="text-xs mt-1">كن أول من يعلق على هذا الدرس</p>
             </div>
           ) : (
             comments.map((comment) => (
@@ -338,7 +343,16 @@ export default function VideoDiscussion({
                               size="sm"
                               onClick={() => handleUpdateComment(comment.id)}
                               disabled={!editText.trim() || submitting}
-                              className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+                              className="text-white"
+                              style={{ backgroundColor: '#873b6f' }}
+                              onMouseEnter={(e) => {
+                                if (!e.currentTarget.disabled) {
+                                  e.currentTarget.style.backgroundColor = '#7a3563';
+                                }
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#873b6f';
+                              }}
                             >
                               <Check className="w-3 h-3 ml-1" />
                               حفظ
@@ -358,7 +372,13 @@ export default function VideoDiscussion({
                               replyingTo === comment.id ? null : comment.id
                             )
                           }
-                          className="text-[#c44c6b] hover:text-[#ad445f]"
+                          style={{ color: '#873b6f' }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.color = '#7a3563';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.color = '#873b6f';
+                          }}
                         >
                           رد
                         </Button>
@@ -395,7 +415,16 @@ export default function VideoDiscussion({
                         size="sm"
                         onClick={() => handleAddReply(comment.id)}
                         disabled={!replyText.trim() || submitting}
-                        className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+                        className="text-white"
+                        style={{ backgroundColor: '#873b6f' }}
+                        onMouseEnter={(e) => {
+                          if (!e.currentTarget.disabled) {
+                            e.currentTarget.style.backgroundColor = '#7a3563';
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = '#873b6f';
+                        }}
                       >
                         {submitting ? "جاري الإرسال..." : "إرسال الرد"}
                       </Button>
@@ -465,7 +494,16 @@ export default function VideoDiscussion({
                                 size="sm"
                                 onClick={() => handleUpdateComment(reply.id)}
                                 disabled={!editText.trim() || submitting}
-                                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+                                className="text-white"
+                                style={{ backgroundColor: '#873b6f' }}
+                                onMouseEnter={(e) => {
+                                  if (!e.currentTarget.disabled) {
+                                    e.currentTarget.style.backgroundColor = '#7a3563';
+                                  }
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.backgroundColor = '#873b6f';
+                                }}
                               >
                                 <Check className="w-2.5 h-2.5 ml-1" />
                                 حفظ

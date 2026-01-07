@@ -259,3 +259,49 @@ export async function getAttachmentUrl(lessonId: string): Promise<{
     throw new Error(error.message || "Failed to fetch attachment URL");
   }
 }
+
+// ===== TEACHER PROFILE ACTIONS =====
+
+export async function getTeacherById(teacherId: string): Promise<any> {
+  try {
+    // Since there's no /teachers/{id} endpoint, we get teacher info from courses
+    const coursesResponse = await api.get<{ courses: Course[]; total: number }>(
+      `/courses?teacherId=${teacherId}`
+    );
+    
+    if (coursesResponse.courses && coursesResponse.courses.length > 0) {
+      const teacher = coursesResponse.courses[0].teacher;
+      // Calculate students count from enrollments
+      const studentsCount = coursesResponse.courses.reduce((sum, course) => {
+        return sum + (course._count?.enrollments || course.students || 0);
+      }, 0);
+      
+      return {
+        ...teacher,
+        studentsCount,
+      };
+    }
+    
+    // If no courses found, try to get user info (fallback)
+    // For now, return null and let the UI handle it
+    return null;
+  } catch (error) {
+    console.error("Error fetching teacher:", error);
+    throw error;
+  }
+}
+
+export async function getCoursesByTeacher(teacherId: string): Promise<{
+  courses: Course[];
+  total: number;
+}> {
+  try {
+    const response = await api.get<{ courses: Course[]; total: number }>(
+      `/courses?teacherId=${teacherId}`
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching teacher courses:", error);
+    throw error;
+  }
+}

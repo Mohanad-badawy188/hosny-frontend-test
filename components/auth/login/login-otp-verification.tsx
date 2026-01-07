@@ -158,7 +158,7 @@ export function LoginOtpVerification({
             className="flex justify-center mb-6"
           >
             <Image
-              src="/13-02.png"
+              src="/logo new 2.png"
               alt="Logo"
               width={160}
               height={160}

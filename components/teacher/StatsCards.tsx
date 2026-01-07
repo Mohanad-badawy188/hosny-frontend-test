@@ -11,6 +11,7 @@ export default function StatsCards() {
   useEffect(() => {
     const fetchStats = async () => {
       const stats = await getDashboardStats();
+      console.log("stats", stats);
       setStatsData(stats);
     };
     fetchStats();
@@ -26,13 +27,13 @@ export default function StatsCards() {
     {
       icon: Users,
       title: "إجمالي الطلاب",
-      value: statsData?.totalStudents,
+      value: statsData?.totalEnrollments,
       color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
       icon: DollarSign,
       title: "إجمالي الأرباح",
-      value: statsData?.totalRevenue ?? 0,
+      value: `${statsData?.totalRevenue ?? 0} ريال`,
       color: "from-[#c44c6b] to-[#ad445f]",
     },
     {
@@ -68,7 +69,11 @@ export default function StatsCards() {
                   <div
                     className={`w-12 h-12 rounded-lg bg-gradient-to-r ${stat.color} flex items-center justify-center`}
                   >
-                    <stat.icon className="w-6 h-6 text-white" strokeWidth={1.2} fill="none" />
+                    <stat.icon
+                      className="w-6 h-6 text-white"
+                      strokeWidth={1.2}
+                      fill="none"
+                    />
                   </div>
                 </div>
               </CardContent>

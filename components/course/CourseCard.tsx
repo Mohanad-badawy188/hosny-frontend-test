@@ -84,17 +84,21 @@ export default function CourseCard({
       className="group cursor-pointer perspective-1000 h-full"
       onClick={() => router.push(`/course/${course.id}`)}
     >
-      <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col">
-        <CardHeader className="p-0 relative overflow-hidden">
+      <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl">
+        <CardHeader className="p-3 pb-0 relative">
           <motion.div
-            whileHover={{ scale: 1.1 }}
-            transition={{ duration: 0.6 }}
-            className="relative"
+            whileHover={{ scale: 1.05, y: -5 }}
+            transition={{ duration: 0.4 }}
+            className="relative -mt-12 mb-2 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
+            style={{
+              boxShadow:
+                "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",
+            }}
           >
             <img
               src={course.thumbnail || "/placeholder.svg"}
               alt={course.title}
-              className="w-full h-56 object-cover"
+              className="w-full h-40 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
@@ -108,42 +112,45 @@ export default function CourseCard({
                 <Play className="w-6 h-6 text-gray-700 ml-1" />
               </div>
             </motion.div>
-          </motion.div>
 
-          {/* Discount Badge - Moved to left corner */}
-          {course.price && course.discountPercentage ? (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: index * 0.2 + 0.7 }}
-              className="absolute top-4 left-4"
-            >
-              <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
-                {
-                  formatPriceWithDiscountPercentage(
-                    course.price,
-                    course.discountPercentage
-                  ).discountText
-                }
-              </Badge>
-            </motion.div>
-          ) : null}
+            {/* Discount Badge - Moved to left bottom corner */}
+            {course.price && course.discountPercentage ? (
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: index * 0.2 + 0.7 }}
+                className="absolute bottom-4 left-4"
+              >
+                <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs">
+                  {
+                    formatPriceWithDiscountPercentage(
+                      course.price,
+                      course.discountPercentage
+                    ).discountText
+                  }
+                </Badge>
+              </motion.div>
+            ) : null}
+          </motion.div>
         </CardHeader>
 
-        <CardContent className="p-5 flex-1">
+        <CardContent className="p-3 flex-1 flex flex-col gap-1.5">
           {/* Course Title and Price */}
-          <div className="flex items-start justify-between mb-1">
+          <div className="flex items-start justify-between">
             <motion.h3
-              className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
+              className="text-lg font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
               whileHover={{ scale: 1.02 }}
             >
               {course.title}
             </motion.h3>
-            <div className="flex flex-col items-end ml-4 mt-1">
+            <div className="flex flex-col items-end ml-1 mt-0">
               {course.discountPercentage && course.price ? (
                 <>
                   <div className="flex items-center gap-1">
-                    <span className="text-xl font-bold text-[#c44c6b]">
+                    <span
+                      className="text-2xl font-bold"
+                      style={{ color: "#fda04a" }}
+                    >
                       {
                         formatPriceWithDiscountPercentage(
                           course.price,
@@ -151,7 +158,7 @@ export default function CourseCard({
                         ).currentPrice
                       }
                     </span>
-                    <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                    <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="text-sm text-gray-500 line-through">
@@ -171,59 +178,143 @@ export default function CourseCard({
                 </>
               ) : (
                 <div className="flex items-center gap-1">
-                  <span className="text-xl font-bold text-[#c44c6b]">
+                  <span
+                    className="text-2xl font-bold"
+                    style={{ color: "#fda04a" }}
+                  >
                     {formatMoney(course.price)}
                   </span>
-                  <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
+                  <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
                 </div>
               )}
             </div>
           </div>
 
           {/* Teacher Name */}
-          <p className="text-sm text-gray-600 mb-1 font-medium">
-            {course.teacher?.firstName} {course.teacher?.lastName}
-          </p>
+          <div
+            onClick={(e) => {
+              console.log("course.teacher", course.teacher);
+              e.stopPropagation();
+              if (course.teacher?.id) {
+                router.push(`/teacher-profile/${course.teacher.id}`);
+              }
+            }}
+          >
+            <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f] cursor-pointer">
+              {course.teacher?.firstName} {course.teacher?.lastName}
+            </span>
+          </div>
 
-          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+          <div className="flex items-center justify-between text-sm text-gray-600">
             <div className="flex items-center space-x-1">
-              <Star className="w-4 h-4 text-yellow-500 fill-current" />
-              <span>{course.rating.toFixed(1)}</span>
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-4 h-4 ${
+                    i < Math.round(course.rating)
+                      ? "fill-current"
+                      : "text-gray-300"
+                  }`}
+                  style={
+                    i < Math.round(course.rating) ? { color: "#fda04a" } : {}
+                  }
+                />
+              ))}
+              <span className="mr-1">{course.rating.toFixed(1)}</span>
             </div>
           </div>
 
           {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-2">
-            <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+          <div className="flex flex-wrap gap-2">
+            <Badge
+              className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
+              style={{ backgroundColor: "#dbe1e3" }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#873b6f";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#dbe1e3";
+              }}
+            >
               {course.level}
             </Badge>
-            <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+            <Badge
+              className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
+              style={{ backgroundColor: "#dbe1e3" }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#873b6f";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#dbe1e3";
+              }}
+            >
               {course.lessonsCount ||
                 course._count?.lessons ||
                 course?.totalLessons ||
                 0}{" "}
               درس
             </Badge>
+            {course.duration && (
+              <Badge
+                className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
+                style={{ backgroundColor: "#dbe1e3" }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "#873b6f";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "#dbe1e3";
+                }}
+              >
+                {Math.round(course.duration / 60)} ساعة
+              </Badge>
+            )}
           </div>
         </CardContent>
 
-        <CardFooter className="p-6 pt-0">
+        <CardFooter className="p-3 pt-0">
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             className="w-full"
           >
-            <Button
-              className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleAddToCart(course.id);
-              }}
-              disabled={isInCart(course.id)}
-            >
-              <ShoppingCart className="w-4 h-4 ml-2" />
-              {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
-            </Button>
+            {course.isOwned ? (
+              <Button
+                className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+                style={{ backgroundColor: "#dbe1e3" }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "#873b6f";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "#dbe1e3";
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/course/${course.id}`);
+                }}
+              >
+                <Play className="w-4 h-4 ml-2" />
+                افتح الدورة
+              </Button>
+            ) : (
+              <Button
+                className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+                style={{ backgroundColor: "#dbe1e3" }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "#873b6f";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "#dbe1e3";
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAddToCart(course.id);
+                }}
+                disabled={isInCart(course.id)}
+              >
+                <ShoppingCart className="w-4 h-4 ml-2" />
+                {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
+              </Button>
+            )}
           </motion.div>
         </CardFooter>
       </Card>

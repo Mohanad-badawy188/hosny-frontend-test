@@ -34,6 +34,7 @@ export interface User {
   role: "STUDENT" | "TEACHER" | "ADMIN";
   name: string;
   phoneNumber: string | null;
+  gender?: "MALE" | "FEMALE" | "OTHER" | null;
 }
 
 export interface LoginResponse {
@@ -385,3 +386,21 @@ export const getUser = async (): Promise<User | null> => {
   const user = cookieStore.get("user");
   return user ? JSON.parse(user.value) : null;
 };
+
+/**
+ * Get current authenticated user from /auth/me endpoint
+ * Returns user information including gender
+ */
+export async function getCurrentUser(): Promise<User | null> {
+  try {
+    const response = await api.get<User>("/auth/me");
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching current user:", error);
+    // If unauthorized, return null instead of throwing
+    if (error?.response?.status === 401 || error?.status === 401) {
+      return null;
+    }
+    throw new Error(error.message || "Failed to fetch current user");
+  }
+}

@@ -14,7 +14,7 @@ export function SignupHeader() {
         className="flex justify-center mb-6"
       >
         <Image
-          src="/13-02.png"
+          src="/logo new 2.png"
           alt="Logo"
           width={160}
           height={160}
@@ -25,7 +25,7 @@ export function SignupHeader() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
-        className="text-3xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent"
+        className="text-3xl font-bold bg-gradient-to-r from-[#873b6f] to-[#7a3563] bg-clip-text text-transparent"
       >
         إنشاء حساب جديد
       </motion.h1>

@@ -85,12 +85,29 @@ export default function QuizResultsScreen({
         {/* Action Buttons */}
         <div className="flex flex-col gap-3 w-full max-w-md">
           <div className="flex gap-3">
-            <Button onClick={onRetakeQuiz} variant="outline" className="flex-1">
+            <Button 
+              onClick={onRetakeQuiz} 
+              className="flex-1 text-white"
+              style={{ backgroundColor: '#873b6f' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#7a3563';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
+            >
               إعادة المحاولة
             </Button>
             <Button
               onClick={onReviewQuiz}
-              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white"
+              className="flex-1 text-white"
+              style={{ backgroundColor: '#873b6f' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#7a3563';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
             >
               مراجعة الإجابات الصحيحة
             </Button>

@@ -51,9 +51,10 @@ export default function QuizCard({
     <div
       className={`w-full p-3 sm:p-4 text-right transition-colors border-b border-gray-100 last:border-b-0 ${
         isCurrentQuiz
-          ? "bg-[#c44c6b]/10 border-r-4 border-r-[#c44c6b]"
-          : "hover:bg-[#c44c6b]/5"
+          ? "bg-[#873b6f]/10 border-r-4"
+          : "hover:bg-[#873b6f]/5"
       }`}
+      style={isCurrentQuiz ? { borderRightColor: '#873b6f' } : {}}
     >
       <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
         <div className="flex-shrink-0 me-3">
@@ -81,7 +82,8 @@ export default function QuizCard({
               {status === "not-started" && (
                 <Badge
                   variant="outline"
-                  className="text-xs border-[#c44c6b]/30 text-[#c44c6b]"
+                  className="text-xs"
+                  style={{ borderColor: '#873b6f', color: '#873b6f' }}
                 >
                   جديد
                 </Badge>
@@ -106,7 +108,7 @@ export default function QuizCard({
 
             {quiz.attempts.length > 0 && (
               <div className="text-left">
-                <span className="font-medium text-[#c44c6b]">{bestScore}%</span>
+                <span className="font-medium" style={{ color: '#873b6f' }}>{bestScore}%</span>
               </div>
             )}
           </div>
@@ -127,9 +129,20 @@ export default function QuizCard({
             size="sm"
             className={`text-xs px-3 py-1 h-auto ${
               status === "not-started"
-                ? "bg-[#c44c6b] hover:bg-[#c44c6b]/90 text-white"
-                : "bg-[#c44c6b]/10 text-[#c44c6b] hover:bg-[#c44c6b]/20 border border-[#c44c6b]/30"
+                ? "text-white"
+                : "bg-[#873b6f]/10 text-[#873b6f] hover:bg-[#873b6f]/20 border border-[#873b6f]/30"
             }`}
+            style={status === "not-started" ? { backgroundColor: '#873b6f' } : {}}
+            onMouseEnter={(e) => {
+              if (status === "not-started") {
+                e.currentTarget.style.backgroundColor = '#7a3563';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (status === "not-started") {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }
+            }}
           >
             {status === "not-started" ? (
               <>

@@ -25,21 +25,22 @@ export default function VideoNavigation({
   const hasPrevious = currentIndex > 0;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between  mt-4 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
       <Button
         onClick={onNextLesson}
         disabled={!hasNext}
-        className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        className="text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        style={{ backgroundColor: '#873b6f' }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#7a3563';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#873b6f';
+        }}
       >
         الدرس التالي
         <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 mr-1 rotate-180" />
       </Button>
-
-      <div className="text-center order-first sm:order-none">
-        <div className="text-xs sm:text-sm text-gray-600 text-right">
-          الدرس {currentIndex + 1} من {allLessons.length}
-        </div>
-      </div>
 
       <Button
         onClick={onPreviousLesson}

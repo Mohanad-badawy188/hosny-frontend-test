@@ -15,7 +15,11 @@ import {
   Heart,
 } from "lucide-react";
 
-export default function Footer() {
+interface FooterProps {
+  variant?: "default" | "luxury";
+}
+
+export default function Footer({ variant = "default" }: FooterProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
 
@@ -39,6 +43,14 @@ export default function Footer() {
     },
   ];
 
+  const footerBackgroundStyle =
+    variant === "luxury"
+      ? {
+          backgroundImage:
+            "linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)",
+        }
+      : { backgroundColor: "#873b6f" };
+
   const footerLinks = [
     {
       title: "الموارد",
@@ -54,41 +66,32 @@ export default function Footer() {
   return (
     <footer
       ref={ref}
-      className="bg-gray-900 text-white relative overflow-hidden mt-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      className="text-white relative overflow-hidden mt-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      style={footerBackgroundStyle}
     >
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fillRule='evenodd'%3E%3Cg fill='%23ffffff' fillOpacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }}
-        />
-      </div>
-
-      <div className="container mx-auto px-4 -mt-4 pb-2 relative z-10 overflow-hidden">
-        <div className="grid grid-cols-3 lg:grid-cols-4 -gap-2 lg:gap-4 items-start overflow-hidden">
+      <div className="container mx-auto px-4 pt-0 pb-4 relative z-10 overflow-hidden">
+        <div className="grid grid-cols-3 lg:grid-cols-4 gap-4 items-start overflow-hidden">
           {/* Company Info */}
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
-            className="col-span-3 lg:col-span-2"
+            className="col-span-3 lg:col-span-2 -mt-8"
           >
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="flex items-center mb-0"
+              className="flex items-center -mb-4"
             >
               <div className="w-32 h-32 flex items-center justify-center overflow-hidden">
                 <img
-                  src="/13-02.png"
+                  src="/foot logo.png"
                   alt="Logo"
                   className="w-full h-full object-contain"
                 />
               </div>
             </motion.div>
 
-            <p className="text-gray-400 leading-relaxed mb-2">
+            <p className="text-white leading-relaxed mb-0 text-sm">
               منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق
               أهدافهم الأكاديمية والمهنية
             </p>
@@ -97,23 +100,23 @@ export default function Footer() {
             <div className="space-y-0.5">
               <motion.div
                 whileHover={{ x: 5 }}
-                className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
+                className="flex items-center space-x-3 text-white transition-colors cursor-pointer"
               >
-                <Mail className="w-5 h-5" />
+                <Mail className="w-5 h-5 text-white" />
                 <span>info@husniacademy.com</span>
               </motion.div>
               <motion.div
                 whileHover={{ x: 5 }}
-                className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
+                className="flex items-center space-x-3 text-white transition-colors cursor-pointer"
               >
-                <Phone className="w-5 h-5" />
+                <Phone className="w-5 h-5 text-white" />
                 <span>+966503617817</span>
               </motion.div>
               <motion.div
                 whileHover={{ x: 5 }}
-                className="flex items-center space-x-3 text-gray-400 hover:text-white transition-colors cursor-pointer"
+                className="flex items-center space-x-3 text-white transition-colors cursor-pointer"
               >
-                <MapPin className="w-5 h-5" />
+                <MapPin className="w-5 h-5 text-white" />
                 <span>الرياض، المملكة العربية السعودية</span>
               </motion.div>
             </div>
@@ -128,7 +131,7 @@ export default function Footer() {
               transition={{ duration: 0.8, delay: (index + 1) * 0.2 }}
               className="md:pt-16 text-right ml-auto lg:col-span-2"
             >
-              <h3 className="text-xl font-bold mb-2 text-white">
+              <h3 className="text-lg font-bold mb-2 text-white">
                 {section.title}
               </h3>
               <ul className="space-y-0.5">
@@ -148,8 +151,8 @@ export default function Footer() {
                           ? "/terms-and-conditions"
                           : "#"
                       }
-                      whileHover={{ x: 5, color: "#ec4899" }}
-                      className="text-gray-400 hover:text-pink-500 transition-all duration-300 cursor-pointer"
+                      whileHover={{ x: 5 }}
+                      className="text-white transition-all duration-300 cursor-pointer"
                     >
                       {link}
                     </motion.a>
@@ -165,7 +168,7 @@ export default function Footer() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 1 }}
-          className="border-t border-gray-800 pt-3 mt-3"
+          className="border-t border-white/30 pt-2 mt-2"
         >
           <div className="flex flex-col md:flex-row justify-between items-center">
             {/* Social Links */}
@@ -180,12 +183,11 @@ export default function Footer() {
                   whileHover={{
                     scale: 1.2,
                     rotate: 360,
-                    boxShadow: "0 0 20px rgba(236, 72, 153, 0.5)",
                   }}
                   whileTap={{ scale: 0.9 }}
-                  className={`w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-400 ${social.color} transition-all duration-300 hover:bg-gray-700`}
+                  className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white transition-all duration-300 hover:bg-white/30"
                 >
-                  <social.icon className="w-5 h-5" />
+                  <social.icon className="w-5 h-5 text-white" />
                 </motion.a>
               ))}
             </div>
@@ -193,13 +195,13 @@ export default function Footer() {
             {/* Copyright */}
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="text-gray-400 text-center md:text-right"
+              className="text-white text-center md:text-right"
             >
               <a
                 href="https://gadaou.ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-gray-400 hover:text-pink-500 transition-colors duration-300"
+                className="text-white transition-colors duration-300"
               >
                 Developed By Gadaou.AI
               </a>
@@ -208,38 +210,6 @@ export default function Footer() {
         </motion.div>
       </div>
 
-      {/* Floating Elements */}
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute top-20 right-20 w-20 opacity-20 pointer-events-none select-none"
-        animate={{
-          y: [-10, 10, -10],
-          x: [-5, 5, -5],
-          rotate: [0, 8, 0],
-        }}
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-      <motion.img
-        src="/float.png"
-        alt="float"
-        className="absolute bottom-20 left-20 w-16 opacity-15 pointer-events-none select-none"
-        animate={{
-          y: [8, -8, 8],
-          x: [4, -4, 4],
-          rotate: [0, -6, 0],
-        }}
-        transition={{
-          duration: 22,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2,
-        }}
-      />
     </footer>
   );
 }

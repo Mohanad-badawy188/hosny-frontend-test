@@ -5,24 +5,16 @@ import { useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardFooter,
-  CardHeader,
 } from "@/components/ui/card";
-import { Star, Clock, Users, Play, ShoppingCart } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
-import {
-  formatMoney,
-  formatPriceWithDiscountPercentage,
-} from "@/components/helpers/formatMoney";
 import { useCart } from "@/contexts/CartContext";
 import { getUser } from "@/server-actions/auth";
 import { LoginPromptModal } from "@/components/modals/LoginPromptModal";
+import { CourseCard } from "@/components/course";
 
 // Background component for gradient effects
 function CoursesBackground() {
@@ -67,203 +59,6 @@ function CoursesBackground() {
   );
 }
 
-// Course card component
-function CourseCard({
-  course,
-  index,
-  isInView,
-  onAddToCartClick,
-}: {
-  course: Course;
-  index: number;
-  isInView: boolean;
-  onAddToCartClick: (courseId: string) => void;
-}) {
-  const { addToCart, isInCart } = useCart();
-  const router = useRouter();
-
-  const formatDuration = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-
-    if (hours === 0) {
-      return `${remainingMinutes} دقيقة`;
-    } else if (remainingMinutes === 0) {
-      return `${hours} ساعة`;
-    } else {
-      return `${hours} ساعة ${remainingMinutes} دقيقة`;
-    }
-  };
-
-  return (
-    <motion.div
-      key={course.id}
-      initial={{ opacity: 0, y: 50, rotateY: -15 }}
-      animate={
-        isInView
-          ? {
-              opacity: 1,
-              y: 0,
-              rotateY: 0,
-            }
-          : {}
-      }
-      transition={{
-        duration: 0.8,
-        delay: index * 0.2,
-        type: "spring",
-        stiffness: 100,
-      }}
-      whileHover={{
-        y: -15,
-        rotateY: 5,
-        boxShadow: "0 25px 50px rgba(0,0,0,0.15)",
-      }}
-      className="group cursor-pointer perspective-1000 h-full"
-      onClick={() => router.push(`/course/${course.id}`)}
-    >
-      <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col">
-        <CardHeader className="p-0 relative overflow-hidden">
-          <motion.div
-            whileHover={{ scale: 1.1 }}
-            transition={{ duration: 0.6 }}
-            className="relative"
-          >
-            <img
-              src={course.thumbnail || "/placeholder.svg"}
-              alt={course.title}
-              className="w-full h-56 object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
-
-            {/* Play Button Overlay */}
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              whileHover={{ scale: 1, opacity: 1 }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
-                <Play className="w-6 h-6 text-gray-700 ml-1" />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Discount Badge - Moved to left corner */}
-          {course.price && course.discountPercentage && (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: index * 0.2 + 0.7 }}
-              className="absolute top-4 left-4"
-            >
-              <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
-                {
-                  formatPriceWithDiscountPercentage(
-                    course.price,
-                    course.discountPercentage
-                  ).discountText
-                }
-              </Badge>
-            </motion.div>
-          )}
-        </CardHeader>
-
-        <CardContent className="p-5 flex-1">
-          {/* Course Title and Price */}
-          <div className="flex items-start justify-between mb-1">
-            <motion.h3
-              className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
-              whileHover={{ scale: 1.02 }}
-            >
-              {course.title}
-            </motion.h3>
-            <div className="flex flex-col items-end ml-4 mt-1">
-              {course.discountPercentage && course.price ? (
-                <>
-                  <div className="flex items-center gap-1">
-                    <span className="text-xl font-bold text-[#c44c6b]">
-                      {
-                        formatPriceWithDiscountPercentage(
-                          course.price,
-                          course.discountPercentage
-                        ).currentPrice
-                      }
-                    </span>
-                    <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-sm text-gray-500 line-through">
-                      {
-                        formatPriceWithDiscountPercentage(
-                          course.price,
-                          course.discountPercentage
-                        ).originalPrice
-                      }
-                    </span>
-                    <img
-                      src="/SAR.svg"
-                      alt="SAR"
-                      className="w-4 h-4 opacity-50"
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="flex items-center gap-1">
-                  <span className="text-xl font-bold text-[#c44c6b]">
-                    {formatMoney(course.price)}
-                  </span>
-                  <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Teacher Name */}
-          <p className="text-sm text-gray-600 mb-1 font-medium">
-            {course.teacher?.firstName} {course.teacher?.lastName}
-          </p>
-
-          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-            <div className="flex items-center space-x-1">
-              <Star className="w-4 h-4 text-yellow-500 fill-current" />
-              <span>{course.rating.toFixed(1)}</span>
-            </div>
-          </div>
-
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-2">
-            <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
-              {course.level}
-            </Badge>
-            <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
-              {course.lessonsCount || course._count?.lessons || 0} درس
-            </Badge>
-          </div>
-        </CardContent>
-
-        <CardFooter className="p-6 pt-0">
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full"
-          >
-            <Button
-              className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAddToCartClick(course.id);
-              }}
-              disabled={isInCart(course.id)}
-            >
-              <ShoppingCart className="w-4 h-4 ml-2" />
-              {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
-            </Button>
-          </motion.div>
-        </CardFooter>
-      </Card>
-    </motion.div>
-  );
-}
 
 export default function CoursesSection() {
   const ref = useRef(null);
@@ -498,11 +293,13 @@ export default function CoursesSection() {
         transition={{ duration: 0.8, delay: 0.3 }}
         className="mb-16 px-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 max-w-6xl mx-auto">
           {courses.slice(0, 6).map((course, index) => (
             <CourseCard
               key={course.id}
               course={course}
+              categories={[]}
+              viewMode="grid"
               index={index}
               isInView={isInView}
               onAddToCartClick={handleAddToCart}

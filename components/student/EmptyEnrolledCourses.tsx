@@ -13,7 +13,7 @@ export default function EmptyEnrolledCourses() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
-      className="flex flex-col items-center justify-center min-h-[500px] text-center px-4"
+      className="flex flex-col items-center justify-center min-h-[300px] text-center px-4 py-8"
     >
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -29,17 +29,17 @@ export default function EmptyEnrolledCourses() {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
-          className="relative mb-8"
+          className="relative mb-4"
         >
-          <div className="w-24 h-24 mx-auto to-pink-100 rounded-full flex items-center justify-center">
-            <BookOpen className="w-12 h-12 text-[#c44c6b]" />
+          <div className="w-16 h-16 mx-auto to-pink-100 rounded-full flex items-center justify-center">
+            <BookOpen className="w-8 h-8" style={{ color: '#873b6f' }} />
           </div>
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             className="absolute -top-2 -right-2"
           >
-            <Sparkles className="w-6 h-6 text-[#c44c6b]" />
+            <Sparkles className="w-5 h-5" style={{ color: '#873b6f' }} />
           </motion.div>
         </motion.div>
 
@@ -48,20 +48,11 @@ export default function EmptyEnrolledCourses() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
-          className="text-3xl font-bold text-gray-800 mb-4"
+          className="text-2xl font-bold mb-6"
+          style={{ color: '#873b6f' }}
         >
           لا توجد دورات مسجلة
         </motion.h3>
-
-        {/* Description */}
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.0 }}
-          className="text-lg text-gray-600 mb-8 leading-relaxed"
-        >
-          لم تسجل في أي دورة بعد. ابدأ رحلتك التعليمية واكتشف دوراتنا المتنوعة
-        </motion.p>
 
         {/* Call to Action Button */}
         <motion.div
@@ -71,10 +62,11 @@ export default function EmptyEnrolledCourses() {
         >
           <Button
             onClick={() => router.push("/all-courses")}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+            className="text-white px-6 py-3 text-base font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+            style={{ backgroundColor: '#873b6f' }}
             size="lg"
           >
-            <ArrowLeft className="w-5 h-5 ml-2" />
+            <ArrowLeft className="w-4 h-4 ml-2" />
             تصفح جميع الدورات
           </Button>
         </motion.div>

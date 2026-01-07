@@ -34,7 +34,7 @@ export default function Navbar() {
   });
   const profileButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Always show navbar on cart page, all-courses page, auth pages, student pages, teacher pages, and course pages
+  // Always show navbar on cart page, all-courses page, auth pages, student pages, teacher pages, course pages, and teacher profile pages
   const shouldShowNavbar =
     isScrolled ||
     pathname === "/cart" ||
@@ -43,6 +43,7 @@ export default function Navbar() {
     pathname === "/signup" ||
     pathname.startsWith("/student/") ||
     pathname.startsWith("/teacher/") ||
+    pathname.startsWith("/teacher-profile/") ||
     pathname.startsWith("/course/") ||
     pathname.startsWith("/admin/");
 
@@ -134,19 +135,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top Bar */}
-      <motion.div
-        initial={{ y: -100, opacity: 0 }}
-        animate={{
-          y: shouldShowNavbar ? 0 : -100,
-          opacity: shouldShowNavbar ? 1 : 0,
-        }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        className={`fixed top-0 left-0 right-0 z-50 bg-[#c44c6b] h-1 ${
-          shouldShowNavbar ? "translate-y-0" : "-translate-y-full"
-        }`}
-      />
-
       {/* Main Navbar */}
       <motion.nav
         initial={{ y: -100, opacity: 0 }}
@@ -154,13 +142,13 @@ export default function Navbar() {
           y: shouldShowNavbar ? 0 : -100,
           opacity: shouldShowNavbar ? 1 : 0,
         }}
-        transition={{ duration: 0.3, ease: "easeInOut", delay: 0.1 }}
-        className={`fixed top-1 left-0 right-0 z-50 bg-white shadow-lg ${
+        transition={{ duration: 0.3, ease: "easeInOut" }}
+        className={`fixed top-0 left-0 right-0 z-50 bg-white ${
           shouldShowNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
         dir="rtl"
       >
-        <div className="container mx-auto px-6 py-4">
+        <div className="container mx-auto px-6 py-2">
           <div className="flex items-center justify-center">
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center space-x-6 space-x-reverse">
@@ -169,12 +157,10 @@ export default function Navbar() {
                 <button
                   ref={profileButtonRef}
                   onClick={handleProfileClick}
-                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 px-3 py-2 rounded-lg hover:bg-gray-50"
+                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-all duration-300 px-4 py-2 rounded-full hover:bg-gray-50 border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md -mr-6"
                 >
                   <span className="font-medium">{userName}</span>
-                  <div className="w-8 h-8 bg-[#c44c6b] rounded-full flex items-center justify-center">
-                    <UserIcon className="w-4 h-4 text-white" />
-                  </div>
+                  <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
                   <ChevronDown className="w-4 h-4" />
                 </button>
               )}
@@ -182,20 +168,23 @@ export default function Navbar() {
               {/* Home Button */}
               <Link
                 href="/"
-                className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-300 -mr-6"
+                style={{ backgroundColor: '#873b6f', color: 'white' }}
               >
-                <Home className="w-4 h-4" />
+                <Home className="w-4 h-4" style={{ color: 'white' }} />
                 <span>الصفحة الرئيسية</span>
               </Link>
 
-              {/* Courses Button */}
-              <Link
-                href="/all-courses"
-                className="flex items-center gap-2 text-gray-600 hover:text-[#c44c6b] transition-colors duration-300 px-4 py-2 rounded-lg hover:bg-gray-50"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>الدورات</span>
-              </Link>
+              {/* Courses Button - Only show when not logged in */}
+              {!user && (
+                <Link
+                  href="/all-courses"
+                  className="flex items-center gap-2 text-gray-600 hover:text-[#c44c6b] transition-colors duration-300 px-4 py-2 rounded-lg hover:bg-gray-50"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>الدورات</span>
+                </Link>
+              )}
 
               {/* Search Bar */}
               <div className="relative">
@@ -216,7 +205,8 @@ export default function Navbar() {
               {!user && (
                 <Link
                   href="/login"
-                  className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                  className="flex items-center gap-2 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300"
+                  style={{ backgroundColor: '#873b6f' }}
                 >
                   <span>تسجيل الدخول</span>
                 </Link>
@@ -226,9 +216,10 @@ export default function Navbar() {
               {user && user.role === "STUDENT" && (
                 <Link
                   href="/student/dashboard"
-                  className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-300"
+                  style={{ backgroundColor: '#873b6f', color: 'white' }}
                 >
-                  <BookOpen className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4" style={{ color: 'white' }} />
                   <span>دوراتي</span>
                 </Link>
               )}
@@ -250,7 +241,7 @@ export default function Navbar() {
                 className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
               >
                 <Image
-                  src="/13-02.png"
+                  src="/logo new 2.png"
                   alt="Logo"
                   width={115}
                   height={115}
@@ -286,14 +277,16 @@ export default function Navbar() {
                 <div className="flex flex-col space-y-3">
                   {/* User Profile Info - Mobile */}
                   {user && (
-                    <div className="flex items-center gap-3 py-2 px-3">
-                      <div className="w-8 h-8 bg-[#c44c6b] rounded-full flex items-center justify-center">
-                        <UserIcon className="w-4 h-4 text-white" />
-                      </div>
+                    <button
+                      ref={profileButtonRef}
+                      onClick={handleProfileClick}
+                      className="flex items-center gap-3 py-2 px-4 rounded-full border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md transition-all duration-300 w-full text-right"
+                    >
+                      <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
                       <span className="font-medium text-gray-700">
                         {userName}
                       </span>
-                    </div>
+                    </button>
                   )}
 
                   {/* Search Bar - Mobile */}
@@ -310,21 +303,25 @@ export default function Navbar() {
 
                   <Link
                     href="/"
-                    className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50"
+                    className="flex items-center gap-3 transition-colors duration-300 py-2 px-3 rounded-lg"
+                    style={{ backgroundColor: '#873b6f', color: 'white' }}
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    <Home className="w-5 h-5" />
+                    <Home className="w-5 h-5" style={{ color: 'white' }} />
                     <span className="font-medium">الصفحة الرئيسية</span>
                   </Link>
 
-                  <Link
-                    href="/all-courses"
-                    className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    <BookOpen className="w-5 h-5" />
-                    <span className="font-medium">الدورات</span>
-                  </Link>
+                  {/* Courses Button - Only show when not logged in */}
+                  {!user && (
+                    <Link
+                      href="/all-courses"
+                      className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <BookOpen className="w-5 h-5" />
+                      <span className="font-medium">الدورات</span>
+                    </Link>
+                  )}
 
                   {/* Shopping Cart - Only for students */}
                   {user && user.role === "STUDENT" && (
@@ -338,7 +335,8 @@ export default function Navbar() {
                   {!user && (
                     <Link
                       href="/login"
-                      className="flex items-center gap-3 bg-[#c44c6b] text-white py-2 px-3 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                      className="flex items-center gap-3 text-white py-2 px-3 rounded-lg font-medium transition-all duration-300"
+                      style={{ backgroundColor: '#873b6f' }}
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <span>تسجيل الدخول</span>
@@ -349,10 +347,11 @@ export default function Navbar() {
                   {user && user.role === "STUDENT" && (
                     <Link
                       href="/student/dashboard"
-                      className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50"
+                      className="flex items-center gap-3 transition-colors duration-300 py-2 px-3 rounded-lg"
+                      style={{ backgroundColor: '#873b6f', color: 'white' }}
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      <BookOpen className="w-5 h-5" />
+                      <BookOpen className="w-5 h-5" style={{ color: 'white' }} />
                       <span className="font-medium">دوراتي</span>
                     </Link>
                   )}
@@ -377,7 +376,7 @@ export default function Navbar() {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <Image
-                        src="/13-02.png"
+                        src="/logo new 2.png"
                         alt="Logo"
                         width={115}
                         height={115}

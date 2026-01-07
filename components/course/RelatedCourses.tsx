@@ -70,12 +70,15 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
             className="group cursor-pointer perspective-1000 h-full"
             onClick={() => router.push(`/course/${course.id}`)}
           >
-            <Card className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col">
-              <CardHeader className="p-0 relative overflow-hidden">
+            <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl">
+              <CardHeader className="p-4 pb-0 relative">
                 <motion.div
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ duration: 0.6 }}
-                  className="relative"
+                  whileHover={{ scale: 1.05, y: -5 }}
+                  transition={{ duration: 0.4 }}
+                  className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
+                  style={{
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+                  }}
                 >
                   <img
                     src={course.thumbnail || course.image || "/placeholder.svg"}
@@ -94,26 +97,26 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                       <Play className="w-6 h-6 text-gray-700 ml-1" />
                     </div>
                   </motion.div>
-                </motion.div>
 
-                {/* Discount Badge - Moved to left corner */}
-                {course.price && course.discountPercentage && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: index * 0.2 + 0.7 }}
-                    className="absolute top-4 left-4"
-                  >
-                    <Badge className="bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs">
-                      {
-                        formatPriceWithDiscountPercentage(
-                          course.price,
-                          course.discountPercentage
-                        ).discountText
-                      }
-                    </Badge>
-                  </motion.div>
-                )}
+                  {/* Discount Badge - Moved to left bottom corner */}
+                  {course.price && course.discountPercentage && (
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: index * 0.2 + 0.7 }}
+                      className="absolute bottom-4 left-4"
+                    >
+                      <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs">
+                        {
+                          formatPriceWithDiscountPercentage(
+                            course.price,
+                            course.discountPercentage
+                          ).discountText
+                        }
+                      </Badge>
+                    </motion.div>
+                  )}
+                </motion.div>
               </CardHeader>
 
               <CardContent className="p-5 flex-1">

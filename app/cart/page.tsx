@@ -1,13 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ShoppingCart, CreditCard, Shield, Trash2, Lock } from "lucide-react";
+import {
+  ShoppingCart,
+  CreditCard,
+  Shield,
+  Trash2,
+  Lock,
+  Ticket,
+  X,
+  Check,
+  Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
 import { formatMoney } from "@/components/helpers/formatMoney";
 import { checkoutCart } from "@/server-actions/cart";
@@ -18,14 +29,96 @@ import Footer from "@/components/footer";
 
 export default function CartPage() {
   const router = useRouter();
-  const { cart, loading, removeFromCart } = useCart();
+  const {
+    cart,
+    loading,
+    removeFromCart,
+    refreshCart,
+    applyVoucher: applyVoucherContext,
+    removeVoucher: removeVoucherContext,
+  } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [voucherCode, setVoucherCode] = useState("");
+  const [isApplyingVoucher, setIsApplyingVoucher] = useState(false);
+  const [appliedVoucher, setAppliedVoucher] = useState<{
+    code: string;
+    discountAmount: number;
+    discountPercentage?: number;
+  } | null>(null);
+
+  // Initialize applied voucher from cart if it exists
+  useEffect(() => {
+    if (cart?.voucher) {
+      setAppliedVoucher({
+        code: cart.voucher.code,
+        discountAmount: cart.voucher.discountAmount,
+        discountPercentage: cart.voucher.discountPercentage,
+      });
+    } else {
+      setAppliedVoucher(null);
+    }
+  }, [cart]);
+
+  const handleApplyVoucher = async () => {
+    if (!voucherCode.trim()) {
+      toast.error("يرجى إدخال كود الخصم", {
+        position: "top-right",
+        autoClose: 2000,
+      });
+      return;
+    }
+
+    try {
+      setIsApplyingVoucher(true);
+      // Use context method which updates the cart state directly
+      const updatedCart = await applyVoucherContext(
+        voucherCode.trim().toUpperCase()
+      );
+
+      console.log("Updated cart after applying voucher:", updatedCart);
+      console.log("Cart summary:", updatedCart.summary);
+
+      // Extract voucher info from cart response
+      if (updatedCart.voucher) {
+        setAppliedVoucher({
+          code: updatedCart.voucher.code,
+          discountAmount: updatedCart.voucher.discountAmount || 0,
+          discountPercentage: updatedCart.voucher.discountPercentage,
+        });
+        setVoucherCode("");
+        toast.success("تم تطبيق كود الخصم بنجاح!", {
+          position: "top-right",
+          autoClose: 2000,
+        });
+      }
+    } catch (error: any) {
+      console.error("Error applying voucher:", error);
+      toast.error(error.message || "فشل في تطبيق كود الخصم", {
+        position: "top-right",
+        autoClose: 3000,
+      });
+    } finally {
+      setIsApplyingVoucher(false);
+    }
+  };
+
+  const handleRemoveVoucher = () => {
+    // Remove voucher client-side only
+    removeVoucherContext();
+    setAppliedVoucher(null);
+    toast.success("تم إزالة كود الخصم", {
+      position: "top-right",
+      autoClose: 2000,
+    });
+  };
 
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
 
-      const response = await checkoutCart();
+      const response = await checkoutCart(
+        appliedVoucher?.code || voucherCode.trim() || undefined
+      );
 
       toast.success("تم إنشاء طلب الشراء بنجاح! جاري التوجه لصفحة الدفع...", {
         position: "top-right",
@@ -46,7 +139,7 @@ export default function CartPage() {
       }
     } catch (error: any) {
       console.error("Checkout error:", error);
-      toast.error("حدث خطأ أثناء معالجة الطلب", {
+      toast.error(error.message || "حدث خطأ أثناء معالجة الطلب", {
         position: "top-right",
         autoClose: 3000,
         hideProgressBar: false,
@@ -102,7 +195,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-gray-50 " dir="rtl">
       <Navbar />
-      <div className="pt-20 pb-8">
+      <div className="pt-28 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
@@ -232,7 +325,15 @@ export default function CartPage() {
                     </div>
                     {cart.summary.discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">الخصم:</span>
+                        <span className="text-gray-600 flex items-center gap-1">
+                          الخصم
+                          {appliedVoucher && (
+                            <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
+                              {appliedVoucher.code}
+                            </Badge>
+                          )}
+                          :
+                        </span>
                         <div className="flex items-center gap-1">
                           <span className="font-semibold text-green-600">
                             -{formatMoney(cart.summary.discount)}
@@ -311,7 +412,15 @@ export default function CartPage() {
                     </div>
                     {cart.summary.discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">الخصم:</span>
+                        <span className="text-gray-600 flex items-center gap-1">
+                          الخصم
+                          {appliedVoucher && (
+                            <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
+                              {appliedVoucher.code}
+                            </Badge>
+                          )}
+                          :
+                        </span>
                         <div className="flex items-center gap-1">
                           <span className="font-semibold text-green-600">
                             -{formatMoney(cart.summary.discount)}
@@ -342,6 +451,70 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
+                  </div>
+
+                  {/* Discount Voucher Code */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+                      <Ticket className="w-4 h-4 text-[#c44c6b]" />
+                      كود الخصم
+                    </label>
+                    {appliedVoucher ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                          <div className="flex items-center gap-2">
+                            <Check className="w-4 h-4 text-green-600" />
+                            <div>
+                              <div className="text-sm font-semibold text-green-900">
+                                {appliedVoucher.code}
+                              </div>
+                              <div className="text-xs text-green-700">
+                                خصم:{" "}
+                                {formatMoney(appliedVoucher.discountAmount)} ر.س
+                              </div>
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleRemoveVoucher}
+                            disabled={isApplyingVoucher}
+                            className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Input
+                          type="text"
+                          value={voucherCode}
+                          onChange={(e) =>
+                            setVoucherCode(e.target.value.toUpperCase())
+                          }
+                          onKeyPress={(e) => {
+                            if (e.key === "Enter") {
+                              handleApplyVoucher();
+                            }
+                          }}
+                          placeholder="أدخل كود الخصم"
+                          className="h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b]/20 text-right font-mono"
+                          disabled={isApplyingVoucher}
+                        />
+                        <Button
+                          onClick={handleApplyVoucher}
+                          disabled={isApplyingVoucher || !voucherCode.trim()}
+                          className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white px-4"
+                        >
+                          {isApplyingVoucher ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            "تطبيق"
+                          )}
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Checkout Button */}

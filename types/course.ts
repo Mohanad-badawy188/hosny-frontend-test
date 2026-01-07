@@ -5,6 +5,7 @@ export interface Course {
   title: string;
   isEnrolled?: boolean;
   isOwner?: boolean;
+  isOwned?: boolean;
   subtitle?: string;
   description: string;
   categories: Category[];
