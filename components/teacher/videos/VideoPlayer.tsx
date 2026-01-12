@@ -5,19 +5,19 @@ import type React from "react";
 import { useState, useRef, useEffect } from "react";
 import Hls from "hls.js";
 import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Maximize,
-  Settings,
-  RotateCcw,
-  RotateCw,
-  SkipBack,
-  SkipForward,
-  Zap,
-  Gauge,
-} from "lucide-react";
+  MdPlayArrow,
+  MdPause,
+  MdVolumeUp,
+  MdVolumeOff,
+  MdVolumeMute,
+  MdFullscreen,
+  MdFullscreenExit,
+  MdSettings,
+  MdReplay10,
+  MdForward10,
+  MdSpeed,
+  MdTune,
+} from "react-icons/md";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -501,7 +501,7 @@ export default function VideoPlayer({
             onClick={togglePlay}
             className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center backdrop-blur-sm border-2 border-white/30 transition-all"
           >
-            <Play className="w-6 h-6 sm:w-8 sm:h-8 text-white fill-white ml-1" />
+            <MdPlayArrow className="w-6 h-6 sm:w-8 sm:h-8 text-white fill-white ml-1" />
           </button>
         </div>
       )}
@@ -532,9 +532,9 @@ export default function VideoPlayer({
             className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
           >
             {isPlaying ? (
-              <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
+              <MdPause className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" />
             ) : (
-              <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
+              <MdPlayArrow className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" />
             )}
           </button>
 
@@ -544,7 +544,7 @@ export default function VideoPlayer({
             className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
             title="رجوع 10 ثواني (←)"
           >
-            <SkipBack className="w-4 h-4 sm:w-5 sm:h-5" />
+            <MdReplay10 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </button>
 
           {/* Skip Forward */}
@@ -553,7 +553,7 @@ export default function VideoPlayer({
             className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
             title="تقديم 10 ثواني (→)"
           >
-            <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
+            <MdForward10 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </button>
 
           {/* Volume */}
@@ -564,9 +564,11 @@ export default function VideoPlayer({
               title="كتم/إلغاء كتم (M)"
             >
               {isMuted ? (
-                <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
+                <MdVolumeOff className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              ) : volume === 0 ? (
+                <MdVolumeMute className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               ) : (
-                <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                <MdVolumeUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               )}
             </button>
             <div
@@ -606,7 +608,7 @@ export default function VideoPlayer({
                 className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
                 title="سرعة التشغيل"
               >
-                <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
+                <MdSpeed className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -640,7 +642,7 @@ export default function VideoPlayer({
                 className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
                 title="جودة الفيديو"
               >
-                <Gauge className="w-4 h-4 sm:w-5 sm:h-5" />
+                <MdTune className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
             </QualitySelector>
           )}
@@ -652,7 +654,7 @@ export default function VideoPlayer({
                 className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
                 title="الإعدادات"
               >
-                <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
+                <MdSettings className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -663,16 +665,20 @@ export default function VideoPlayer({
               <DropdownMenuLabel>إعدادات الفيديو</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => skipTime(-30)}>
-                <RotateCcw className="w-4 h-4 ml-2" />
+                <MdReplay10 className="w-4 h-4 ml-2" />
                 رجوع 30 ثانية
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => skipTime(30)}>
-                <RotateCw className="w-4 h-4 ml-2" />
+                <MdForward10 className="w-4 h-4 ml-2" />
                 تقديم 30 ثانية
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={toggleFullscreen}>
-                <Maximize className="w-4 h-4 ml-2" />
+                {isFullscreen ? (
+                  <MdFullscreenExit className="w-4 h-4 ml-2" />
+                ) : (
+                  <MdFullscreen className="w-4 h-4 ml-2" />
+                )}
                 {isFullscreen ? "خروج من الشاشة الكاملة" : "شاشة كاملة"}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -684,7 +690,11 @@ export default function VideoPlayer({
             className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center ml-auto hover:bg-white/20 rounded"
             title="شاشة كاملة (F)"
           >
-            <Maximize className="w-3 h-3 sm:w-4 sm:h-4" />
+            {isFullscreen ? (
+              <MdFullscreenExit className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            ) : (
+              <MdFullscreen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            )}
           </button>
         </div>
       </div>
