@@ -36,7 +36,7 @@ export function LoginOtpVerification({
 
   // Start countdown when component mounts (when user clicks next from email page)
   useEffect(() => {
-    setCountdown(60); // Start with 60 seconds countdown
+    setCountdown(120); // Start with 120 seconds (2 minutes) countdown
   }, []);
 
   // Start countdown for resend button
@@ -122,7 +122,7 @@ export function LoginOtpVerification({
 
       if (result.success) {
         toast.success(result.message || "تم إرسال رمز التحقق مرة أخرى");
-        setCountdown(60); // 1 minute countdown
+        setCountdown(120); // 2 minutes countdown
         setOtp(""); // Clear the OTP field
       } else {
         toast.error(result.error || "فشل في إرسال رمز التحقق");
@@ -171,7 +171,8 @@ export function LoginOtpVerification({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-3xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent"
+            className="text-3xl font-bold"
+            style={{ color: '#873b6f' }}
           >
             {title}
           </motion.h1>
@@ -215,7 +216,7 @@ export function LoginOtpVerification({
                 type="text"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b] text-center text-lg tracking-widest"
+                className="h-12 border-gray-200 text-center text-lg tracking-widest focus:border-[#873b6f] focus:ring-[#873b6f]"
                 placeholder="أدخل رمز التحقق"
                 maxLength={6}
                 required
@@ -231,7 +232,14 @@ export function LoginOtpVerification({
               <Button
                 type="submit"
                 disabled={isVerifying || !otp.trim()}
-                className="w-full h-12 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                className="w-full h-12 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                style={{ backgroundColor: '#873b6f' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#6d2f5a';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#873b6f';
+                }}
               >
                 {isVerifying ? (
                   <>
@@ -258,9 +266,18 @@ export function LoginOtpVerification({
                 variant="ghost"
                 onClick={handleResendOtp}
                 disabled={countdown > 0 || isResending}
-                className={`text-[#c44c6b] hover:text-[#ad445f] transition-opacity duration-300 ${
+                className={`transition-opacity duration-300 ${
                   countdown > 0 ? "opacity-50 cursor-not-allowed" : ""
                 }`}
+                style={{ color: '#873b6f' }}
+                onMouseEnter={(e) => {
+                  if (countdown === 0) {
+                    e.currentTarget.style.color = '#6d2f5a';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#873b6f';
+                }}
               >
                 {isResending ? (
                   <>

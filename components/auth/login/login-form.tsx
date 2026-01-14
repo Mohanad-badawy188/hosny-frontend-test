@@ -163,7 +163,7 @@ export default function LoginForm() {
   if (showOtpVerification) {
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 via-[#ad445f]/10 to-[#c44c6b]/5 relative overflow-hidden"
+        className="min-h-screen bg-white relative overflow-hidden"
         dir="rtl"
       >
         <div className="flex items-center justify-center p-4 pt-32 pb-24">
@@ -218,7 +218,7 @@ export default function LoginForm() {
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+                className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#873b6f]/20 focus:border-[#873b6f] text-right"
                 placeholder="اكتب هنا"
                 required
                 disabled={isLoading}

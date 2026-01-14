@@ -166,7 +166,7 @@ export default function CoursePreviewCard({
                     <>
                       {/* Discounted price - above */}
                       <div className="flex items-center gap-1 mb-1">
-                        <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
+                        <span className="text-2xl font-black" style={{ color: '#873b6f' }}>
                           {formatPriceWithDiscountPercentage(
                             course.price,
                             course.discountPercentage
@@ -188,7 +188,7 @@ export default function CoursePreviewCard({
                     </>
                   ) : (
                     <div className="flex items-center gap-1">
-                      <span className="text-2xl font-black text-gray-800 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent">
+                      <span className="text-2xl font-black" style={{ color: '#873b6f' }}>
                         {formatMoney(course.price)}
                       </span>
                       <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
@@ -323,7 +323,14 @@ export default function CoursePreviewCard({
             {!user && !isOwner && !isEnrolled && (
               <Button
                 onClick={() => (window.location.href = "/login")}
-                className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 mt-4"
+                className="w-full text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 mt-4"
+                style={{ backgroundColor: '#873b6f' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#6d2f5a';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#873b6f';
+                }}
               >
                 <ShoppingCart className="w-4 h-4 ml-2" />
                 سجل الدخول لإضافة للسلة

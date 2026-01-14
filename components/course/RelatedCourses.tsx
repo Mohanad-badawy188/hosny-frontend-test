@@ -85,7 +85,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                     alt={course.title}
                     className="w-full h-56 object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
+                  <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity duration-300" style={{ backgroundColor: '#873b6f' }} />
 
                   {/* Play Button Overlay */}
                   <motion.div
@@ -132,7 +132,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                     {course.discountPercentage && course.price ? (
                       <>
                         <div className="flex items-center gap-1">
-                          <span className="text-xl font-bold text-[#c44c6b]">
+                          <span className="text-xl font-bold" style={{ color: '#873b6f' }}>
                             {
                               formatPriceWithDiscountPercentage(
                                 course.price,
@@ -160,7 +160,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                       </>
                     ) : (
                       <div className="flex items-center gap-1">
-                        <span className="text-xl font-bold text-[#c44c6b]">
+                        <span className="text-xl font-bold" style={{ color: '#873b6f' }}>
                           {formatMoney(course.price)}
                         </span>
                         <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
@@ -183,10 +183,28 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
 
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-2">
-                  <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+                  <Badge
+                    className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
+                    style={{ backgroundColor: "#dbe1e3" }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = "#873b6f";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#dbe1e3";
+                    }}
+                  >
                     {course.level}
                   </Badge>
-                  <Badge className="bg-gradient-to-r from-[#c44c6b]/5 to-[#ad445f]/5 text-white border border-[#c44c6b]/20 text-xs px-2 py-1">
+                  <Badge
+                    className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
+                    style={{ backgroundColor: "#dbe1e3" }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = "#873b6f";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#dbe1e3";
+                    }}
+                  >
                     {course.lessonsCount || course._count?.lessons || 0} درس
                   </Badge>
                 </div>
@@ -199,7 +217,14 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                   className="w-full"
                 >
                   <Button
-                    className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    className="w-full hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    style={{ backgroundColor: '#873b6f' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#6d2f5a';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '#873b6f';
+                    }}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleAddToCart(course.id);
