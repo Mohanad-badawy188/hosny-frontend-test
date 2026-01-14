@@ -22,25 +22,25 @@ export default function StatsCards() {
       icon: BookOpen,
       title: "إجمالي الدورات",
       value: statsData?.totalCourses,
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "#873b6f",
     },
     {
       icon: Users,
       title: "إجمالي الطلاب",
       value: statsData?.totalEnrollments,
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "#873b6f",
     },
     {
       icon: DollarSign,
       title: "إجمالي الأرباح",
       value: `${statsData?.totalRevenue ?? 0} ريال`,
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "#873b6f",
     },
     {
       icon: TrendingUp,
       title: "معدل التقييم",
       value: statsData?.averageRating?.toFixed(2) ?? (0).toFixed(2),
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "#873b6f",
     },
   ];
   return (
@@ -66,12 +66,11 @@ export default function StatsCards() {
                       {stat.value}
                     </p>
                   </div>
-                  <div
-                    className={`w-12 h-12 rounded-lg bg-gradient-to-r ${stat.color} flex items-center justify-center`}
-                  >
+                  <div className="flex items-center justify-center">
                     <stat.icon
-                      className="w-6 h-6 text-white"
-                      strokeWidth={1.2}
+                      className="w-6 h-6"
+                      style={{ color: '#fbbf24' }}
+                      strokeWidth={3}
                       fill="none"
                     />
                   </div>

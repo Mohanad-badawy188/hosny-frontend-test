@@ -416,10 +416,10 @@ export default function CreateCourseForm() {
             العودة للوحة التحكم
           </Button>
         </div>
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">
+        <h1 className="text-3xl font-bold mb-2" style={{ color: '#873b6f' }}>
           إنشاء دورة جديدة
         </h1>
-        <p className="text-gray-600">أضف دورة جديدة إلى منصتك التعليمية</p>
+        <p style={{ color: '#873b6f' }}>أضف دورة جديدة إلى منصتك التعليمية</p>
       </div>
 
       {/* Form Card */}
@@ -511,7 +511,7 @@ export default function CreateCourseForm() {
                 value={discountPercentage}
                 onChange={(e) => setDiscountPercentage(e.target.value)}
                 placeholder="مثال: 20"
-                className="border-gray-300 focus:border-pink-500 focus:ring-pink-500"
+                className="border-gray-300 focus:border-[#873b6f] focus:ring-[#873b6f]"
               />
               {discountPercentage && (
                 <p className="text-green-600 text-sm mt-1">
@@ -574,7 +574,7 @@ export default function CreateCourseForm() {
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-all duration-300 ${
                 videoPreview
                   ? "border-green-300 bg-green-50"
-                  : "border-gray-300 hover:border-pink-500"
+                  : "border-gray-300 hover:border-[#873b6f]"
               }`}
               onDrop={handleVideoDrop}
               onDragOver={handleVideoDragOver}
@@ -621,7 +621,7 @@ export default function CreateCourseForm() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="w-16 h-16 bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] rounded-full flex items-center justify-center mx-auto">
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto" style={{ backgroundColor: '#873b6f' }}>
                     <Play className="w-8 h-8 text-white" />
                   </div>
                   <div>
@@ -667,15 +667,18 @@ export default function CreateCourseForm() {
                   <span>{uploadProgress.toFixed(0)}%</span>
                 </div>
                 <div className="relative">
-                  <Progress
-                    value={uploadProgress}
-                    className="h-3"
-                    indicatorClassName="bg-gradient-to-r from-[#c44c6b] to-[#c44c6b]"
-                    rtl={true}
-                  />
+                  <div className="relative h-3 w-full overflow-hidden rounded-full bg-gray-200" dir="rtl">
+                    <div
+                      className="h-full transition-all"
+                      style={{
+                        width: `${uploadProgress}%`,
+                        backgroundColor: '#873b6f',
+                      }}
+                    />
+                  </div>
                   {uploadStage === "uploading" && uploadProgress >= 50 && (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <Loader2 className="w-4 h-4 text-[#c44c6b] animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#873b6f' }} />
                     </div>
                   )}
                 </div>
@@ -685,16 +688,18 @@ export default function CreateCourseForm() {
                   <div
                     className={`w-2 h-2 rounded-full ${
                       uploadStage === "uploading"
-                        ? "bg-[#c44c6b]"
+                        ? ""
                         : "bg-gray-300"
                     }`}
+                    style={uploadStage === "uploading" ? { backgroundColor: '#873b6f' } : {}}
                   ></div>
                   <div
                     className={`w-2 h-2 rounded-full ${
                       uploadStage === "completed"
-                        ? "bg-[#c44c6b]"
+                        ? ""
                         : "bg-gray-300"
                     }`}
+                    style={uploadStage === "completed" ? { backgroundColor: '#873b6f' } : {}}
                   ></div>
                 </div>
               </div>
@@ -724,7 +729,16 @@ export default function CreateCourseForm() {
             <Button
               type="submit"
               disabled={isCreating}
-              className="flex-1 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] disabled:opacity-50"
+              className="flex-1 disabled:opacity-50"
+              style={{ backgroundColor: '#873b6f' }}
+              onMouseEnter={(e) => {
+                if (!isCreating) {
+                  e.currentTarget.style.backgroundColor = '#6d2f5a';
+                }
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
             >
               {isCreating ? "جاري الإنشاء..." : "إنشاء الدورة"}
             </Button>

@@ -58,9 +58,18 @@ export default function CourseLearningPoints({
             type="button"
             onClick={addLearningPoint}
             disabled={!newLearningPoint.trim()}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+            className="text-white"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              if (newLearningPoint.trim()) {
+                e.currentTarget.style.backgroundColor = '#6d2f5a';
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" style={{ color: '#fbbf24' }} />
           </Button>
         </div>
 
@@ -69,13 +78,21 @@ export default function CourseLearningPoints({
             {learningPoints.map((point, index) => (
               <div
                 key={index}
-                className="flex items-center gap-2 bg-blue-50 text-blue-800 px-3 py-2 rounded-lg"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border"
+                style={{ borderColor: '#fbbf24', color: '#fbbf24' }}
               >
                 <span className="text-sm">• {point}</span>
                 <button
                   type="button"
                   onClick={() => removeLearningPoint(point)}
-                  className="text-blue-600 hover:text-blue-800 mr-auto"
+                  className="mr-auto"
+                  style={{ color: '#fbbf24' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#f59e0b';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#fbbf24';
+                  }}
                 >
                   <X className="w-3 h-3" />
                 </button>

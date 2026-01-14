@@ -17,17 +17,23 @@ export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-6">
           <div className="flex items-center">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center">
               <img
-                src="/logoo.png"
+                src="/icon2.png"
                 alt="Logo"
-                className="w-full h-full object-contain scale-150"
+                className="w-full h-full object-contain"
               />
             </div>
             <div className="mr-4">
               <h1 
                 onClick={() => router.push("/teacher/dashboard")}
-                className="text-2xl font-bold text-gray-900 cursor-pointer hover:text-[#c44c6b] transition-colors"
+                className="text-2xl font-bold text-gray-900 cursor-pointer transition-colors"
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#873b6f';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '';
+                }}
               >
                 لوحة تحكم المدرس
               </h1>
@@ -36,7 +42,14 @@ export default function TeacherHeader({ onCreateCourse }: TeacherHeaderProps) {
           <div className="flex items-center gap-3">
             <Button
               onClick={onCreateCourse}
-              className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+              className="text-white"
+              style={{ backgroundColor: '#873b6f' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#6d2f5a';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#873b6f';
+              }}
             >
               <Plus className="w-4 h-4 ml-2" />
               إنشاء دورة جديدة

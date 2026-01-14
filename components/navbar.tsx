@@ -228,7 +228,14 @@ export default function Navbar() {
               {user && user.role === "TEACHER" && (
                 <Link
                   href="/teacher/dashboard"
-                  className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-[#ad445f]"
+                  className="flex items-center gap-2 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300"
+                  style={{ backgroundColor: '#873b6f' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#6d2f5a';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#873b6f';
+                  }}
                 >
                   <LayoutDashboard className="w-4 h-4" />
                   <span>لوحة التحكم</span>
@@ -360,10 +367,11 @@ export default function Navbar() {
                   {user && user.role === "TEACHER" && (
                     <Link
                       href="/teacher/dashboard"
-                      className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50"
+                      className="flex items-center gap-3 text-white transition-colors duration-300 py-2 px-3 rounded-lg"
+                      style={{ backgroundColor: '#873b6f' }}
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      <LayoutDashboard className="w-5 h-5" />
+                      <LayoutDashboard className="w-5 h-5" style={{ color: 'white' }} />
                       <span className="font-medium">لوحة التحكم</span>
                     </Link>
                   )}

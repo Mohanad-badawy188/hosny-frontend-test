@@ -57,9 +57,18 @@ export default function CourseTargetAudience({
             type="button"
             onClick={addAudience}
             disabled={!newAudience.trim()}
-            className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+            className="text-white"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              if (newAudience.trim()) {
+                e.currentTarget.style.backgroundColor = '#6d2f5a';
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" style={{ color: '#fbbf24' }} />
           </Button>
         </div>
 
@@ -69,14 +78,22 @@ export default function CourseTargetAudience({
             {targetAudience.map((audience, index) => (
               <Badge
                 key={index}
-                variant="secondary"
-                className="bg-purple-100 text-purple-800 border border-purple-200 px-3 py-1"
+                variant="outline"
+                className="px-3 py-1"
+                style={{ borderColor: '#fbbf24', color: '#fbbf24' }}
               >
                 <span>{audience}</span>
                 <button
                   type="button"
                   onClick={() => removeAudience(audience)}
-                  className="mr-2 text-purple-600 hover:text-purple-800"
+                  className="mr-2"
+                  style={{ color: '#fbbf24' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#f59e0b';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#fbbf24';
+                  }}
                 >
                   <X className="w-3 h-3" />
                 </button>

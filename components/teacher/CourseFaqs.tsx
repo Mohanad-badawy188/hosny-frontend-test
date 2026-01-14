@@ -67,7 +67,16 @@ export default function CourseFaqs({ faqs, setFaqs }: CourseFaqsProps) {
             type="button"
             onClick={addFaq}
             disabled={!newFaq.question.trim() || !newFaq.answer.trim()}
-            className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+            className="w-full text-white"
+            style={{ backgroundColor: '#873b6f' }}
+            onMouseEnter={(e) => {
+              if (newFaq.question.trim() && newFaq.answer.trim()) {
+                e.currentTarget.style.backgroundColor = '#6d2f5a';
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#873b6f';
+            }}
           >
             <Plus className="w-4 h-4 ml-2" />
             إضافة السؤال

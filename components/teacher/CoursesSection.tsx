@@ -64,7 +64,7 @@ export default function CoursesSection({
 
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <Loader2 className="w-8 h-8 animate-spin text-pink-500 mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" style={{ color: '#873b6f' }} />
             <p className="text-gray-600">جاري تحميل الدورات...</p>
           </div>
         </div>
@@ -83,7 +83,14 @@ export default function CoursesSection({
         <h3 className="text-2xl font-bold text-gray-800">دوراتي</h3>
         <button
           onClick={onCreateCourse}
-          className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2"
+          className="text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2"
+          style={{ backgroundColor: '#873b6f' }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#6d2f5a';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#873b6f';
+          }}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -145,7 +152,14 @@ export default function CoursesSection({
                 <p className="text-gray-600 mb-4">لا توجد دورات بعد</p>
                 <Button
                   onClick={onCreateCourse}
-                  className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white"
+                  className="text-white"
+                  style={{ backgroundColor: '#873b6f' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#6d2f5a';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#873b6f';
+                  }}
                 >
                   إنشاء دورة جديدة
                 </Button>
@@ -247,7 +261,7 @@ export default function CoursesSection({
       {/* Loader for infinite scroll */}
       {isLoadingMore && (
         <div className="flex justify-center py-6">
-          <Loader2 className="w-8 h-8 animate-spin text-pink-500" />
+          <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#873b6f' }} />
         </div>
       )}
     </motion.div>

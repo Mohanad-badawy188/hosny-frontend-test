@@ -19,7 +19,7 @@ import { toast } from "react-toastify";
 import { Course, EditCourseData } from "@/types/course";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { FileText, Ticket } from "lucide-react";
+import { FileText } from "lucide-react";
 
 export default function TeacherDashboard() {
   const [showCreateCourse, setShowCreateCourse] = useState(false);
@@ -168,7 +168,7 @@ export default function TeacherDashboard() {
   };
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      className="min-h-screen bg-white"
       dir="rtl"
     >
       {/* Navbar */}
@@ -185,17 +185,16 @@ export default function TeacherDashboard() {
         {/* Quick Actions */}
         <div className="mb-6 flex items-center justify-end gap-4">
           <Button
-            onClick={() => router.push("/teacher/vouchers")}
-            variant="outline"
-            className="border-purple-500 text-purple-600 hover:bg-purple-50 flex items-center gap-2"
-          >
-            <Ticket className="w-4 h-4" />
-            إدارة الكوبونات
-          </Button>
-          <Button
             onClick={() => router.push("/teacher/notifications")}
             variant="outline"
-            className="border-purple-500 text-purple-600 hover:bg-purple-50 flex items-center gap-2"
+            className="flex items-center gap-2"
+            style={{ borderColor: '#873b6f', color: '#873b6f' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(135, 59, 111, 0.1)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '';
+            }}
           >
             <FileText className="w-4 h-4" />
             الإشعارات
