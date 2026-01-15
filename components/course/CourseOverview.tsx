@@ -91,57 +91,6 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
 
   return (
     <div>
-      {/* Breadcrumb */}
-      <div className="flex items-center space-x-2 space-x-reverse text-sm text-gray-500 mb-4">
-        <span>الدورات</span>
-        <span>•</span>
-        <div className="flex flex-wrap mx-2">
-          {course.categories.map((item) => (
-            <Badge
-              key={item.id}
-              variant="outline"
-              className="border-white/40 text-gray-700 bg-gradient-to-br from-[#dbe1e3]/35 via-[#dbe1e3]/30 to-[#dbe1e3]/35 backdrop-blur-2xl hover:from-[#dbe1e3]/40 hover:via-[#dbe1e3]/35 hover:to-[#dbe1e3]/40 transition-all duration-300 mr-2 shadow-lg ring-1 ring-white/20"
-            >
-              {item.name}
-            </Badge>
-          ))}
-        </div>
-      </div>
-
-      {/* Title and Share Button */}
-      <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-gray-900">
-          {course.title}
-        </h1>
-        <Button
-          variant="outline"
-          className="border-gray-300 bg-white hover:bg-gray-50 transition-all duration-300"
-          onClick={handleShare}
-        >
-          <Share2 className="w-4 h-4 ml-2" />
-          مشاركة
-        </Button>
-      </div>
-
-      {/* Stats */}
-      <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm mb-4 sm:mb-6">
-        <div className="flex items-center space-x-1 space-x-reverse bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl px-2 sm:px-3 py-1 sm:py-2 rounded-full border border-white/40 shadow-2xl ring-1 ring-white/20">
-          <Star className="w-3 h-3 sm:w-4 sm:h-4 text-gray-700 fill-current" />
-          <span className="font-bold text-gray-900">
-            {course.rating.toFixed(2)}
-          </span>
-          <span className="text-gray-600">({course.ratingCount} تقييم)</span>
-        </div>
-        <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
-          <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span>{formatHours(course.duration)}</span>
-        </div>
-        <div className="flex items-center space-x-1 space-x-reverse text-gray-600">
-          <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
-          <span>{course.totalLessons || 0} درس</span>
-        </div>
-      </div>
-
       {/* Intro Video */}
       {course.introVideo && (
         <div className="mb-6">
@@ -190,23 +139,6 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
         </div>
       )}
 
-      {/* Instructor */}
-      <div className="flex items-center space-x-3 space-x-reverse bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">
-        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden">
-          <Image
-            src={course.teacher?.profileImage || "/placeholder-user.jpg"}
-            alt={`${course.teacher?.firstName} ${course.teacher?.lastName}`}
-            width={40}
-            height={40}
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div>
-          <p className="font-semibold text-gray-900 text-base sm:text-lg">
-            {course.teacher?.firstName} {course.teacher?.lastName}
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

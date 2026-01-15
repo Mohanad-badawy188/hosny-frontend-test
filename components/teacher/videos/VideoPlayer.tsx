@@ -54,6 +54,11 @@ export default function VideoPlayer({
   const [playbackRate, setPlaybackRate] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
+  const [previewTime, setPreviewTime] = useState<number | null>(null);
+  const [previewPosition, setPreviewPosition] = useState<number>(0);
+  const [showPreview, setShowPreview] = useState(false);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
 
   // Process video URL to support Bunny Stream and other sources
   const processedVideoUrl = getVideoSourceUrl(videoUrl);
@@ -368,6 +373,83 @@ export default function VideoPlayer({
     }
   };
 
+  const handleProgressHover = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (videoRef.current && duration > 0) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const hoverX = e.clientX - rect.left;
+      const percentage = Math.max(0, Math.min(1, hoverX / rect.width));
+      const hoverTime = percentage * duration;
+      setPreviewTime(hoverTime);
+      setPreviewPosition(percentage * 100);
+      setShowPreview(true);
+      
+      // Capture frame using hidden preview video (doesn't affect main video)
+      capturePreviewFrame(hoverTime);
+    }
+  };
+
+  const handleProgressLeave = () => {
+    setShowPreview(false);
+    setPreviewTime(null);
+  };
+
+  const capturePreviewFrame = async (time: number) => {
+    if (!previewVideoRef.current || !previewCanvasRef.current) return;
+    
+    try {
+      const previewVideo = previewVideoRef.current;
+      const canvas = previewCanvasRef.current;
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) return;
+      
+      // Set canvas size
+      canvas.width = 160;
+      canvas.height = 90;
+      
+      // Use hidden preview video element to seek without affecting main video
+      if (previewVideo.readyState < 2) {
+        // Wait for video to be ready
+        await new Promise((resolve) => {
+          const onLoadedData = () => {
+            previewVideo.removeEventListener('loadeddata', onLoadedData);
+            resolve(null);
+          };
+          previewVideo.addEventListener('loadeddata', onLoadedData);
+          setTimeout(() => resolve(null), 1000); // Timeout fallback
+        });
+      }
+      
+      // Seek preview video to the preview time (this doesn't affect main video)
+      previewVideo.currentTime = time;
+      
+      // Wait for seek to complete
+      await new Promise((resolve) => {
+        const onSeeked = () => {
+          previewVideo.removeEventListener('seeked', onSeeked);
+          resolve(null);
+        };
+        previewVideo.addEventListener('seeked', onSeeked);
+        
+        // Timeout fallback
+        setTimeout(() => {
+          previewVideo.removeEventListener('seeked', onSeeked);
+          resolve(null);
+        }, 500);
+      });
+      
+      // Small delay to ensure frame is loaded
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Draw frame to canvas from preview video
+      if (previewVideo.readyState >= 2) { // HAVE_CURRENT_DATA
+        ctx.drawImage(previewVideo, 0, 0, canvas.width, canvas.height);
+      }
+    } catch (error) {
+      console.error('Error capturing preview frame:', error);
+    }
+  };
+
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (videoRef.current) {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -375,6 +457,7 @@ export default function VideoPlayer({
       const percentage = clickX / rect.width;
       const newTime = percentage * duration;
       videoRef.current.currentTime = newTime;
+      setShowPreview(false);
     }
   };
 
@@ -436,28 +519,40 @@ export default function VideoPlayer({
       dir="ltr"
       key={videoUrl}
       ref={containerRef}
-      className="relative w-full h-[320px] sm:h-[360px] lg:h-[400px] bg-black rounded-lg overflow-hidden"
+      className="relative w-full h-[380px] sm:h-[420px] lg:h-[480px] bg-black rounded-lg overflow-hidden"
     >
       {/* Video Element */}
       {!isLoading && videoUrl && (
-        <video
-          ref={videoRef}
-          className="w-full h-full"
-          key={processedVideoUrl}
-          onLoadedMetadata={() => {
-            if (videoRef.current) {
-              setDuration(videoRef.current.duration);
-            }
-          }}
-          onTimeUpdate={handleTimeUpdate}
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-          onEnded={() => setIsPlaying(false)}
-          controlsList="nodownload nofullscreen noremoteplaybook"
-          disablePictureInPicture
-          preload="metadata"
-          crossOrigin="anonymous"
-        />
+        <>
+          <video
+            ref={videoRef}
+            className="w-full h-full"
+            key={processedVideoUrl}
+            onLoadedMetadata={() => {
+              if (videoRef.current) {
+                setDuration(videoRef.current.duration);
+              }
+            }}
+            onTimeUpdate={handleTimeUpdate}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onEnded={() => setIsPlaying(false)}
+            controlsList="nodownload nofullscreen noremoteplaybook"
+            disablePictureInPicture
+            preload="metadata"
+            crossOrigin="anonymous"
+          />
+          {/* Hidden preview video for thumbnail generation */}
+          <video
+            ref={previewVideoRef}
+            className="hidden"
+            src={processedVideoUrl}
+            preload="metadata"
+            crossOrigin="anonymous"
+            muted
+            playsInline
+          />
+        </>
       )}
 
       {/* Loading State */}
@@ -515,17 +610,53 @@ export default function VideoPlayer({
       >
         {/* Progress Bar */}
         <div
-          className="w-full h-1 bg-white/30 rounded-full mb-4 cursor-pointer"
+          className="w-full h-1 bg-white/30 rounded-full mb-4 cursor-pointer relative"
           onClick={handleProgressClick}
+          onMouseMove={handleProgressHover}
+          onMouseLeave={handleProgressLeave}
         >
           <div
             className="h-full bg-gradient-to-r from-[#e11d48] to-[#be185d] rounded-full transition-all"
             style={{ width: `${progressPercentage}%` }}
           />
+          
+          {/* Preview Tooltip */}
+          {showPreview && previewTime !== null && duration > 0 && (
+            <div
+              className="absolute bottom-full mb-2 transform -translate-x-1/2 pointer-events-none z-50"
+              style={{ left: `${previewPosition}%` }}
+            >
+              {/* Preview Thumbnail */}
+              <div className="bg-black rounded overflow-hidden shadow-2xl border-2 border-white/20 mb-1">
+                <canvas
+                  ref={previewCanvasRef}
+                  className="w-40 h-[90px] object-cover"
+                  style={{ display: 'block' }}
+                />
+              </div>
+              {/* Time Label */}
+              <div className="bg-black/90 text-white text-xs px-2 py-1 text-center font-mono rounded shadow-lg">
+                {formatTime(previewTime)}
+              </div>
+              {/* Arrow */}
+              <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
+                <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-black/90"></div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Control Buttons */}
         <div className="flex items-center gap-2 sm:gap-4 text-white">
+          {/* Skip Backward */}
+          <button
+            onClick={() => skipTime(-10)}
+            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+            title="رجوع 10 ثواني (←)"
+          >
+            <MdReplay10 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+          </button>
+
           {/* Play/Pause */}
           <button
             onClick={togglePlay}
@@ -536,15 +667,6 @@ export default function VideoPlayer({
             ) : (
               <MdPlayArrow className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" />
             )}
-          </button>
-
-          {/* Skip Backward */}
-          <button
-            onClick={() => skipTime(-10)}
-            className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
-            title="رجوع 10 ثواني (←)"
-          >
-            <MdReplay10 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </button>
 
           {/* Skip Forward */}
@@ -601,101 +723,104 @@ export default function VideoPlayer({
             {formatTime(currentTime)} / {formatTime(duration)}
           </div>
 
-          {/* Speed Control */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
-                title="سرعة التشغيل"
-              >
-                <MdSpeed className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              className="w-32"
-              align="center"
-              container={isFullscreen ? containerRef.current : undefined}
-            >
-              <DropdownMenuLabel>سرعة التشغيل</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {speedOptions.map((option) => (
-                <DropdownMenuItem
-                  key={option.value}
-                  onClick={() => handleSpeedChange(option.value)}
-                  className={playbackRate === option.value ? "bg-accent" : ""}
+          {/* Right side controls group */}
+          <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+            {/* Settings Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                  title="الإعدادات"
                 >
-                  {option.label}
+                  <MdSettings className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                className="w-48"
+                align="center"
+                container={isFullscreen ? containerRef.current : undefined}
+              >
+                <DropdownMenuLabel>إعدادات الفيديو</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => skipTime(-30)}>
+                  <MdReplay10 className="w-4 h-4 ml-2" />
+                  رجوع 30 ثانية
                 </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuItem onClick={() => skipTime(30)}>
+                  <MdForward10 className="w-4 h-4 ml-2" />
+                  تقديم 30 ثانية
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={toggleFullscreen}>
+                  {isFullscreen ? (
+                    <MdFullscreenExit className="w-4 h-4 ml-2" />
+                  ) : (
+                    <MdFullscreen className="w-4 h-4 ml-2" />
+                  )}
+                  {isFullscreen ? "خروج من الشاشة الكاملة" : "شاشة كاملة"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-          {/* Quality Selector */}
-          {isHls && qualities.length > 0 && (
-            <QualitySelector
-              qualities={qualities}
-              currentQuality={currentQuality}
-              onQualityChange={handleQualityChange}
-              container={isFullscreen ? containerRef.current : undefined}
-            >
-              <button
-                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
-                title="جودة الفيديو"
+            {/* Speed Control */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                  title="سرعة التشغيل"
+                >
+                  <MdSpeed className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                className="w-32"
+                align="center"
+                container={isFullscreen ? containerRef.current : undefined}
               >
-                <MdTune className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </button>
-            </QualitySelector>
-          )}
+                <DropdownMenuLabel>سرعة التشغيل</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {speedOptions.map((option) => (
+                  <DropdownMenuItem
+                    key={option.value}
+                    onClick={() => handleSpeedChange(option.value)}
+                    className={playbackRate === option.value ? "bg-accent" : ""}
+                  >
+                    {option.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-          {/* Settings Menu */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
-                title="الإعدادات"
+            {/* Quality Selector */}
+            {isHls && qualities.length > 0 && (
+              <QualitySelector
+                qualities={qualities}
+                currentQuality={currentQuality}
+                onQualityChange={handleQualityChange}
+                container={isFullscreen ? containerRef.current : undefined}
               >
-                <MdSettings className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              className="w-48"
-              align="center"
-              container={isFullscreen ? containerRef.current : undefined}
-            >
-              <DropdownMenuLabel>إعدادات الفيديو</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => skipTime(-30)}>
-                <MdReplay10 className="w-4 h-4 ml-2" />
-                رجوع 30 ثانية
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => skipTime(30)}>
-                <MdForward10 className="w-4 h-4 ml-2" />
-                تقديم 30 ثانية
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={toggleFullscreen}>
-                {isFullscreen ? (
-                  <MdFullscreenExit className="w-4 h-4 ml-2" />
-                ) : (
-                  <MdFullscreen className="w-4 h-4 ml-2" />
-                )}
-                {isFullscreen ? "خروج من الشاشة الكاملة" : "شاشة كاملة"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Fullscreen */}
-          <button
-            onClick={toggleFullscreen}
-            className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center ml-auto hover:bg-white/20 rounded"
-            title="شاشة كاملة (F)"
-          >
-            {isFullscreen ? (
-              <MdFullscreenExit className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-            ) : (
-              <MdFullscreen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                <button
+                  className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center hover:bg-white/20 rounded"
+                  title="جودة الفيديو"
+                >
+                  <MdTune className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                </button>
+              </QualitySelector>
             )}
-          </button>
+
+            {/* Fullscreen */}
+            <button
+              onClick={toggleFullscreen}
+              className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center hover:bg-white/20 rounded"
+              title="شاشة كاملة (F)"
+            >
+              {isFullscreen ? (
+                <MdFullscreenExit className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              ) : (
+                <MdFullscreen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

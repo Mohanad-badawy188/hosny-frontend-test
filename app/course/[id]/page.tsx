@@ -156,7 +156,7 @@ export default function CourseOverviewPage() {
             <CourseOverview course={course} />
 
             {/* Course Tabs - Directly under overview */}
-            <div className="mt-8">
+            <div className="-mt-4">
               <CourseTabs course={course} />
             </div>
           </div>
