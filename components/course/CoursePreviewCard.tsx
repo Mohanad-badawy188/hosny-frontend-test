@@ -166,7 +166,7 @@ export default function CoursePreviewCard({
                     <>
                       {/* Discounted price - above */}
                       <div className="flex items-center gap-1 mb-1">
-                        <span className="text-2xl font-black" style={{ color: '#873b6f' }}>
+                        <span className="text-2xl font-black" style={{ color: '#fbbf24' }}>
                           {formatPriceWithDiscountPercentage(
                             course.price,
                             course.discountPercentage
@@ -188,7 +188,7 @@ export default function CoursePreviewCard({
                     </>
                   ) : (
                     <div className="flex items-center gap-1">
-                      <span className="text-2xl font-black" style={{ color: '#873b6f' }}>
+                      <span className="text-2xl font-black" style={{ color: '#fbbf24' }}>
                         {formatMoney(course.price)}
                       </span>
                       <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
@@ -227,7 +227,18 @@ export default function CoursePreviewCard({
                 <Button
                   onClick={handleAddToCart}
                   disabled={inCart || cartLoading}
-                  className="w-full bg-gradient-to-r from-[#c44c6b] my-6 to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-full my-6 text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  style={{ backgroundColor: '#873b6f' }}
+                  onMouseEnter={(e) => {
+                    if (!inCart && !cartLoading) {
+                      e.currentTarget.style.backgroundColor = '#6d2f5a';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!inCart && !cartLoading) {
+                      e.currentTarget.style.backgroundColor = '#873b6f';
+                    }
+                  }}
                 >
                   <ShoppingCart className="w-4 h-4 ml-2" />
                   {inCart
@@ -285,16 +296,16 @@ export default function CoursePreviewCard({
                 // Regular User View - Show cart features
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                    <FileVideo className="w-4 h-4 text-[#c44c6b]" />
-                    <span>دروس مسجلة وامتحانات</span>
+                    <FileVideo className="w-4 h-4 text-[#873b6f]" />
+                    <span>دروس واختبارات مسجلة</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                    <Users className="w-4 h-4 text-[#ad445f]" />
-                    <span>مجموعة للنقاش والتفاعل</span>
+                    <Users className="w-4 h-4 text-[#873b6f]" />
+                    <span>قروب للنقاش والتواصل</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                    <Shield className="w-4 h-4 text-[#ad445f]" />
-                    <span>ضمان استرداد المال لمدة 3 ايام</span>
+                    <Shield className="w-4 h-4 text-[#873b6f]" />
+                    <span>3 أيام ضمان للاسترجاع بالكامل</span>
                   </div>
                 </>
               )}

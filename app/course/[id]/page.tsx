@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import {
   CourseOverview,
@@ -24,6 +24,10 @@ export default function CourseOverviewPage() {
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isSticky, setIsSticky] = useState(true);
+  
+  const cardRef = useRef<HTMLDivElement>(null);
+  const relatedCoursesRef = useRef<HTMLDivElement>(null);
 
   // Mock data for modules and reviews (in real app, these would come from API)
 
@@ -65,6 +69,67 @@ export default function CourseOverviewPage() {
       fetchCourse();
     }
   }, [courseId]);
+
+  useEffect(() => {
+    // Enable sticky by default on large screens
+    const checkSticky = () => {
+      if (window.innerWidth >= 1024) { // lg breakpoint
+        if (relatedCourses.length === 0) {
+          setIsSticky(true);
+          return;
+        }
+
+        if (!cardRef.current || !relatedCoursesRef.current) {
+          setIsSticky(true);
+          return;
+        }
+
+        const cardRect = cardRef.current.getBoundingClientRect();
+        const relatedCoursesRect = relatedCoursesRef.current.getBoundingClientRect();
+        const scrollY = window.scrollY || window.pageYOffset;
+        
+        // Calculate absolute positions
+        const cardAbsoluteBottom = scrollY + cardRect.bottom;
+        const relatedCoursesAbsoluteTop = scrollY + relatedCoursesRect.top;
+        
+        // Stop sticky when card bottom would reach related courses top (with padding)
+        if (cardAbsoluteBottom >= relatedCoursesAbsoluteTop - 100) {
+          setIsSticky(false);
+        } else {
+          setIsSticky(true);
+        }
+      } else {
+        setIsSticky(false);
+      }
+    };
+
+    // Use requestAnimationFrame for smoother performance
+    let ticking = false;
+    const optimizedScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          checkSticky();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    // Initial check after DOM is ready
+    const initTimeout = setTimeout(() => {
+      checkSticky();
+    }, 200);
+
+    window.addEventListener("scroll", optimizedScroll, { passive: true });
+    window.addEventListener("resize", checkSticky);
+
+    return () => {
+      clearTimeout(initTimeout);
+      window.removeEventListener("scroll", optimizedScroll);
+      window.removeEventListener("resize", checkSticky);
+    };
+  }, [relatedCourses.length, course]);
+
   const handleEnrollNow = async () => {
     // Don't allow enrollment if user is already enrolled or is the owner
     if (course?.isEnrolled || course?.isOwner) {
@@ -140,7 +205,10 @@ export default function CourseOverviewPage() {
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
           {/* Sticky Course Card Column */}
           <div className="lg:col-span-1 order-1 lg:order-1 mt-8">
-            <div className="lg:sticky lg:top-8">
+            <div 
+              ref={cardRef}
+              className={isSticky ? "lg:sticky lg:top-8" : "lg:relative"}
+            >
               <CoursePreviewCard
                 course={course}
                 onEnroll={handleEnrollNow}
@@ -164,9 +232,9 @@ export default function CourseOverviewPage() {
 
         {/* Related Courses */}
         {relatedCourses.length > 0 && (
-          <section className="mt-12">
+          <div ref={relatedCoursesRef} className="mt-12">
             <RelatedCourses courses={relatedCourses} />
-          </section>
+          </div>
         )}
       </div>
 

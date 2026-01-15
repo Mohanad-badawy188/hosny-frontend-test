@@ -101,34 +101,34 @@ export default function CourseTabs({ course }: CourseTabsProps) {
         >
           <TabsTrigger
             value="overview"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-gray-900 text-right"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f]"
           >
             نظرة عامة
           </TabsTrigger>
           <TabsTrigger
             value="outcomes"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-gray-900 text-right"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f]"
           >
             مخرجات التعلم
           </TabsTrigger>
           <TabsTrigger
             value="faq"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-gray-900 text-right"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f]"
           >
             الأسئلة
           </TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
-        <TabsContent value="overview" className="mt-8 space-y-8">
+        <TabsContent value="overview" className="mt-2 space-y-8">
           {/* Course Description - First Section */}
           <Card className="shadow-lg border-gray-200 bg-white">
-            <CardHeader dir="rtl" className="pb-2">
-              <CardTitle className="text-xl text-gray-900 text-right">
+            <CardHeader dir="rtl" className="pb-1 pt-3">
+              <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
                 وصف الدورة
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6 pt-1" dir="rtl">
+            <CardContent className="p-4 pt-1 pb-4" dir="rtl">
               <div className="prose prose-gray max-w-none">
                 <p className={`text-gray-700 leading-relaxed whitespace-pre-line text-right ${
                   !showFullDescription ? "line-clamp-2" : ""
@@ -139,7 +139,14 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                   <Button
                     variant="ghost"
                     onClick={() => setShowFullDescription(!showFullDescription)}
-                    className="mt-4 p-0 h-auto text-gray-700 hover:text-gray-900 transition-colors duration-300 text-right"
+                    className="mt-2 px-1 py-0.5 h-auto transition-colors duration-300 text-right"
+                    style={{ color: '#873b6f' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = '#6d2f5a';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = '#873b6f';
+                    }}
                   >
                     {showFullDescription ? "عرض أقل" : "عرض المزيد"}
                   </Button>
@@ -157,7 +164,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
               >
                 <div className="flex items-center justify-between">
                   <div className="text-right">
-                    <CardTitle className="text-lg text-gray-900">
+                    <CardTitle className="text-lg" style={{ color: '#873b6f' }}>
                       محتوى الدورة
                     </CardTitle>
                   </div>
@@ -338,7 +345,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
               className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20"
               dir="rtl"
             >
-              <CardTitle className="flex items-center space-x-2 space-x-reverse text-xl text-gray-900 text-right">
+              <CardTitle className="flex items-center space-x-2 space-x-reverse text-xl text-right" style={{ color: '#873b6f' }}>
                 <Target className="w-5 h-5 text-gray-700" />
                 <span>ما ستتعلمه في هذه الدورة</span>
               </CardTitle>
@@ -393,7 +400,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
           {course.targetAudience && course.targetAudience.length > 0 && (
             <Card className="shadow-lg border-gray-200 bg-white">
               <CardHeader dir="rtl">
-                <CardTitle className="text-xl text-gray-900 text-right">
+                <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
                   الجمهور المستهدف
                 </CardTitle>
               </CardHeader>
@@ -424,7 +431,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
               className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20"
               dir="rtl"
             >
-              <CardTitle className="text-xl text-gray-900 text-right">
+              <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
                 مخرجات التعلم
               </CardTitle>
             </CardHeader>
@@ -437,7 +444,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       className="flex items-start space-x-3 space-x-reverse p-3 rounded-lg hover:bg-gradient-to-br hover:from-[#dbe1e3]/35 hover:via-[#dbe1e3]/30 hover:to-[#dbe1e3]/35 hover:backdrop-blur-2xl transition-colors duration-300"
                       dir="rtl"
                     >
-                      <CheckCircle className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-[#fbbf24] mt-0.5 flex-shrink-0" />
                       <span className="text-gray-700 text-right leading-relaxed">
                         {item}
                       </span>
@@ -461,7 +468,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                 className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20"
                 dir="rtl"
               >
-                <CardTitle className="text-xl text-gray-900 text-right">
+                <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
                   الأسئلة الشائعة
                 </CardTitle>
               </CardHeader>
@@ -484,7 +491,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     className="border-b border-gray-200 pb-4 last:border-b-0 text-right"
                     dir="rtl"
                   >
-                    <h4 className="font-semibold text-gray-900 mb-2 text-right leading-relaxed">
+                    <h4 className="font-semibold mb-2 text-right leading-relaxed" style={{ color: '#873b6f' }}>
                       {faq.question}
                     </h4>
                     <p className="text-gray-700 text-right leading-relaxed">
