@@ -66,7 +66,7 @@ export default function LearningExperience() {
               <div className="text-right mb-8">
                 <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
                   <Image
-                    src="/favi.png"
+                    src="/icon2.png"
                     alt="Bullet point"
                     width={80}
                     height={80}
@@ -93,10 +93,10 @@ export default function LearningExperience() {
                     key={item}
                     className="flex items-center space-x-3 space-x-reverse group cursor-pointer"
                   >
-                    <div className="w-6 h-6 rounded-full border-2 border-[#c44c6b] flex items-center justify-center group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:border-transparent transition-all duration-500">
-                      <Star className="w-3 h-3 text-[#c44c6b] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
+                    <div className="w-6 h-6 rounded-full border-2 border-[#873b6f] flex items-center justify-center group-hover:bg-gradient-to-r group-hover:from-[#873b6f] group-hover:to-[#873b6f] group-hover:border-transparent transition-all duration-500">
+                      <Star className="w-3 h-3 text-[#873b6f] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
                     </div>
-                    <span className="text-black group-hover:text-[#c44c6b] transition-colors duration-500">{item}</span>
+                    <span className="text-black group-hover:text-[#873b6f] transition-colors duration-500">{item}</span>
                   </div>
                 ))}
               </div>
@@ -111,7 +111,7 @@ export default function LearningExperience() {
                   boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
                 }}
                 whileTap={{ scale: 0.95 }}
-                className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-20"
+                className="bg-gradient-to-r from-[#873b6f] to-[#873b6f] hover:from-[#873b6f] hover:to-[#873b6f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-20"
               >
                 <Heart className="w-5 h-5 ml-2 inline" />
                 ابدأ رحلتك
@@ -134,7 +134,7 @@ export default function LearningExperience() {
                   ease: "easeInOut",
                 }}
               >
-                <Badge className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-4 py-2 shadow-lg">
+                <Badge className="bg-gradient-to-r from-[#873b6f] to-[#873b6f] text-white px-4 py-2 shadow-lg">
                   تجربة مجانية
                 </Badge>
               </motion.div>
@@ -198,7 +198,7 @@ export default function LearningExperience() {
                       <div className="relative mb-4">
                         {/* Bar - Animated */}
                         <motion.div
-                          className="w-16 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] rounded-t-lg"
+                          className="w-16 bg-gradient-to-t from-[#873b6f] to-[#873b6f] rounded-t-lg"
                           initial={{ height: "0px" }}
                           animate={{ height: "150px" }}
                           transition={{
@@ -209,7 +209,7 @@ export default function LearningExperience() {
                         />
                         {/* Grade Label - Animated */}
                         <motion.div
-                          className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-2 py-1 rounded text-sm font-bold"
+                          className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-[#873b6f] to-[#873b6f] text-white px-2 py-1 rounded text-sm font-bold"
                           initial={{ opacity: 0, y: -10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{

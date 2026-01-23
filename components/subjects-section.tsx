@@ -90,7 +90,7 @@ export default function SubjectsSection() {
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
-              src="/favi.png"
+              src="/icon2.png"
               alt="Bullet point"
               width={80}
               height={80}
@@ -124,16 +124,16 @@ export default function SubjectsSection() {
               <div className="relative bg-white/20 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden w-full">
                 {/* Light effect from edges */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
-                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
                 </div>
                 <div className="relative z-10 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 border-2 border-[#c44c6b] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:border-transparent transition-all duration-500">
-                    <subject.icon className="w-6 h-6 text-[#c44c6b] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
+                  <div className="w-12 h-12 border-2 border-[#873b6f] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#873b6f] group-hover:to-[#873b6f] group-hover:border-transparent transition-all duration-500">
+                    <subject.icon className="w-6 h-6 text-[#873b6f] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-800 group-hover:text-[#c44c6b] transition-colors duration-500">
+                  <h3 className="text-lg font-semibold text-gray-800 group-hover:text-[#873b6f] transition-colors duration-500">
                     {subject.name}
                   </h3>
                 </div>

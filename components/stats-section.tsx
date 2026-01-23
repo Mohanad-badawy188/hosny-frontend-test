@@ -55,25 +55,25 @@ export default function StatsSection() {
     {
       number: `+${counts.users}`,
       label: "مستخدم",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
       icon: "👥",
     },
     {
       number: `${counts.successRate}%`,
       label: "معدل النجاح",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
       icon: "📈",
     },
     {
       number: `+${counts.courses}`,
       label: "دورة تدريبية",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
       icon: "📚",
     },
     {
       number: `${counts.experts}+`,
       label: "خبير متخصص",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
       icon: "⭐",
     },
   ]
@@ -93,14 +93,14 @@ export default function StatsSection() {
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
-              src="/favi.png"
+              src="/icon2.png"
               alt="Bullet point"
               width={80}
               height={80}
               className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
             />
             <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>أرقام وإحصائيات</span>
+              <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>أرقام وإحصائيات</span>
             </span>
           </h2>
           <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
@@ -137,10 +137,10 @@ export default function StatsSection() {
               <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden border border-gray-100">
                 {/* Light effect from edges */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
-                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
                 </div>
 
                 <div className="relative z-10 text-center">
@@ -150,12 +150,12 @@ export default function StatsSection() {
                   </div>
 
                   {/* Number */}
-                  <div className="text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-500">
+                  <div className="text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-[#873b6f] to-[#873b6f] bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-500">
                     {stat.number}
                   </div>
 
                   {/* Label */}
-                  <p className="text-gray-600 font-medium group-hover:text-[#c44c6b] transition-colors duration-500">
+                  <p className="text-gray-600 font-medium group-hover:text-[#873b6f] transition-colors duration-500">
                     {stat.label}
                   </p>
                 </div>

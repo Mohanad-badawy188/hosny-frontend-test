@@ -24,7 +24,7 @@ function CoursesBackground() {
       <div
         className="absolute top-0 left-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
-          background: `radial-gradient(circle at 0% 0%, #c44c6b 0%, #c44c6b 30%, transparent 50%)`,
+          background: `radial-gradient(circle at 0% 0%, #873b6f 0%, #873b6f 30%, transparent 50%)`,
           opacity: 0.18,
         }}
       />
@@ -33,7 +33,7 @@ function CoursesBackground() {
       <div
         className="absolute top-0 right-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
-          background: `radial-gradient(circle at 100% 0%, #ad445f 0%, #ad445f 30%, transparent 50%)`,
+          background: `radial-gradient(circle at 100% 0%, #873b6f 0%, #873b6f 30%, transparent 50%)`,
           opacity: 0.18,
         }}
       />
@@ -42,7 +42,7 @@ function CoursesBackground() {
       <div
         className="absolute bottom-0 left-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
-          background: `radial-gradient(circle at 0% 100%, #ad445f 0%, #ad445f 25%, transparent 45%)`,
+          background: `radial-gradient(circle at 0% 100%, #873b6f 0%, #873b6f 25%, transparent 45%)`,
           opacity: 0.15,
         }}
       />
@@ -51,7 +51,7 @@ function CoursesBackground() {
       <div
         className="absolute bottom-0 right-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
         style={{
-          background: `radial-gradient(circle at 100% 100%, #c44c6b 0%, #c44c6b 25%, transparent 45%)`,
+          background: `radial-gradient(circle at 100% 100%, #873b6f 0%, #873b6f 25%, transparent 45%)`,
           opacity: 0.15,
         }}
       />
@@ -125,7 +125,7 @@ export default function CoursesSection() {
               }}
             >
               <Image
-                src="/favi.png"
+                src="/icon2.png"
                 alt="Bullet point"
                 width={80}
                 height={80}
@@ -140,7 +140,7 @@ export default function CoursesSection() {
                 }}
               >
                 <span
-                  className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent"
                   style={{
                     lineHeight: "1.4",
                     display: "inline-block",
@@ -197,7 +197,7 @@ export default function CoursesSection() {
               }}
             >
               <Image
-                src="/favi.png"
+                src="/icon2.png"
                 alt="Bullet point"
                 width={80}
                 height={80}
@@ -212,7 +212,7 @@ export default function CoursesSection() {
                 }}
               >
                 <span
-                  className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent"
                   style={{
                     lineHeight: "1.4",
                     display: "inline-block",
@@ -253,7 +253,7 @@ export default function CoursesSection() {
           }}
         >
           <Image
-            src="/favi.png"
+            src="/icon2.png"
             alt="Bullet point"
             width={80}
             height={80}
@@ -268,7 +268,7 @@ export default function CoursesSection() {
             }}
           >
             <span
-              className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent"
+              className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent"
               style={{
                 lineHeight: "1.4",
                 display: "inline-block",
@@ -321,7 +321,7 @@ export default function CoursesSection() {
             boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
           }}
           whileTap={{ scale: 0.95 }}
-          className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer"
+          className="bg-gradient-to-r from-[#873b6f] to-[#873b6f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer"
         >
           اعرض المزيد
         </motion.button>

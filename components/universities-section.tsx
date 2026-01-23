@@ -12,9 +12,9 @@ export default function UniversitiesSection() {
   const router = useRouter()
 
   const universities = [
-    { name: "مقرن بن عبد العزيز", logo: "/up.jpeg", color: "from-[#c44c6b] to-[#ad445f]" },
-    { name: "جامعة الأميرة نورة بنت عبد الرحمن", logo: "/222.jpeg", color: "from-[#c44c6b] to-[#ad445f]" },
-    { name: "جامعة الملك فيصل", logo: "/kfu 1.jpg", color: "from-[#c44c6b] to-[#ad445f]" },
+    { name: "مقرن بن عبد العزيز", logo: "/up.jpeg", color: "from-[#873b6f] to-[#873b6f]" },
+    { name: "جامعة الأميرة نورة بنت عبد الرحمن", logo: "/222.jpeg", color: "from-[#873b6f] to-[#873b6f]" },
+    { name: "جامعة الملك فيصل", logo: "/kfu 1.jpg", color: "from-[#873b6f] to-[#873b6f]" },
   ]
 
   return (
@@ -28,7 +28,7 @@ export default function UniversitiesSection() {
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
-              src="/favi.png"
+              src="/icon2.png"
               alt="Bullet point"
               width={80}
               height={80}
@@ -76,13 +76,13 @@ export default function UniversitiesSection() {
                 msUserSelect: 'none'
               }}
             >
-              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden border border-gray-100 group-hover:border-[#c44c6b]/30 h-64 flex flex-col justify-between">
+              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 text-center relative overflow-hidden border border-gray-100 group-hover:border-[#873b6f]/30 h-64 flex flex-col justify-between">
                 {/* Light effect from edges */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ad445f]/30 to-transparent"></div>
-                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#c44c6b]/30 to-transparent"></div>
-                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#ad445f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
+                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
                 </div>
 
                 {/* Background Gradient on Hover */}
@@ -102,7 +102,7 @@ export default function UniversitiesSection() {
                     type: "spring",
                     stiffness: 200
                   }}
-                  className="w-20 h-20 rounded-full bg-gradient-to-br from-gray-50 to-gray-100 group-hover:from-[#c44c6b]/10 group-hover:to-[#ad445f]/10 flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-500 overflow-hidden border-2 border-transparent group-hover:border-[#c44c6b]/20"
+                  className="w-20 h-20 rounded-full bg-gradient-to-br from-gray-50 to-gray-100 group-hover:from-[#873b6f]/10 group-hover:to-[#873b6f]/10 flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transition-all duration-500 overflow-hidden border-2 border-transparent group-hover:border-[#873b6f]/20"
                 >
                   <motion.img 
                     src={university.logo} 
@@ -119,7 +119,7 @@ export default function UniversitiesSection() {
                 <div className="flex-1 flex flex-col justify-center">
                   {/* University Name with Enhanced Animation */}
                   <motion.h3
-                    className="text-lg font-bold text-gray-800 group-hover:text-[#c44c6b] transition-colors duration-500 mb-2 line-clamp-2"
+                    className="text-lg font-bold text-gray-800 group-hover:text-[#873b6f] transition-colors duration-500 mb-2 line-clamp-2"
                     whileHover={{ 
                       scale: 1.05,
                       y: -2
@@ -147,14 +147,14 @@ export default function UniversitiesSection() {
                   initial={{ scale: 0, opacity: 0 }}
                   whileHover={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.5, delay: 0.1 }}
-                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full shadow-lg"
+                  className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-r from-[#873b6f] to-[#873b6f] rounded-full shadow-lg"
                 />
                 
                 <motion.div
                   initial={{ scale: 0, opacity: 0 }}
                   whileHover={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.5, delay: 0.2 }}
-                  className="absolute bottom-4 left-4 w-2 h-2 bg-gradient-to-r from-[#ad445f] to-[#c44c6b] rounded-full"
+                  className="absolute bottom-4 left-4 w-2 h-2 bg-gradient-to-r from-[#873b6f] to-[#873b6f] rounded-full"
                 />
 
                 {/* Hover Indicator */}
@@ -162,7 +162,7 @@ export default function UniversitiesSection() {
                   initial={{ width: 0 }}
                   whileHover={{ width: "100%" }}
                   transition={{ duration: 0.5 }}
-                  className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-[#c44c6b] to-[#ad445f]"
+                  className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-[#873b6f] to-[#873b6f]"
                 />
               </div>
             </motion.div>
@@ -186,7 +186,7 @@ export default function UniversitiesSection() {
             boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
           }}
           whileTap={{ scale: 0.95 }}
-          className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-50"
+          className="bg-gradient-to-r from-[#873b6f] to-[#873b6f] hover:from-[#873b6f] hover:to-[#873b6f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer relative z-50"
         >
           اكتشف الجامعات
         </motion.button>

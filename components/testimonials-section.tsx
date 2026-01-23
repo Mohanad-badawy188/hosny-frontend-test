@@ -18,7 +18,7 @@ export default function TestimonialsSection() {
       content: "المنصة ساعدتني كثيراً في فهم المواد الصعبة. المدربون محترفون والمحتوى ممتاز",
       rating: 5,
       avatar: "أ",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
     },
     {
       name: "فاطمة أحمد",
@@ -26,7 +26,7 @@ export default function TestimonialsSection() {
       content: "تجربة تعليمية رائعة مع أساليب تدريس حديثة ومتطورة. أنصح بها بشدة",
       rating: 5,
       avatar: "ف",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
     },
     {
       name: "محمد علي",
@@ -34,7 +34,7 @@ export default function TestimonialsSection() {
       content: "المحتوى التفاعلي والدعم المستمر جعل التعلم أسهل وأكثر متعة",
       rating: 5,
       avatar: "م",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
     },
     {
       name: "نورا سالم",
@@ -42,7 +42,7 @@ export default function TestimonialsSection() {
       content: "منصة متميزة بكل المقاييس. التنظيم والجودة في أعلى مستوياتها",
       rating: 5,
       avatar: "ن",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
     },
     {
       name: "خالد يوسف",
@@ -50,7 +50,7 @@ export default function TestimonialsSection() {
       content: "الشرح واضح والأمثلة عملية. استفدت كثيراً من الدورات المتاحة",
       rating: 5,
       avatar: "خ",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
     },
     {
       name: "سارة أحمد",
@@ -58,7 +58,7 @@ export default function TestimonialsSection() {
       content: "أفضل منصة تعليمية جربتها. المدربون ودودون والمحتوى شامل",
       rating: 5,
       avatar: "س",
-      color: "from-[#c44c6b] to-[#ad445f]",
+      color: "from-[#873b6f] to-[#873b6f]",
     },
   ]
 
@@ -79,14 +79,14 @@ export default function TestimonialsSection() {
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
-              src="/favi.png"
+              src="/icon2.png"
               alt="Bullet point"
               width={80}
               height={80}
               className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
             />
             <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>ماذا قال طلابنا عن المنصة؟</span>
+              <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>ماذا قال طلابنا عن المنصة؟</span>
             </span>
           </h2>
           <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
@@ -120,7 +120,7 @@ export default function TestimonialsSection() {
                     transition: { duration: 0.3 }
                   }}
                 >
-                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#c44c6b]/30 transition-all duration-300">
+                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#873b6f]/30 transition-all duration-300">
 
                     <CardContent className="p-6 relative" dir="rtl">
                       {/* Enhanced Quote Icon */}
@@ -191,7 +191,7 @@ export default function TestimonialsSection() {
                     transition: { duration: 0.3 }
                   }}
                 >
-                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#c44c6b]/30 transition-all duration-300">
+                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#873b6f]/30 transition-all duration-300">
 
                     <CardContent className="p-6 relative" dir="rtl">
                       {/* Enhanced Quote Icon */}

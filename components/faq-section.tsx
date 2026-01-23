@@ -29,15 +29,15 @@ function FAQItem({
           className="w-full p-6 text-right flex items-center justify-between focus:outline-none group cursor-pointer hover:bg-gray-50 transition-colors"
           type="button"
         >
-          <h3 className="text-lg font-bold text-gray-800 transition-all group-hover:bg-gradient-to-r group-hover:from-[#c44c6b] group-hover:to-[#ad445f] group-hover:bg-clip-text group-hover:text-transparent flex-1">
+          <h3 className="text-lg font-bold text-gray-800 transition-all group-hover:bg-gradient-to-r group-hover:from-[#873b6f] group-hover:to-[#873b6f] group-hover:bg-clip-text group-hover:text-transparent flex-1">
             {faq.question}
           </h3>
 
           <div className="flex-shrink-0 mr-4 transition-transform duration-300">
             {isOpen ? (
-              <Minus className="w-6 h-6 text-[#ad445f]" />
+              <Minus className="w-6 h-6 text-[#873b6f]" />
             ) : (
-              <Plus className="w-6 h-6 text-gray-600 group-hover:text-[#ad445f] transition-colors" />
+              <Plus className="w-6 h-6 text-gray-600 group-hover:text-[#873b6f] transition-colors" />
             )}
           </div>
         </button>
@@ -92,14 +92,14 @@ export default function FAQSection() {
         >
           <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
             <Image
-              src="/favi.png"
+              src="/icon2.png"
               alt="Bullet point"
               width={80}
               height={80}
               className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
             />
             <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="bg-gradient-to-r from-[#c44c6b] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الأسئلة الشائعة</span>
+              <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الأسئلة الشائعة</span>
             </span>
           </h2>
           <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>

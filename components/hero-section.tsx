@@ -98,8 +98,9 @@ export default function HeroSection() {
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-white" />
         <div
-          className="absolute inset-0 bg-gradient-to-br from-[#c44c6b] to-[#ad445f]"
+          className="absolute inset-0"
           style={{
+            backgroundColor: '#873b6f',
             clipPath: "ellipse(70% 100% at 100% 50%)",
           }}
         />
@@ -110,7 +111,8 @@ export default function HeroSection() {
         {/* Menu Button - LEFT side for RTL */}
         <button
           onClick={toggleMenu}
-          className="flex items-center gap-2 bg-[#c44c6b] text-white px-4 py-2 rounded-lg transition-all duration-300 hover:bg-[#ad445f]"
+          className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg transition-all duration-300 hover:bg-gray-100"
+          style={{ color: '#873b6f' }}
         >
           <span className="text-lg font-medium">القائمة</span>
           {isMenuOpen ? (
@@ -124,7 +126,7 @@ export default function HeroSection() {
         <div className="flex items-center">
           <Link href="/" className="transition-transform duration-300 hover:scale-105">
             <Image
-              src="/13-02.png"
+              src="/logo new 2.png"
               alt="Logo"
               width={144}
               height={144}
@@ -136,70 +138,87 @@ export default function HeroSection() {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex min-h-[calc(100vh-120px)] items-center justify-start px-6 md:px-8">
-        <div className="max-w-2xl text-right">
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-light leading-tight text-white">
-            <div className="mb-4">{currentTitle.line1}</div>
-            <div>{currentTitle.line2}</div>
-          </h1>
+      <main className="relative z-10 flex min-h-[calc(100vh-120px)] items-center px-6 md:px-8">
+        <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          {/* Left Side - Text Content */}
+          <div className="text-right order-2 lg:order-1">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-light leading-tight text-white mb-6">
+              <div className="mb-4">{currentTitle.line1}</div>
+              <div>{currentTitle.line2}</div>
+            </h1>
 
-          {/* Conditional Buttons */}
-          <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-start">
-            {isLoading ? (
-              <div className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium shadow-md">
-                جاري التحميل...
-              </div>
-            ) : user ? (
-              <Link
-                href={getDashboardUrl(user.role)}
-                className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium transition-all duration-300 hover:bg-gray-100 hover:shadow-lg shadow-md"
-              >
-                عرض لوحة التحكم
-              </Link>
-            ) : (
-              <>
+            {/* Conditional Buttons */}
+            <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-start">
+              {isLoading ? (
+                <div className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium shadow-md">
+                  جاري التحميل...
+                </div>
+              ) : user ? (
                 <Link
-                  href="/login"
+                  href={getDashboardUrl(user.role)}
                   className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium transition-all duration-300 hover:bg-gray-100 hover:shadow-lg shadow-md"
                 >
-                  تسجيل الدخول
+                  عرض لوحة التحكم
                 </Link>
-                <Link
-                  href="/signup"
-                  className="border-2 border-white text-white px-8 py-3 rounded-lg text-center text-lg font-medium transition-all duration-300 hover:bg-white hover:text-[#c44c6b] shadow-md"
-                >
-                  إنشاء حساب
-                </Link>
-              </>
-            )}
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium transition-all duration-300 hover:bg-gray-100 hover:shadow-lg shadow-md"
+                  >
+                    تسجيل الدخول
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="border-2 border-white text-white px-8 py-3 rounded-lg text-center text-lg font-medium transition-all duration-300 hover:bg-white hover:text-[#c44c6b] shadow-md"
+                  >
+                    إنشاء حساب
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Clickable Dots */}
+            <div className="mt-12 flex justify-start gap-3">
+              <button
+                onClick={() => handleCircleClick(0)}
+                className={`h-3 w-3 rounded-full transition-all duration-300 ${
+                  currentTitleIndex === 0
+                    ? "bg-white"
+                    : "bg-white opacity-60 hover:opacity-80"
+                }`}
+              />
+              <button
+                onClick={() => handleCircleClick(1)}
+                className={`h-3 w-3 rounded-full transition-all duration-300 ${
+                  currentTitleIndex === 1
+                    ? "bg-white"
+                    : "bg-white opacity-60 hover:opacity-80"
+                }`}
+              />
+              <button
+                onClick={() => handleCircleClick(2)}
+                className={`h-3 w-3 rounded-full transition-all duration-300 ${
+                  currentTitleIndex === 2
+                    ? "bg-white"
+                    : "bg-white opacity-60 hover:opacity-80"
+                }`}
+              />
+            </div>
           </div>
 
-          {/* Clickable Dots */}
-          <div className="mt-12 flex justify-start gap-3">
-            <button
-              onClick={() => handleCircleClick(0)}
-              className={`h-3 w-3 rounded-full transition-all duration-300 ${
-                currentTitleIndex === 0
-                  ? "bg-white"
-                  : "bg-white opacity-60 hover:opacity-80"
-              }`}
-            />
-            <button
-              onClick={() => handleCircleClick(1)}
-              className={`h-3 w-3 rounded-full transition-all duration-300 ${
-                currentTitleIndex === 1
-                  ? "bg-white"
-                  : "bg-white opacity-60 hover:opacity-80"
-              }`}
-            />
-            <button
-              onClick={() => handleCircleClick(2)}
-              className={`h-3 w-3 rounded-full transition-all duration-300 ${
-                currentTitleIndex === 2
-                  ? "bg-white"
-                  : "bg-white opacity-60 hover:opacity-80"
-              }`}
-            />
+          {/* Right Side - Character Image */}
+          <div className="flex items-center justify-center lg:justify-end order-1 lg:order-2">
+            <div className="relative w-full max-w-md lg:max-w-lg xl:max-w-xl">
+              <Image
+                src="/cha.png"
+                alt="Character"
+                width={600}
+                height={600}
+                className="w-full h-auto object-contain drop-shadow-2xl"
+                priority
+              />
+            </div>
           </div>
         </div>
       </main>
@@ -239,7 +258,7 @@ export default function HeroSection() {
           <div className="flex items-center">
             <Link href="/" className="transition-transform duration-300 hover:scale-105">
               <Image
-                src="/13-02.png"
+                src="/logo new 2.png"
                 alt="Logo"
                 width={144}
                 height={144}
