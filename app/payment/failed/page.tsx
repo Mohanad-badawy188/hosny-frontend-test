@@ -1,0 +1,70 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import Link from "next/link";
+import { XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+
+function PaymentFailedContent() {
+  const searchParams = useSearchParams();
+  const error = searchParams.get("error") || "حدث خطأ أثناء عملية الدفع.";
+
+  return (
+    <div className="min-h-screen bg-gray-50" dir="rtl">
+      <Navbar />
+      <div className="pt-28 pb-8 min-h-[60vh] flex items-center justify-center px-4">
+        <Card className="w-full max-w-md border-red-200 bg-red-50/30">
+          <CardHeader>
+            <div className="flex flex-col items-center text-center">
+              <XCircle className="h-16 w-16 text-red-600 mb-4" />
+              <CardTitle className="text-2xl text-red-800">
+                فشلت عملية الدفع
+              </CardTitle>
+              <CardDescription className="mt-2 text-red-700">
+                {error}
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-gray-600 text-center">
+              يمكنك المحاولة مرة أخرى أو التواصل مع الدعم إن استمرت المشكلة.
+            </p>
+            <div className="flex flex-col gap-2 pt-2">
+              <Button asChild className="w-full bg-[#c44c6b] hover:bg-[#ad445f]">
+                <Link href="/cart">العودة إلى السلة والمحاولة مجدداً</Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full">
+                <Link href="/all-courses">تصفح الدورات</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+export default function PaymentFailedPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+          <div className="w-12 h-12 border-4 border-[#c44c6b] border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <PaymentFailedContent />
+    </Suspense>
+  );
+}

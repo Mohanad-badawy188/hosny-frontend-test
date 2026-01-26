@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -27,6 +27,23 @@ import Image from "next/image";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
+/** Response from POST /checkout/cart when using Moyasar (no url/transactionUrl) */
+interface MoyasarCheckoutConfig {
+  publishableKey: string;
+  callbackUrl: string;
+  amount: number; // in halalas
+  currency: string;
+  description: string;
+  orderId?: string;
+  metadata?: Record<string, string>;
+}
+
+declare global {
+  interface Window {
+    Moyasar?: { init: (opts: Record<string, unknown>) => void };
+  }
+}
+
 export default function CartPage() {
   const router = useRouter();
   const {
@@ -45,6 +62,9 @@ export default function CartPage() {
     discountAmount: number;
     discountPercentage?: number;
   } | null>(null);
+  const [showMoyasarForm, setShowMoyasarForm] = useState(false);
+  const [moyasarConfig, setMoyasarConfig] = useState<MoyasarCheckoutConfig | null>(null);
+  const moyasarInitRef = useRef(false);
 
   // Initialize applied voucher from cart if it exists
   useEffect(() => {
@@ -112,44 +132,156 @@ export default function CartPage() {
     });
   };
 
+  // Initialize Moyasar form when config is ready and form container is shown.
+  // Inject CSS + JS from jsDelivr (moyasar-payment-form) when needed.
+  const MOYASAR_CSS_URL =
+    "https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.5/dist/moyasar.css";
+  const MOYASAR_SCRIPT_URL =
+    "https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.5/dist/moyasar.umd.min.js";
+
+  useEffect(() => {
+    if (
+      !showMoyasarForm ||
+      !moyasarConfig ||
+      typeof window === "undefined" ||
+      moyasarInitRef.current
+    )
+      return;
+
+    const metadata =
+      moyasarConfig.metadata ||
+      (moyasarConfig.orderId ? { order_id: moyasarConfig.orderId } : {});
+
+    const runInit = (): boolean => {
+      if (moyasarInitRef.current) return true;
+      const M = window.Moyasar;
+      const el = document.querySelector(".mysr-form");
+      if (!M || !el) return false;
+      try {
+        M.init({
+          element: ".mysr-form",
+          amount: moyasarConfig.amount,
+          currency: moyasarConfig.currency,
+          description: moyasarConfig.description,
+          publishable_api_key: moyasarConfig.publishableKey,
+          callback_url: moyasarConfig.callbackUrl,
+          metadata,
+          supported_networks: ["visa", "mastercard", "mada", "amex"],
+          methods: ["creditcard"],
+          language: "ar",
+          on_completed: async function (_payment: unknown) {
+            // Moyasar redirects to callback_url; backend verifies and redirects to /payment/success or /payment/failed
+          },
+        });
+        moyasarInitRef.current = true;
+        return true;
+      } catch (err) {
+        console.error("Moyasar init error:", err);
+        toast.error("Payment form failed to load. Refresh and try again.", {
+          position: "top-right",
+          autoClose: 3000,
+        });
+        return true;
+      }
+    };
+
+    if (runInit()) return;
+
+    // Inject Moyasar CSS if not already in the page
+    if (!document.querySelector('link[href*="moyasar-payment-form"]')) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = MOYASAR_CSS_URL;
+      document.head.appendChild(link);
+    }
+
+    // Inject Moyasar script if not already in the page
+    if (!document.querySelector('script[src*="moyasar"]')) {
+      const script = document.createElement("script");
+      script.src = MOYASAR_SCRIPT_URL;
+      script.async = true;
+      script.onload = () => runInit();
+      script.onerror = () => {
+        toast.error("Could not load payment script. Check your connection and try again.", {
+          position: "top-right",
+          autoClose: 3000,
+        });
+      };
+      document.head.appendChild(script);
+    }
+
+    // Poll for window.Moyasar (script may still be loading)
+    let attempts = 0;
+    const maxAttempts = 20;
+    const id = setInterval(() => {
+      attempts++;
+      if (runInit()) {
+        clearInterval(id);
+        return;
+      }
+      if (attempts >= maxAttempts) {
+        clearInterval(id);
+        toast.error("Payment form did not load. Refresh and try again.", {
+          position: "top-right",
+          autoClose: 3000,
+        });
+      }
+    }, 250);
+
+    return () => clearInterval(id);
+  }, [showMoyasarForm, moyasarConfig]);
+
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
-
       const response = await checkoutCart(
         appliedVoucher?.code || voucherCode.trim() || undefined
-      );
+      ) as unknown as MoyasarCheckoutConfig & { url?: string };
 
-      toast.success("تم إنشاء طلب الشراء بنجاح! جاري التوجه لصفحة الدفع...", {
+      // Moyasar flow: no url/transactionUrl; backend returns form config
+      if (
+        !response.publishableKey ||
+        !response.callbackUrl ||
+        response.amount == null ||
+        !response.currency ||
+        !response.description
+      ) {
+        throw new Error(
+          "استجابة الدفع غير مكتملة. تأكد من أن الخادم يدعم Moyasar."
+        );
+      }
+
+      toast.success("تم إنشاء الطلب. أكمل الدفع أدناه.", {
         position: "top-right",
         autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
       });
 
-      // Navigate to the payment URL
-      if (response.url) {
-        setTimeout(() => {
-          window.location.href = response.url;
-        }, 1500);
-      } else {
-        throw new Error("No payment URL received");
-      }
-    } catch (error: any) {
+      setMoyasarConfig({
+        publishableKey: response.publishableKey,
+        callbackUrl: response.callbackUrl,
+        amount: response.amount,
+        currency: response.currency,
+        description: response.description,
+        orderId: response.orderId,
+        metadata: response.metadata,
+      });
+      setShowMoyasarForm(true);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "حدث خطأ أثناء معالجة الطلب";
       console.error("Checkout error:", error);
-      toast.error(error.message || "حدث خطأ أثناء معالجة الطلب", {
+      toast.error(msg, {
         position: "top-right",
         autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
       });
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleCancelMoyasarForm = () => {
+    setShowMoyasarForm(false);
+    setMoyasarConfig(null);
+    moyasarInitRef.current = false;
   };
 
   if (loading && !cart) {
@@ -455,7 +587,7 @@ export default function CartPage() {
 
                   {/* Discount Voucher Code */}
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+                    <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                       <Ticket className="w-4 h-4 text-[#c44c6b]" />
                       كود الخصم
                     </label>
@@ -517,24 +649,38 @@ export default function CartPage() {
                     )}
                   </div>
 
-                  {/* Checkout Button */}
-                  <Button
-                    onClick={handleCheckout}
-                    disabled={isProcessing || loading}
-                    className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold py-3 text-lg"
-                  >
-                    {isProcessing ? (
-                      <>
-                        <div className="w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        جاري المعالجة...
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="w-5 h-5 mr-2" />
-                        اتمام الطلب
-                      </>
-                    )}
-                  </Button>
+                  {/* Checkout: button or embedded Moyasar form */}
+                  {showMoyasarForm ? (
+                    <div className="space-y-3">
+                      <div className="mysr-form" />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={handleCancelMoyasarForm}
+                        className="w-full text-gray-600 hover:text-gray-800"
+                      >
+                        رجوع وتعديل الطلب
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      onClick={handleCheckout}
+                      disabled={isProcessing || loading}
+                      className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold py-3 text-lg"
+                    >
+                      {isProcessing ? (
+                        <>
+                          <div className="w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          جاري المعالجة...
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="w-5 h-5 mr-2" />
+                          اتمام الطلب
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             </div>
