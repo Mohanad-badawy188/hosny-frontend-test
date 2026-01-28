@@ -294,6 +294,10 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Makdessi', Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "liga" 1, "kern" 1;
   }
   html, body {
     overflow-x: hidden;
@@ -304,6 +308,21 @@
   .container {
     max-width: 100%;
     overflow-x: hidden;
+  }
+  /* Fix Arabic text rendering on iPad/iOS */
+  [dir="rtl"], [dir="rtl"] * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "liga" 1, "kern" 1;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  /* Ensure proper Arabic text rendering on all elements */
+  body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, label, input, textarea {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 }
 

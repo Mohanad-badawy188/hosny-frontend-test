@@ -90,18 +90,17 @@ export default function CourseCard({
           <motion.div
             whileHover={{ scale: 1.05, y: -5 }}
             transition={{ duration: 0.4 }}
-            className="relative -mt-12 mb-2 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
+            className="relative -mt-12 mb-2 -mx-2 transform translate-y-0"
             style={{
               boxShadow:
                 "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",
             }}
           >
             <img
-              src={course.thumbnail || "/placeholder.svg"}
+              src={course.thumbnail}
               alt={course.title}
-              className="w-full h-36 object-contain bg-gray-50"
+              className="w-full h-36 object-cover rounded-lg"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
             {/* Play Button Overlay */}
             <motion.div
