@@ -1,3 +1,4 @@
+// CourseBanner component - displays course thumbnail with overlay information
 import { Course } from "@/types/course";
 import getStatusName from "../helpers/getStatusName";
 import getStatusColor from "../helpers/getStatusColor";
