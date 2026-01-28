@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -10,6 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   ArrowRight,
   Upload,
   X,
@@ -17,11 +24,15 @@ import {
   Play,
   Loader2,
   AlertCircle,
+  Building2,
 } from "lucide-react";
 import {
   createCourse,
   CreateCourseData,
   uploadThumbnail,
+  getTeacherUniversities,
+  TeacherUniversity,
+  TeacherField,
 } from "@/server-actions/teacher";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
@@ -57,6 +68,13 @@ export default function CreateCourseForm() {
   );
   const [discountPercentage, setDiscountPercentage] = useState<string>("");
 
+  // University and Field states
+  const [universities, setUniversities] = useState<TeacherUniversity[]>([]);
+  const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [availableFields, setAvailableFields] = useState<TeacherField[]>([]);
+  const [isLoadingUniversities, setIsLoadingUniversities] = useState(false);
+
   // Video upload states
   const [introVideo, setIntroVideo] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
@@ -68,6 +86,37 @@ export default function CreateCourseForm() {
   const [videoDuration, setVideoDuration] = useState<number>(0);
 
   const router = useRouter();
+
+  // Fetch universities on mount
+  useEffect(() => {
+    const fetchUniversities = async () => {
+      setIsLoadingUniversities(true);
+      try {
+        const response = await getTeacherUniversities();
+        setUniversities(response.universities);
+      } catch (error) {
+        console.error("Error fetching universities:", error);
+        // Don't show error toast - universities are optional
+      } finally {
+        setIsLoadingUniversities(false);
+      }
+    };
+
+    fetchUniversities();
+  }, []);
+
+  // Update available fields when university changes
+  useEffect(() => {
+    if (selectedUniversityId) {
+      const selectedUniversity = universities.find(u => u.id === selectedUniversityId);
+      setAvailableFields(selectedUniversity?.fields || []);
+      // Reset field selection when university changes
+      setSelectedFieldId(null);
+    } else {
+      setAvailableFields([]);
+      setSelectedFieldId(null);
+    }
+  }, [selectedUniversityId, universities]);
 
   const {
     register,
@@ -349,6 +398,8 @@ export default function CreateCourseForm() {
         thumbnail: thumbnailUrl,
         introVideo: introVideoUrl,
         introVideoDuration: videoDuration > 0 ? videoDuration : undefined,
+        universityId: selectedUniversityId,
+        fieldId: selectedFieldId,
       };
 
       // Call the server action
@@ -367,6 +418,9 @@ export default function CreateCourseForm() {
       setTargetAudience([]);
       setFaqs([]);
       setDiscountPercentage("");
+      setSelectedUniversityId(null);
+      setSelectedFieldId(null);
+      setAvailableFields([]);
       setIntroVideo(null);
       setVideoPreview(null);
       setVideoDuration(0);
@@ -394,6 +448,9 @@ export default function CreateCourseForm() {
     setTargetAudience([]);
     setFaqs([]);
     setDiscountPercentage("");
+    setSelectedUniversityId(null);
+    setSelectedFieldId(null);
+    setAvailableFields([]);
     setIntroVideo(null);
     setVideoPreview(null);
     setVideoDuration(0);
@@ -535,6 +592,62 @@ export default function CreateCourseForm() {
             selectedCategories={selectedCategories}
             setSelectedCategories={setSelectedCategories}
           />
+
+          {/* University and Field Selection */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label className="block text-sm font-medium text-gray-700 mb-2">
+                <Building2 className="w-4 h-4 inline-block ml-1" />
+                الجامعة (اختياري)
+              </Label>
+              <Select
+                value={selectedUniversityId || "none"}
+                onValueChange={(value) => setSelectedUniversityId(value === "none" ? null : value)}
+                disabled={isLoadingUniversities}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={isLoadingUniversities ? "جاري التحميل..." : "اختر الجامعة"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">بدون جامعة</SelectItem>
+                  {universities.map((university) => (
+                    <SelectItem key={university.id} value={university.id}>
+                      {university.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-500 mt-1">
+                اختر الجامعة المرتبطة بهذه الدورة
+              </p>
+            </div>
+
+            <div>
+              <Label className="block text-sm font-medium text-gray-700 mb-2">
+                التخصص (اختياري)
+              </Label>
+              <Select
+                value={selectedFieldId || "none"}
+                onValueChange={(value) => setSelectedFieldId(value === "none" ? null : value)}
+                disabled={!selectedUniversityId || availableFields.length === 0}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={!selectedUniversityId ? "اختر الجامعة أولاً" : "اختر التخصص"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">بدون تخصص</SelectItem>
+                  {availableFields.map((field) => (
+                    <SelectItem key={field.id} value={field.id}>
+                      {field.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-500 mt-1">
+                اختر التخصص المرتبط بهذه الدورة
+              </p>
+            </div>
+          </div>
 
           {/* Target Audience */}
           <CourseTargetAudience

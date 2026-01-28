@@ -85,6 +85,8 @@ export interface SearchCoursesParams {
   sortOrder?: "asc" | "desc";
   page?: number;
   limit?: number;
+  universityId?: string;
+  fieldId?: string;
 }
 
 export async function getCourses(
@@ -129,6 +131,14 @@ export async function getCourses(
       queryParams.append("limit", params.limit.toString());
     }
 
+    if (params?.universityId) {
+      queryParams.append("universityId", params.universityId);
+    }
+
+    if (params?.fieldId) {
+      queryParams.append("fieldId", params.fieldId);
+    }
+
     const url = `/courses${
       queryParams.toString() ? `?${queryParams.toString()}` : ""
     }`;
@@ -159,6 +169,38 @@ export async function getCategories(): Promise<Category[]> {
     return response;
   } catch (error) {
     console.error("Error fetching categories:", error);
+    throw error;
+  }
+}
+
+// ===== PUBLIC UNIVERSITIES =====
+
+export interface PublicField {
+  id: string;
+  name: string;
+}
+
+export interface PublicUniversity {
+  id: string;
+  name: string;
+  image?: string | null;
+  fields: PublicField[];
+}
+
+export interface PublicUniversitiesResponse {
+  universities: PublicUniversity[];
+  total: number;
+}
+
+/**
+ * Get all universities (public endpoint - no authentication required)
+ */
+export async function getPublicUniversities(): Promise<PublicUniversitiesResponse> {
+  try {
+    const response = await api.get<PublicUniversitiesResponse>("/courses/universities");
+    return response;
+  } catch (error) {
+    console.error("Error fetching universities:", error);
     throw error;
   }
 }

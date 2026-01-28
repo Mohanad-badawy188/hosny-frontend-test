@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, Suspense, lazy } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   getCourses,
   getCategories,
+  getPublicUniversities,
+  PublicUniversity,
   SearchCoursesParams,
 } from "@/server-actions/course";
 import { Course, Category } from "@/types/course";
@@ -13,6 +16,7 @@ import {
   CoursesGrid,
 } from "@/components/course";
 import Navbar from "@/components/navbar";
+import { Building2, GraduationCap, X } from "lucide-react";
 
 // Lazy load footer like in homepage
 const Footer = lazy(() => import("@/components/footer"));
@@ -31,11 +35,19 @@ const SectionLoader = () => (
 );
 
 export default function AllCoursesPage() {
+  const searchParams = useSearchParams();
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [sortBy, setSortBy] = useState("popular");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // University and Field filter states
+  const [universities, setUniversities] = useState<PublicUniversity[]>([]);
+  const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [universitiesLoading, setUniversitiesLoading] = useState(false);
 
   // Separate states for different sections
   const [categories, setCategories] = useState<Category[]>([]);
@@ -50,6 +62,56 @@ export default function AllCoursesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [totalCourses, setTotalCourses] = useState(0);
+
+  // Read URL params on mount
+  useEffect(() => {
+    const universityIdFromUrl = searchParams.get("universityId");
+    const fieldIdFromUrl = searchParams.get("fieldId");
+    
+    if (universityIdFromUrl) {
+      setSelectedUniversityId(universityIdFromUrl);
+    }
+    if (fieldIdFromUrl) {
+      setSelectedFieldId(fieldIdFromUrl);
+    }
+  }, [searchParams]);
+
+  // Fetch universities on mount
+  useEffect(() => {
+    const fetchUniversities = async () => {
+      try {
+        setUniversitiesLoading(true);
+        const response = await getPublicUniversities();
+        setUniversities(response.universities);
+      } catch (err) {
+        console.error("Error fetching universities:", err);
+      } finally {
+        setUniversitiesLoading(false);
+      }
+    };
+
+    fetchUniversities();
+  }, []);
+
+  // Get available fields based on selected university
+  const availableFields = useMemo(() => {
+    if (!selectedUniversityId) return [];
+    const university = universities.find(u => u.id === selectedUniversityId);
+    return university?.fields || [];
+  }, [selectedUniversityId, universities]);
+
+  // Get selected university name for display
+  const selectedUniversityName = useMemo(() => {
+    if (!selectedUniversityId) return null;
+    return universities.find(u => u.id === selectedUniversityId)?.name || null;
+  }, [selectedUniversityId, universities]);
+
+  // Get selected field name for display
+  const selectedFieldName = useMemo(() => {
+    if (!selectedFieldId || !selectedUniversityId) return null;
+    const university = universities.find(u => u.id === selectedUniversityId);
+    return university?.fields.find(f => f.id === selectedFieldId)?.name || null;
+  }, [selectedFieldId, selectedUniversityId, universities]);
 
   // Fetch categories on component mount
   useEffect(() => {
@@ -75,7 +137,14 @@ export default function AllCoursesPage() {
     setCurrentPage(1);
     setCourses([]);
     setHasMore(true);
-  }, [searchQuery, selectedCategory, selectedLevel, sortBy]);
+  }, [searchQuery, selectedCategory, selectedLevel, sortBy, selectedUniversityId, selectedFieldId]);
+
+  // Reset field when university changes
+  useEffect(() => {
+    if (!selectedUniversityId) {
+      setSelectedFieldId(null);
+    }
+  }, [selectedUniversityId]);
 
   // Fetch courses with infinite scroll
   const fetchCourses = useCallback(
@@ -99,6 +168,15 @@ export default function AllCoursesPage() {
 
         if (selectedLevel !== "all") {
           params.level = selectedLevel;
+        }
+
+        // Add university and field filters
+        if (selectedUniversityId) {
+          params.universityId = selectedUniversityId;
+        }
+
+        if (selectedFieldId) {
+          params.fieldId = selectedFieldId;
         }
 
         if (sortBy !== "popular") {
@@ -143,7 +221,7 @@ export default function AllCoursesPage() {
         setCoursesLoading(false);
       }
     },
-    [searchQuery, selectedCategory, selectedLevel, sortBy]
+    [searchQuery, selectedCategory, selectedLevel, sortBy, selectedUniversityId, selectedFieldId]
   );
 
   // Initial courses fetch
@@ -210,6 +288,98 @@ export default function AllCoursesPage() {
 
 
       <div className="max-w-7xl mx-auto px-6 py-8 pt-24 relative z-10">
+        {/* University and Field Filters */}
+        {universities.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-[#873b6f]" />
+              تصفح حسب الجامعة والتخصص
+            </h3>
+            
+            {/* Active Filters Display */}
+            {(selectedUniversityName || selectedFieldName) && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                {selectedUniversityName && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20">
+                    <Building2 className="w-4 h-4" />
+                    {selectedUniversityName}
+                    <button
+                      onClick={() => {
+                        setSelectedUniversityId(null);
+                        setSelectedFieldId(null);
+                      }}
+                      className="mr-1 hover:bg-[#873b6f]/20 rounded-full p-0.5"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedFieldName && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20">
+                    <GraduationCap className="w-4 h-4" />
+                    {selectedFieldName}
+                    <button
+                      onClick={() => setSelectedFieldId(null)}
+                      className="mr-1 hover:bg-[#873b6f]/20 rounded-full p-0.5"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* University Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  الجامعة
+                </label>
+                <select
+                  value={selectedUniversityId || ""}
+                  onChange={(e) => setSelectedUniversityId(e.target.value || null)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all"
+                  disabled={universitiesLoading}
+                >
+                  <option value="">جميع الجامعات</option>
+                  {universities.map((university) => (
+                    <option key={university.id} value={university.id}>
+                      {university.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Field Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  التخصص
+                </label>
+                <select
+                  value={selectedFieldId || ""}
+                  onChange={(e) => setSelectedFieldId(e.target.value || null)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  disabled={!selectedUniversityId || availableFields.length === 0}
+                >
+                  <option value="">
+                    {!selectedUniversityId 
+                      ? "اختر الجامعة أولاً" 
+                      : availableFields.length === 0 
+                        ? "لا توجد تخصصات" 
+                        : "جميع التخصصات"
+                    }
+                  </option>
+                  {availableFields.map((field) => (
+                    <option key={field.id} value={field.id}>
+                      {field.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Categories - Separate loading state */}
         <CategoryFilter
           categories={allCategories}

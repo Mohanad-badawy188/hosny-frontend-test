@@ -10,18 +10,29 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   ArrowRight,
   Upload,
   X,
   Play,
   Loader2,
   AlertCircle,
+  Building2,
 } from "lucide-react";
 import {
   getCourse,
   updateCourse,
   UpdateCourseData,
   uploadThumbnail,
+  getTeacherUniversities,
+  TeacherUniversity,
+  TeacherField,
 } from "@/server-actions/teacher";
 import { getCourseIntroVideoUrl } from "@/server-actions/course";
 import { toast } from "react-toastify";
@@ -79,6 +90,13 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
   const [introVideoUrl, setIntroVideoUrl] = useState<string | null>(null);
   const [isLoadingVideo, setIsLoadingVideo] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+
+  // University and Field states
+  const [universities, setUniversities] = useState<TeacherUniversity[]>([]);
+  const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [availableFields, setAvailableFields] = useState<TeacherField[]>([]);
+  const [isLoadingUniversities, setIsLoadingUniversities] = useState(false);
 
   const router = useRouter();
 
@@ -324,6 +342,34 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
     return videoId;
   };
 
+  // Fetch universities on mount
+  useEffect(() => {
+    const fetchUniversities = async () => {
+      setIsLoadingUniversities(true);
+      try {
+        const response = await getTeacherUniversities();
+        setUniversities(response.universities);
+      } catch (error) {
+        console.error("Error fetching universities:", error);
+        // Don't show error toast - universities are optional
+      } finally {
+        setIsLoadingUniversities(false);
+      }
+    };
+
+    fetchUniversities();
+  }, []);
+
+  // Update available fields when university changes (only when not loading course)
+  useEffect(() => {
+    if (selectedUniversityId && universities.length > 0) {
+      const selectedUniversity = universities.find(u => u.id === selectedUniversityId);
+      setAvailableFields(selectedUniversity?.fields || []);
+    } else {
+      setAvailableFields([]);
+    }
+  }, [selectedUniversityId, universities]);
+
   // Load course data
   useEffect(() => {
     const loadCourse = async () => {
@@ -346,6 +392,10 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
         setFaqs(courseData.faqs || []);
         setDiscountPercentage(courseData.discountPercentage?.toString() || "");
         setImagePreview(courseData.thumbnail || "");
+
+        // Set university and field if exists
+        setSelectedUniversityId(courseData.universityId || null);
+        setSelectedFieldId(courseData.fieldId || null);
 
         // Set video data if exists
         if (courseData.introVideo) {
@@ -461,6 +511,8 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
         introVideo: introVideoUrl || course?.introVideo,
         introVideoDuration:
           videoDuration > 0 ? videoDuration : course?.introVideoDuration,
+        universityId: selectedUniversityId,
+        fieldId: selectedFieldId,
       };
       console.log(courseData);
 
@@ -495,6 +547,8 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
       setDiscountPercentage(course.discountPercentage?.toString() || "");
       setImagePreview(course.thumbnail || "");
       setCourseImage(null);
+      setSelectedUniversityId(course.universityId || null);
+      setSelectedFieldId(course.fieldId || null);
 
       // Reset video data
       if (course.introVideo) {
@@ -662,6 +716,66 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
             selectedCategories={selectedCategories}
             setSelectedCategories={setSelectedCategories}
           />
+
+          {/* University and Field Selection */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label className="block text-sm font-medium text-gray-700 mb-2">
+                <Building2 className="w-4 h-4 inline-block ml-1" />
+                الجامعة (اختياري)
+              </Label>
+              <Select
+                value={selectedUniversityId || "none"}
+                onValueChange={(value) => {
+                  setSelectedUniversityId(value === "none" ? null : value);
+                  // Reset field when university changes
+                  setSelectedFieldId(null);
+                }}
+                disabled={isLoadingUniversities}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={isLoadingUniversities ? "جاري التحميل..." : "اختر الجامعة"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">بدون جامعة</SelectItem>
+                  {universities.map((university) => (
+                    <SelectItem key={university.id} value={university.id}>
+                      {university.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-500 mt-1">
+                اختر "بدون جامعة" لإزالة الجامعة
+              </p>
+            </div>
+
+            <div>
+              <Label className="block text-sm font-medium text-gray-700 mb-2">
+                التخصص (اختياري)
+              </Label>
+              <Select
+                value={selectedFieldId || "none"}
+                onValueChange={(value) => setSelectedFieldId(value === "none" ? null : value)}
+                disabled={!selectedUniversityId || availableFields.length === 0}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={!selectedUniversityId ? "اختر الجامعة أولاً" : "اختر التخصص"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">بدون تخصص</SelectItem>
+                  {availableFields.map((field) => (
+                    <SelectItem key={field.id} value={field.id}>
+                      {field.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-500 mt-1">
+                اختر "بدون تخصص" لإزالة التخصص
+              </p>
+            </div>
+          </div>
 
           {/* Target Audience */}
           <CourseTargetAudience

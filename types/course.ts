@@ -64,6 +64,19 @@ export interface Course {
   hasLifetimeAccess?: boolean; // For backward compatibility
   hasMoneyBackGuarantee?: boolean; // For backward compatibility
 
+  // University and Field association
+  universityId?: string | null;
+  university?: {
+    id: string;
+    name: string;
+    image?: string | null;
+  } | null;
+  fieldId?: string | null;
+  field?: {
+    id: string;
+    name: string;
+  } | null;
+
   // Additional fields for UI
   isPopular?: boolean;
   isBestseller?: boolean;

@@ -223,6 +223,16 @@ export default function VideoPlayer({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!videoRef.current) return;
 
+      // Ignore keyboard shortcuts when user is typing in an input field
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
       switch (e.key) {
         case " ":
           e.preventDefault();

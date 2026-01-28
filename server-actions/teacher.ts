@@ -38,6 +38,8 @@ export interface CreateCourseData {
   introVideo?: string; // S3 key for intro video
   introVideoDuration?: number; // Duration in minutes
   faqs?: Array<{ question: string; answer: string }>;
+  universityId?: string | null; // University ID for course association
+  fieldId?: string | null; // Field ID for course association
 }
 
 export interface UpdateCourseData {
@@ -56,6 +58,26 @@ export interface UpdateCourseData {
   introVideo?: string; // S3 key for intro video
   introVideoDuration?: number; // Duration in minutes
   faqs?: Array<{ question: string; answer: string }>;
+  universityId?: string | null; // University ID for course association (null to remove)
+  fieldId?: string | null; // Field ID for course association (null to remove)
+}
+
+// University and Field types for teacher
+export interface TeacherField {
+  id: string;
+  name: string;
+}
+
+export interface TeacherUniversity {
+  id: string;
+  name: string;
+  image?: string | null;
+  fields: TeacherField[];
+}
+
+export interface TeacherUniversitiesResponse {
+  universities: TeacherUniversity[];
+  total: number;
 }
 
 export interface CreateModuleData {
@@ -561,6 +583,11 @@ export async function getVideoMetadata(lessonId: string): Promise<any> {
 // Dashboard & Analytics
 export async function getDashboardStats(): Promise<DashboardStats> {
   return makeRequest("/teacher/dashboard/stats");
+}
+
+// Universities for course association
+export async function getTeacherUniversities(): Promise<TeacherUniversitiesResponse> {
+  return makeRequest("/teacher/universities");
 }
 
 export async function getCourseRatings(courseId: string): Promise<any> {

@@ -385,6 +385,15 @@ export default function AddVideoModal({
     e.stopPropagation();
   };
 
+  // Prevent keyboard shortcuts on video (space for play/pause, f for fullscreen, etc.)
+  const handleVideoKeyDown = (e: React.KeyboardEvent) => {
+    const blockedKeys = [" ", "Space", "f", "F", "k", "K", "m", "M", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+    if (blockedKeys.includes(e.key) || blockedKeys.includes(e.code)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   const uploadVideoDirectly = async (
     formData: FormData,
     data: any
@@ -475,12 +484,9 @@ export default function AddVideoModal({
       const videoFile = formData.get("video") as File;
       videoUrl = await uploader.uploadVideo(videoFile);
     }
-    console.log(videoUrl);
-    // Ensure we have a video URL
-
     // Update the lesson with new data - using same payload structure as create
     const authToken = getAuthToken();
-    const lessonData = {
+    const lessonData: any = {
       title: data.title,
       description: data.description,
       type: "VIDEO",
@@ -488,11 +494,15 @@ export default function AddVideoModal({
       isPreview: isPreview,
       notes: data.notes,
       duration: +data.duration,
-      video: {
-        videoUrl: videoUrl || oldVideoUrl, // Always include video object
-        duration: +data.duration,
-      },
     };
+
+    // Only include video object if a new video was uploaded
+    if (videoUrl) {
+      lessonData.video = {
+        videoUrl: videoUrl,
+        duration: +data.duration,
+      };
+    }
 
     const lessonResponse = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/teacher/lessons/${lessonId}`,
@@ -796,11 +806,13 @@ export default function AddVideoModal({
               onDragOver={handleVideoDragOver}
             >
               {videoPreview ? (
-                <div className="space-y-4">
+                <div className="space-y-4" onKeyDownCapture={handleVideoKeyDown}>
                   <video
                     src={videoPreview}
                     controls
                     className="w-full max-h-64 mx-auto rounded-lg"
+                    tabIndex={-1}
+                    onKeyDown={handleVideoKeyDown}
                   />
                   <div className="text-sm text-gray-600">
                     <p>اسم الملف: {videoFile?.name}</p>
@@ -852,6 +864,7 @@ export default function AddVideoModal({
                       <div
                         className="space-y-2"
                         onClick={handleVideoPlayerClick}
+                        onKeyDownCapture={handleVideoKeyDown}
                       >
                         <VideoPlayer
                           videoUrl={existingVideoUrl}
