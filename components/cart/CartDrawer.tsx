@@ -49,10 +49,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b">
               <div className="flex items-center gap-3">
-                <ShoppingCart className="w-6 h-6 text-[#c44c6b]" />
+                <ShoppingCart className="w-6 h-6 text-[#873b6f]" />
                 <h2 className="text-xl font-bold text-gray-900">سلة التسوق</h2>
                 {cart && cart.summary.totalItems > 0 && (
-                  <Badge className="bg-[#c44c6b] text-white">
+                  <Badge className="bg-[#873b6f] text-white">
                     {cart.summary.totalItems}
                   </Badge>
                 )}
@@ -71,7 +71,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className="flex-1 overflow-y-auto">
               {loading ? (
                 <div className="flex items-center justify-center h-full">
-                  <div className="w-8 h-8 border-4 border-[#c44c6b] border-t-transparent rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-4 border-[#873b6f] border-t-transparent rounded-full animate-spin" />
                 </div>
               ) : !cart || cart.items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center p-6">
@@ -118,7 +118,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <div className="flex items-center gap-1">
-                                <span className="font-bold text-[#c44c6b] text-sm">
+                                <span className="font-bold text-[#873b6f] text-sm">
                                   {formatMoney(item.price)}
                                 </span>
                                 <Image
@@ -196,7 +196,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   <div className="flex justify-between text-lg font-bold">
                     <span>المجموع الكلي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[#c44c6b]">
+                      <span className="text-[#873b6f]">
                         {formatMoney(cart.summary.total)}
                       </span>
                       <Image
@@ -215,7 +215,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   <Button
                     onClick={handleCheckout}
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold"
+                    className="w-full bg-[#873b6f] hover:bg-[#6d2f5a] text-white font-semibold"
                   >
                     <CreditCard className="w-4 h-4 mr-2" />
                     اتمام الطلب

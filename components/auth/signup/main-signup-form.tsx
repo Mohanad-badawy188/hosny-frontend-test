@@ -211,7 +211,7 @@ export function MainSignupForm() {
   }
 
   return (
-    <div className="min-h-screen flex" dir="rtl">
+    <div className="min-h-screen flex relative" dir="rtl">
       {/* Left Side - Signup Form Section (40-45% width) */}
       <div className="w-full lg:w-[45%] xl:w-[40%] bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-md">
@@ -353,6 +353,16 @@ export function MainSignupForm() {
             ))}
           </div>
         </div>
+      </div>
+      <div className="absolute bottom-0 right-0 p-4">
+        <a
+          href="https://gadaou.ai"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-black hover:text-gray-700 transition-colors"
+        >
+          Developed By Gadaou.Ai
+        </a>
       </div>
     </div>
   );

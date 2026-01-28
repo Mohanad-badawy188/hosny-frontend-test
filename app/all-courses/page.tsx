@@ -34,7 +34,7 @@ const SectionLoader = () => (
   </div>
 );
 
-export default function AllCoursesPage() {
+function AllCoursesContent() {
   const searchParams = useSearchParams();
   
   const [searchQuery, setSearchQuery] = useState("");
@@ -407,6 +407,14 @@ export default function AllCoursesPage() {
         <Footer />
       </Suspense>
     </div>
+  );
+}
+
+export default function AllCoursesPage() {
+  return (
+    <Suspense fallback={<SectionLoader />}>
+      <AllCoursesContent />
+    </Suspense>
   );
 }
 //gadaou.ai

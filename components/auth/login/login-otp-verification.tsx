@@ -167,6 +167,22 @@ export function LoginOtpVerification({
               loading="eager"
             />
           </motion.div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex justify-center mb-6"
+          >
+            <div className="w-24 h-24 rounded-full overflow-hidden">
+              <Image
+                src="/login/pass.png"
+                alt="Status"
+                width={96}
+                height={96}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

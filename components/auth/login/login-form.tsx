@@ -179,7 +179,7 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex" dir="rtl">
+    <div className="min-h-screen flex relative" dir="rtl">
       {/* Left Side - Login Form Section (40-45% width) */}
       <div className="w-full lg:w-[45%] xl:w-[40%] bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-md">
@@ -200,6 +200,19 @@ export default function LoginForm() {
                 loading="eager"
               />
             </button>
+          </div>
+
+          {/* Circular Image Placeholder */}
+          <div className="flex justify-center mb-6">
+            <div className="w-24 h-24 rounded-full overflow-hidden">
+              <Image
+                src={email.trim() ? "/login/email.png" : "/login/normal.png"}
+                alt="Status"
+                width={96}
+                height={96}
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
 
           {/* Title */}
@@ -322,6 +335,16 @@ export default function LoginForm() {
             ))}
           </div>
         </div>
+      </div>
+      <div className="absolute bottom-0 right-0 p-4">
+        <a
+          href="https://gadaou.ai"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-black hover:text-gray-700 transition-colors"
+        >
+          Developed By Gadaou.Ai
+        </a>
       </div>
     </div>
   );

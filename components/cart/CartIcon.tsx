@@ -20,7 +20,7 @@ export default function CartIcon() {
       >
         <ShoppingCart className="w-6 h-6" />
         {itemCount > 0 && (
-          <Badge className="absolute -top-1 -right-1 bg-[#c44c6b] text-white text-xs min-w-[20px] h-5 flex items-center justify-center">
+          <Badge className="absolute -top-1 -right-1 bg-[#873b6f] text-white text-xs min-w-[16px] h-4 flex items-center justify-center">
             {itemCount}
           </Badge>
         )}

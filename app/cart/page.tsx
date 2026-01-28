@@ -289,7 +289,7 @@ export default function CartPage() {
       <div className="min-h-screen bg-gray-50" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-[60vh]">
-          <div className="w-12 h-12 border-4 border-[#c44c6b] border-t-transparent rounded-full animate-spin" />
+          <div className="w-12 h-12 border-4 border-[#873b6f] border-t-transparent rounded-full animate-spin" />
         </div>
         <Footer />
       </div>
@@ -311,7 +311,7 @@ export default function CartPage() {
             </p>
             <Button
               onClick={() => router.push("/all-courses")}
-              className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white"
+              className="bg-[#873b6f] hover:bg-[#6d2f5a] text-white"
             >
               تصفح الدورات
             </Button>
@@ -345,7 +345,7 @@ export default function CartPage() {
               <Card className="mb-6">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <ShoppingCart className="w-5 h-5 text-[#c44c6b]" />
+                    <ShoppingCart className="w-5 h-5 text-[#873b6f]" />
                     دوراتك المختارة ({cart.summary.totalItems})
                   </CardTitle>
                 </CardHeader>
@@ -377,11 +377,8 @@ export default function CartPage() {
                           {item.course.teacher?.lastName}
                         </p>
 
-                        {/* Course Level */}
+                        {/* Course Info */}
                         <div className="flex items-center gap-2 mb-3">
-                          <Badge className="bg-gradient-to-r from-[#c44c6b]/15 to-[#ad445f]/15 text-[#c44c6b] border border-[#c44c6b]/30 text-xs">
-                            {item.course.level}
-                          </Badge>
                           <span className="text-xs text-gray-500">
                             {item.course.lessonsCount ||
                               item.course._count?.lessons ||
@@ -394,7 +391,7 @@ export default function CartPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <div className="flex items-center gap-1">
-                              <span className="font-bold text-[#c44c6b] text-lg">
+                              <span className="font-bold text-[#873b6f] text-lg">
                                 {formatMoney(item.price)}
                               </span>
                               <Image
@@ -434,7 +431,7 @@ export default function CartPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-[#c44c6b]" />
+                    <CreditCard className="w-5 h-5 text-[#873b6f]" />
                     ملخص الطلب
                   </CardTitle>
                 </CardHeader>
@@ -484,8 +481,8 @@ export default function CartPage() {
                     <div className="flex justify-between text-xl font-bold">
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#c44c6b]">
-                          {formatMoney(cart.summary.total)}
+                        <span className="text-[#873b6f]">
+                          {formatMoney(cart.summary.subtotal - cart.summary.discount)}
                         </span>
                         <Image
                           src="/SAR.svg"
@@ -514,7 +511,7 @@ export default function CartPage() {
               <Card className="sticky top-8">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Lock className="w-5 h-5 text-[#c44c6b]" />
+                    <Lock className="w-5 h-5 text-[#873b6f]" />
                     اتمام الطلب
                   </CardTitle>
                 </CardHeader>
@@ -571,8 +568,8 @@ export default function CartPage() {
                     <div className="flex justify-between text-lg font-bold">
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#c44c6b]">
-                          {formatMoney(cart.summary.total)}
+                        <span className="text-[#873b6f]">
+                          {formatMoney(cart.summary.subtotal - cart.summary.discount)}
                         </span>
                         <Image
                           src="/SAR.svg"
@@ -588,7 +585,7 @@ export default function CartPage() {
                   {/* Discount Voucher Code */}
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                      <Ticket className="w-4 h-4 text-[#c44c6b]" />
+                      <Ticket className="w-4 h-4 text-[#873b6f]" />
                       كود الخصم
                     </label>
                     {appliedVoucher ? (
@@ -631,13 +628,13 @@ export default function CartPage() {
                             }
                           }}
                           placeholder="أدخل كود الخصم"
-                          className="h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b]/20 text-right font-mono"
+                          className="h-12 border-gray-200 focus:border-[#873b6f] focus:ring-[#873b6f]/20 text-right font-mono"
                           disabled={isApplyingVoucher}
                         />
                         <Button
                           onClick={handleApplyVoucher}
                           disabled={isApplyingVoucher || !voucherCode.trim()}
-                          className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white px-4"
+                          className="bg-[#873b6f] hover:bg-[#6d2f5a] text-white px-4"
                         >
                           {isApplyingVoucher ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -666,7 +663,7 @@ export default function CartPage() {
                     <Button
                       onClick={handleCheckout}
                       disabled={isProcessing || loading}
-                      className="w-full bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:opacity-90 text-white font-semibold py-3 text-lg"
+                      className="w-full bg-[#873b6f] hover:bg-[#6d2f5a] text-white font-semibold py-3 text-lg"
                     >
                       {isProcessing ? (
                         <>
