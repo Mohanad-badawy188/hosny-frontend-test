@@ -6,7 +6,6 @@ import { CourseCard, BundleCard } from "./index";
 import { Course, Category } from "@/types/course";
 import { Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { getUser } from "@/server-actions/auth";
 import { LoginPromptModal } from "../modals/LoginPromptModal";
 
 interface CoursesGridProps {
@@ -33,14 +32,13 @@ export default function CoursesGrid({
 
   const handleAddToCart = async (courseId: string) => {
     try {
-      const user = await getUser();
-      if (!user) {
-        setShowLoginModal(true);
-        return;
-      }
+      // Let CartContext handle authentication and errors
       await addToCart(courseId);
     } catch (error) {
-      console.error("Error:", error);
+      // Error handling is done in CartContext with toast notifications
+      // Only show login modal if user is not authenticated (CartContext will redirect)
+      // This catch is mainly for any unexpected errors
+      console.error("Error in handleAddToCart:", error);
     }
   };
 

@@ -42,14 +42,24 @@ export default function CourseCard({
   isInView = true,
   onAddToCartClick,
 }: CourseCardWithModalProps) {
-  const { addToCart, isInCart } = useCart();
+  const { addToCart, isInCart, isCourseLoading } = useCart();
   const router = useRouter();
 
   const handleAddToCart = async (courseId: string) => {
-    if (onAddToCartClick) {
-      onAddToCartClick(courseId);
-    } else {
-      await addToCart(courseId);
+    // Prevent multiple clicks
+    if (isCourseLoading(courseId) || isInCart(courseId)) {
+      return;
+    }
+
+    try {
+      if (onAddToCartClick) {
+        await onAddToCartClick(courseId);
+      } else {
+        await addToCart(courseId);
+      }
+    } catch (error) {
+      // Error handling is done in CartContext, just log for debugging
+      console.error("Error in handleAddToCart:", error);
     }
   };
 
@@ -300,19 +310,28 @@ export default function CourseCard({
                 className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
                 style={{ backgroundColor: "#dbe1e3" }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#873b6f";
+                  if (!isInCart(course.id) && !isCourseLoading(course.id)) {
+                    e.currentTarget.style.backgroundColor = "#873b6f";
+                  }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#dbe1e3";
+                  if (!isInCart(course.id) && !isCourseLoading(course.id)) {
+                    e.currentTarget.style.backgroundColor = "#dbe1e3";
+                  }
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
+                  e.preventDefault();
                   handleAddToCart(course.id);
                 }}
-                disabled={isInCart(course.id)}
+                disabled={isInCart(course.id) || isCourseLoading(course.id)}
               >
                 <ShoppingCart className="w-4 h-4 ml-2" />
-                {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
+                {isCourseLoading(course.id)
+                  ? "جاري الإضافة..."
+                  : isInCart(course.id)
+                  ? "في السلة"
+                  : "أضف إلى السلة"}
               </Button>
             )}
           </motion.div>

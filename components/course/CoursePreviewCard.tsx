@@ -46,7 +46,7 @@ export default function CoursePreviewCard({
   isOwner = false,
 }: CoursePreviewCardProps) {
   const [user, setUser] = useState<User | null>(null);
-  const { addToCart, isInCart, loading: cartLoading } = useCart();
+  const { addToCart, isInCart, isCourseLoading } = useCart();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -57,14 +57,22 @@ export default function CoursePreviewCard({
   }, []);
 
   const handleAddToCart = async () => {
+    // Prevent multiple clicks
+    if (isCourseLoading(course.id) || isInCart(course.id)) {
+      return;
+    }
+
     try {
+      // Let CartContext handle authentication and errors
       await addToCart(course.id);
     } catch (error) {
-      console.error("Error adding to cart:", error);
+      // Error handling is done in CartContext with toast notifications
+      console.error("Error in handleAddToCart:", error);
     }
   };
 
   const inCart = isInCart(course.id);
+  const courseLoading = isCourseLoading(course.id);
   return (
     <div>
       <Card className="overflow-visible border border-[#dbe1e3]/70 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white h-full flex flex-col rounded-2xl">
@@ -226,25 +234,25 @@ export default function CoursePreviewCard({
                 // Logged in User View - Add to Cart Button
                 <Button
                   onClick={handleAddToCart}
-                  disabled={inCart || cartLoading}
+                  disabled={inCart || courseLoading}
                   className="w-full my-6 text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                   style={{ backgroundColor: '#873b6f' }}
                   onMouseEnter={(e) => {
-                    if (!inCart && !cartLoading) {
+                    if (!inCart && !courseLoading) {
                       e.currentTarget.style.backgroundColor = '#6d2f5a';
                     }
                   }}
                   onMouseLeave={(e) => {
-                    if (!inCart && !cartLoading) {
+                    if (!inCart && !courseLoading) {
                       e.currentTarget.style.backgroundColor = '#873b6f';
                     }
                   }}
                 >
                   <ShoppingCart className="w-4 h-4 ml-2" />
-                  {inCart
-                    ? "في السلة"
-                    : cartLoading
+                  {courseLoading
                     ? "جاري الإضافة..."
+                    : inCart
+                    ? "في السلة"
                     : "أضف للسلة"}
                 </Button>
               ) : null}

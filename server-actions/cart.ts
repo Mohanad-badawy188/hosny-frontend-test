@@ -10,6 +10,10 @@ export async function getCart(): Promise<Cart> {
     const response = await api.get(`/cart`);
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error fetching cart:", error);
     throw new Error(error.message || "Failed to fetch cart");
   }
@@ -23,6 +27,10 @@ export async function getCartCount(): Promise<number> {
     const response = await api.get(`/cart/count`);
     return response.count || 0;
   } catch (error: any) {
+    // Don't catch NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error fetching cart count:", error);
     return 0;
   }
@@ -36,6 +44,10 @@ export async function addToCart(courseId: string): Promise<Cart> {
     const response = await api.post(`/cart/add`, { courseId });
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error adding to cart:", error);
     throw new Error(error.message || "Failed to add course to cart");
   }
@@ -49,6 +61,10 @@ export async function removeFromCart(courseId: string): Promise<Cart> {
     const response = await api.delete(`/cart/remove/${courseId}`);
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error removing from cart:", error);
     throw new Error(error.message || "Failed to remove course from cart");
   }
@@ -62,6 +78,10 @@ export async function clearCart(): Promise<Cart> {
     const response = await api.delete(`/cart/clear`);
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error clearing cart:", error);
     throw new Error(error.message || "Failed to clear cart");
   }
@@ -77,6 +97,10 @@ export async function applyVoucher(voucherCode: string): Promise<Cart> {
     });
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error applying voucher:", error);
     throw new Error(error.message || "Failed to apply voucher");
   }
@@ -90,6 +114,10 @@ export async function removeVoucher(): Promise<Cart> {
     const response = await api.post(`/cart/remove-voucher`, {});
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error removing voucher:", error);
     throw new Error(error.message || "Failed to remove voucher");
   }
@@ -105,6 +133,10 @@ export async function checkoutCart(voucherCode?: string) {
     });
     return response;
   } catch (error: any) {
+    // Don't re-throw NEXT_REDIRECT errors - let them propagate
+    if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
+      throw error;
+    }
     console.error("Error checking out cart:", error);
     throw new Error(error.message || "Failed to checkout cart");
   }

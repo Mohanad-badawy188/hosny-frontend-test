@@ -12,7 +12,6 @@ import {
 import { getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { useCart } from "@/contexts/CartContext";
-import { getUser } from "@/server-actions/auth";
 import { LoginPromptModal } from "@/components/modals/LoginPromptModal";
 import { CourseCard } from "@/components/course";
 
@@ -94,14 +93,11 @@ export default function CoursesSection() {
 
   const handleAddToCart = async (courseId: string) => {
     try {
-      const user = await getUser();
-      if (!user) {
-        setShowLoginModal(true);
-        return;
-      }
+      // Let CartContext handle authentication and errors
       await addToCart(courseId);
     } catch (error) {
-      console.error("Error:", error);
+      // Error handling is done in CartContext with toast notifications
+      console.error("Error in handleAddToCart:", error);
     }
   };
 

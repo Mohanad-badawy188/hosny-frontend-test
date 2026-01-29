@@ -18,7 +18,6 @@ import {
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
 import { useCart } from "@/contexts/CartContext";
-import { getUser } from "@/server-actions/auth";
 import { LoginPromptModal } from "../modals/LoginPromptModal";
 
 interface RelatedCoursesProps {
@@ -27,19 +26,21 @@ interface RelatedCoursesProps {
 
 export default function RelatedCourses({ courses }: RelatedCoursesProps) {
   const router = useRouter();
-  const { addToCart, isInCart } = useCart();
+  const { addToCart, isInCart, isCourseLoading } = useCart();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   const handleAddToCart = async (courseId: string) => {
+    // Prevent multiple clicks
+    if (isCourseLoading(courseId) || isInCart(courseId)) {
+      return;
+    }
+
     try {
-      const user = await getUser();
-      if (!user) {
-        setShowLoginModal(true);
-        return;
-      }
+      // Let CartContext handle authentication and errors
       await addToCart(courseId);
     } catch (error) {
-      console.error("Error:", error);
+      // Error handling is done in CartContext with toast notifications
+      console.error("Error in handleAddToCart:", error);
     }
   };
 
@@ -220,19 +221,28 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                     className="w-full hover:opacity-90 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                     style={{ backgroundColor: '#873b6f' }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#6d2f5a';
+                      if (!isInCart(course.id) && !isCourseLoading(course.id)) {
+                        e.currentTarget.style.backgroundColor = '#6d2f5a';
+                      }
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#873b6f';
+                      if (!isInCart(course.id) && !isCourseLoading(course.id)) {
+                        e.currentTarget.style.backgroundColor = '#873b6f';
+                      }
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
+                      e.preventDefault();
                       handleAddToCart(course.id);
                     }}
-                    disabled={isInCart(course.id)}
+                    disabled={isInCart(course.id) || isCourseLoading(course.id)}
                   >
                     <ShoppingCart className="w-4 h-4 ml-2" />
-                    {isInCart(course.id) ? "في السلة" : "أضف إلى السلة"}
+                    {isCourseLoading(course.id)
+                      ? "جاري الإضافة..."
+                      : isInCart(course.id)
+                      ? "في السلة"
+                      : "أضف إلى السلة"}
                   </Button>
                 </motion.div>
               </CardFooter>
