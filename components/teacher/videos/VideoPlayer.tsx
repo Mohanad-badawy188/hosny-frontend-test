@@ -169,9 +169,33 @@ export default function VideoPlayer({
 
   // Handle quality changes
   const handleQualityChange = (qualityIndex: number) => {
-    if (hlsRef.current) {
+    if (hlsRef.current && videoRef.current) {
+      // Store current playing state directly from video element
+      const wasPlaying = !videoRef.current.paused;
+      
       hlsRef.current.currentLevel = qualityIndex; // -1 for auto
       setCurrentQuality(qualityIndex);
+      
+      // Resume playback if it was playing before quality change
+      if (wasPlaying) {
+        // Use multiple attempts to ensure playback resumes in fullscreen
+        const resumePlayback = () => {
+          if (videoRef.current && videoRef.current.paused && wasPlaying) {
+            videoRef.current.play().catch(() => {
+              // Ignore play errors (e.g., if user paused manually)
+            });
+          }
+        };
+        
+        // Try immediately
+        requestAnimationFrame(() => {
+          resumePlayback();
+          // Try again after a short delay for HLS processing
+          setTimeout(resumePlayback, 50);
+          // Try once more after dropdown closes
+          setTimeout(resumePlayback, 200);
+        });
+      }
     }
   };
 
@@ -493,9 +517,31 @@ export default function VideoPlayer({
   };
 
   const handleSpeedChange = (speed: number) => {
-    setPlaybackRate(speed);
     if (videoRef.current) {
+      // Store current playing state directly from video element
+      const wasPlaying = !videoRef.current.paused;
+      
+      setPlaybackRate(speed);
       videoRef.current.playbackRate = speed;
+      
+      // Resume playback if it was playing before speed change
+      // Use requestAnimationFrame for better timing in fullscreen
+      if (wasPlaying) {
+        const resumePlayback = () => {
+          if (videoRef.current && videoRef.current.paused && wasPlaying) {
+            videoRef.current.play().catch(() => {
+              // Ignore play errors (e.g., if user paused manually)
+            });
+          }
+        };
+        
+        // Try immediately
+        requestAnimationFrame(() => {
+          resumePlayback();
+          // Try again after dropdown closes
+          setTimeout(resumePlayback, 100);
+        });
+      }
     }
   };
 
@@ -792,7 +838,11 @@ export default function VideoPlayer({
                 {speedOptions.map((option) => (
                   <DropdownMenuItem
                     key={option.value}
-                    onClick={() => handleSpeedChange(option.value)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleSpeedChange(option.value);
+                    }}
                     className={playbackRate === option.value ? "bg-accent" : ""}
                   >
                     {option.label}

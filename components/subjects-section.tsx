@@ -100,7 +100,7 @@ export default function SubjectsSection() {
               <span className="text-black" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>المواد الدراسية</span>
             </span>
           </h2>
-          <p className="text-xl text-gray-700 text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
+          <p className="text-xl text-gray-700 text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content', fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             اكتشف مجموعة متنوعة من المواد الدراسية المميزة مع نخبة من المدرسين
             المحترفين
           </p>

@@ -88,6 +88,7 @@ export default function CoursesGrid({
             index={index}
             isInView={true}
             onAddToCartClick={handleAddToCart}
+            isHomePage={true}
           />
         ))}
       </div>

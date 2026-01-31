@@ -332,7 +332,7 @@ function AllCoursesContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* University Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   الجامعة
                 </label>
                 <select
@@ -352,7 +352,7 @@ function AllCoursesContent() {
 
               {/* Field Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   التخصص
                 </label>
                 <select

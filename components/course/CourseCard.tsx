@@ -32,6 +32,7 @@ interface CourseCardProps {
 
 interface CourseCardWithModalProps extends CourseCardProps {
   onAddToCartClick?: (courseId: string) => void;
+  isHomePage?: boolean;
 }
 
 export default function CourseCard({
@@ -41,6 +42,7 @@ export default function CourseCard({
   index = 0,
   isInView = true,
   onAddToCartClick,
+  isHomePage = false,
 }: CourseCardWithModalProps) {
   const { addToCart, isInCart, isCourseLoading } = useCart();
   const router = useRouter();
@@ -210,7 +212,7 @@ export default function CourseCard({
               }
             }}
           >
-            <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f] cursor-pointer">
+            <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f] cursor-pointer" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               {course.teacher?.firstName} {course.teacher?.lastName}
             </span>
           </div>
@@ -282,32 +284,14 @@ export default function CourseCard({
         </CardContent>
 
         <CardFooter className="p-3 pt-0">
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full"
-          >
-            {course.isOwned ? (
+          {isHomePage && !course.isOwned ? (
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full flex gap-2"
+            >
               <Button
-                className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
-                style={{ backgroundColor: "#dbe1e3" }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#873b6f";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#dbe1e3";
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/course/${course.id}`);
-                }}
-              >
-                <Play className="w-4 h-4 ml-2" />
-                افتح الدورة
-              </Button>
-            ) : (
-              <Button
-                className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+                className="flex-1 bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
                 style={{ backgroundColor: "#dbe1e3" }}
                 onMouseEnter={(e) => {
                   if (!isInCart(course.id) && !isCourseLoading(course.id)) {
@@ -333,8 +317,79 @@ export default function CourseCard({
                   ? "في السلة"
                   : "أضف إلى السلة"}
               </Button>
-            )}
-          </motion.div>
+              <Button
+                className="flex-1 bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+                style={{ backgroundColor: "#dbe1e3" }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "#873b6f";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "#dbe1e3";
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/course/${course.id}`);
+                }}
+              >
+                <Play className="w-4 h-4 ml-2" />
+                تصفح المادة
+              </Button>
+            </motion.div>
+          ) : (
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full"
+            >
+              {course.isOwned ? (
+                <Button
+                  className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+                  style={{ backgroundColor: "#dbe1e3" }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "#873b6f";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "#dbe1e3";
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/course/${course.id}`);
+                  }}
+                >
+                  <Play className="w-4 h-4 ml-2" />
+                  افتح الدورة
+                </Button>
+              ) : (
+                <Button
+                  className="w-full bg-[#dbe1e3] text-gray-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:text-white"
+                  style={{ backgroundColor: "#dbe1e3" }}
+                  onMouseEnter={(e) => {
+                    if (!isInCart(course.id) && !isCourseLoading(course.id)) {
+                      e.currentTarget.style.backgroundColor = "#873b6f";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isInCart(course.id) && !isCourseLoading(course.id)) {
+                      e.currentTarget.style.backgroundColor = "#dbe1e3";
+                    }
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    handleAddToCart(course.id);
+                  }}
+                  disabled={isInCart(course.id) || isCourseLoading(course.id)}
+                >
+                  <ShoppingCart className="w-4 h-4 ml-2" />
+                  {isCourseLoading(course.id)
+                    ? "جاري الإضافة..."
+                    : isInCart(course.id)
+                    ? "في السلة"
+                    : "أضف إلى السلة"}
+                </Button>
+              )}
+            </motion.div>
+          )}
         </CardFooter>
       </Card>
     </motion.div>

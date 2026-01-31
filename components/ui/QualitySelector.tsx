@@ -58,7 +58,11 @@ export default function QualitySelector({
 
         {/* Auto Quality */}
         <DropdownMenuItem
-          onClick={() => onQualityChange(-1)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onQualityChange(-1);
+          }}
           className={currentQuality === -1 ? "bg-accent" : ""}
         >
           <div className="flex items-center justify-between w-full">
@@ -75,7 +79,11 @@ export default function QualitySelector({
         {qualities.map((quality, index) => (
           <DropdownMenuItem
             key={index}
-            onClick={() => onQualityChange(index)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onQualityChange(index);
+            }}
             className={currentQuality === index ? "bg-accent" : ""}
           >
             <div className="flex items-center justify-between w-full">
