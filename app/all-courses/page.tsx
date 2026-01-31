@@ -290,7 +290,7 @@ function AllCoursesContent() {
       <div className="max-w-7xl mx-auto px-6 py-8 pt-24 relative z-10">
         {/* University and Field Filters */}
         {universities.length > 0 && (
-          <div className="mb-8">
+          <div className="mb-16">
             <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
               تصفح حسب الجامعة والتخصص
@@ -380,18 +380,9 @@ function AllCoursesContent() {
           </div>
         )}
 
-        {/* Categories - Separate loading state */}
-        <CategoryFilter
-          categories={allCategories}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          loading={categoriesLoading}
-          error={categoriesError}
-        />
-
-
         {/* Courses Grid - Separate loading state */}
-        <CoursesGrid
+        <div className="mt-8">
+          <CoursesGrid
           courses={sortedCourses}
           categories={categories}
           viewMode={viewMode}
@@ -400,6 +391,7 @@ function AllCoursesContent() {
           hasMore={hasMore}
           onLoadMore={loadMoreCourses}
         />
+        </div>
       </div>
 
       {/* Footer - Lazy loaded like homepage */}
