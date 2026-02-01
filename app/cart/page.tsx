@@ -231,6 +231,77 @@ export default function CartPage() {
     return () => clearInterval(id);
   }, [showMoyasarForm, moyasarConfig]);
 
+  // Inject CSS for Moyasar form inputs to be LTR
+  useEffect(() => {
+    if (!showMoyasarForm) return;
+
+    const styleId = 'moyasar-ltr-styles';
+    if (document.getElementById(styleId)) return;
+
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = `
+      /* Make Moyasar form inputs LTR for card number, CVC, and date */
+      .mysr-form input[type="text"],
+      .mysr-form input[type="tel"],
+      .mysr-form input[type="number"] {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+      
+      /* Ensure card number input has proper padding to avoid logo overlap */
+      .mysr-form .mysr-card-number input,
+      .mysr-form input[name="number"],
+      .mysr-form input[placeholder*="Card"],
+      .mysr-form input[placeholder*="card"],
+      .mysr-form input[placeholder*="رقم البطاقة"] {
+        direction: ltr !important;
+        text-align: left !important;
+        padding-left: 12px !important;
+        padding-right: 50px !important;
+      }
+      
+      /* CVC input LTR */
+      .mysr-form .mysr-cvc input,
+      .mysr-form input[name="cvc"],
+      .mysr-form input[placeholder*="CVC"],
+      .mysr-form input[placeholder*="CVV"],
+      .mysr-form input[placeholder*="cvc"] {
+        direction: ltr !important;
+        text-align: left !important;
+        padding-left: 12px !important;
+      }
+      
+      /* Date input LTR */
+      .mysr-form .mysr-expiry input,
+      .mysr-form input[name="month"],
+      .mysr-form input[name="year"],
+      .mysr-form input[placeholder*="MM"],
+      .mysr-form input[placeholder*="YY"],
+      .mysr-form input[placeholder*="mm"],
+      .mysr-form input[placeholder*="yy"] {
+        direction: ltr !important;
+        text-align: left !important;
+        padding-left: 12px !important;
+      }
+      
+      /* Name input can stay RTL */
+      .mysr-form .mysr-name input,
+      .mysr-form input[name="name"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    return () => {
+      const existingStyle = document.getElementById(styleId);
+      if (existingStyle) {
+        existingStyle.remove();
+      }
+    };
+  }, [showMoyasarForm]);
+
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
