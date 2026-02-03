@@ -19,7 +19,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
       <div className="flex items-center justify-between mb-12">
         <h3 className="text-3xl font-bold text-gray-900">دوراتي</h3>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 pt-4">
         {courses.map((course, index) => (
           <motion.div
             key={course.id}
@@ -47,18 +47,13 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                 <motion.div
                   whileHover={{ scale: 1.05, y: -5 }}
                   transition={{ duration: 0.4 }}
-                  className="relative -mt-12 mb-2 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0"
-                  style={{
-                    boxShadow:
-                      "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",
-                  }}
+                  className="relative -mt-12 mb-2 -mx-2 transform translate-y-0"
                 >
                   <img
-                    src={course.course.thumbnail || "/placeholder.svg"}
+                    src={course.course.thumbnail}
                     alt={course.course.title}
-                    className="w-full h-40 object-cover"
+                    className="w-full h-36 object-contain rounded-xl"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#c44c6b] to-[#ad445f] opacity-20 group-hover:opacity-30 transition-opacity duration-300" />
 
                   {/* Play Button Overlay */}
                   <motion.div

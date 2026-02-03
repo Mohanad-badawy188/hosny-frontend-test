@@ -257,52 +257,90 @@ export default function VideoPlayer({
         return;
       }
 
+      const video = videoRef.current;
+      
       switch (e.key) {
         case " ":
           e.preventDefault();
-          togglePlay();
+          e.stopPropagation();
+          if (video.paused) {
+            video.play();
+          } else {
+            video.pause();
+          }
           break;
         case "ArrowLeft":
           e.preventDefault();
-          skipTime(-10);
+          e.stopPropagation();
+          video.currentTime = Math.max(0, video.currentTime - 10);
           break;
         case "ArrowRight":
           e.preventDefault();
-          skipTime(10);
+          e.stopPropagation();
+          video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
           break;
         case "ArrowUp":
           e.preventDefault();
-          adjustVolume(0.1);
+          e.stopPropagation();
+          const newVolumeUp = Math.min(1, video.volume + 0.1);
+          video.volume = newVolumeUp;
+          setVolume(newVolumeUp);
+          setIsMuted(newVolumeUp === 0);
           break;
         case "ArrowDown":
           e.preventDefault();
-          adjustVolume(-0.1);
+          e.stopPropagation();
+          const newVolumeDown = Math.max(0, video.volume - 0.1);
+          video.volume = newVolumeDown;
+          setVolume(newVolumeDown);
+          setIsMuted(newVolumeDown === 0);
           break;
         case "m":
           e.preventDefault();
-          toggleMute();
+          e.stopPropagation();
+          if (video.muted) {
+            video.muted = false;
+            setIsMuted(false);
+          } else {
+            video.muted = true;
+            setIsMuted(true);
+          }
           break;
         case "f":
           e.preventDefault();
-          toggleFullscreen();
+          e.stopPropagation();
+          if (containerRef.current) {
+            if (!document.fullscreenElement) {
+              containerRef.current.requestFullscreen();
+            } else {
+              document.exitFullscreen();
+            }
+          }
           break;
         case "j":
           e.preventDefault();
-          skipTime(-10);
+          e.stopPropagation();
+          video.currentTime = Math.max(0, video.currentTime - 10);
           break;
         case "l":
           e.preventDefault();
-          skipTime(10);
+          e.stopPropagation();
+          video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
           break;
         case "k":
           e.preventDefault();
-          togglePlay();
+          e.stopPropagation();
+          if (video.paused) {
+            video.play();
+          } else {
+            video.pause();
+          }
           break;
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, []);
 
   // Fullscreen change listener
@@ -575,7 +613,8 @@ export default function VideoPlayer({
       dir="ltr"
       key={videoUrl}
       ref={containerRef}
-      className="relative w-full h-[380px] sm:h-[420px] lg:h-[480px] bg-black rounded-lg overflow-hidden"
+      className="relative w-full bg-black rounded-lg overflow-hidden"
+      style={{ aspectRatio: '16/9' }}
     >
       {/* Video Element */}
       {!isLoading && videoUrl && (
