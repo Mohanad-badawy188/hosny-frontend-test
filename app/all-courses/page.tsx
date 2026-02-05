@@ -293,14 +293,14 @@ function AllCoursesContent() {
           <div className="mb-16">
             <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
-              تصفح حسب الجامعة والتخصص
+              <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تصفح حسب الجامعة والتخصص</span>
             </h3>
             
             {/* Active Filters Display */}
             {(selectedUniversityName || selectedFieldName) && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {selectedUniversityName && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     <Building2 className="w-4 h-4" />
                     {selectedUniversityName}
                     <button
@@ -315,7 +315,7 @@ function AllCoursesContent() {
                   </span>
                 )}
                 {selectedFieldName && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     <GraduationCap className="w-4 h-4" />
                     {selectedFieldName}
                     <button
