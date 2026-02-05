@@ -102,7 +102,7 @@ export default function QualitySelector({
 
         {qualities.length === 0 && (
           <DropdownMenuItem disabled>
-            <span className="text-gray-500">لا توجد جودات متاحة</span>
+            <span className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد جودات متاحة</span>
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

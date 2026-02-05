@@ -148,8 +148,8 @@ export default function CoursesSection() {
               </span>
             </h2>
             <p
-              className="text-xl text-black text-right"
-              style={{ marginLeft: "auto", maxWidth: "fit-content" }}
+              className="text-xl text-black text-right font-medium"
+              style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
             >
               جاري التحميل...
             </p>
@@ -220,8 +220,8 @@ export default function CoursesSection() {
               </span>
             </h2>
             <p
-              className="text-xl text-black text-right"
-              style={{ marginLeft: "auto", maxWidth: "fit-content" }}
+              className="text-xl text-black text-right font-medium"
+              style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
             >
               {error}
             </p>

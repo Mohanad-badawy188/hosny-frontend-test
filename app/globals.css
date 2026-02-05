@@ -453,7 +453,27 @@
   
   /* Fix for select and option elements specifically */
   [dir="rtl"] select,
-  [dir="rtl"] select option {
+  [dir="rtl"] select option,
+  [dir="rtl"] select::placeholder {
+    font-family: 'Makdessi', Arial, Helvetica, sans-serif !important;
+    font-weight: 500 !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
+    -webkit-font-feature-settings: "liga" 1, "kern" 1, "calt" 1 !important;
+    font-feature-settings: "liga" 1, "kern" 1, "calt" 1 !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+    unicode-bidi: embed !important;
+    line-height: 1.6 !important;
+  }
+  
+  /* Fix for Radix UI Select placeholder text */
+  [dir="rtl"] [data-radix-select-trigger],
+  [dir="rtl"] [data-radix-select-trigger] span,
+  [dir="rtl"] [data-radix-select-value],
+  [dir="rtl"] [data-radix-select-content],
+  [dir="rtl"] [data-radix-select-item] {
     font-family: 'Makdessi', Arial, Helvetica, sans-serif !important;
     font-weight: 500 !important;
     -webkit-font-smoothing: antialiased !important;

@@ -433,8 +433,8 @@ export default function QuestionRenderer({
                   </div>
                   <div className="bg-white border border-green-200 rounded p-2">
                     <span className="text-sm text-green-700">
-                      {question.options.find((opt) => opt.isCorrect)
-                        ?.optionText || "لا توجد إجابة صحيحة محددة"}
+                      <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{question.options.find((opt) => opt.isCorrect)
+                        ?.optionText || "لا توجد إجابة صحيحة محددة"}</span>
                     </span>
                   </div>
                 </div>
@@ -517,7 +517,7 @@ export default function QuestionRenderer({
                 </div>
                 <div className="bg-white border border-blue-200 rounded p-2">
                   <span className="text-sm text-blue-700">
-                    {userAnswer?.answerText || "لا توجد إجابة"}
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{userAnswer?.answerText || "لا توجد إجابة"}</span>
                   </span>
                 </div>
               </div>
@@ -546,7 +546,7 @@ export default function QuestionRenderer({
                 </div>
                 <div className="bg-white border border-blue-200 rounded p-2 max-h-40 overflow-y-auto">
                   <span className="text-sm text-blue-700 whitespace-pre-wrap">
-                    {userAnswer?.answerText || "لا توجد إجابة"}
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{userAnswer?.answerText || "لا توجد إجابة"}</span>
                   </span>
                 </div>
               </div>
@@ -600,8 +600,8 @@ export default function QuestionRenderer({
                   </div>
                   <div className="bg-white border border-green-200 rounded p-2">
                     <span className="text-sm text-green-700">
-                      {question.options.find((opt) => opt.isCorrect)
-                        ?.optionText || "لا توجد إجابة صحيحة محددة"}
+                      <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{question.options.find((opt) => opt.isCorrect)
+                        ?.optionText || "لا توجد إجابة صحيحة محددة"}</span>
                     </span>
                   </div>
                 </div>

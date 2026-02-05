@@ -264,7 +264,7 @@ export default function VideoDiscussion({
               }}
             >
               <MessageSquare className="w-4 h-4 mr-1" />
-              {submitting ? "جاري الإرسال..." : "إرسال التعليق"}
+              <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{submitting ? "جاري الإرسال..." : "إرسال التعليق"}</span>
             </Button>
           </div>
         </div>
@@ -274,13 +274,13 @@ export default function VideoDiscussion({
           {loading ? (
             <div className="text-center py-8 text-gray-500">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#c44c6b] mx-auto mb-4"></div>
-              <p>جاري تحميل التعليقات...</p>
+              <p className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل التعليقات...</p>
             </div>
           ) : comments.length === 0 ? (
             <div className="text-center py-4 text-gray-500">
               <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">لا توجد تعليقات بعد</p>
-              <p className="text-xs mt-1">كن أول من يعلق على هذا الدرس</p>
+              <p className="text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد تعليقات بعد</p>
+              <p className="text-xs mt-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>كن أول من يعلق على هذا الدرس</p>
             </div>
           ) : (
             comments.map((comment) => (
@@ -426,7 +426,7 @@ export default function VideoDiscussion({
                           e.currentTarget.style.backgroundColor = '#873b6f';
                         }}
                       >
-                        {submitting ? "جاري الإرسال..." : "إرسال الرد"}
+                        <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{submitting ? "جاري الإرسال..." : "إرسال الرد"}</span>
                       </Button>
                     </div>
                   </div>

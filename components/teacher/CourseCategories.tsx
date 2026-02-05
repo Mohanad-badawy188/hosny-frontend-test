@@ -137,7 +137,7 @@ export default function CourseCategories({
       )}
 
       {categories.length === 0 && !isLoading && !error && (
-        <p className="text-gray-500 text-sm">لا توجد تصنيفات متاحة حالياً</p>
+        <p className="text-gray-500 text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد تصنيفات متاحة حالياً</p>
       )}
     </div>
   );

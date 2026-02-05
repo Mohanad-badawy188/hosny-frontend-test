@@ -160,7 +160,7 @@ export default function NewsletterSection() {
                           ease: "linear",
                         }}
                       />
-                      <span className="mr-2">جاري الاشتراك...</span>
+                      <span className="mr-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري الاشتراك...</span>
                     </motion.span>
                   ) : isSubmitted ? (
                     <motion.span

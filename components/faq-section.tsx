@@ -111,7 +111,7 @@ export default function FAQSection() {
           <div className="max-w-4xl mx-auto">
             {faqs.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-gray-500">جاري تحميل الأسئلة الشائعة...</p>
+                <p className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل الأسئلة الشائعة...</p>
               </div>
             ) : (
               faqs.map((faq, index) => (
