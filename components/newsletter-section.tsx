@@ -113,7 +113,7 @@ export default function NewsletterSection() {
               <br />
               الإلكتروني لدينا
             </h2>
-            <p className="text-lg text-white/90 max-w-2xl mx-auto">
+            <p className="text-lg text-white/90 max-w-2xl mx-auto font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               ليصلك كل جديد عن دوراتنا أو عروضنا أو محتوانا الجديد مباشرة في
               صندوق بريدك الإلكتروني
             </p>
@@ -186,7 +186,7 @@ export default function NewsletterSection() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-3 p-3 bg-red-500/20 border border-red-500/30 rounded-lg text-red-200 text-sm text-center"
               >
-                {error}
+                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{error}</span>
               </motion.div>
             )}
           </motion.form>
@@ -195,7 +195,8 @@ export default function NewsletterSection() {
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="text-white/80 text-sm mt-4"
+            className="text-white/80 text-sm mt-4 font-medium"
+            style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
           >
             نحترم خصوصيتك ولن نرسل لك رسائل مزعجة
           </motion.p>

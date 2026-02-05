@@ -445,7 +445,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       dir="rtl"
                     >
                       <CheckCircle className="w-5 h-5 text-[#fbbf24] mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700 text-right leading-relaxed">
+                      <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {item}
                       </span>
                     </div>
@@ -453,7 +453,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-gray-500">لا توجد مخرجات تعلم متاحة</p>
+                  <p className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد مخرجات تعلم متاحة</p>
                 </div>
               )}
             </CardContent>

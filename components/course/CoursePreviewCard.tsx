@@ -266,19 +266,19 @@ export default function CoursePreviewCard({
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Play className="w-4 h-4 text-blue-600" />
-                    <span>إدارة المحتوى والدروس</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>إدارة المحتوى والدروس</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Certificate className="w-4 h-4 text-blue-600" />
-                    <span>عرض إحصائيات الطلاب</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>عرض إحصائيات الطلاب</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-blue-600" />
-                    <span>تعديل إعدادات الدورة</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تعديل إعدادات الدورة</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Smartphone className="w-4 h-4 text-blue-600" />
-                    <span>إدارة التعليقات والمراجعات</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>إدارة التعليقات والمراجعات</span>
                   </div>
                 </>
               ) : isEnrolled ? (
@@ -286,19 +286,19 @@ export default function CoursePreviewCard({
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Play className="w-4 h-4 text-green-600" />
-                    <span>وصول كامل للمحتوى</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>وصول كامل للمحتوى</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Certificate className="w-4 h-4 text-green-600" />
-                    <span>شهادة إتمام معتمدة</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>شهادة إتمام معتمدة</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-green-600" />
-                    <span>تتبع التقدم الشخصي</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تتبع التقدم الشخصي</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Smartphone className="w-4 h-4 text-green-600" />
-                    <span>متاح على جميع الأجهزة</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>متاح على جميع الأجهزة</span>
                   </div>
                 </>
               ) : (
@@ -306,15 +306,15 @@ export default function CoursePreviewCard({
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <FileVideo className="w-4 h-4 text-[#873b6f]" />
-                    <span>دروس واختبارات مسجلة</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>دروس واختبارات مسجلة</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Users className="w-4 h-4 text-[#873b6f]" />
-                    <span>قروب للنقاش والتواصل</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>قروب للنقاش والتواصل</span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-[#873b6f]" />
-                    <span>3 أيام ضمان للاسترجاع بالكامل</span>
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>3 أيام ضمان للاسترجاع بالكامل</span>
                   </div>
                 </>
               )}
