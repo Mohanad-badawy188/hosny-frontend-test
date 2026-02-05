@@ -6,7 +6,6 @@ import { CourseCard, BundleCard } from "./index";
 import { Course, Category } from "@/types/course";
 import { Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { getUser } from "@/server-actions/auth";
 import { LoginPromptModal } from "../modals/LoginPromptModal";
 
 interface CoursesGridProps {
@@ -33,14 +32,13 @@ export default function CoursesGrid({
 
   const handleAddToCart = async (courseId: string) => {
     try {
-      const user = await getUser();
-      if (!user) {
-        setShowLoginModal(true);
-        return;
-      }
+      // Let CartContext handle authentication and errors
       await addToCart(courseId);
     } catch (error) {
-      console.error("Error:", error);
+      // Error handling is done in CartContext with toast notifications
+      // Only show login modal if user is not authenticated (CartContext will redirect)
+      // This catch is mainly for any unexpected errors
+      console.error("Error in handleAddToCart:", error);
     }
   };
 
@@ -62,7 +60,7 @@ export default function CoursesGrid({
   if (courses.length === 0 && !loading) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-600 text-lg">لا توجد دورات متاحة</p>
+        <p className="text-gray-600 text-lg font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات متاحة</p>
       </div>
     );
   }
@@ -90,6 +88,7 @@ export default function CoursesGrid({
             index={index}
             isInView={true}
             onAddToCartClick={handleAddToCart}
+            isHomePage={true}
           />
         ))}
       </div>

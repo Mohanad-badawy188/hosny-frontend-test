@@ -12,7 +12,6 @@ import {
 import { getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { useCart } from "@/contexts/CartContext";
-import { getUser } from "@/server-actions/auth";
 import { LoginPromptModal } from "@/components/modals/LoginPromptModal";
 import { CourseCard } from "@/components/course";
 
@@ -94,14 +93,11 @@ export default function CoursesSection() {
 
   const handleAddToCart = async (courseId: string) => {
     try {
-      const user = await getUser();
-      if (!user) {
-        setShowLoginModal(true);
-        return;
-      }
+      // Let CartContext handle authentication and errors
       await addToCart(courseId);
     } catch (error) {
-      console.error("Error:", error);
+      // Error handling is done in CartContext with toast notifications
+      console.error("Error in handleAddToCart:", error);
     }
   };
 
@@ -152,8 +148,8 @@ export default function CoursesSection() {
               </span>
             </h2>
             <p
-              className="text-xl text-black text-right"
-              style={{ marginLeft: "auto", maxWidth: "fit-content" }}
+              className="text-xl text-black text-right font-medium"
+              style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
             >
               جاري التحميل...
             </p>
@@ -224,8 +220,8 @@ export default function CoursesSection() {
               </span>
             </h2>
             <p
-              className="text-xl text-black text-right"
-              style={{ marginLeft: "auto", maxWidth: "fit-content" }}
+              className="text-xl text-black text-right font-medium"
+              style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
             >
               {error}
             </p>
@@ -280,8 +276,8 @@ export default function CoursesSection() {
           </span>
         </h2>
         <p
-          className="text-xl text-black text-right"
-          style={{ marginLeft: "auto", maxWidth: "fit-content" }}
+          className="text-xl text-black text-right font-medium"
+          style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
         >
           اكتشف مجموعة من أفضل الدورات التدريبية المصممة خصيصاً لتطوير مهاراتك
         </p>
@@ -303,6 +299,7 @@ export default function CoursesSection() {
               index={index}
               isInView={isInView}
               onAddToCartClick={handleAddToCart}
+              isHomePage={true}
             />
           ))}
         </div>

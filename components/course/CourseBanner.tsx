@@ -38,7 +38,7 @@ export default function CourseBanner({ course }: CourseBannerProps) {
             </span>
           </div>
           <h1 className="text-4xl font-bold text-white mb-2">{course.title}</h1>
-          <p className="text-xl text-white/90 max-w-3xl">
+          <p className="text-xl text-white/90 max-w-3xl font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             {course.description}
           </p>
         </div>

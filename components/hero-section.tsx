@@ -150,7 +150,7 @@ export default function HeroSection() {
             {/* Conditional Buttons */}
             <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-start">
               {isLoading ? (
-                <div className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium shadow-md">
+                <div className="bg-white text-[#c44c6b] px-8 py-3 rounded-lg text-center text-lg font-medium shadow-md" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   جاري التحميل...
                 </div>
               ) : user ? (
@@ -356,7 +356,7 @@ export default function HeroSection() {
               }`}
             >
               {isLoading ? (
-                <div className="block w-full bg-[#c44c6b] text-white px-6 py-3 rounded-lg text-center text-lg font-medium">
+                <div className="block w-full bg-[#c44c6b] text-white px-6 py-3 rounded-lg text-center text-lg font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   جاري التحميل...
                 </div>
               ) : user ? (

@@ -290,17 +290,17 @@ function AllCoursesContent() {
       <div className="max-w-7xl mx-auto px-6 py-8 pt-24 relative z-10">
         {/* University and Field Filters */}
         {universities.length > 0 && (
-          <div className="mb-8">
+          <div className="mb-16">
             <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
-              تصفح حسب الجامعة والتخصص
+              <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تصفح حسب الجامعة والتخصص</span>
             </h3>
             
             {/* Active Filters Display */}
             {(selectedUniversityName || selectedFieldName) && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {selectedUniversityName && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     <Building2 className="w-4 h-4" />
                     {selectedUniversityName}
                     <button
@@ -315,7 +315,7 @@ function AllCoursesContent() {
                   </span>
                 )}
                 {selectedFieldName && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     <GraduationCap className="w-4 h-4" />
                     {selectedFieldName}
                     <button
@@ -332,13 +332,14 @@ function AllCoursesContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* University Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   الجامعة
                 </label>
                 <select
                   value={selectedUniversityId || ""}
                   onChange={(e) => setSelectedUniversityId(e.target.value || null)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all font-medium"
+                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
                   disabled={universitiesLoading}
                 >
                   <option value="">جميع الجامعات</option>
@@ -352,13 +353,14 @@ function AllCoursesContent() {
 
               {/* Field Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   التخصص
                 </label>
                 <select
                   value={selectedFieldId || ""}
                   onChange={(e) => setSelectedFieldId(e.target.value || null)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all disabled:bg-gray-100 disabled:cursor-not-allowed font-medium"
+                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
                   disabled={!selectedUniversityId || availableFields.length === 0}
                 >
                   <option value="">
@@ -380,18 +382,9 @@ function AllCoursesContent() {
           </div>
         )}
 
-        {/* Categories - Separate loading state */}
-        <CategoryFilter
-          categories={allCategories}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          loading={categoriesLoading}
-          error={categoriesError}
-        />
-
-
         {/* Courses Grid - Separate loading state */}
-        <CoursesGrid
+        <div className="mt-8">
+          <CoursesGrid
           courses={sortedCourses}
           categories={categories}
           viewMode={viewMode}
@@ -400,6 +393,7 @@ function AllCoursesContent() {
           hasMore={hasMore}
           onLoadMore={loadMoreCourses}
         />
+        </div>
       </div>
 
       {/* Footer - Lazy loaded like homepage */}

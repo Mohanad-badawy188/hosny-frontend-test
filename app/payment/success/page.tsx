@@ -30,14 +30,14 @@ function PaymentSuccessContent() {
               <CardTitle className="text-2xl text-green-800">
                 تمت عملية الدفع بنجاح
               </CardTitle>
-              <CardDescription className="mt-2 text-green-700">
+              <CardDescription className="mt-2 text-green-700 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 شكراً لك. تم تأكيد طلبك.
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {orderId && (
-              <p className="text-sm text-gray-600 text-center">
+              <p className="text-sm text-gray-600 text-center font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 رقم الطلب: <span className="font-mono font-semibold">{orderId}</span>
               </p>
             )}

@@ -38,6 +38,7 @@ export interface CartContextType {
   removeFromCart: (courseId: string) => Promise<void>;
   clearCart: () => Promise<void>;
   isInCart: (courseId: string) => boolean;
+  isCourseLoading: (courseId: string) => boolean;
   refreshCart: () => Promise<void>;
   applyVoucher: (voucherCode: string) => Promise<Cart>;
   removeVoucher: () => void;

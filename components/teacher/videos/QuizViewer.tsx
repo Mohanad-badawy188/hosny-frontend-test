@@ -56,7 +56,7 @@ function QuizViewerContent({ lesson }: QuizViewerProps) {
             <h3 className="text-lg font-semibold text-gray-900">
               {lesson.title}
             </h3>
-            <p className="text-sm text-gray-600">لا توجد بيانات اختبار متاحة</p>
+            <p className="text-sm text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد بيانات اختبار متاحة</p>
           </div>
         </div>
       </div>

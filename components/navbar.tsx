@@ -159,7 +159,7 @@ export default function Navbar() {
                   onClick={handleProfileClick}
                   className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-all duration-300 px-4 py-2 rounded-full hover:bg-gray-50 border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md -mr-6"
                 >
-                  <span className="font-medium">{userName}</span>
+                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{userName}</span>
                   <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
                   <ChevronDown className="w-4 h-4" />
                 </button>
@@ -172,7 +172,7 @@ export default function Navbar() {
                 style={{ backgroundColor: '#873b6f', color: 'white' }}
               >
                 <Home className="w-4 h-4" style={{ color: 'white' }} />
-                <span>الصفحة الرئيسية</span>
+                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>الصفحة الرئيسية</span>
               </Link>
 
               {/* Courses Button - Only show when not logged in */}
@@ -182,7 +182,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 text-gray-600 hover:text-[#c44c6b] transition-colors duration-300 px-4 py-2 rounded-lg hover:bg-gray-50"
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>الدورات</span>
+                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>الدورات</span>
                 </Link>
               )}
 
@@ -192,6 +192,7 @@ export default function Navbar() {
                 <input
                   type="text"
                   placeholder="البحث عن دورة أو شارح..."
+                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500}}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-64 xl:w-96 pr-10 pl-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-sm"
@@ -208,7 +209,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300"
                   style={{ backgroundColor: '#873b6f' }}
                 >
-                  <span>تسجيل الدخول</span>
+                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تسجيل الدخول</span>
                 </Link>
               )}
 
@@ -220,7 +221,7 @@ export default function Navbar() {
                   style={{ backgroundColor: '#873b6f', color: 'white' }}
                 >
                   <BookOpen className="w-4 h-4" style={{ color: 'white' }} />
-                  <span>دوراتي</span>
+                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>دوراتي</span>
                 </Link>
               )}
 
@@ -238,7 +239,7 @@ export default function Navbar() {
                   }}
                 >
                   <LayoutDashboard className="w-4 h-4" />
-                  <span>لوحة التحكم</span>
+                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لوحة التحكم</span>
                 </Link>
               )}
 
@@ -290,7 +291,7 @@ export default function Navbar() {
                       className="flex items-center gap-3 py-2 px-4 rounded-full border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md transition-all duration-300 w-full text-right"
                     >
                       <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
-                      <span className="font-medium text-gray-700">
+                      <span className="font-medium text-gray-700" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {userName}
                       </span>
                     </button>
@@ -302,6 +303,7 @@ export default function Navbar() {
                     <input
                       type="text"
                       placeholder="البحث عن دورة أو شارح..."
+                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500}}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pr-10 pl-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-sm"
@@ -334,7 +336,7 @@ export default function Navbar() {
                   {user && user.role === "STUDENT" && (
                     <div className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50">
                       <CartIcon />
-                      <span className="font-medium">السلة</span>
+                      <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>السلة</span>
                     </div>
                   )}
 
@@ -346,7 +348,7 @@ export default function Navbar() {
                       style={{ backgroundColor: '#873b6f' }}
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      <span>تسجيل الدخول</span>
+                      <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تسجيل الدخول</span>
                     </Link>
                   )}
 
@@ -437,7 +439,7 @@ export default function Navbar() {
                 onClick={handleLogout}
                 className="block w-full text-right px-4 py-2 text-red-600 hover:bg-red-50 transition-colors duration-300"
               >
-                تسجيل الخروج
+                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تسجيل الخروج</span>
               </button>
             </motion.div>
           </AnimatePresence>,

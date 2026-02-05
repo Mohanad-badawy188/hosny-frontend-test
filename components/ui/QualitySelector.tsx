@@ -58,7 +58,11 @@ export default function QualitySelector({
 
         {/* Auto Quality */}
         <DropdownMenuItem
-          onClick={() => onQualityChange(-1)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onQualityChange(-1);
+          }}
           className={currentQuality === -1 ? "bg-accent" : ""}
         >
           <div className="flex items-center justify-between w-full">
@@ -75,7 +79,11 @@ export default function QualitySelector({
         {qualities.map((quality, index) => (
           <DropdownMenuItem
             key={index}
-            onClick={() => onQualityChange(index)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onQualityChange(index);
+            }}
             className={currentQuality === index ? "bg-accent" : ""}
           >
             <div className="flex items-center justify-between w-full">
@@ -94,7 +102,7 @@ export default function QualitySelector({
 
         {qualities.length === 0 && (
           <DropdownMenuItem disabled>
-            <span className="text-gray-500">لا توجد جودات متاحة</span>
+            <span className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد جودات متاحة</span>
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

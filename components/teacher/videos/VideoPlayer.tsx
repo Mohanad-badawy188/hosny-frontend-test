@@ -169,9 +169,33 @@ export default function VideoPlayer({
 
   // Handle quality changes
   const handleQualityChange = (qualityIndex: number) => {
-    if (hlsRef.current) {
+    if (hlsRef.current && videoRef.current) {
+      // Store current playing state directly from video element
+      const wasPlaying = !videoRef.current.paused;
+      
       hlsRef.current.currentLevel = qualityIndex; // -1 for auto
       setCurrentQuality(qualityIndex);
+      
+      // Resume playback if it was playing before quality change
+      if (wasPlaying) {
+        // Use multiple attempts to ensure playback resumes in fullscreen
+        const resumePlayback = () => {
+          if (videoRef.current && videoRef.current.paused && wasPlaying) {
+            videoRef.current.play().catch(() => {
+              // Ignore play errors (e.g., if user paused manually)
+            });
+          }
+        };
+        
+        // Try immediately
+        requestAnimationFrame(() => {
+          resumePlayback();
+          // Try again after a short delay for HLS processing
+          setTimeout(resumePlayback, 50);
+          // Try once more after dropdown closes
+          setTimeout(resumePlayback, 200);
+        });
+      }
     }
   };
 
@@ -233,52 +257,90 @@ export default function VideoPlayer({
         return;
       }
 
+      const video = videoRef.current;
+      
       switch (e.key) {
         case " ":
           e.preventDefault();
-          togglePlay();
+          e.stopPropagation();
+          if (video.paused) {
+            video.play();
+          } else {
+            video.pause();
+          }
           break;
         case "ArrowLeft":
           e.preventDefault();
-          skipTime(-10);
+          e.stopPropagation();
+          video.currentTime = Math.max(0, video.currentTime - 10);
           break;
         case "ArrowRight":
           e.preventDefault();
-          skipTime(10);
+          e.stopPropagation();
+          video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
           break;
         case "ArrowUp":
           e.preventDefault();
-          adjustVolume(0.1);
+          e.stopPropagation();
+          const newVolumeUp = Math.min(1, video.volume + 0.1);
+          video.volume = newVolumeUp;
+          setVolume(newVolumeUp);
+          setIsMuted(newVolumeUp === 0);
           break;
         case "ArrowDown":
           e.preventDefault();
-          adjustVolume(-0.1);
+          e.stopPropagation();
+          const newVolumeDown = Math.max(0, video.volume - 0.1);
+          video.volume = newVolumeDown;
+          setVolume(newVolumeDown);
+          setIsMuted(newVolumeDown === 0);
           break;
         case "m":
           e.preventDefault();
-          toggleMute();
+          e.stopPropagation();
+          if (video.muted) {
+            video.muted = false;
+            setIsMuted(false);
+          } else {
+            video.muted = true;
+            setIsMuted(true);
+          }
           break;
         case "f":
           e.preventDefault();
-          toggleFullscreen();
+          e.stopPropagation();
+          if (containerRef.current) {
+            if (!document.fullscreenElement) {
+              containerRef.current.requestFullscreen();
+            } else {
+              document.exitFullscreen();
+            }
+          }
           break;
         case "j":
           e.preventDefault();
-          skipTime(-10);
+          e.stopPropagation();
+          video.currentTime = Math.max(0, video.currentTime - 10);
           break;
         case "l":
           e.preventDefault();
-          skipTime(10);
+          e.stopPropagation();
+          video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
           break;
         case "k":
           e.preventDefault();
-          togglePlay();
+          e.stopPropagation();
+          if (video.paused) {
+            video.play();
+          } else {
+            video.pause();
+          }
           break;
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, []);
 
   // Fullscreen change listener
@@ -493,9 +555,31 @@ export default function VideoPlayer({
   };
 
   const handleSpeedChange = (speed: number) => {
-    setPlaybackRate(speed);
     if (videoRef.current) {
+      // Store current playing state directly from video element
+      const wasPlaying = !videoRef.current.paused;
+      
+      setPlaybackRate(speed);
       videoRef.current.playbackRate = speed;
+      
+      // Resume playback if it was playing before speed change
+      // Use requestAnimationFrame for better timing in fullscreen
+      if (wasPlaying) {
+        const resumePlayback = () => {
+          if (videoRef.current && videoRef.current.paused && wasPlaying) {
+            videoRef.current.play().catch(() => {
+              // Ignore play errors (e.g., if user paused manually)
+            });
+          }
+        };
+        
+        // Try immediately
+        requestAnimationFrame(() => {
+          resumePlayback();
+          // Try again after dropdown closes
+          setTimeout(resumePlayback, 100);
+        });
+      }
     }
   };
 
@@ -529,7 +613,8 @@ export default function VideoPlayer({
       dir="ltr"
       key={videoUrl}
       ref={containerRef}
-      className="relative w-full h-[380px] sm:h-[420px] lg:h-[480px] bg-black rounded-lg overflow-hidden"
+      className="relative w-full bg-black rounded-lg overflow-hidden"
+      style={{ aspectRatio: '16/9' }}
     >
       {/* Video Element */}
       {!isLoading && videoUrl && (
@@ -570,7 +655,7 @@ export default function VideoPlayer({
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-4"></div>
-            <p className="text-white text-sm">جاري تحميل الفيديو...</p>
+            <p className="text-white text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل الفيديو...</p>
           </div>
         </div>
       )}
@@ -792,7 +877,11 @@ export default function VideoPlayer({
                 {speedOptions.map((option) => (
                   <DropdownMenuItem
                     key={option.value}
-                    onClick={() => handleSpeedChange(option.value)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleSpeedChange(option.value);
+                    }}
                     className={playbackRate === option.value ? "bg-accent" : ""}
                   >
                     {option.label}

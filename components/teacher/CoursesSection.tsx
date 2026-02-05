@@ -65,7 +65,7 @@ export default function CoursesSection({
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" style={{ color: '#873b6f' }} />
-            <p className="text-gray-600">جاري تحميل الدورات...</p>
+            <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل الدورات...</p>
           </div>
         </div>
       </motion.div>
@@ -149,7 +149,7 @@ export default function CoursesSection({
             ))}
             {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
-                <p className="text-gray-600 mb-4">لا توجد دورات بعد</p>
+                <p className="text-gray-600 mb-4 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات بعد</p>
                 <Button
                   onClick={onCreateCourse}
                   className="text-white"
@@ -191,7 +191,7 @@ export default function CoursesSection({
             ))}
             {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
-                <p className="text-gray-600">لا توجد دورات في المسودة</p>
+                <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات في المسودة</p>
               </div>
             )}
           </div>
@@ -220,7 +220,7 @@ export default function CoursesSection({
             ))}
             {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
-                <p className="text-gray-600">
+                <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   لا توجد دورات في انتظار المراجعة
                 </p>
               </div>
@@ -251,7 +251,7 @@ export default function CoursesSection({
             ))}
             {teacherCourses.length === 0 && (
               <div className="col-span-full text-center py-12">
-                <p className="text-gray-600">لا توجد دورات منشورة</p>
+                <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات منشورة</p>
               </div>
             )}
           </div>

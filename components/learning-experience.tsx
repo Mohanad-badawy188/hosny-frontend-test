@@ -77,7 +77,7 @@ export default function LearningExperience() {
                   </span>
                 </h2>
               </div>
-              <p className="text-xl text-black mb-8 leading-relaxed">
+              <p className="text-xl text-black mb-8 leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 تعلم ببناء مع نخبة المعلمين والمدربين عبر محتوى تعليمي تفاعلي
                 يقدم لك تجربة تعلم ممتعة ومميزة
               </p>

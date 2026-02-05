@@ -91,7 +91,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
               </div>
             </motion.div>
 
-            <p className="text-white leading-relaxed mb-0 text-sm">
+            <p className="text-white leading-relaxed mb-0 text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب وتمكينهم من تحقيق
               أهدافهم الأكاديمية والمهنية
             </p>
@@ -103,21 +103,21 @@ export default function Footer({ variant = "default" }: FooterProps) {
                 className="flex items-center space-x-3 text-white transition-colors cursor-pointer"
               >
                 <Mail className="w-5 h-5 text-white" />
-                <span>info@husniacademy.com</span>
+                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>info@husniacademy.com</span>
               </motion.div>
               <motion.div
                 whileHover={{ x: 5 }}
                 className="flex items-center space-x-3 text-white transition-colors cursor-pointer"
               >
                 <Phone className="w-5 h-5 text-white" />
-                <span>+966503617817</span>
+                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>+966503617817</span>
               </motion.div>
               <motion.div
                 whileHover={{ x: 5 }}
                 className="flex items-center space-x-3 text-white transition-colors cursor-pointer"
               >
                 <MapPin className="w-5 h-5 text-white" />
-                <span>الرياض، المملكة العربية السعودية</span>
+                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>الرياض، المملكة العربية السعودية</span>
               </motion.div>
             </div>
           </motion.div>
@@ -152,7 +152,8 @@ export default function Footer({ variant = "default" }: FooterProps) {
                           : "#"
                       }
                       whileHover={{ x: 5 }}
-                      className="text-white transition-all duration-300 cursor-pointer"
+                      className="text-white transition-all duration-300 cursor-pointer font-medium"
+                      style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
                     >
                       {link}
                     </motion.a>

@@ -52,7 +52,7 @@ function FAQItem({
               className="overflow-hidden"
             >
               <div className="px-6 pb-6">
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line">
+                <p className="text-gray-600 leading-relaxed whitespace-pre-line font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {faq.answer}
                 </p>
               </div>
@@ -102,7 +102,7 @@ export default function FAQSection() {
               <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الأسئلة الشائعة</span>
             </span>
           </h2>
-          <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
+          <p className="text-xl text-black text-right font-medium" style={{marginLeft: 'auto', maxWidth: 'fit-content', fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             إجابات على أكثر الأسئلة شيوعاً حول منصتنا وخدماتنا
           </p>
         </motion.div>
@@ -111,7 +111,7 @@ export default function FAQSection() {
           <div className="max-w-4xl mx-auto">
             {faqs.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-gray-500">جاري تحميل الأسئلة الشائعة...</p>
+                <p className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل الأسئلة الشائعة...</p>
               </div>
             ) : (
               faqs.map((faq, index) => (

@@ -237,9 +237,9 @@ export default function StudentCoursePage() {
         />
 
         <div className="flex-1 lg:mr-64">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <div
-              className="flex-shrink-0 w-full px-2 sm:px-4 lg:px-6 pt-2 pb-0"
+              className="flex-shrink-0 w-full px-8 sm:px-14 lg:px-18 pt-2 pb-0"
               key={currentVideoUrl || currentAttachmentUrl}
             >
               {currentLesson?.type === "VIDEO" ? (

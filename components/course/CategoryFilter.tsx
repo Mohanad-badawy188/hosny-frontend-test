@@ -74,7 +74,7 @@ export default function CategoryFilter({
                 : "border-gray-200 bg-white/80 hover:border-[#c44c6b]/30 hover:bg-gradient-to-br hover:from-[#c44c6b]/5 hover:to-[#ad445f]/5 text-gray-700 hover:text-[#c44c6b] backdrop-blur-sm"
             }`}
           >
-            <h4 className="font-bold text-sm  text-center leading-tight">
+            <h4 className="font-bold text-sm  text-center leading-tight" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 700, lineHeight: '1.4', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               {category.name}
             </h4>
           </button>

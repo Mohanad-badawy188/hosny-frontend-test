@@ -33,7 +33,7 @@ export default function NotificationsTable({
   if (notifications.length === 0) {
     return (
       <div className="text-center py-12 bg-white rounded-2xl shadow-sm">
-        <p className="text-gray-600 mb-4">لا توجد إشعارات حتى الآن</p>
+        <p className="text-gray-600 mb-4 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد إشعارات حتى الآن</p>
       </div>
     );
   }

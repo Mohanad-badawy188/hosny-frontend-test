@@ -16,8 +16,10 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  missing_payment_id: "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
-  order_not_found: "لم يتم العثور على الطلب. إذا تم خصم المبلغ، يرجى التواصل مع الدعم مع رقم المرجع.",
+  missing_payment_id:
+    "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
+  order_not_found:
+    "لم يتم العثور على الطلب. إذا تم خصم المبلغ، يرجى التواصل مع الدعم مع رقم المرجع.",
   missing_id: "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
 };
 
@@ -29,7 +31,9 @@ function PaymentFailedContent() {
   const error =
     ERROR_MESSAGES[errorCode] ||
     (errorCode ? decodeURIComponent(errorCode) : "") ||
-    (reason ? `تم إلغاء الدفع أو رفضه.${orderId ? ` رقم الطلب: ${orderId}` : ""}` : "") ||
+    (reason
+      ? `تم إلغاء الدفع أو رفضه.${orderId ? ` رقم الطلب: ${orderId}` : ""}`
+      : "") ||
     "حدث خطأ أثناء عملية الدفع.";
 
   return (
@@ -43,22 +47,46 @@ function PaymentFailedContent() {
               <CardTitle className="text-2xl text-red-800">
                 فشلت عملية الدفع
               </CardTitle>
-              <CardDescription className="mt-2 text-red-700">
+              <CardDescription
+                className="mt-2 text-red-700 font-medium"
+                style={{
+                  fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                  fontWeight: 500,
+                  lineHeight: "1.6",
+                  wordBreak: "keep-all",
+                  overflowWrap: "break-word",
+                  WebkitFontSmoothing: "antialiased",
+                  textRendering: "optimizeLegibility",
+                  unicodeBidi: "embed",
+                  fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                }}
+              >
                 {error}
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {orderId && (
-              <p className="text-sm text-gray-600 text-center">
-                رقم الطلب: <span className="font-mono font-semibold">{orderId}</span>
-              </p>
-            )}
-            <p className="text-sm text-gray-600 text-center">
+            <p
+              className="text-sm text-gray-600 text-center font-medium"
+              style={{
+                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                fontWeight: 500,
+                lineHeight: "1.6",
+                wordBreak: "keep-all",
+                overflowWrap: "break-word",
+                WebkitFontSmoothing: "antialiased",
+                textRendering: "optimizeLegibility",
+                unicodeBidi: "embed",
+                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+              }}
+            >
               يمكنك المحاولة مرة أخرى أو التواصل مع الدعم إن استمرت المشكلة.
             </p>
             <div className="flex flex-col gap-2 pt-2">
-              <Button asChild className="w-full bg-[#c44c6b] hover:bg-[#ad445f]">
+              <Button
+                asChild
+                className="w-full bg-[#c44c6b] hover:bg-[#ad445f]"
+              >
                 <Link href="/cart">العودة إلى السلة والمحاولة مجدداً</Link>
               </Button>
               <Button asChild variant="outline" className="w-full">
@@ -77,7 +105,10 @@ export default function PaymentFailedPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
+        <div
+          className="min-h-screen bg-gray-50 flex items-center justify-center"
+          dir="rtl"
+        >
           <div className="w-12 h-12 border-4 border-[#c44c6b] border-t-transparent rounded-full animate-spin" />
         </div>
       }

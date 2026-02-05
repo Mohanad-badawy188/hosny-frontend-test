@@ -53,7 +53,7 @@ export default function CoursePreviewCard({
   tabbyEligibilityLoading = false,
 }: CoursePreviewCardProps) {
   const [user, setUser] = useState<User | null>(null);
-  const { addToCart, isInCart, loading: cartLoading } = useCart();
+  const { addToCart, isInCart, isCourseLoading } = useCart();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -64,14 +64,22 @@ export default function CoursePreviewCard({
   }, []);
 
   const handleAddToCart = async () => {
+    // Prevent multiple clicks
+    if (isCourseLoading(course.id) || isInCart(course.id)) {
+      return;
+    }
+
     try {
+      // Let CartContext handle authentication and errors
       await addToCart(course.id);
     } catch (error) {
-      console.error("Error adding to cart:", error);
+      // Error handling is done in CartContext with toast notifications
+      console.error("Error in handleAddToCart:", error);
     }
   };
 
   const inCart = isInCart(course.id);
+  const courseLoading = isCourseLoading(course.id);
   return (
     <div>
       <Card className="overflow-visible border border-[#dbe1e3]/70 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white h-full flex flex-col rounded-2xl">
@@ -83,7 +91,8 @@ export default function CoursePreviewCard({
               transition={{ duration: 0.4 }}
               className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0 aspect-video bg-gray-100 group"
               style={{
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+                boxShadow:
+                  "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",
               }}
             >
               <CourseMediaDisplay
@@ -106,7 +115,10 @@ export default function CoursePreviewCard({
                 </div>
               ) : null}
               {/* Discount Badge - Left bottom corner */}
-              {!isOwner && !isEnrolled && course.price && course.discountPercentage ? (
+              {!isOwner &&
+              !isEnrolled &&
+              course.price &&
+              course.discountPercentage ? (
                 <div className="absolute bottom-4 left-4">
                   <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs sm:text-sm">
                     {
@@ -115,9 +127,9 @@ export default function CoursePreviewCard({
                         course.discountPercentage
                       ).discountText
                     }
-                </Badge>
-              </div>
-            ) : null}
+                  </Badge>
+                </div>
+              ) : null}
             </motion.div>
           </div>
 
@@ -131,7 +143,7 @@ export default function CoursePreviewCard({
                 </h2>
                 {/* Teacher Name */}
                 {course.teacher && (
-                  <div 
+                  <div
                     className="flex items-center gap-2 text-base text-gray-600 mb-2 cursor-pointer hover:text-[#c44c6b] transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -139,9 +151,20 @@ export default function CoursePreviewCard({
                         window.location.href = `/teacher-profile/${course.teacher.id}`;
                       }
                     }}
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
                   >
                     <UserIcon className="w-4 h-4" />
-                    <p>
+                    <p className="font-medium">
                       {course.teacher.firstName} {course.teacher.lastName}
                     </p>
                   </div>
@@ -160,12 +183,25 @@ export default function CoursePreviewCard({
                       />
                     ))}
                   </div>
-                  <span className="text-sm text-gray-600">
+                  <span
+                    className="text-sm text-gray-600 font-medium"
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
+                  >
                     {course.rating.toFixed(1)} ({course.ratingCount || 0})
                   </span>
                 </div>
               </div>
-              
+
               {/* Price - Right side, stacked */}
               {!isOwner && !isEnrolled && (
                 <div className="flex flex-col items-end">
@@ -173,11 +209,16 @@ export default function CoursePreviewCard({
                     <>
                       {/* Discounted price - above */}
                       <div className="flex items-center gap-1 mb-1">
-                        <span className="text-2xl font-black" style={{ color: '#fbbf24' }}>
-                          {formatPriceWithDiscountPercentage(
-                            course.price,
-                            course.discountPercentage
-                          ).currentPrice}
+                        <span
+                          className="text-2xl font-black"
+                          style={{ color: "#fbbf24" }}
+                        >
+                          {
+                            formatPriceWithDiscountPercentage(
+                              course.price,
+                              course.discountPercentage
+                            ).currentPrice
+                          }
                         </span>
                         <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
                       </div>
@@ -195,7 +236,10 @@ export default function CoursePreviewCard({
                     </>
                   ) : (
                     <div className="flex items-center gap-1">
-                      <span className="text-2xl font-black" style={{ color: '#fbbf24' }}>
+                      <span
+                        className="text-2xl font-black"
+                        style={{ color: "#fbbf24" }}
+                      >
                         {formatMoney(course.price)}
                       </span>
                       <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
@@ -230,80 +274,30 @@ export default function CoursePreviewCard({
                   استمر في التعلم
                 </Button>
               ) : user ? (
-                // Logged in User View - Add to Cart + Tabby
-                <div className="space-y-3">
-                  <Button
-                    onClick={handleAddToCart}
-                    disabled={inCart || cartLoading}
-                    className="w-full text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                    style={{ backgroundColor: '#873b6f' }}
-                    onMouseEnter={(e) => {
-                      if (!inCart && !cartLoading) {
-                        e.currentTarget.style.backgroundColor = '#6d2f5a';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!inCart && !cartLoading) {
-                        e.currentTarget.style.backgroundColor = '#873b6f';
-                      }
-                    }}
-                  >
-                    <ShoppingCart className="w-4 h-4 ml-2" />
-                    {inCart
-                      ? "في السلة"
-                      : cartLoading
-                      ? "جاري الإضافة..."
-                      : "أضف للسلة"}
-                  </Button>
-
-                  {isTabbyEligible && onEnrollWithTabby && (
-                    <Button
-                      onClick={onEnrollWithTabby}
-                      className="w-full bg-gradient-to-r from-[#5AFEAE] to-[#4AE59E] hover:from-[#4AE59E] hover:to-[#3AD58E] text-black py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-                    >
-                      <img
-                        src="https://mintcdn.com/tabby-5f40add6/UqGv66SUQ3rizJwt/logo/dark.svg?fit=max&auto=format"
-                        alt="Tabby"
-                        className="h-5 w-auto ml-2 object-contain"
-                      />
-                      ادفع لاحقًا عبر تابي
-                    </Button>
-                  )}
-
-                  {tabbyEligibilityLoading && (
-                    <div className="w-full bg-gray-100 text-gray-500 py-2 sm:py-3 text-base sm:text-lg font-semibold rounded-lg flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-500 ml-2" />
-                      جاري التحقق من الأهلية...
-                    </div>
-                  )}
-
-                  {course.price &&
-                    isTabbyEligible &&
-                    process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
-                    process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
-                      <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
-                        <TabbyPromo
-                          price={
-                            course.discountPercentage
-                              ? course.price -
-                                (course.price * course.discountPercentage) /
-                                  100
-                              : course.price
-                          }
-                          currency="SAR"
-                          lang="ar"
-                          source="product"
-                          className="w-full"
-                          publicKey={
-                            process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY
-                          }
-                          merchantCode={
-                            process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
-                          }
-                        />
-                      </div>
-                    )}
-                </div>
+                // Logged in User View - Add to Cart Button
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={inCart || courseLoading}
+                  className="w-full my-6 text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  style={{ backgroundColor: "#873b6f" }}
+                  onMouseEnter={(e) => {
+                    if (!inCart && !courseLoading) {
+                      e.currentTarget.style.backgroundColor = "#6d2f5a";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!inCart && !courseLoading) {
+                      e.currentTarget.style.backgroundColor = "#873b6f";
+                    }
+                  }}
+                >
+                  <ShoppingCart className="w-4 h-4 ml-2" />
+                  {courseLoading
+                    ? "جاري الإضافة..."
+                    : inCart
+                    ? "في السلة"
+                    : "أضف للسلة"}
+                </Button>
               ) : null}
             </div>
 
@@ -314,19 +308,79 @@ export default function CoursePreviewCard({
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Play className="w-4 h-4 text-blue-600" />
-                    <span>إدارة المحتوى والدروس</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      إدارة المحتوى والدروس
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Certificate className="w-4 h-4 text-blue-600" />
-                    <span>عرض إحصائيات الطلاب</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      عرض إحصائيات الطلاب
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-blue-600" />
-                    <span>تعديل إعدادات الدورة</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      تعديل إعدادات الدورة
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Smartphone className="w-4 h-4 text-blue-600" />
-                    <span>إدارة التعليقات والمراجعات</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      إدارة التعليقات والمراجعات
+                    </span>
                   </div>
                 </>
               ) : isEnrolled ? (
@@ -334,19 +388,79 @@ export default function CoursePreviewCard({
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Play className="w-4 h-4 text-green-600" />
-                    <span>وصول كامل للمحتوى</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      وصول كامل للمحتوى
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Certificate className="w-4 h-4 text-green-600" />
-                    <span>شهادة إتمام معتمدة</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      شهادة إتمام معتمدة
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-green-600" />
-                    <span>تتبع التقدم الشخصي</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      تتبع التقدم الشخصي
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Smartphone className="w-4 h-4 text-green-600" />
-                    <span>متاح على جميع الأجهزة</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      متاح على جميع الأجهزة
+                    </span>
                   </div>
                 </>
               ) : (
@@ -354,15 +468,60 @@ export default function CoursePreviewCard({
                 <>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <FileVideo className="w-4 h-4 text-[#873b6f]" />
-                    <span>دروس واختبارات مسجلة</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      دروس واختبارات مسجلة
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Users className="w-4 h-4 text-[#873b6f]" />
-                    <span>قروب للنقاش والتواصل</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      قروب للنقاش والتواصل
+                    </span>
                   </div>
                   <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
                     <Shield className="w-4 h-4 text-[#873b6f]" />
-                    <span>3 أيام ضمان للاسترجاع بالكامل</span>
+                    <span
+                      className="font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      3 أيام ضمان للاسترجاع بالكامل
+                    </span>
                   </div>
                 </>
               )}
@@ -392,12 +551,12 @@ export default function CoursePreviewCard({
               <Button
                 onClick={() => (window.location.href = "/login")}
                 className="w-full text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 mt-4"
-                style={{ backgroundColor: '#873b6f' }}
+                style={{ backgroundColor: "#873b6f" }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#6d2f5a';
+                  e.currentTarget.style.backgroundColor = "#6d2f5a";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#873b6f';
+                  e.currentTarget.style.backgroundColor = "#873b6f";
                 }}
               >
                 <ShoppingCart className="w-4 h-4 ml-2" />
@@ -429,13 +588,27 @@ export default function CoursePreviewCard({
                 ))
               ) : (
                 <div className="text-gray-500 text-center text-sm">
-                  لا توجد مميزات متاحة
+                  <span
+                    className="font-medium"
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
+                  >
+                    لا توجد مميزات متاحة
+                  </span>
                 </div>
               )}
             </CardContent>
           </Card>
         )}
-
       </div>
     </div>
   );

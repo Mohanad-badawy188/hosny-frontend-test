@@ -95,7 +95,7 @@ export default function FeaturesSection() {
                   <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">
                     {feature.title}
                   </h3>
-                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500">
+                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     {feature.description}
                   </p>
                 </div>

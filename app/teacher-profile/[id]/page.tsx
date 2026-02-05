@@ -107,7 +107,7 @@ export default function TeacherProfilePage() {
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <Loader2 className="w-12 h-12 animate-spin text-[#c44c6b] mx-auto mb-4" />
-            <p className="text-gray-600">جاري التحميل...</p>
+            <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري التحميل...</p>
           </div>
         </div>
         <Footer />
@@ -123,10 +123,10 @@ export default function TeacherProfilePage() {
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <User className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 text-lg mb-2">
+            <p className="text-gray-600 text-lg mb-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               {error || "المعلم غير موجود"}
             </p>
-            <p className="text-gray-500 text-sm">
+            <p className="text-gray-500 text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               {error
                 ? "حدث خطأ في تحميل الصفحة"
                 : "لا يمكن العثور على هذا المعلم"}
@@ -198,7 +198,7 @@ export default function TeacherProfilePage() {
                     <span className="text-[#c44c6b] text-lg font-bold">
                       {coursesCount}
                     </span>{" "}
-                    دورة
+                    <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>دورة</span>
                   </span>
                 </div>
 
@@ -229,7 +229,7 @@ export default function TeacherProfilePage() {
                       نبذة عن المعلم
                     </h2>
                   </div>
-                  <p className="text-gray-600 leading-relaxed text-base">
+                  <p className="text-gray-600 leading-relaxed text-base font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     {bio}
                   </p>
                 </motion.div>
@@ -252,7 +252,7 @@ export default function TeacherProfilePage() {
               دورات {teacher.firstName} {teacher.lastName}
             </h2>
             {coursesCount > 0 && (
-              <span className="text-gray-500 text-lg">
+              <span className="text-gray-500 text-lg font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 ({coursesCount} دورة)
               </span>
             )}
@@ -261,10 +261,10 @@ export default function TeacherProfilePage() {
           {courses.length === 0 ? (
             <div className="text-center py-16 bg-gray-50 rounded-xl">
               <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600 text-lg font-semibold mb-2">
+              <p className="text-gray-600 text-lg font-semibold mb-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 لا توجد دورات متاحة حالياً
               </p>
-              <p className="text-gray-500 text-sm">سيتم إضافة الدورات قريباً</p>
+              <p className="text-gray-500 text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>سيتم إضافة الدورات قريباً</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 max-w-6xl mx-auto">

@@ -16,8 +16,10 @@ import {
 } from "@/server-actions/student";
 import { toast } from "react-toastify";
 import { CourseCard } from "@/components/course";
+import { useCart } from "@/contexts/CartContext";
 
 export default function RecommendedCourses() {
+  const { addToCart } = useCart();
   const [recommendedCourses, setRecommendedCourses] = useState<
     RecommendedCourse[]
   >([]);
@@ -109,6 +111,16 @@ export default function RecommendedCourses() {
     // The useEffect will automatically trigger a re-fetch when currentFilters changes
   };
 
+  const handleAddToCart = async (courseId: string) => {
+    try {
+      // Let CartContext handle authentication and errors
+      await addToCart(courseId);
+    } catch (error) {
+      // Error handling is done in CartContext with toast notifications
+      console.error("Error in handleAddToCart:", error);
+    }
+  };
+
   const filteredCourses = recommendedCourses.filter((course) => {
     // Apply date filter client-side since API might not support it yet
     if (currentFilters.dateRange.from || currentFilters.dateRange.to) {
@@ -160,13 +172,13 @@ export default function RecommendedCourses() {
         </div>
       ) : filteredCourses.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-gray-500 text-lg">لا توجد دورات موصى بها</p>
-          <p className="text-gray-400 text-sm mt-2">
+          <p className="text-gray-500 text-lg font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات موصى بها</p>
+          <p className="text-gray-400 text-sm mt-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             جرب تغيير معايير البحث أو التصفية
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16">
           {filteredCourses.map((course, index) => (
             <CourseCard
               key={course.id}
@@ -175,6 +187,8 @@ export default function RecommendedCourses() {
               viewMode="grid"
               index={1 + index}
               isInView={true}
+              onAddToCartClick={handleAddToCart}
+              isHomePage={true}
             />
           ))}
         </div>

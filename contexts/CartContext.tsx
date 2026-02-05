@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Cart, CartContextType } from "@/types/cart";
 import { toast } from "@/hooks/use-toast";
@@ -20,6 +20,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Track loading state per course ID
+  const [loadingCourses, setLoadingCourses] = useState<Set<string>>(new Set());
+  // Track pending requests to prevent duplicate API calls (debouncing)
+  const pendingRequests = useRef<Map<string, Promise<Cart>>>(new Map());
 
   // Fetch cart on mount g
   useEffect(() => {
@@ -36,6 +40,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const cartData = await getCart();
       setCart(cartData);
     } catch (err: any) {
+      // Don't catch NEXT_REDIRECT - let it propagate
+      if (err?.message === 'NEXT_REDIRECT' || err?.digest?.includes('NEXT_REDIRECT')) {
+        throw err;
+      }
       console.error("Error fetching cart:", err);
       setError(err.message || "Failed to load cart");
       // Initialize with empty cart structure on error
@@ -57,6 +65,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = async (courseId: string) => {
+    // Check if already loading this course (debouncing)
+    if (loadingCourses.has(courseId)) {
+      // If there's a pending request, return it
+      const pendingRequest = pendingRequests.current.get(courseId);
+      if (pendingRequest) {
+        return pendingRequest;
+      }
+      return;
+    }
+
+    // Check if already in cart (optimistic check)
+    if (cart && cart.items.some((item) => item.courseId === courseId)) {
+      return;
+    }
+
     try {
       // Check if user is authenticated
       const user = await getUser();
@@ -72,18 +95,76 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      // Mark course as loading
+      setLoadingCourses((prev) => new Set(prev).add(courseId));
       setLoading(true);
       setError(null);
-      const updatedCart = await addToCartAPI(courseId);
+
+      // Create the API call promise
+      const apiCall = addToCartAPI(courseId);
+      // Store it to prevent duplicate calls
+      pendingRequests.current.set(courseId, apiCall);
+
+      // Optimistic update: immediately update cart state
+      if (cart) {
+        // Find the course details from somewhere (we'll need to fetch it or pass it)
+        // For now, we'll update optimistically and let the API response correct it
+        setCart((prevCart) => {
+          if (!prevCart) return prevCart;
+          // Check if already in cart
+          if (prevCart.items.some((item) => item.courseId === courseId)) {
+            return prevCart;
+          }
+          // We can't fully update without course details, so we'll wait for API response
+          return prevCart;
+        });
+      }
+
+      const updatedCart = await apiCall;
+      
+      // Update cart with server response
       setCart(updatedCart);
+      
+      // Clear pending request
+      pendingRequests.current.delete(courseId);
+      
       toast({
         title: "تم إضافة الدورة إلى السلة",
         description: "تم إضافة الدورة بنجاح",
         duration: 3000,
       });
     } catch (err: any) {
+      // Don't catch NEXT_REDIRECT - let it propagate
+      if (err?.message === 'NEXT_REDIRECT' || err?.digest?.includes('NEXT_REDIRECT')) {
+        // Clear pending request and loading state before re-throwing
+        pendingRequests.current.delete(courseId);
+        setLoadingCourses((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(courseId);
+          return newSet;
+        });
+        setLoading(false);
+        throw err;
+      }
+
       console.error("Error adding to cart:", err);
       setError(err.message || "Failed to add to cart");
+
+      // Clear pending request on error
+      pendingRequests.current.delete(courseId);
+
+      // Revert optimistic update if cart was updated
+      // Refresh cart to get accurate state
+      try {
+        const refreshedCart = await getCart();
+        setCart(refreshedCart);
+      } catch (refreshErr: any) {
+        // Don't catch NEXT_REDIRECT on refresh either
+        if (refreshErr?.message === 'NEXT_REDIRECT' || refreshErr?.digest?.includes('NEXT_REDIRECT')) {
+          throw refreshErr;
+        }
+        console.error("Error refreshing cart after add failure:", refreshErr);
+      }
 
       // Check if error is due to authentication (401)
       if (err?.status === 401 || err?.response?.status === 401) {
@@ -104,6 +185,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       throw err;
     } finally {
+      // Remove course from loading set
+      setLoadingCourses((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(courseId);
+        return newSet;
+      });
       setLoading(false);
     }
   };
@@ -165,6 +252,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return cart.items.some((item) => item.courseId === courseId);
   };
 
+  const isCourseLoading = (courseId: string) => {
+    return loadingCourses.has(courseId);
+  };
+
   const applyVoucher = async (voucherCode: string) => {
     try {
       setLoading(true);
@@ -210,6 +301,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         refreshCart,
         applyVoucher,
         removeVoucher,
+        isCourseLoading,
       }}
     >
       {children}
