@@ -41,8 +41,11 @@ function TabbyReturnContent() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-2 pt-2">
-                <Button asChild className="w-full bg-[#873b6f] hover:bg-[#6d2f5a]">
-                  <Link href="/cart">العودة للسلة</Link>
+                <Button
+                  asChild
+                  className="w-full bg-[#873b6f] hover:bg-[#6d2f5a]"
+                >
+                  <Link href="/cart">العودة للسلة وجرب مجدداً</Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full">
                   <Link href="/all-courses">تصفح الدورات</Link>
@@ -77,8 +80,11 @@ function TabbyReturnContent() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col gap-2 pt-2">
-                <Button asChild className="w-full bg-[#873b6f] hover:bg-[#6d2f5a]">
-                  <Link href="/cart">العودة للسلة</Link>
+                <Button
+                  asChild
+                  className="w-full bg-[#873b6f] hover:bg-[#6d2f5a]"
+                >
+                  <Link href="/cart">العودة للسلة وجرب مجدداً</Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full">
                   <Link href="/all-courses">تصفح الدورات</Link>
@@ -106,8 +112,8 @@ function TabbyReturnContent() {
                 جاري تأكيد الدفع
               </CardTitle>
               <CardDescription className="mt-2 text-green-700">
-                شكراً لك. سيتم تأكيد طلبك خلال لحظات. يمكنك متابعة الدورات من لوحة
-                التحكم.
+                شكراً لك. سيتم تأكيد طلبك خلال لحظات. يمكنك متابعة الدورات من
+                لوحة التحكم.
               </CardDescription>
             </div>
           </CardHeader>
@@ -130,7 +136,10 @@ function TabbyReturnContent() {
               </p>
             )}
             <div className="flex flex-col gap-2 pt-2">
-              <Button asChild className="w-full bg-[#873b6f] hover:bg-[#6d2f5a]">
+              <Button
+                asChild
+                className="w-full bg-[#873b6f] hover:bg-[#6d2f5a]"
+              >
                 <Link href="/student/dashboard">لوحة التحكم</Link>
               </Button>
               <Button asChild variant="outline" className="w-full">

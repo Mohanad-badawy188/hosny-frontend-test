@@ -70,11 +70,14 @@ export default function CartPage() {
     discountPercentage?: number;
   } | null>(null);
   const [showMoyasarForm, setShowMoyasarForm] = useState(false);
-  const [moyasarConfig, setMoyasarConfig] = useState<MoyasarCheckoutConfig | null>(null);
+  const [moyasarConfig, setMoyasarConfig] =
+    useState<MoyasarCheckoutConfig | null>(null);
   const moyasarInitRef = useRef(false);
   const [tabbyEligible, setTabbyEligible] = useState<boolean | null>(null);
   const [tabbyEligibilityLoading, setTabbyEligibilityLoading] = useState(false);
-  const [tabbyRejectionMessage, setTabbyRejectionMessage] = useState<string | null>(null);
+  const [tabbyRejectionMessage, setTabbyRejectionMessage] = useState<
+    string | null
+  >(null);
   const [isTabbyProcessing, setIsTabbyProcessing] = useState(false);
 
   // Initialize applied voucher from cart if it exists
@@ -100,9 +103,10 @@ export default function CartPage() {
     let cancelled = false;
     setTabbyEligibilityLoading(true);
     setTabbyRejectionMessage(null);
-    const check = cart.items.length === 1
-      ? tabbyPreScore(cart.items[0].courseId)
-      : tabbyPreScoreCart();
+    const check =
+      cart.items.length === 1
+        ? tabbyPreScore(cart.items[0].courseId)
+        : tabbyPreScoreCart();
     check
       .then((res) => {
         if (cancelled) return;
@@ -119,7 +123,12 @@ export default function CartPage() {
     return () => {
       cancelled = true;
     };
-  }, [cart?.items?.length, cart?.items?.[0]?.courseId, cart?.summary?.subtotal, cart?.summary?.discount]);
+  }, [
+    cart?.items?.length,
+    cart?.items?.[0]?.courseId,
+    cart?.summary?.subtotal,
+    cart?.summary?.discount,
+  ]);
 
   const handleApplyVoucher = async () => {
     if (!voucherCode.trim()) {
@@ -214,7 +223,8 @@ export default function CartPage() {
           apple_pay: {
             country: "SA",
             label: "Hosny Learning Platform",
-            validate_merchant_url: "https://api.moyasar.com/v1/applepay/initiate",
+            validate_merchant_url:
+              "https://api.moyasar.com/v1/applepay/initiate",
           },
           on_completed: async function (_payment: unknown) {
             // Moyasar redirects to callback_url; backend verifies and redirects to /payment/success or /payment/failed
@@ -249,10 +259,13 @@ export default function CartPage() {
       script.async = true;
       script.onload = () => runInit();
       script.onerror = () => {
-        toast.error("Could not load payment script. Check your connection and try again.", {
-          position: "top-right",
-          autoClose: 3000,
-        });
+        toast.error(
+          "Could not load payment script. Check your connection and try again.",
+          {
+            position: "top-right",
+            autoClose: 3000,
+          }
+        );
       };
       document.head.appendChild(script);
     }
@@ -282,10 +295,10 @@ export default function CartPage() {
   useEffect(() => {
     if (!showMoyasarForm) return;
 
-    const styleId = 'moyasar-ltr-styles';
+    const styleId = "moyasar-ltr-styles";
     if (document.getElementById(styleId)) return;
 
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.id = styleId;
     style.textContent = `
       /* Make Moyasar form inputs LTR for card number, CVC, and date */
@@ -352,9 +365,9 @@ export default function CartPage() {
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
-      const response = await checkoutCart(
+      const response = (await checkoutCart(
         appliedVoucher?.code || voucherCode.trim() || undefined
-      ) as unknown as MoyasarCheckoutConfig & { url?: string };
+      )) as unknown as MoyasarCheckoutConfig & { url?: string };
 
       // Moyasar flow: no url/transactionUrl; backend returns form config
       if (
@@ -385,7 +398,8 @@ export default function CartPage() {
       });
       setShowMoyasarForm(true);
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "حدث خطأ أثناء معالجة الطلب";
+      const msg =
+        error instanceof Error ? error.message : "حدث خطأ أثناء معالجة الطلب";
       console.error("Checkout error:", error);
       toast.error(msg, {
         position: "top-right",
@@ -419,20 +433,27 @@ export default function CartPage() {
       if (response.status === "rejected") {
         const reason = (response as { message?: string }).message;
         toast.error(
-          reason || "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.",
+          reason ||
+            "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.",
           { position: "top-right", autoClose: 5000 }
         );
       } else {
         toast.error(
-          (response as { message?: string }).message || "تعذر إنشاء جلسة الدفع. حاول مرة أخرى.",
+          (response as { message?: string }).message ||
+            "تعذر إنشاء جلسة الدفع. حاول مرة أخرى.",
           { position: "top-right", autoClose: 5000 }
         );
       }
     } catch (error: unknown) {
-      const err = error as { message?: string; data?: { message?: string; detail?: string | string[] } };
+      const err = error as {
+        message?: string;
+        data?: { message?: string; detail?: string | string[] };
+      };
       const msg =
         err?.data?.message ||
-        (Array.isArray(err?.data?.detail) ? err.data.detail.join(", ") : err?.data?.detail) ||
+        (Array.isArray(err?.data?.detail)
+          ? err.data.detail.join(", ")
+          : err?.data?.detail) ||
         err?.message ||
         "حدث خطأ أثناء إنشاء جلسة تابي";
       console.error("Tabby checkout error:", error);
@@ -464,7 +485,20 @@ export default function CartPage() {
             <h2 className="text-2xl font-bold text-gray-600 mb-2">
               سلة التسوق فارغة
             </h2>
-            <p className="text-gray-500 mb-6 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+            <p
+              className="text-gray-500 mb-6 font-medium"
+              style={{
+                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                fontWeight: 500,
+                lineHeight: "1.6",
+                wordBreak: "keep-all",
+                overflowWrap: "break-word",
+                WebkitFontSmoothing: "antialiased",
+                textRendering: "optimizeLegibility",
+                unicodeBidi: "embed",
+                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+              }}
+            >
               أضف بعض الدورات لتبدأ رحلة التعلم
             </p>
             <Button
@@ -492,7 +526,20 @@ export default function CartPage() {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               سلة التسوق
             </h1>
-            <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+            <p
+              className="text-gray-600 font-medium"
+              style={{
+                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                fontWeight: 500,
+                lineHeight: "1.6",
+                wordBreak: "keep-all",
+                overflowWrap: "break-word",
+                WebkitFontSmoothing: "antialiased",
+                textRendering: "optimizeLegibility",
+                unicodeBidi: "embed",
+                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+              }}
+            >
               راجع دوراتك المختارة واكمل عملية الشراء
             </p>
           </div>
@@ -530,14 +577,43 @@ export default function CartPage() {
                         <h3 className="font-semibold text-gray-900 text-lg mb-1 line-clamp-2">
                           {item.course.title}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                        <p
+                          className="text-sm text-gray-600 mb-2 font-medium"
+                          style={{
+                            fontFamily:
+                              "Makdessi, Arial, Helvetica, sans-serif",
+                            fontWeight: 500,
+                            lineHeight: "1.6",
+                            wordBreak: "keep-all",
+                            overflowWrap: "break-word",
+                            WebkitFontSmoothing: "antialiased",
+                            textRendering: "optimizeLegibility",
+                            unicodeBidi: "embed",
+                            fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                          }}
+                        >
                           {item.course.teacher?.firstName}{" "}
                           {item.course.teacher?.lastName}
                         </p>
 
                         {/* Course Info */}
                         <div className="flex items-center gap-2 mb-3">
-                          <span className="text-xs text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                          <span
+                            className="text-xs text-gray-500 font-medium"
+                            style={{
+                              fontFamily:
+                                "Makdessi, Arial, Helvetica, sans-serif",
+                              fontWeight: 500,
+                              lineHeight: "1.6",
+                              wordBreak: "keep-all",
+                              overflowWrap: "break-word",
+                              WebkitFontSmoothing: "antialiased",
+                              textRendering: "optimizeLegibility",
+                              unicodeBidi: "embed",
+                              fontFeatureSettings:
+                                '"liga" 1, "kern" 1, "calt" 1',
+                            }}
+                          >
                             {item.course.lessonsCount ||
                               item.course._count?.lessons ||
                               0}{" "}
@@ -596,7 +672,22 @@ export default function CartPage() {
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>المجموع الفرعي:</span>
+                      <span
+                        className="text-gray-600 font-medium"
+                        style={{
+                          fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                          fontWeight: 500,
+                          lineHeight: "1.6",
+                          wordBreak: "keep-all",
+                          overflowWrap: "break-word",
+                          WebkitFontSmoothing: "antialiased",
+                          textRendering: "optimizeLegibility",
+                          unicodeBidi: "embed",
+                          fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                        }}
+                      >
+                        المجموع الفرعي:
+                      </span>
                       <div className="flex items-center gap-1">
                         <span className="font-semibold">
                           {formatMoney(cart.summary.subtotal)}
@@ -612,7 +703,21 @@ export default function CartPage() {
                     </div>
                     {cart.summary.discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 flex items-center gap-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                        <span
+                          className="text-gray-600 flex items-center gap-1 font-medium"
+                          style={{
+                            fontFamily:
+                              "Makdessi, Arial, Helvetica, sans-serif",
+                            fontWeight: 500,
+                            lineHeight: "1.6",
+                            wordBreak: "keep-all",
+                            overflowWrap: "break-word",
+                            WebkitFontSmoothing: "antialiased",
+                            textRendering: "optimizeLegibility",
+                            unicodeBidi: "embed",
+                            fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                          }}
+                        >
                           الخصم
                           {appliedVoucher && (
                             <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
@@ -640,7 +745,9 @@ export default function CartPage() {
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
                         <span className="text-[#873b6f]">
-                          {formatMoney(cart.summary.subtotal - cart.summary.discount)}
+                          {formatMoney(
+                            cart.summary.subtotal - cart.summary.discount
+                          )}
                         </span>
                         <Image
                           src="/SAR.svg"
@@ -656,7 +763,20 @@ export default function CartPage() {
                   {/* Security Badge */}
                   <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
                     <Shield className="w-5 h-5 text-green-600" />
-                    <span className="text-sm text-green-700 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                    <span
+                      className="text-sm text-green-700 font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
                       معاملة آمنة ومحمية
                     </span>
                   </div>
@@ -683,7 +803,22 @@ export default function CartPage() {
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>المجموع الفرعي:</span>
+                      <span
+                        className="text-gray-600 font-medium"
+                        style={{
+                          fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                          fontWeight: 500,
+                          lineHeight: "1.6",
+                          wordBreak: "keep-all",
+                          overflowWrap: "break-word",
+                          WebkitFontSmoothing: "antialiased",
+                          textRendering: "optimizeLegibility",
+                          unicodeBidi: "embed",
+                          fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                        }}
+                      >
+                        المجموع الفرعي:
+                      </span>
                       <div className="flex items-center gap-1">
                         <span className="font-semibold">
                           {formatMoney(cart.summary.subtotal)}
@@ -699,7 +834,21 @@ export default function CartPage() {
                     </div>
                     {cart.summary.discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 flex items-center gap-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                        <span
+                          className="text-gray-600 flex items-center gap-1 font-medium"
+                          style={{
+                            fontFamily:
+                              "Makdessi, Arial, Helvetica, sans-serif",
+                            fontWeight: 500,
+                            lineHeight: "1.6",
+                            wordBreak: "keep-all",
+                            overflowWrap: "break-word",
+                            WebkitFontSmoothing: "antialiased",
+                            textRendering: "optimizeLegibility",
+                            unicodeBidi: "embed",
+                            fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                          }}
+                        >
                           الخصم
                           {appliedVoucher && (
                             <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
@@ -727,7 +876,9 @@ export default function CartPage() {
                       <span>المجموع الكلي:</span>
                       <div className="flex items-center gap-1">
                         <span className="text-[#873b6f]">
-                          {formatMoney(cart.summary.subtotal - cart.summary.discount)}
+                          {formatMoney(
+                            cart.summary.subtotal - cart.summary.discount
+                          )}
                         </span>
                         <Image
                           src="/SAR.svg"
@@ -740,12 +891,14 @@ export default function CartPage() {
                     </div>
 
                     {/* TabbyPromo - Cart snippet (below total per docs) */}
-                    {(cart.summary.subtotal - cart.summary.discount) > 0 &&
+                    {cart.summary.subtotal - cart.summary.discount > 0 &&
                       process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
                       process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
                         <div className="pt-2">
                           <TabbyPromo
-                            price={cart.summary.subtotal - cart.summary.discount}
+                            price={
+                              cart.summary.subtotal - cart.summary.discount
+                            }
                             currency="SAR"
                             lang="ar"
                             source="cart"
@@ -761,7 +914,20 @@ export default function CartPage() {
 
                   {/* Discount Voucher Code */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700 flex items-center gap-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                    <label
+                      className="text-sm font-medium text-gray-700 flex items-center gap-2"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
                       <Ticket className="w-4 h-4 text-[#873b6f]" />
                       كود الخصم
                     </label>
@@ -861,7 +1027,9 @@ export default function CartPage() {
                       <Card className="border-[#00D9B7]/40 bg-[#00D9B7]/5">
                         <CardHeader className="pb-2 pt-4 px-4">
                           <CardTitle className="text-base flex items-center gap-2 text-gray-800">
-                            <span className="font-semibold">ادفع لاحقًا عبر تابي</span>
+                            <span className="font-semibold">
+                              ادفع لاحقًا عبر تابي
+                            </span>
                           </CardTitle>
                           <p className="text-xs text-gray-600 mt-0.5">
                             استخدم أي بطاقة
@@ -880,7 +1048,7 @@ export default function CartPage() {
                                 variant="outline"
                                 onClick={handleTabbyCheckout}
                                 disabled={isTabbyProcessing || isProcessing}
-                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3"
+                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-6"
                               >
                                 {isTabbyProcessing ? (
                                   <>
@@ -888,7 +1056,14 @@ export default function CartPage() {
                                     جاري التوجيه إلى تابي...
                                   </>
                                 ) : (
-                                  <>ادفع لاحقًا عبر تابي</>
+                                  <>
+                                    <img
+                                      src="/tabby.svg"
+                                      alt="Tabby"
+                                      className="h-20 w-auto ml-2 object-contain text-2xl"
+                                    />
+                                    ادفع لاحقًا عبر تابي
+                                  </>
                                 )}
                               </Button>
                               {/* TabbyCard - Checkout snippet (under Tabby option per docs) */}
@@ -906,12 +1081,14 @@ export default function CartPage() {
                                       process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY
                                     }
                                     merchantCode={
-                                      process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
+                                      process.env
+                                        .NEXT_PUBLIC_TABBY_MERCHANT_CODE
                                     }
                                   />
                                 )}
                             </>
-                          ) : tabbyEligible === false && tabbyRejectionMessage ? (
+                          ) : tabbyEligible === false &&
+                            tabbyRejectionMessage ? (
                             <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5 text-center">
                               {tabbyRejectionMessage}
                             </p>
@@ -929,7 +1106,14 @@ export default function CartPage() {
                                   جاري التوجيه...
                                 </>
                               ) : (
-                                <>ادفع لاحقًا عبر تابي</>
+                                <>
+                                  <img
+                                    src="/tabby.svg"
+                                    alt="Tabby"
+                                    className="h-5 w-auto ml-2 object-contain"
+                                  />
+                                  ادفع لاحقًا عبر تابي
+                                </>
                               )}
                             </Button>
                           )}
