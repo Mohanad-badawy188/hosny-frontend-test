@@ -22,9 +22,16 @@ import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
 import { formatMoney } from "@/components/helpers/formatMoney";
 import { checkoutCart } from "@/server-actions/cart";
+import {
+  tabbyPreScore,
+  tabbyPreScoreCart,
+  tabbyCheckout,
+  tabbyCheckoutCart,
+} from "@/server-actions/tabby";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
+import { TabbyPromo, TabbyCard } from "@/components/payment";
 import Footer from "@/components/footer";
 
 /** Response from POST /checkout/cart when using Moyasar (no url/transactionUrl) */
@@ -65,6 +72,10 @@ export default function CartPage() {
   const [showMoyasarForm, setShowMoyasarForm] = useState(false);
   const [moyasarConfig, setMoyasarConfig] = useState<MoyasarCheckoutConfig | null>(null);
   const moyasarInitRef = useRef(false);
+  const [tabbyEligible, setTabbyEligible] = useState<boolean | null>(null);
+  const [tabbyEligibilityLoading, setTabbyEligibilityLoading] = useState(false);
+  const [tabbyRejectionMessage, setTabbyRejectionMessage] = useState<string | null>(null);
+  const [isTabbyProcessing, setIsTabbyProcessing] = useState(false);
 
   // Initialize applied voucher from cart if it exists
   useEffect(() => {
@@ -78,6 +89,37 @@ export default function CartPage() {
       setAppliedVoucher(null);
     }
   }, [cart]);
+
+  // Tabby eligibility check (single course or cart)
+  useEffect(() => {
+    if (!cart || cart.items.length === 0) {
+      setTabbyEligible(null);
+      setTabbyRejectionMessage(null);
+      return;
+    }
+    let cancelled = false;
+    setTabbyEligibilityLoading(true);
+    setTabbyRejectionMessage(null);
+    const check = cart.items.length === 1
+      ? tabbyPreScore(cart.items[0].courseId)
+      : tabbyPreScoreCart();
+    check
+      .then((res) => {
+        if (cancelled) return;
+        setTabbyEligible(res.eligible);
+        if (!res.eligible && res.message) setTabbyRejectionMessage(res.message);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTabbyEligible(true);
+      })
+      .finally(() => {
+        if (!cancelled) setTabbyEligibilityLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cart?.items?.length, cart?.items?.[0]?.courseId, cart?.summary?.subtotal, cart?.summary?.discount]);
 
   const handleApplyVoucher = async () => {
     if (!voucherCode.trim()) {
@@ -167,8 +209,13 @@ export default function CartPage() {
           callback_url: moyasarConfig.callbackUrl,
           metadata,
           supported_networks: ["visa", "mastercard", "mada", "amex"],
-          methods: ["creditcard"],
+          methods: ["creditcard", "applepay"],
           language: "ar",
+          apple_pay: {
+            country: "SA",
+            label: "Hosny Learning Platform",
+            validate_merchant_url: "https://api.moyasar.com/v1/applepay/initiate",
+          },
           on_completed: async function (_payment: unknown) {
             // Moyasar redirects to callback_url; backend verifies and redirects to /payment/success or /payment/failed
           },
@@ -282,6 +329,46 @@ export default function CartPage() {
     setShowMoyasarForm(false);
     setMoyasarConfig(null);
     moyasarInitRef.current = false;
+  };
+
+  const handleTabbyCheckout = async () => {
+    if (!cart || cart.items.length === 0) return;
+    try {
+      setIsTabbyProcessing(true);
+      const response =
+        cart.items.length === 1
+          ? await tabbyCheckout(cart.items[0].courseId)
+          : await tabbyCheckoutCart(
+              appliedVoucher?.code || voucherCode.trim() || undefined
+            );
+      if (response.checkout_url && response.status === "created") {
+        window.location.href = response.checkout_url;
+        return;
+      }
+      if (response.status === "rejected") {
+        const reason = (response as { message?: string }).message;
+        toast.error(
+          reason || "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.",
+          { position: "top-right", autoClose: 5000 }
+        );
+      } else {
+        toast.error(
+          (response as { message?: string }).message || "تعذر إنشاء جلسة الدفع. حاول مرة أخرى.",
+          { position: "top-right", autoClose: 5000 }
+        );
+      }
+    } catch (error: unknown) {
+      const err = error as { message?: string; data?: { message?: string; detail?: string | string[] } };
+      const msg =
+        err?.data?.message ||
+        (Array.isArray(err?.data?.detail) ? err.data.detail.join(", ") : err?.data?.detail) ||
+        err?.message ||
+        "حدث خطأ أثناء إنشاء جلسة تابي";
+      console.error("Tabby checkout error:", error);
+      toast.error(msg, { position: "top-right", autoClose: 5000 });
+    } finally {
+      setIsTabbyProcessing(false);
+    }
   };
 
   if (loading && !cart) {
@@ -580,6 +667,25 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
+
+                    {/* TabbyPromo - Cart snippet (below total per docs) */}
+                    {(cart.summary.subtotal - cart.summary.discount) > 0 &&
+                      process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
+                      process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
+                        <div className="pt-2">
+                          <TabbyPromo
+                            price={cart.summary.subtotal - cart.summary.discount}
+                            currency="SAR"
+                            lang="ar"
+                            source="cart"
+                            className="w-full"
+                            publicKey={process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY}
+                            merchantCode={
+                              process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
+                            }
+                          />
+                        </div>
+                      )}
                   </div>
 
                   {/* Discount Voucher Code */}
@@ -646,7 +752,7 @@ export default function CartPage() {
                     )}
                   </div>
 
-                  {/* Checkout: button or embedded Moyasar form */}
+                  {/* Checkout: Moyasar form or payment options */}
                   {showMoyasarForm ? (
                     <div className="space-y-3">
                       <div className="mysr-form" />
@@ -660,23 +766,105 @@ export default function CartPage() {
                       </Button>
                     </div>
                   ) : (
-                    <Button
-                      onClick={handleCheckout}
-                      disabled={isProcessing || loading}
-                      className="w-full bg-[#873b6f] hover:bg-[#6d2f5a] text-white font-semibold py-3 text-lg"
-                    >
-                      {isProcessing ? (
-                        <>
-                          <div className="w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          جاري المعالجة...
-                        </>
-                      ) : (
-                        <>
-                          <CreditCard className="w-5 h-5 mr-2" />
-                          اتمام الطلب
-                        </>
-                      )}
-                    </Button>
+                    <div className="space-y-4">
+                      {/* Moyasar - Card / Apple Pay */}
+                      <Button
+                        onClick={handleCheckout}
+                        disabled={isProcessing || loading}
+                        className="w-full bg-[#873b6f] hover:bg-[#6d2f5a] text-white font-semibold py-3 text-lg"
+                      >
+                        {isProcessing ? (
+                          <>
+                            <div className="w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            جاري المعالجة...
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="w-5 h-5 mr-2" />
+                            اتمام الطلب (بطاقة / Apple Pay)
+                          </>
+                        )}
+                      </Button>
+
+                      {/* Tabby panel - Buy Now, Pay Later */}
+                      <Card className="border-[#00D9B7]/40 bg-[#00D9B7]/5">
+                        <CardHeader className="pb-2 pt-4 px-4">
+                          <CardTitle className="text-base flex items-center gap-2 text-gray-800">
+                            <span className="font-semibold">ادفع لاحقًا عبر تابي</span>
+                          </CardTitle>
+                          <p className="text-xs text-gray-600 mt-0.5">
+                            استخدم أي بطاقة
+                          </p>
+                        </CardHeader>
+                        <CardContent className="px-4 pb-4 pt-0 space-y-2">
+                          {tabbyEligibilityLoading ? (
+                            <div className="flex items-center justify-center gap-2 py-3 text-sm text-gray-500">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              جاري التحقق من الأهلية...
+                            </div>
+                          ) : tabbyEligible === true ? (
+                            <>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handleTabbyCheckout}
+                                disabled={isTabbyProcessing || isProcessing}
+                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3"
+                              >
+                                {isTabbyProcessing ? (
+                                  <>
+                                    <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                                    جاري التوجيه إلى تابي...
+                                  </>
+                                ) : (
+                                  <>ادفع لاحقًا عبر تابي</>
+                                )}
+                              </Button>
+                              {/* TabbyCard - Checkout snippet (under Tabby option per docs) */}
+                              {process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
+                                process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
+                                  <TabbyCard
+                                    price={
+                                      cart.summary.subtotal -
+                                      cart.summary.discount
+                                    }
+                                    currency="SAR"
+                                    lang="ar"
+                                    className="mt-2"
+                                    publicKey={
+                                      process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY
+                                    }
+                                    merchantCode={
+                                      process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
+                                    }
+                                  />
+                                )}
+                            </>
+                          ) : tabbyEligible === false && tabbyRejectionMessage ? (
+                            <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5 text-center">
+                              {tabbyRejectionMessage}
+                            </p>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={handleTabbyCheckout}
+                              disabled={isTabbyProcessing || isProcessing}
+                              className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3"
+                            >
+                              {isTabbyProcessing ? (
+                                <>
+                                  <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                                  جاري التوجيه...
+                                </>
+                              ) : (
+                                <>ادفع لاحقًا عبر تابي</>
+                              )}
+                            </Button>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </div>
                   )}
                 </CardContent>
               </Card>

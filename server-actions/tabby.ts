@@ -1,0 +1,84 @@
+"use server";
+
+import { api } from "@/lib/api";
+
+/** Tabby pre-score (eligibility) response */
+export interface TabbyPreScoreResponse {
+  eligible: boolean;
+  message?: string;
+}
+
+/** Tabby checkout session response */
+export interface TabbyCheckoutResponse {
+  id: string;
+  status: string;
+  checkout_url?: string;
+  amount: number;
+  currency: string;
+  orderId: string;
+  order_reference_id: string;
+  created_at: string;
+  expires_at: string;
+}
+
+/**
+ * Check if the user is eligible for Tabby (Buy Now, Pay Later).
+ * Call before showing Tabby as a payment option.
+ */
+export async function tabbyPreScore(courseId: string): Promise<TabbyPreScoreResponse> {
+  try {
+    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score", {
+      courseId,
+    });
+    return response;
+  } catch (error: unknown) {
+    const err = error as { message?: string; data?: { message?: string } };
+    console.error("Tabby pre-score error:", error);
+    // Fail-safe: on API error, return eligible: false with message
+    return {
+      eligible: false,
+      message: err?.data?.message || err?.message || "تعذر التحقق من الأهلية",
+    };
+  }
+}
+
+/**
+ * Create a Tabby checkout session for a single course.
+ * Redirect to checkout_url when present.
+ */
+export async function tabbyCheckout(courseId: string): Promise<TabbyCheckoutResponse> {
+  const response = await api.post<TabbyCheckoutResponse>("/tabby/checkout", {
+    courseId,
+  });
+  return response;
+}
+
+/**
+ * Check if the user is eligible for Tabby (cart with multiple courses).
+ * POST /tabby/pre-score/cart with no body.
+ */
+export async function tabbyPreScoreCart(): Promise<TabbyPreScoreResponse> {
+  try {
+    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score/cart", {});
+    return response;
+  } catch (error: unknown) {
+    const err = error as { message?: string; data?: { message?: string } };
+    console.error("Tabby cart pre-score error:", error);
+    return {
+      eligible: false,
+      message: err?.data?.message || err?.message || "تعذر التحقق من الأهلية",
+    };
+  }
+}
+
+/**
+ * Create a Tabby checkout session for the full cart.
+ * POST /tabby/checkout/cart with optional voucherCode.
+ */
+export async function tabbyCheckoutCart(
+  voucherCode?: string
+): Promise<TabbyCheckoutResponse> {
+  const body = voucherCode ? { voucherCode } : {};
+  const response = await api.post<TabbyCheckoutResponse>("/tabby/checkout/cart", body);
+  return response;
+}

@@ -15,9 +15,22 @@ import {
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
+const ERROR_MESSAGES: Record<string, string> = {
+  missing_payment_id: "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
+  order_not_found: "لم يتم العثور على الطلب. إذا تم خصم المبلغ، يرجى التواصل مع الدعم مع رقم المرجع.",
+  missing_id: "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
+};
+
 function PaymentFailedContent() {
   const searchParams = useSearchParams();
-  const error = searchParams.get("error") || "حدث خطأ أثناء عملية الدفع.";
+  const errorCode = searchParams.get("error") || "";
+  const reason = searchParams.get("reason") || "";
+  const orderId = searchParams.get("orderId");
+  const error =
+    ERROR_MESSAGES[errorCode] ||
+    (errorCode ? decodeURIComponent(errorCode) : "") ||
+    (reason ? `تم إلغاء الدفع أو رفضه.${orderId ? ` رقم الطلب: ${orderId}` : ""}` : "") ||
+    "حدث خطأ أثناء عملية الدفع.";
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
@@ -36,6 +49,11 @@ function PaymentFailedContent() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            {orderId && (
+              <p className="text-sm text-gray-600 text-center">
+                رقم الطلب: <span className="font-mono font-semibold">{orderId}</span>
+              </p>
+            )}
             <p className="text-sm text-gray-600 text-center">
               يمكنك المحاولة مرة أخرى أو التواصل مع الدعم إن استمرت المشكلة.
             </p>

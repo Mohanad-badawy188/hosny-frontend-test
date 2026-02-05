@@ -11,7 +11,11 @@ import {
 import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-import { handlePayment } from "@/server-actions/payment";
+import {
+  handlePayment,
+  handleTabbyPayment,
+  checkTabbyEligibility,
+} from "@/server-actions/payment";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
@@ -25,6 +29,8 @@ export default function CourseOverviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSticky, setIsSticky] = useState(true);
+  const [isTabbyEligible, setIsTabbyEligible] = useState(false);
+  const [tabbyEligibilityLoading, setTabbyEligibilityLoading] = useState(false);
   
   const cardRef = useRef<HTMLDivElement>(null);
   const relatedCoursesRef = useRef<HTMLDivElement>(null);
@@ -56,6 +62,10 @@ export default function CourseOverviewPage() {
 
           setRelatedCourses(filteredRelatedCourses);
         }
+
+        if (courseData.price && courseData.price > 0) {
+          checkTabbyEligibilityForCourse(courseId);
+        }
       } catch (err) {
         console.error("Error fetching course:", err);
         setError("حدث خطأ في تحميل بيانات الدورة");
@@ -69,6 +79,34 @@ export default function CourseOverviewPage() {
       fetchCourse();
     }
   }, [courseId]);
+
+  const checkTabbyEligibilityForCourse = async (courseId: string) => {
+    try {
+      setTabbyEligibilityLoading(true);
+      const eligibility = await checkTabbyEligibility(courseId);
+      setIsTabbyEligible(eligibility.eligible);
+    } catch (err) {
+      console.error("Error checking Tabby eligibility:", err);
+      setIsTabbyEligible(false);
+    } finally {
+      setTabbyEligibilityLoading(false);
+    }
+  };
+
+  const handleEnrollWithTabby = async () => {
+    if (course?.isEnrolled || course?.isOwner) return;
+    if (!isTabbyEligible) {
+      toast.error("عذراً، خدمة تابي غير متاحة حالياً");
+      return;
+    }
+    try {
+      const { checkout_url } = await handleTabbyPayment(courseId, "ar");
+      if (checkout_url) window.location.href = checkout_url;
+    } catch (err) {
+      console.error("Error enrolling with Tabby:", err);
+      toast.error("حدث خطأ في التسجيل في الدورة");
+    }
+  };
 
   useEffect(() => {
     // Enable sticky by default on large screens
@@ -212,8 +250,11 @@ export default function CourseOverviewPage() {
               <CoursePreviewCard
                 course={course}
                 onEnroll={handleEnrollNow}
+                onEnrollWithTabby={handleEnrollWithTabby}
                 isEnrolled={course.isEnrolled}
                 isOwner={course.isOwner}
+                isTabbyEligible={isTabbyEligible}
+                tabbyEligibilityLoading={tabbyEligibilityLoading}
               />
             </div>
           </div>

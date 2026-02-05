@@ -31,19 +31,26 @@ import { formatLessonDuration } from "../helpers/formatHours";
 import CourseMediaDisplay from "./CourseMediaDisplay";
 import { getUser, User } from "@/server-actions/auth";
 import { useCart } from "@/contexts/CartContext";
+import { TabbyPromo } from "@/components/payment";
 
 interface CoursePreviewCardProps {
   course: Course;
   onEnroll?: () => void;
+  onEnrollWithTabby?: () => void;
   isEnrolled?: boolean;
   isOwner?: boolean;
+  isTabbyEligible?: boolean;
+  tabbyEligibilityLoading?: boolean;
 }
 
 export default function CoursePreviewCard({
   course,
   onEnroll,
+  onEnrollWithTabby,
   isEnrolled = false,
   isOwner = false,
+  isTabbyEligible = false,
+  tabbyEligibilityLoading = false,
 }: CoursePreviewCardProps) {
   const [user, setUser] = useState<User | null>(null);
   const { addToCart, isInCart, loading: cartLoading } = useCart();
@@ -223,30 +230,80 @@ export default function CoursePreviewCard({
                   استمر في التعلم
                 </Button>
               ) : user ? (
-                // Logged in User View - Add to Cart Button
-                <Button
-                  onClick={handleAddToCart}
-                  disabled={inCart || cartLoading}
-                  className="w-full my-6 text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                  style={{ backgroundColor: '#873b6f' }}
-                  onMouseEnter={(e) => {
-                    if (!inCart && !cartLoading) {
-                      e.currentTarget.style.backgroundColor = '#6d2f5a';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!inCart && !cartLoading) {
-                      e.currentTarget.style.backgroundColor = '#873b6f';
-                    }
-                  }}
-                >
-                  <ShoppingCart className="w-4 h-4 ml-2" />
-                  {inCart
-                    ? "في السلة"
-                    : cartLoading
-                    ? "جاري الإضافة..."
-                    : "أضف للسلة"}
-                </Button>
+                // Logged in User View - Add to Cart + Tabby
+                <div className="space-y-3">
+                  <Button
+                    onClick={handleAddToCart}
+                    disabled={inCart || cartLoading}
+                    className="w-full text-white py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    style={{ backgroundColor: '#873b6f' }}
+                    onMouseEnter={(e) => {
+                      if (!inCart && !cartLoading) {
+                        e.currentTarget.style.backgroundColor = '#6d2f5a';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!inCart && !cartLoading) {
+                        e.currentTarget.style.backgroundColor = '#873b6f';
+                      }
+                    }}
+                  >
+                    <ShoppingCart className="w-4 h-4 ml-2" />
+                    {inCart
+                      ? "في السلة"
+                      : cartLoading
+                      ? "جاري الإضافة..."
+                      : "أضف للسلة"}
+                  </Button>
+
+                  {isTabbyEligible && onEnrollWithTabby && (
+                    <Button
+                      onClick={onEnrollWithTabby}
+                      className="w-full bg-gradient-to-r from-[#5AFEAE] to-[#4AE59E] hover:from-[#4AE59E] hover:to-[#3AD58E] text-black py-2 sm:py-3 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                    >
+                      <img
+                        src="https://mintcdn.com/tabby-5f40add6/UqGv66SUQ3rizJwt/logo/dark.svg?fit=max&auto=format"
+                        alt="Tabby"
+                        className="h-5 w-auto ml-2 object-contain"
+                      />
+                      ادفع لاحقًا عبر تابي
+                    </Button>
+                  )}
+
+                  {tabbyEligibilityLoading && (
+                    <div className="w-full bg-gray-100 text-gray-500 py-2 sm:py-3 text-base sm:text-lg font-semibold rounded-lg flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-500 ml-2" />
+                      جاري التحقق من الأهلية...
+                    </div>
+                  )}
+
+                  {course.price &&
+                    isTabbyEligible &&
+                    process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
+                    process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
+                      <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                        <TabbyPromo
+                          price={
+                            course.discountPercentage
+                              ? course.price -
+                                (course.price * course.discountPercentage) /
+                                  100
+                              : course.price
+                          }
+                          currency="SAR"
+                          lang="ar"
+                          source="product"
+                          className="w-full"
+                          publicKey={
+                            process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY
+                          }
+                          merchantCode={
+                            process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
+                          }
+                        />
+                      </div>
+                    )}
+                </div>
               ) : null}
             </div>
 

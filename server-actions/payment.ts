@@ -1,5 +1,6 @@
 "use server";
 import { api } from "@/lib/api";
+import { tabbyPreScore, tabbyCheckout } from "@/server-actions/tabby";
 
 export async function handlePayment(courseId: string) {
   try {
@@ -57,4 +58,33 @@ export async function handleCartCheckout(courseIds: string[]) {
     console.error("Error handling cart checkout:", error);
     throw new Error(error.message || "Failed to process cart checkout");
   }
+}
+
+/** Tabby eligibility for a single course */
+export async function checkTabbyEligibility(courseId: string): Promise<{
+  eligible: boolean;
+  reason?: string;
+}> {
+  try {
+    const res = await tabbyPreScore(courseId);
+    return { eligible: res.eligible, reason: res.message };
+  } catch (error) {
+    return { eligible: false, reason: "تعذر التحقق من الأهلية" };
+  }
+}
+
+/** Tabby payment for a single course - returns checkout_url for redirect */
+export async function handleTabbyPayment(
+  courseId: string,
+  _lang?: string
+): Promise<{ checkout_url: string }> {
+  const response = await tabbyCheckout(courseId);
+  if (response.checkout_url && response.status === "created") {
+    return { checkout_url: response.checkout_url };
+  }
+  throw new Error(
+    response.status === "rejected"
+      ? "نأسف، تابي غير قادرة على الموافقة على هذه العملية."
+      : "تعذر إنشاء جلسة الدفع."
+  );
 }
