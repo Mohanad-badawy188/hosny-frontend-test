@@ -297,7 +297,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "liga" 1, "kern" 1;
+    -webkit-font-feature-settings: "liga" 1, "kern" 1, "calt" 1;
+    font-feature-settings: "liga" 1, "kern" 1, "calt" 1;
   }
   html, body {
     overflow-x: hidden;
@@ -314,9 +315,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "liga" 1, "kern" 1;
+    -webkit-font-feature-settings: "liga" 1, "kern" 1, "calt" 1;
+    font-feature-settings: "liga" 1, "kern" 1, "calt" 1;
     word-break: keep-all;
     overflow-wrap: break-word;
+    unicode-bidi: embed;
   }
   /* Ensure proper Arabic text rendering on all elements */
   body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, label, input, textarea {
@@ -391,26 +394,53 @@
   }
   /* Mobile Safari/iPhone specific fixes - aggressive for broken text */
   @supports (-webkit-touch-callout: none) {
-    [dir="rtl"] p:not([class*="font-bold"]):not([class*="font-semibold"]),
-    [dir="rtl"] span:not([class*="font-bold"]):not([class*="font-semibold"]),
-    [dir="rtl"] div:not([class*="font-bold"]):not([class*="font-semibold"]),
-    [dir="rtl"] label:not([class*="font-bold"]):not([class*="font-semibold"]),
+    /* Target all text elements on iPhone - comprehensive fix */
+    [dir="rtl"] p,
+    [dir="rtl"] span,
+    [dir="rtl"] div,
+    [dir="rtl"] label,
+    [dir="rtl"] li,
+    [dir="rtl"] td,
+    [dir="rtl"] th,
     [dir="rtl"] .text-gray-600,
     [dir="rtl"] .text-gray-500,
     [dir="rtl"] .text-gray-700,
     [dir="rtl"] .text-sm,
     [dir="rtl"] .text-base,
+    [dir="rtl"] .text-xl,
     [dir="rtl"] .leading-relaxed,
-    [dir="rtl"] .leading-normal {
+    [dir="rtl"] .leading-normal,
+    [dir="rtl"] p.text-gray-600,
+    [dir="rtl"] p.text-gray-500,
+    [dir="rtl"] p.text-gray-700,
+    [dir="rtl"] span.text-gray-600,
+    [dir="rtl"] span.text-gray-500,
+    [dir="rtl"] span.text-gray-700,
+    [dir="rtl"] div.text-gray-600,
+    [dir="rtl"] div.text-gray-500,
+    [dir="rtl"] div.text-gray-700,
+    [dir="rtl"] p.text-sm,
+    [dir="rtl"] p.text-base,
+    [dir="rtl"] span.text-sm,
+    [dir="rtl"] span.text-base,
+    [dir="rtl"] p.leading-relaxed,
+    [dir="rtl"] p.leading-normal,
+    [dir="rtl"] span.leading-relaxed,
+    [dir="rtl"] span.leading-normal {
+      font-family: 'Makdessi', Arial, Helvetica, sans-serif !important;
       -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
       -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
       text-rendering: optimizeLegibility !important;
-      font-feature-settings: "liga" 1, "kern" 1 !important;
+      -webkit-font-feature-settings: "liga" 1, "kern" 1, "calt" 1 !important;
+      font-feature-settings: "liga" 1, "kern" 1, "calt" 1 !important;
       word-break: keep-all !important;
       overflow-wrap: break-word !important;
       white-space: normal !important;
       -webkit-hyphens: none !important;
       hyphens: none !important;
+      unicode-bidi: embed !important;
       line-height: 1.6 !important;
       letter-spacing: normal !important;
       text-align: right !important;

@@ -61,6 +61,7 @@ export default function RootLayout({
   return (
     <html lang="ar">
       <head>
+        <meta charSet="UTF-8" />
         <StructuredData />
       </head>
       <body className="overflow-x-hidden min-h-screen">

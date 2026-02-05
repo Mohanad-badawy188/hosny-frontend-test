@@ -56,7 +56,7 @@ export default function ServicesSection() {
               <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">
                 دورات تعليمية
               </h3>
-              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 دورات تعليمية عالية الجودة في مختلف المواد الدراسية مع نخبة من
                 المدرسين المحترفين
               </p>
@@ -91,7 +91,7 @@ export default function ServicesSection() {
               <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">
                 متابعة شخصية
               </h3>
-              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 متابعة شخصية لكل طالب مع تقارير دورية عن التقدم الأكاديمي ونقاط
                 القوة والتحسين
               </p>
@@ -126,7 +126,7 @@ export default function ServicesSection() {
               <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">
                 مجتمع تعليمي
               </h3>
-              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 انضم إلى مجتمع تعليمي نشط حيث يمكنك التفاعل مع الطلاب الآخرين
                 وتبادل الخبرات
               </p>
@@ -159,7 +159,7 @@ export default function ServicesSection() {
                 </svg>
               </div>
               <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">تعلم مرن</h3>
-              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 تعلم في أي وقت ومن أي مكان مع إمكانية الوصول للمحتوى التعليمي على
                 مدار الساعة
               </p>
@@ -194,7 +194,7 @@ export default function ServicesSection() {
               <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">
                 شهادات معتمدة
               </h3>
-              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 احصل على شهادات معتمدة عند إكمال الدورات بنجاح مع إمكانية مشاركتها
                 مع المؤسسات التعليمية
               </p>
@@ -229,7 +229,7 @@ export default function ServicesSection() {
               <h3 className="text-2xl font-bold text-gray-800 mb-4 group-hover:text-[#873b6f] transition-colors duration-500">
                 دعم متواصل
               </h3>
-              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+              <p className="text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 فريق دعم متخصص متاح على مدار الساعة لمساعدتك في حل أي مشكلة تقنية
                 أو أكاديمية
               </p>
