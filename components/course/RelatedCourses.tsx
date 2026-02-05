@@ -171,7 +171,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                 </div>
 
                 {/* Teacher Name */}
-                <p className="text-sm text-gray-600 mb-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <p className="text-sm text-gray-600 mb-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {course.teacher?.firstName} {course.teacher?.lastName}
                 </p>
 

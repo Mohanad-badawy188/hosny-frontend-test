@@ -130,9 +130,9 @@ export default function CourseTabs({ course }: CourseTabsProps) {
             </CardHeader>
             <CardContent className="p-4 pt-1 pb-4" dir="rtl">
               <div className="prose prose-gray max-w-none">
-                <p className={`text-gray-700 leading-relaxed whitespace-pre-line text-right ${
+                <p className={`text-gray-700 leading-relaxed whitespace-pre-line text-right font-medium ${
                   !showFullDescription ? "line-clamp-2" : ""
-                }`} style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                }`} style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {course.description}
                 </p>
                 {course.description && course.description.length > 100 && (
@@ -227,7 +227,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     {/* Module Description */}
                     {module.description && (
                       <div className="px-3 py-2 border-b border-gray-100">
-                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-1" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {module.description}
                       </p>
                       </div>
@@ -359,7 +359,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     dir="rtl"
                   >
                     <CheckCircle className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0" />
-                  <span className="text-gray-700 text-right leading-relaxed" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                  <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     {item}
                   </span>
                   </div>
@@ -386,7 +386,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       dir="rtl"
                     >
                       <div className="w-2 h-2 bg-gray-700 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-700 text-right leading-relaxed" style={{lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility'}}>
+                      <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {requirement}
                       </span>
                     </li>
@@ -413,7 +413,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       dir="rtl"
                     >
                       <Users className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700 text-right leading-relaxed" style={{lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility'}}>
+                      <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {audience}
                       </span>
                     </li>
@@ -494,7 +494,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     <h4 className="font-semibold mb-2 text-right leading-relaxed" style={{ color: '#873b6f' }}>
                       {faq.question}
                     </h4>
-                <p className="text-gray-700 text-right leading-relaxed" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <p className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {faq.answer}
                 </p>
                   </div>
