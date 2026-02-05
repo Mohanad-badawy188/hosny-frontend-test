@@ -30,13 +30,13 @@ function PaymentFailedContent() {
               <CardTitle className="text-2xl text-red-800">
                 فشلت عملية الدفع
               </CardTitle>
-              <CardDescription className="mt-2 text-red-700">
+              <CardDescription className="mt-2 text-red-700 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 {error}
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-gray-600 text-center">
+            <p className="text-sm text-gray-600 text-center font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               يمكنك المحاولة مرة أخرى أو التواصل مع الدعم إن استمرت المشكلة.
             </p>
             <div className="flex flex-col gap-2 pt-2">

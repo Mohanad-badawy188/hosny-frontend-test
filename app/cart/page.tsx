@@ -377,7 +377,7 @@ export default function CartPage() {
             <h2 className="text-2xl font-bold text-gray-600 mb-2">
               سلة التسوق فارغة
             </h2>
-            <p className="text-gray-500 mb-6">
+            <p className="text-gray-500 mb-6 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               أضف بعض الدورات لتبدأ رحلة التعلم
             </p>
             <Button
@@ -405,7 +405,7 @@ export default function CartPage() {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               سلة التسوق
             </h1>
-            <p className="text-gray-600">
+            <p className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
               راجع دوراتك المختارة واكمل عملية الشراء
             </p>
           </div>
@@ -443,14 +443,14 @@ export default function CartPage() {
                         <h3 className="font-semibold text-gray-900 text-lg mb-1 line-clamp-2">
                           {item.course.title}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-2">
+                        <p className="text-sm text-gray-600 mb-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                           {item.course.teacher?.firstName}{" "}
                           {item.course.teacher?.lastName}
                         </p>
 
                         {/* Course Info */}
                         <div className="flex items-center gap-2 mb-3">
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                             {item.course.lessonsCount ||
                               item.course._count?.lessons ||
                               0}{" "}
@@ -509,7 +509,7 @@ export default function CartPage() {
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">المجموع الفرعي:</span>
+                      <span className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>المجموع الفرعي:</span>
                       <div className="flex items-center gap-1">
                         <span className="font-semibold">
                           {formatMoney(cart.summary.subtotal)}
@@ -525,7 +525,7 @@ export default function CartPage() {
                     </div>
                     {cart.summary.discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 flex items-center gap-1">
+                        <span className="text-gray-600 flex items-center gap-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                           الخصم
                           {appliedVoucher && (
                             <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
@@ -569,7 +569,7 @@ export default function CartPage() {
                   {/* Security Badge */}
                   <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
                     <Shield className="w-5 h-5 text-green-600" />
-                    <span className="text-sm text-green-700 font-medium">
+                    <span className="text-sm text-green-700 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                       معاملة آمنة ومحمية
                     </span>
                   </div>
@@ -596,7 +596,7 @@ export default function CartPage() {
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">المجموع الفرعي:</span>
+                      <span className="text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>المجموع الفرعي:</span>
                       <div className="flex items-center gap-1">
                         <span className="font-semibold">
                           {formatMoney(cart.summary.subtotal)}
@@ -612,7 +612,7 @@ export default function CartPage() {
                     </div>
                     {cart.summary.discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 flex items-center gap-1">
+                        <span className="text-gray-600 flex items-center gap-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                           الخصم
                           {appliedVoucher && (
                             <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
@@ -655,7 +655,7 @@ export default function CartPage() {
 
                   {/* Discount Voucher Code */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                    <label className="text-sm font-medium text-gray-700 flex items-center gap-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                       <Ticket className="w-4 h-4 text-[#873b6f]" />
                       كود الخصم
                     </label>

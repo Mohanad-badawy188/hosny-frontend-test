@@ -89,7 +89,7 @@ export default function TestimonialsSection() {
               <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>ماذا قال طلابنا عن المنصة؟</span>
             </span>
           </h2>
-          <p className="text-xl text-black text-right" style={{marginLeft: 'auto', maxWidth: 'fit-content'}}>
+          <p className="text-xl text-black text-right font-medium" style={{marginLeft: 'auto', maxWidth: 'fit-content', fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             اكتشف تجارب طلابنا وآرائهم حول رحلتهم التعليمية معنا
           </p>
         </motion.div>
@@ -141,7 +141,7 @@ export default function TestimonialsSection() {
                       {/* Author Info at Top */}
                       <div className="mb-4">
                         <h4 className="font-black text-gray-800 text-xl group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
-                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
+                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{testimonial.role}</p>
                       </div>
 
                       {/* Enhanced Rating */}
@@ -159,7 +159,7 @@ export default function TestimonialsSection() {
                       </div>
 
                       {/* Enhanced Content */}
-                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300">"{testimonial.content}"</p>
+                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>"{testimonial.content}"</p>
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -212,7 +212,7 @@ export default function TestimonialsSection() {
                       {/* Author Info at Top */}
                       <div className="mb-4">
                         <h4 className="font-black text-gray-800 text-xl group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
-                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">{testimonial.role}</p>
+                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{testimonial.role}</p>
                       </div>
 
                       {/* Enhanced Rating */}
@@ -230,7 +230,7 @@ export default function TestimonialsSection() {
                       </div>
 
                       {/* Enhanced Content */}
-                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300">"{testimonial.content}"</p>
+                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>"{testimonial.content}"</p>
                     </CardContent>
                   </Card>
                 </motion.div>
