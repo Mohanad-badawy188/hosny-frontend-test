@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { logApiError } from "./error-logger";
+
+/** Message thrown on 401 so client can redirect to login (redirect() from server actions doesn't navigate in prod) */
+export const UNAUTHORIZED_MESSAGE = "UNAUTHORIZED";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -48,12 +50,12 @@ export async function apiRequest<T = any>(
     }
 
     if (!response.ok) {
-      // Handle 401 Unauthorized - delete token and redirect to login
+      // Handle 401 Unauthorized - delete token and throw so client can redirect (redirect() from server actions doesn't navigate browser in prod)
       if (response.status === 401) {
-        // Delete the token cookie
         cookieStore.delete("token");
-        // Redirect to login page
-        redirect("/login");
+        const err = new Error(UNAUTHORIZED_MESSAGE) as Error & { status?: number };
+        err.status = 401;
+        throw err;
       }
 
       // Create an error object that preserves the original response data

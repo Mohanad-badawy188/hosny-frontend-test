@@ -43,6 +43,7 @@ import CourseLearningPoints from "./CourseLearningPoints";
 import CourseRequirements from "./CourseRequirements";
 import CourseFaqs from "./CourseFaqs";
 import CourseImageUpload from "./CourseImageUpload";
+import { formatPriceWithDiscountPercentage } from "@/components/helpers/formatMoney";
 
 // Form validation schema
 const createCourseSchema = z.object({
@@ -64,13 +65,16 @@ export default function CreateCourseForm() {
   const [requirements, setRequirements] = useState<string[]>([]);
   const [targetAudience, setTargetAudience] = useState<string[]>([]);
   const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
-    []
+    [],
   );
-  const [discountPercentage, setDiscountPercentage] = useState<string>("");
+  /** Price after discount (optional); we compute discount % from original and this */
+  const [priceAfterDiscount, setPriceAfterDiscount] = useState<string>("");
 
   // University and Field states
   const [universities, setUniversities] = useState<TeacherUniversity[]>([]);
-  const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+  const [selectedUniversityId, setSelectedUniversityId] = useState<
+    string | null
+  >(null);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [availableFields, setAvailableFields] = useState<TeacherField[]>([]);
   const [isLoadingUniversities, setIsLoadingUniversities] = useState(false);
@@ -108,7 +112,9 @@ export default function CreateCourseForm() {
   // Update available fields when university changes
   useEffect(() => {
     if (selectedUniversityId) {
-      const selectedUniversity = universities.find(u => u.id === selectedUniversityId);
+      const selectedUniversity = universities.find(
+        (u) => u.id === selectedUniversityId,
+      );
       setAvailableFields(selectedUniversity?.fields || []);
       // Reset field selection when university changes
       setSelectedFieldId(null);
@@ -135,13 +141,19 @@ export default function CreateCourseForm() {
     },
   });
 
-  const watchedPrice = watch("price");
+  const watchedOriginalPrice = watch("price");
+  const originalNum = parseFloat(watchedOriginalPrice || "0");
+  const afterNum = parseFloat(priceAfterDiscount || "0");
+  const computedDiscountPercent =
+    originalNum > 0 && afterNum >= 0 && originalNum > afterNum
+      ? Math.round(((originalNum - afterNum) / originalNum) * 100 * 100) / 100
+      : null;
 
   // Video upload helper functions
   const getAuthToken = useCallback(() => {
     const cookies = document.cookie.split(";");
     const tokenCookie = cookies.find((cookie) =>
-      cookie.trim().startsWith("token=")
+      cookie.trim().startsWith("token="),
     );
     return tokenCookie ? tokenCookie.split("=")[1] : null;
   }, []);
@@ -379,12 +391,24 @@ export default function CreateCourseForm() {
         }
       }
 
+      const originalPrice = parseFloat(data.price);
+      const afterDiscount = parseFloat(priceAfterDiscount || "0");
+      const hasDiscount =
+        originalPrice > 0 &&
+        afterDiscount >= 0 &&
+        originalPrice > afterDiscount;
+      const discountPct = hasDiscount
+        ? Math.round(
+            ((originalPrice - afterDiscount) / originalPrice) * 100 * 100,
+          ) / 100
+        : undefined;
+
       // Prepare course data for the server action
       const courseData: CreateCourseData = {
         title: data.title,
         description: data.description,
         categories: selectedCategories,
-        price: parseFloat(data.price),
+        price: originalPrice,
         level: data.level,
         status: "DRAFT", // Default to draft
         language: data.language,
@@ -392,9 +416,7 @@ export default function CreateCourseForm() {
         requirements: requirements.length > 0 ? requirements : undefined,
         targetAudience: targetAudience.length > 0 ? targetAudience : undefined,
         faqs: faqs.length > 0 ? faqs : undefined,
-        discountPercentage: discountPercentage
-          ? parseFloat(discountPercentage)
-          : undefined,
+        discountPercentage: discountPct,
         thumbnail: thumbnailUrl,
         introVideo: introVideoUrl,
         introVideoDuration: videoDuration > 0 ? videoDuration : undefined,
@@ -417,7 +439,7 @@ export default function CreateCourseForm() {
       setRequirements([]);
       setTargetAudience([]);
       setFaqs([]);
-      setDiscountPercentage("");
+      setPriceAfterDiscount("");
       setSelectedUniversityId(null);
       setSelectedFieldId(null);
       setAvailableFields([]);
@@ -447,7 +469,7 @@ export default function CreateCourseForm() {
     setRequirements([]);
     setTargetAudience([]);
     setFaqs([]);
-    setDiscountPercentage("");
+    setPriceAfterDiscount("");
     setSelectedUniversityId(null);
     setSelectedFieldId(null);
     setAvailableFields([]);
@@ -473,10 +495,10 @@ export default function CreateCourseForm() {
             العودة للوحة التحكم
           </Button>
         </div>
-        <h1 className="text-3xl font-bold mb-2" style={{ color: '#873b6f' }}>
+        <h1 className="text-3xl font-bold mb-2" style={{ color: "#873b6f" }}>
           إنشاء دورة جديدة
         </h1>
-        <p style={{ color: '#873b6f' }}>أضف دورة جديدة إلى منصتك التعليمية</p>
+        <p style={{ color: "#873b6f" }}>أضف دورة جديدة إلى منصتك التعليمية</p>
       </div>
 
       {/* Form Card */}
@@ -527,14 +549,14 @@ export default function CreateCourseForm() {
           {/* Language */}
           <CourseLanguage register={register} errors={errors} />
 
-          {/* Price and Discount */}
+          {/* Price: original + price after discount; we compute discount % */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label
                 htmlFor="price"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                سعر الدورة (ريال) *
+                سعر الدوره *
               </Label>
               <Input
                 id="price"
@@ -542,7 +564,7 @@ export default function CreateCourseForm() {
                 step="0.01"
                 min="0"
                 {...register("price")}
-                placeholder="السعر بالريال السعودي"
+                placeholder="السعر الأصلي بالريال"
                 className={errors.price ? "border-red-500" : ""}
               />
               {errors.price && (
@@ -554,35 +576,39 @@ export default function CreateCourseForm() {
 
             <div>
               <Label
-                htmlFor="discount"
+                htmlFor="priceAfterDiscount"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                نسبة الخصم % (اختياري)
+                السعر بعد الخصم (اختياري)
               </Label>
               <Input
-                id="discount"
+                id="priceAfterDiscount"
                 type="number"
-                min="0"
-                max="100"
                 step="0.01"
-                value={discountPercentage}
-                onChange={(e) => setDiscountPercentage(e.target.value)}
-                placeholder="مثال: 20"
+                min="0"
+                value={priceAfterDiscount}
+                onChange={(e) => setPriceAfterDiscount(e.target.value)}
+                placeholder="مثال: 239"
                 className="border-gray-300 focus:border-[#873b6f] focus:ring-[#873b6f]"
               />
-              {discountPercentage && (
-                <p className="text-green-600 text-sm mt-1">
-                  السعر بعد الخصم:{" "}
-                  {(() => {
-                    const price = parseFloat(watchedPrice || "0");
-                    const discount = parseFloat(discountPercentage);
-                    if (price && discount && discount <= 100) {
-                      const discountedPrice = price - (price * discount) / 100;
-                      return `${discountedPrice.toFixed(2)} ريال`;
-                    }
-                    return "";
-                  })()}
-                </p>
+              {priceAfterDiscount && (
+                <>
+                  <p className="text-gray-600 text-sm mt-1">
+                    السعر بعد الخصم:{" "}
+                    {afterNum > 0 ? `${afterNum.toFixed(2)} ريال` : ""}
+                  </p>
+                  {computedDiscountPercent != null &&
+                    computedDiscountPercent > 0 && (
+                      <p className="text-green-600 text-sm mt-0.5 font-medium">
+                        {
+                          formatPriceWithDiscountPercentage(
+                            originalNum,
+                            computedDiscountPercent,
+                          ).discountText
+                        }
+                      </p>
+                    )}
+                </>
               )}
             </div>
           </div>
@@ -602,11 +628,17 @@ export default function CreateCourseForm() {
               </Label>
               <Select
                 value={selectedUniversityId || "none"}
-                onValueChange={(value) => setSelectedUniversityId(value === "none" ? null : value)}
+                onValueChange={(value) =>
+                  setSelectedUniversityId(value === "none" ? null : value)
+                }
                 disabled={isLoadingUniversities}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder={isLoadingUniversities ? "جاري التحميل..." : "اختر الجامعة"} />
+                  <SelectValue
+                    placeholder={
+                      isLoadingUniversities ? "جاري التحميل..." : "اختر الجامعة"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">بدون جامعة</SelectItem>
@@ -628,11 +660,19 @@ export default function CreateCourseForm() {
               </Label>
               <Select
                 value={selectedFieldId || "none"}
-                onValueChange={(value) => setSelectedFieldId(value === "none" ? null : value)}
+                onValueChange={(value) =>
+                  setSelectedFieldId(value === "none" ? null : value)
+                }
                 disabled={!selectedUniversityId || availableFields.length === 0}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder={!selectedUniversityId ? "اختر الجامعة أولاً" : "اختر التخصص"} />
+                  <SelectValue
+                    placeholder={
+                      !selectedUniversityId
+                        ? "اختر الجامعة أولاً"
+                        : "اختر التخصص"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">بدون تخصص</SelectItem>
@@ -734,7 +774,10 @@ export default function CreateCourseForm() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto" style={{ backgroundColor: '#873b6f' }}>
+                  <div
+                    className="w-16 h-16 rounded-full flex items-center justify-center mx-auto"
+                    style={{ backgroundColor: "#873b6f" }}
+                  >
                     <Play className="w-8 h-8 text-white" />
                   </div>
                   <div>
@@ -780,18 +823,24 @@ export default function CreateCourseForm() {
                   <span>{uploadProgress.toFixed(0)}%</span>
                 </div>
                 <div className="relative">
-                  <div className="relative h-3 w-full overflow-hidden rounded-full bg-gray-200" dir="rtl">
+                  <div
+                    className="relative h-3 w-full overflow-hidden rounded-full bg-gray-200"
+                    dir="rtl"
+                  >
                     <div
                       className="h-full transition-all"
                       style={{
                         width: `${uploadProgress}%`,
-                        backgroundColor: '#873b6f',
+                        backgroundColor: "#873b6f",
                       }}
                     />
                   </div>
                   {uploadStage === "uploading" && uploadProgress >= 50 && (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#873b6f' }} />
+                      <Loader2
+                        className="w-4 h-4 animate-spin"
+                        style={{ color: "#873b6f" }}
+                      />
                     </div>
                   )}
                 </div>
@@ -800,19 +849,23 @@ export default function CreateCourseForm() {
                 <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
                   <div
                     className={`w-2 h-2 rounded-full ${
-                      uploadStage === "uploading"
-                        ? ""
-                        : "bg-gray-300"
+                      uploadStage === "uploading" ? "" : "bg-gray-300"
                     }`}
-                    style={uploadStage === "uploading" ? { backgroundColor: '#873b6f' } : {}}
+                    style={
+                      uploadStage === "uploading"
+                        ? { backgroundColor: "#873b6f" }
+                        : {}
+                    }
                   ></div>
                   <div
                     className={`w-2 h-2 rounded-full ${
-                      uploadStage === "completed"
-                        ? ""
-                        : "bg-gray-300"
+                      uploadStage === "completed" ? "" : "bg-gray-300"
                     }`}
-                    style={uploadStage === "completed" ? { backgroundColor: '#873b6f' } : {}}
+                    style={
+                      uploadStage === "completed"
+                        ? { backgroundColor: "#873b6f" }
+                        : {}
+                    }
                   ></div>
                 </div>
               </div>
@@ -843,14 +896,14 @@ export default function CreateCourseForm() {
               type="submit"
               disabled={isCreating}
               className="flex-1 disabled:opacity-50"
-              style={{ backgroundColor: '#873b6f' }}
+              style={{ backgroundColor: "#873b6f" }}
               onMouseEnter={(e) => {
                 if (!isCreating) {
-                  e.currentTarget.style.backgroundColor = '#6d2f5a';
+                  e.currentTarget.style.backgroundColor = "#6d2f5a";
                 }
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#873b6f';
+                e.currentTarget.style.backgroundColor = "#873b6f";
               }}
             >
               {isCreating ? "جاري الإنشاء..." : "إنشاء الدورة"}

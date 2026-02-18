@@ -15,26 +15,100 @@ import {
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
+/** Backend/redirect error codes → descriptive Arabic messages */
 const ERROR_MESSAGES: Record<string, string> = {
   missing_payment_id:
-    "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
+    "لم يتم استلام معرّف الدفع من بوابة تابي. لم يتم خصم أي مبلغ. يرجى المحاولة من السلة أو صفحة الدورة مرة أخرى. إن تكرر الأمر، تواصل مع الدعم.",
   order_not_found:
-    "لم يتم العثور على الطلب. إذا تم خصم المبلغ، يرجى التواصل مع الدعم مع رقم المرجع.",
-  missing_id: "لم يتم استلام رقم الدفع. يرجى المحاولة من السلة مرة أخرى.",
+    "لم يتم العثور على الطلب المرتبط بهذه العملية. إذا تم خصم المبلغ من حسابك، يرجى التواصل مع الدعم مع رقم المرجع أدناه وسنتمكن من تتبع الطلب.",
+  missing_id:
+    "لم يتم استلام معرّف الدفع. يرجى المحاولة من السلة أو صفحة الدورة مرة أخرى.",
+  session_expired:
+    "انتهت صلاحية جلسة الدفع. يرجى البدء من جديد من السلة أو صفحة الدورة.",
+  invalid_callback:
+    "تعذر معالجة نتيجة الدفع من البوابة. لم يتم خصم أي مبلغ. يرجى المحاولة مرة أخرى أو اختيار طريقة دفع أخرى.",
 };
+
+/** Tabby rejection (failure flow) – Tabby-approved Arabic copy */
+const TABBY_FAILURE_MESSAGE =
+  "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.";
+
+/** Tabby rejection_reason (from redirect or pre-score) → Tabby-approved Arabic copy */
+const TABBY_REJECTION_MESSAGES: Record<string, string> = {
+  rejected: TABBY_FAILURE_MESSAGE,
+  not_available: TABBY_FAILURE_MESSAGE,
+  order_amount_too_high:
+    "قيمة الطلب تفوق الحد الأقصى المسموح به حالياً مع تابي. يُرجى تخفيض قيمة السلة أو استخدام وسيلة دفع أخرى.",
+  order_amount_too_low:
+    "قيمة الطلب أقل من الحد الأدنى المطلوب لاستخدام خدمة تابي. يُرجى زيادة قيمة الطلب أو استخدام وسيلة دفع أخرى.",
+};
+
+const textStyle = {
+  fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+  fontWeight: 500,
+  lineHeight: "1.6",
+  wordBreak: "keep-all" as const,
+  overflowWrap: "break-word" as const,
+  WebkitFontSmoothing: "antialiased" as const,
+  textRendering: "optimizeLegibility" as const,
+  unicodeBidi: "embed" as const,
+  fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+};
+
+function getFailedMessage(
+  errorCode: string,
+  reason: string,
+  rejectionReason: string,
+  orderId: string | null,
+  reference: string | null
+): string {
+  // Tabby rejection (reason=rejected or rejection_reason from query)
+  if (reason === "rejected" || rejectionReason) {
+    const key =
+      rejectionReason && TABBY_REJECTION_MESSAGES[rejectionReason]
+        ? rejectionReason
+        : "rejected";
+    const msg = TABBY_REJECTION_MESSAGES[key];
+    return orderId ? `${msg} رقم الطلب: ${orderId}` : msg;
+  }
+  // Backend error codes
+  if (errorCode && ERROR_MESSAGES[errorCode]) {
+    const base = ERROR_MESSAGES[errorCode];
+    if (errorCode === "order_not_found" && reference) {
+      return `${base} المرجع: ${reference}`;
+    }
+    return base;
+  }
+  // Decoded error string (e.g. from error= query)
+  if (errorCode) {
+    try {
+      const decoded = decodeURIComponent(errorCode);
+      if (decoded && decoded.length < 500) return decoded;
+    } catch {
+      // ignore
+    }
+  }
+  return (
+    "حدث خطأ أثناء عملية الدفع." +
+    (orderId ? ` رقم الطلب: ${orderId}.` : "") +
+    " يمكنك المحاولة مرة أخرى أو التواصل مع الدعم إن استمرت المشكلة."
+  );
+}
 
 function PaymentFailedContent() {
   const searchParams = useSearchParams();
   const errorCode = searchParams.get("error") || "";
   const reason = searchParams.get("reason") || "";
+  const rejectionReason = searchParams.get("rejection_reason") || "";
   const orderId = searchParams.get("orderId");
-  const error =
-    ERROR_MESSAGES[errorCode] ||
-    (errorCode ? decodeURIComponent(errorCode) : "") ||
-    (reason
-      ? `تم إلغاء الدفع أو رفضه.${orderId ? ` رقم الطلب: ${orderId}` : ""}`
-      : "") ||
-    "حدث خطأ أثناء عملية الدفع.";
+  const reference = searchParams.get("reference");
+  const error = getFailedMessage(
+    errorCode,
+    reason,
+    rejectionReason,
+    orderId,
+    reference
+  );
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
@@ -49,37 +123,29 @@ function PaymentFailedContent() {
               </CardTitle>
               <CardDescription
                 className="mt-2 text-red-700 font-medium"
-                style={{
-                  fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
-                  fontWeight: 500,
-                  lineHeight: "1.6",
-                  wordBreak: "keep-all",
-                  overflowWrap: "break-word",
-                  WebkitFontSmoothing: "antialiased",
-                  textRendering: "optimizeLegibility",
-                  unicodeBidi: "embed",
-                  fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
-                }}
+                style={textStyle}
               >
                 {error}
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p
-              className="text-sm text-gray-600 text-center font-medium"
-              style={{
-                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
-                fontWeight: 500,
-                lineHeight: "1.6",
-                wordBreak: "keep-all",
-                overflowWrap: "break-word",
-                WebkitFontSmoothing: "antialiased",
-                textRendering: "optimizeLegibility",
-                unicodeBidi: "embed",
-                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
-              }}
-            >
+            {(orderId || reference) && (
+              <p className="text-sm text-gray-600 text-center font-medium" style={textStyle}>
+                {orderId && (
+                  <span>
+                    رقم الطلب: <span className="font-mono font-semibold">{orderId}</span>
+                  </span>
+                )}
+                {orderId && reference && " · "}
+                {reference && (
+                  <span>
+                    المرجع: <span className="font-mono font-semibold">{reference}</span>
+                  </span>
+                )}
+              </p>
+            )}
+            <p className="text-sm text-gray-600 text-center font-medium" style={textStyle}>
               يمكنك المحاولة مرة أخرى أو التواصل مع الدعم إن استمرت المشكلة.
             </p>
             <div className="flex flex-col gap-2 pt-2">

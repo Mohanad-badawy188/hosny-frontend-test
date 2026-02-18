@@ -33,6 +33,9 @@ function PaymentSuccessContent() {
               <CardDescription className="mt-2 text-green-700 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                 شكراً لك. تم تأكيد طلبك.
               </CardDescription>
+              <p className="mt-2 text-sm text-green-600/90 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6'}}>
+                تم التحقق من الدفع من طرفنا؛ يمكنك متابعة الدورات من لوحة التحكم.
+              </p>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">

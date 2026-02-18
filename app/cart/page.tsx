@@ -143,7 +143,7 @@ export default function CartPage() {
       setIsApplyingVoucher(true);
       // Use context method which updates the cart state directly
       const updatedCart = await applyVoucherContext(
-        voucherCode.trim().toUpperCase()
+        voucherCode.trim().toUpperCase(),
       );
 
       console.log("Updated cart after applying voucher:", updatedCart);
@@ -264,7 +264,7 @@ export default function CartPage() {
           {
             position: "top-right",
             autoClose: 3000,
-          }
+          },
         );
       };
       document.head.appendChild(script);
@@ -366,7 +366,7 @@ export default function CartPage() {
     try {
       setIsProcessing(true);
       const response = (await checkoutCart(
-        appliedVoucher?.code || voucherCode.trim() || undefined
+        appliedVoucher?.code || voucherCode.trim() || undefined,
       )) as unknown as MoyasarCheckoutConfig & { url?: string };
 
       // Moyasar flow: no url/transactionUrl; backend returns form config
@@ -378,7 +378,7 @@ export default function CartPage() {
         !response.description
       ) {
         throw new Error(
-          "استجابة الدفع غير مكتملة. تأكد من أن الخادم يدعم Moyasar."
+          "استجابة الدفع غير مكتملة. تأكد من أن الخادم يدعم Moyasar.",
         );
       }
 
@@ -424,7 +424,7 @@ export default function CartPage() {
         cart.items.length === 1
           ? await tabbyCheckout(cart.items[0].courseId)
           : await tabbyCheckoutCart(
-              appliedVoucher?.code || voucherCode.trim() || undefined
+              appliedVoucher?.code || voucherCode.trim() || undefined,
             );
       if (response.checkout_url && response.status === "created") {
         window.location.href = response.checkout_url;
@@ -432,16 +432,13 @@ export default function CartPage() {
       }
       if (response.status === "rejected") {
         const reason = (response as { message?: string }).message;
-        toast.error(
-          reason ||
-            "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.",
-          { position: "top-right", autoClose: 5000 }
-        );
+        console.log(reason);
+        toast.error(reason || "", { position: "top-right", autoClose: 5000 });
       } else {
         toast.error(
           (response as { message?: string }).message ||
             "تعذر إنشاء جلسة الدفع. حاول مرة أخرى.",
-          { position: "top-right", autoClose: 5000 }
+          { position: "top-right", autoClose: 5000 },
         );
       }
     } catch (error: unknown) {
@@ -746,7 +743,7 @@ export default function CartPage() {
                       <div className="flex items-center gap-1">
                         <span className="text-[#873b6f]">
                           {formatMoney(
-                            cart.summary.subtotal - cart.summary.discount
+                            cart.summary.subtotal - cart.summary.discount,
                           )}
                         </span>
                         <Image
@@ -877,7 +874,7 @@ export default function CartPage() {
                       <div className="flex items-center gap-1">
                         <span className="text-[#873b6f]">
                           {formatMoney(
-                            cart.summary.subtotal - cart.summary.discount
+                            cart.summary.subtotal - cart.summary.discount,
                           )}
                         </span>
                         <Image

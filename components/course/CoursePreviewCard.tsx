@@ -31,7 +31,8 @@ import { formatLessonDuration } from "../helpers/formatHours";
 import CourseMediaDisplay from "./CourseMediaDisplay";
 import { getUser, User } from "@/server-actions/auth";
 import { useCart } from "@/contexts/CartContext";
-import { TabbyPromo } from "@/components/payment";
+import { TabbyPromo, TabbyCard } from "@/components/payment";
+import { Loader2 } from "lucide-react";
 
 interface CoursePreviewCardProps {
   course: Course;
@@ -41,6 +42,7 @@ interface CoursePreviewCardProps {
   isOwner?: boolean;
   isTabbyEligible?: boolean;
   tabbyEligibilityLoading?: boolean;
+  isTabbyProcessing?: boolean;
 }
 
 export default function CoursePreviewCard({
@@ -51,6 +53,7 @@ export default function CoursePreviewCard({
   isOwner = false,
   isTabbyEligible = false,
   tabbyEligibilityLoading = false,
+  isTabbyProcessing = false,
 }: CoursePreviewCardProps) {
   const [user, setUser] = useState<User | null>(null);
   const { addToCart, isInCart, isCourseLoading } = useCart();
@@ -249,6 +252,35 @@ export default function CoursePreviewCard({
               )}
             </div>
 
+            {/* TabbyPromo - Product snippet (informational only, payment in cart) */}
+            {!isOwner &&
+              !isEnrolled &&
+              course.price &&
+              course.price > 0 &&
+              process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
+              process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
+                <div className="my-2">
+                  <TabbyPromo
+                    price={
+                      course.discountPercentage
+                        ? course.price -
+                          (course.price * course.discountPercentage) / 100
+                        : course.price
+                    }
+                    currency="SAR"
+                    lang="ar"
+                    source="product"
+                    className="w-full"
+                    publicKey={
+                      process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY
+                    }
+                    merchantCode={
+                      process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
+                    }
+                  />
+                </div>
+              )}
+
             {/* CTA Buttons */}
             <div className="space-y-3 mb-2">
               {isOwner ? (
@@ -300,6 +332,67 @@ export default function CoursePreviewCard({
                 </Button>
               ) : null}
             </div>
+
+            {/* Tabby - Pay later with Tabby (single course) */}
+            {!isOwner &&
+              !isEnrolled &&
+              user &&
+              course.price &&
+              course.price > 0 &&
+              onEnrollWithTabby &&
+              process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
+              process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
+                <div className="mt-3 p-3 rounded-xl border border-[#00D9B7]/40 bg-[#00D9B7]/5 space-y-2">
+                  <p className="text-xs font-semibold text-gray-700">
+                    ادفع لاحقًا عبر تابي
+                  </p>
+                  {tabbyEligibilityLoading ? (
+                    <div className="flex items-center justify-center gap-2 py-2 text-sm text-gray-500">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      جاري التحقق من الأهلية...
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={onEnrollWithTabby}
+                      disabled={isTabbyProcessing || isInCart(course.id) || isCourseLoading(course.id)}
+                      className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-2"
+                    >
+                      {isTabbyProcessing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                          جاري التوجيه إلى تابي...
+                        </>
+                      ) : (
+                        <>
+                          <img
+                            src="/tabby.svg"
+                            alt="Tabby"
+                            className="h-5 w-auto ml-2 object-contain"
+                          />
+                          ادفع لاحقًا عبر تابي
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  {isTabbyEligible && (
+                    <TabbyCard
+                      price={
+                        course.discountPercentage
+                          ? course.price -
+                            (course.price * course.discountPercentage) / 100
+                          : course.price
+                      }
+                      currency="SAR"
+                      lang="ar"
+                      className="mt-1"
+                      publicKey={process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY}
+                      merchantCode={process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE}
+                    />
+                  )}
+                </div>
+              )}
 
             {/* Course Features */}
             <div className="space-y-2 text-xs sm:text-sm">

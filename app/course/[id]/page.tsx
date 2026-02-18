@@ -11,11 +11,8 @@ import {
 import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-import {
-  handlePayment,
-  handleTabbyPayment,
-  checkTabbyEligibility,
-} from "@/server-actions/payment";
+import { UNAUTHORIZED_MESSAGE } from "@/lib/api";
+import { handlePayment } from "@/server-actions/payment";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
@@ -29,9 +26,7 @@ export default function CourseOverviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSticky, setIsSticky] = useState(true);
-  const [isTabbyEligible, setIsTabbyEligible] = useState(false);
-  const [tabbyEligibilityLoading, setTabbyEligibilityLoading] = useState(false);
-  
+
   const cardRef = useRef<HTMLDivElement>(null);
   const relatedCoursesRef = useRef<HTMLDivElement>(null);
 
@@ -62,11 +57,13 @@ export default function CourseOverviewPage() {
 
           setRelatedCourses(filteredRelatedCourses);
         }
-
-        if (courseData.price && courseData.price > 0) {
-          checkTabbyEligibilityForCourse(courseId);
-        }
       } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        const status = (err as { status?: number })?.status;
+        if (msg === UNAUTHORIZED_MESSAGE || status === 401) {
+          window.location.href = "/login";
+          return;
+        }
         console.error("Error fetching course:", err);
         setError("حدث خطأ في تحميل بيانات الدورة");
         toast.error("حدث خطأ في تحميل بيانات الدورة");
@@ -80,38 +77,11 @@ export default function CourseOverviewPage() {
     }
   }, [courseId]);
 
-  const checkTabbyEligibilityForCourse = async (courseId: string) => {
-    try {
-      setTabbyEligibilityLoading(true);
-      const eligibility = await checkTabbyEligibility(courseId);
-      setIsTabbyEligible(eligibility.eligible);
-    } catch (err) {
-      console.error("Error checking Tabby eligibility:", err);
-      setIsTabbyEligible(false);
-    } finally {
-      setTabbyEligibilityLoading(false);
-    }
-  };
-
-  const handleEnrollWithTabby = async () => {
-    if (course?.isEnrolled || course?.isOwner) return;
-    if (!isTabbyEligible) {
-      toast.error("عذراً، خدمة تابي غير متاحة حالياً");
-      return;
-    }
-    try {
-      const { checkout_url } = await handleTabbyPayment(courseId, "ar");
-      if (checkout_url) window.location.href = checkout_url;
-    } catch (err) {
-      console.error("Error enrolling with Tabby:", err);
-      toast.error("حدث خطأ في التسجيل في الدورة");
-    }
-  };
-
   useEffect(() => {
     // Enable sticky by default on large screens
     const checkSticky = () => {
-      if (window.innerWidth >= 1024) { // lg breakpoint
+      if (window.innerWidth >= 1024) {
+        // lg breakpoint
         if (relatedCourses.length === 0) {
           setIsSticky(true);
           return;
@@ -123,13 +93,14 @@ export default function CourseOverviewPage() {
         }
 
         const cardRect = cardRef.current.getBoundingClientRect();
-        const relatedCoursesRect = relatedCoursesRef.current.getBoundingClientRect();
+        const relatedCoursesRect =
+          relatedCoursesRef.current.getBoundingClientRect();
         const scrollY = window.scrollY || window.pageYOffset;
-        
+
         // Calculate absolute positions
         const cardAbsoluteBottom = scrollY + cardRect.bottom;
         const relatedCoursesAbsoluteTop = scrollY + relatedCoursesRect.top;
-        
+
         // Stop sticky when card bottom would reach related courses top (with padding)
         if (cardAbsoluteBottom >= relatedCoursesAbsoluteTop - 100) {
           setIsSticky(false);
@@ -195,7 +166,22 @@ export default function CourseOverviewPage() {
         <div className="pt-20 flex items-center justify-center min-h-screen">
           <div className="text-center">
             <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#c44c6b] mx-auto"></div>
-            <p className="mt-4 text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل الدورة...</p>
+            <p
+              className="mt-4 text-gray-600 font-medium"
+              style={{
+                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                fontWeight: 500,
+                lineHeight: "1.6",
+                wordBreak: "keep-all",
+                overflowWrap: "break-word",
+                WebkitFontSmoothing: "antialiased",
+                textRendering: "optimizeLegibility",
+                unicodeBidi: "embed",
+                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+              }}
+            >
+              جاري تحميل الدورة...
+            </p>
           </div>
         </div>
         <Footer />
@@ -209,8 +195,36 @@ export default function CourseOverviewPage() {
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>حدث خطأ</h2>
-            <p className="text-gray-600 mb-4 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+            <h2
+              className="text-2xl font-bold text-gray-900 mb-4 font-medium"
+              style={{
+                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                fontWeight: 500,
+                lineHeight: "1.6",
+                wordBreak: "keep-all",
+                overflowWrap: "break-word",
+                WebkitFontSmoothing: "antialiased",
+                textRendering: "optimizeLegibility",
+                unicodeBidi: "embed",
+                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+              }}
+            >
+              حدث خطأ
+            </h2>
+            <p
+              className="text-gray-600 mb-4 font-medium"
+              style={{
+                fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                fontWeight: 500,
+                lineHeight: "1.6",
+                wordBreak: "keep-all",
+                overflowWrap: "break-word",
+                WebkitFontSmoothing: "antialiased",
+                textRendering: "optimizeLegibility",
+                unicodeBidi: "embed",
+                fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+              }}
+            >
               {error || "لم يتم العثور على الدورة"}
             </p>
             <button
@@ -227,38 +241,31 @@ export default function CourseOverviewPage() {
   }
 
   return (
-    <div
-      className="min-h-screen bg-white"
-      dir="rtl"
-    >
+    <div className="min-h-screen bg-white" dir="rtl">
       {/* Navbar */}
       <Navbar />
-      
+
       {/* Spacing to prevent overlap */}
       <div className="pt-20"></div>
-
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
           {/* Sticky Course Card Column */}
           <div className="lg:col-span-1 order-1 lg:order-1 mt-8">
-            <div 
+            <div
               ref={cardRef}
               className={isSticky ? "lg:sticky lg:top-8" : "lg:relative"}
             >
               <CoursePreviewCard
                 course={course}
                 onEnroll={handleEnrollNow}
-                onEnrollWithTabby={handleEnrollWithTabby}
                 isEnrolled={course.isEnrolled}
                 isOwner={course.isOwner}
-                isTabbyEligible={isTabbyEligible}
-                tabbyEligibilityLoading={tabbyEligibilityLoading}
               />
             </div>
           </div>
-          
+
           {/* Main Content Column */}
           <div className="lg:col-span-2 order-2 lg:order-1">
             {/* Course Overview */}
