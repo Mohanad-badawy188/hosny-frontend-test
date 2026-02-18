@@ -11,7 +11,7 @@ import {
 import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
 import { toast } from "sonner";
-import { UNAUTHORIZED_MESSAGE } from "@/lib/api";
+import { UNAUTHORIZED_MESSAGE } from "@/lib/api-constants";
 import { handlePayment } from "@/server-actions/payment";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";

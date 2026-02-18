@@ -1,8 +1,9 @@
+import "server-only";
 import { cookies } from "next/headers";
 import { logApiError } from "./error-logger";
+import { UNAUTHORIZED_MESSAGE } from "./api-constants";
 
-/** Message thrown on 401 so client can redirect to login (redirect() from server actions doesn't navigate in prod) */
-export const UNAUTHORIZED_MESSAGE = "UNAUTHORIZED";
+export { UNAUTHORIZED_MESSAGE };
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 

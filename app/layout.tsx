@@ -1,3 +1,7 @@
+/**
+ * Developed by Gadaou
+ * Root layout - applies to the entire application
+ */
 import type { Metadata } from "next";
 import "./globals.css";
 import { ToastContainer } from "react-toastify";
