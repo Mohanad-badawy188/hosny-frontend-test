@@ -16,14 +16,14 @@ export function middleware(request: NextRequest) {
   // Public routes that should not be protected (even if they start with protected prefixes)
   const publicRoutes = ["/teacher-profile"];
   const isPublicRoute = publicRoutes.some((route) =>
-    pathname.startsWith(route)
+    pathname.startsWith(route),
   );
 
   // Routes that require authentication
   const protectedRoutes = ["/student", "/teacher", "/admin"];
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
-  ) && !isPublicRoute; // Exclude public routes
+  const isProtectedRoute =
+    protectedRoutes.some((route) => pathname.startsWith(route)) &&
+    !isPublicRoute; // Exclude public routes
 
   // If accessing protected route without token or user, redirect to login
   if (isProtectedRoute && (!token || !userCookie)) {
@@ -42,19 +42,23 @@ export function middleware(request: NextRequest) {
         // If not a student trying to access student routes, redirect based on their role
         if (userRole === "TEACHER") {
           return NextResponse.redirect(
-            new URL("/teacher/dashboard", request.url)
+            new URL("/teacher/dashboard", request.url),
           );
         } else {
           return NextResponse.redirect(new URL("/", request.url));
         }
       }
 
-      if (pathname.startsWith("/teacher") && !pathname.startsWith("/teacher-profile") && userRole !== "TEACHER") {
+      if (
+        pathname.startsWith("/teacher") &&
+        !pathname.startsWith("/teacher-profile") &&
+        userRole !== "TEACHER"
+      ) {
         // If not a teacher trying to access teacher routes, redirect based on their role
         // Exclude teacher-profile routes as they are public
         if (userRole === "STUDENT") {
           return NextResponse.redirect(
-            new URL("/student/dashboard", request.url)
+            new URL("/student/dashboard", request.url),
           );
         } else {
           return NextResponse.redirect(new URL("/", request.url));
@@ -65,11 +69,11 @@ export function middleware(request: NextRequest) {
         // If not an admin trying to access admin routes, redirect based on their role
         if (userRole === "TEACHER") {
           return NextResponse.redirect(
-            new URL("/teacher/dashboard", request.url)
+            new URL("/teacher/dashboard", request.url),
           );
         } else if (userRole === "STUDENT") {
           return NextResponse.redirect(
-            new URL("/student/dashboard", request.url)
+            new URL("/student/dashboard", request.url),
           );
         } else {
           return NextResponse.redirect(new URL("/", request.url));
@@ -97,11 +101,11 @@ export function middleware(request: NextRequest) {
 
       if (userRole === "TEACHER") {
         return NextResponse.redirect(
-          new URL("/teacher/dashboard", request.url)
+          new URL("/teacher/dashboard", request.url),
         );
       } else if (userRole === "STUDENT") {
         return NextResponse.redirect(
-          new URL("/student/dashboard", request.url)
+          new URL("/student/dashboard", request.url),
         );
       }
     } catch (error) {
