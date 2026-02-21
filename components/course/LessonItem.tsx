@@ -9,6 +9,7 @@ import {
   Download,
   FileText,
   Radio,
+  Type,
   Clock,
   Award,
   GripVertical,
@@ -75,6 +76,8 @@ export default function LessonItem({
         return "المرفق";
       case "DOCUMENT":
         return "المستند";
+      case "TEXT":
+        return "نص فقط";
       case "LIVE_SESSION":
         return "الجلسة المباشرة";
       default:
@@ -92,6 +95,8 @@ export default function LessonItem({
         return Download;
       case "DOCUMENT":
         return FileText;
+      case "TEXT":
+        return Type;
       case "LIVE_SESSION":
         return Radio;
       default:
@@ -109,6 +114,8 @@ export default function LessonItem({
         return "text-green-600";
       case "DOCUMENT":
         return "text-orange-600";
+      case "TEXT":
+        return "text-amber-600";
       case "LIVE_SESSION":
         return "text-red-600";
       default:
@@ -126,6 +133,8 @@ export default function LessonItem({
         return "bg-green-50 text-green-700 border-green-200";
       case "DOCUMENT":
         return "bg-orange-50 text-orange-700 border-orange-200";
+      case "TEXT":
+        return "bg-amber-50 text-amber-700 border-amber-200";
       case "LIVE_SESSION":
         return "bg-red-50 text-red-700 border-red-200";
       default:

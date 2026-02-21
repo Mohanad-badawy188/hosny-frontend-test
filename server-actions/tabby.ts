@@ -55,11 +55,14 @@ export async function tabbyCheckout(courseId: string): Promise<TabbyCheckoutResp
 
 /**
  * Check if the user is eligible for Tabby (cart with multiple courses).
- * POST /tabby/pre-score/cart with no body.
+ * POST /tabby/pre-score/cart with optional voucherCode so backend uses discounted amount.
  */
-export async function tabbyPreScoreCart(): Promise<TabbyPreScoreResponse> {
+export async function tabbyPreScoreCart(
+  voucherCode?: string
+): Promise<TabbyPreScoreResponse> {
   try {
-    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score/cart", {});
+    const body = voucherCode ? { voucherCode } : {};
+    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score/cart", body);
     return response;
   } catch (error: unknown) {
     const err = error as { message?: string; data?: { message?: string } };

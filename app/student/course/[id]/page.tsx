@@ -240,7 +240,7 @@ export default function StudentCoursePage() {
           <div className="max-w-3xl mx-auto">
             <div
               className="flex-shrink-0 w-full px-8 sm:px-14 lg:px-18 pt-2 pb-0"
-              key={currentVideoUrl || currentAttachmentUrl}
+              key={`lesson-${currentLesson?.id ?? "none"}`}
             >
               {currentLesson?.type === "VIDEO" ? (
                 <VideoPlayer
@@ -255,6 +255,28 @@ export default function StudentCoursePage() {
                 />
               ) : currentLesson?.type === "QUIZ" ? (
                 <QuizViewer lesson={currentLesson} />
+              ) : currentLesson?.type === "TEXT" ? (
+                (() => {
+                  const lessonFromModules = currentLesson?.id
+                    ? modules
+                        .flatMap((m) => m.lessons || [])
+                        .find((l) => l.id === currentLesson.id)
+                    : null;
+                  const textContent =
+                    lessonFromModules?.textLesson?.content ??
+                    currentLesson?.textLesson?.content ??
+                    "";
+                  return (
+                    <div className="w-full min-h-[200px] bg-white rounded-xl border border-gray-200 p-6 overflow-y-auto">
+                      <div
+                        className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700"
+                        dir="rtl"
+                      >
+                        {textContent || "لا يوجد محتوى."}
+                      </div>
+                    </div>
+                  );
+                })()
               ) : (
                 <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
                   <p className="text-gray-500">نوع المحتوى غير مدعوم</p>

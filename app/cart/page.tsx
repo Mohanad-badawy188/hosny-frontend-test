@@ -80,7 +80,7 @@ export default function CartPage() {
   >(null);
   const [isTabbyProcessing, setIsTabbyProcessing] = useState(false);
 
-  // Initialize applied voucher from cart if it exists
+  // Sync applied voucher from cart when cart has voucher; don't clear when cart was refetched without voucher but still has discount (e.g. after Tabby eligibility refetch)
   useEffect(() => {
     if (cart?.voucher) {
       setAppliedVoucher({
@@ -88,12 +88,12 @@ export default function CartPage() {
         discountAmount: cart.voucher.discountAmount,
         discountPercentage: cart.voucher.discountPercentage,
       });
-    } else {
+    } else if (!cart?.summary?.discount || cart.summary.discount <= 0) {
       setAppliedVoucher(null);
     }
   }, [cart]);
 
-  // Tabby eligibility check (single course or cart)
+  // Tabby eligibility check (single course or cart); pass voucher so pre-score uses discounted amount
   useEffect(() => {
     if (!cart || cart.items.length === 0) {
       setTabbyEligible(null);
@@ -103,10 +103,11 @@ export default function CartPage() {
     let cancelled = false;
     setTabbyEligibilityLoading(true);
     setTabbyRejectionMessage(null);
+    const voucherForEligibility = cart?.voucher?.code || appliedVoucher?.code || undefined;
     const check =
       cart.items.length === 1
         ? tabbyPreScore(cart.items[0].courseId)
-        : tabbyPreScoreCart();
+        : tabbyPreScoreCart(voucherForEligibility);
     check
       .then((res) => {
         if (cancelled) return;
@@ -128,6 +129,8 @@ export default function CartPage() {
     cart?.items?.[0]?.courseId,
     cart?.summary?.subtotal,
     cart?.summary?.discount,
+    cart?.voucher?.code,
+    appliedVoucher?.code,
   ]);
 
   const handleApplyVoucher = async () => {
@@ -161,6 +164,22 @@ export default function CartPage() {
           position: "top-right",
           autoClose: 2000,
         });
+        // Re-check Tabby eligibility with updated price (pass voucher so backend uses discounted amount)
+        setTabbyEligibilityLoading(true);
+        setTabbyRejectionMessage(null);
+        const voucherForEligibilityAfterApply = updatedCart?.voucher?.code || undefined;
+        const check =
+          updatedCart.items.length === 1
+            ? tabbyPreScore(updatedCart.items[0].courseId)
+            : tabbyPreScoreCart(voucherForEligibilityAfterApply);
+        check
+          .then((res) => {
+            setTabbyEligible(res.eligible);
+            if (!res.eligible && res.message)
+              setTabbyRejectionMessage(res.message);
+          })
+          .catch(() => setTabbyEligible(true))
+          .finally(() => setTabbyEligibilityLoading(false));
       }
     } catch (error: any) {
       console.error("Error applying voucher:", error);
@@ -420,12 +439,13 @@ export default function CartPage() {
     if (!cart || cart.items.length === 0) return;
     try {
       setIsTabbyProcessing(true);
+      // Use cart.voucher.code so Tabby gets the discounted price (cart.voucher is set by backend when voucher was applied)
+      const voucherToSend =
+        cart?.voucher?.code || appliedVoucher?.code || voucherCode.trim() || undefined;
       const response =
         cart.items.length === 1
           ? await tabbyCheckout(cart.items[0].courseId)
-          : await tabbyCheckoutCart(
-              appliedVoucher?.code || voucherCode.trim() || undefined,
-            );
+          : await tabbyCheckoutCart(voucherToSend);
       if (response.checkout_url && response.status === "created") {
         window.location.href = response.checkout_url;
         return;

@@ -102,7 +102,7 @@ export interface Lesson {
   description: string;
   order: number;
   duration: number;
-  type: "VIDEO" | "QUIZ" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION";
+  type: "VIDEO" | "QUIZ" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION" | "TEXT";
   isPreview: boolean;
   moduleId: string;
   createdAt: string;
@@ -135,6 +135,13 @@ export interface Lesson {
   // Document-specific fields
   documentUrl?: string;
   documentType?: string;
+
+  // Text-only lesson
+  textLesson?: {
+    id: string;
+    lessonId: string;
+    content: string;
+  };
 
   userProgress?: {
     id: string;

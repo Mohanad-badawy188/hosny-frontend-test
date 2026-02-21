@@ -9,6 +9,7 @@ import {
   Target,
   FileText,
   Radio,
+  Type,
 } from "lucide-react";
 import { Lesson } from "@/types/course";
 import {
@@ -49,6 +50,8 @@ export default function LessonItem({
         return <Target className="w-3 h-3" />;
       case "DOCUMENT":
         return <FileText className="w-3 h-3" />;
+      case "TEXT":
+        return <Type className="w-3 h-3" />;
       case "LIVE_SESSION":
         return <Radio className="w-3 h-3" />;
       default:
@@ -66,6 +69,8 @@ export default function LessonItem({
         return "اختبار";
       case "DOCUMENT":
         return "مستند";
+      case "TEXT":
+        return "نص فقط";
       case "LIVE_SESSION":
         return "جلسة مباشرة";
       default:
@@ -111,6 +116,8 @@ export default function LessonItem({
               <File className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "DOCUMENT" ? (
               <FileText className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
+            ) : lesson.type === "TEXT" ? (
+              <Type className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "LIVE_SESSION" ? (
               <Radio className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : (
@@ -124,6 +131,8 @@ export default function LessonItem({
             <File className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
           ) : lesson.type === "DOCUMENT" ? (
             <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+          ) : lesson.type === "TEXT" ? (
+            <Type className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
           ) : lesson.type === "LIVE_SESSION" ? (
             <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
           ) : (

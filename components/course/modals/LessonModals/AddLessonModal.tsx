@@ -15,10 +15,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Play, FileQuestion, Download } from "lucide-react";
+import { Play, FileQuestion, Download, FileText } from "lucide-react";
 import AddVideoModal from "./AddVideoModal";
 import AddQuizModal from "./AddQuizModal";
 import AddAttachmentModal from "./AddAttachmentModal";
+import AddTextModal from "./AddTextModal";
 
 interface AddLessonModalProps {
   show: boolean;
@@ -27,7 +28,7 @@ interface AddLessonModalProps {
   refetchCourse: () => void;
 }
 
-type LessonType = "VIDEO" | "QUIZ" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION";
+type LessonType = "VIDEO" | "QUIZ" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION" | "TEXT";
 
 const lessonTypes = [
   {
@@ -54,6 +55,14 @@ const lessonTypes = [
     color: "from-green-500 to-green-600",
     available: true,
   },
+  {
+    type: "TEXT" as LessonType,
+    title: "نص فقط",
+    description: "درس نصي بدون فيديو أو مرفقات",
+    icon: FileText,
+    color: "from-amber-500 to-amber-600",
+    available: true,
+  },
 ];
 
 export default function AddLessonModal({
@@ -66,6 +75,7 @@ export default function AddLessonModal({
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showAttachmentModal, setShowAttachmentModal] = useState(false);
+  const [showTextModal, setShowTextModal] = useState(false);
 
   const handleTypeSelect = (type: LessonType) => {
     setSelectedType(type);
@@ -83,6 +93,10 @@ export default function AddLessonModal({
         setShowAttachmentModal(true);
         onClose();
         break;
+      case "TEXT":
+        setShowTextModal(true);
+        onClose();
+        break;
       default:
         break;
     }
@@ -92,6 +106,7 @@ export default function AddLessonModal({
     setShowVideoModal(false);
     setShowQuizModal(false);
     setShowAttachmentModal(false);
+    setShowTextModal(false);
     setSelectedType(null);
   };
 
@@ -171,6 +186,14 @@ export default function AddLessonModal({
         refetchCourse={refetchCourse}
         moduleId={moduleId}
         show={showAttachmentModal}
+        onClose={handleCloseSubModal}
+      />
+
+      {/* Text-only Modal */}
+      <AddTextModal
+        refetchCourse={refetchCourse}
+        moduleId={moduleId}
+        show={showTextModal}
         onClose={handleCloseSubModal}
       />
     </>

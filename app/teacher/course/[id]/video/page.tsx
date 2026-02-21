@@ -66,7 +66,7 @@ export default function TeacherVideoPage() {
       }
     };
     fetchCourse();
-  }, [courseId, lessonId]);
+  }, [courseId, moduleId, lessonId]);
 
   useEffect(() => {
     const fetchLessonContent = async () => {
@@ -196,10 +196,11 @@ export default function TeacherVideoPage() {
           onToggleModule={toggleModule}
         />
 
-        <div className="flex-1">
+        {/* Reserve space for fixed sidebar (RTL: sidebar on right) so content is not covered */}
+        <div className="flex-1 min-w-0 lg:mr-64 mt-2 lg:mt-0">
           <div
             className="flex-shrink-0 w-full px-2 sm:px-4 lg:px-6 pt-1 pb-0"
-            key={currentVideoUrl}
+            key={`lesson-${currentLesson?.id ?? "none"}`}
           >
             {currentLesson?.type === "VIDEO" ? (
               <VideoPlayer
@@ -214,6 +215,29 @@ export default function TeacherVideoPage() {
               />
             ) : currentLesson?.type === "QUIZ" ? (
               <QuizViewer lesson={currentLesson} />
+            ) : currentLesson?.type === "TEXT" ? (
+              (() => {
+                // Use lesson from modules so we always have textLesson from API
+                const lessonFromModules = currentLesson?.id
+                  ? modules
+                      .flatMap((m) => m.lessons || [])
+                      .find((l) => l.id === currentLesson.id)
+                  : null;
+                const textContent =
+                  lessonFromModules?.textLesson?.content ??
+                  currentLesson?.textLesson?.content ??
+                  "";
+                return (
+                  <div className="w-full min-h-[200px] bg-white rounded-xl border border-gray-200 p-6 overflow-y-auto">
+                    <div
+                      className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700"
+                      dir="rtl"
+                    >
+                      {textContent || "لا يوجد محتوى."}
+                    </div>
+                  </div>
+                );
+              })()
             ) : (
               <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
                 <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
