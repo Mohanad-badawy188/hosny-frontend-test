@@ -444,7 +444,7 @@ export default function CartPage() {
         cart?.voucher?.code || appliedVoucher?.code || voucherCode.trim() || undefined;
       const response =
         cart.items.length === 1
-          ? await tabbyCheckout(cart.items[0].courseId)
+          ? await tabbyCheckout(cart.items[0].courseId, voucherToSend)
           : await tabbyCheckoutCart(voucherToSend);
       if (response.checkout_url && response.status === "created") {
         window.location.href = response.checkout_url;

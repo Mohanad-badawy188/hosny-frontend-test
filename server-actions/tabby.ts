@@ -44,12 +44,15 @@ export async function tabbyPreScore(courseId: string): Promise<TabbyPreScoreResp
 
 /**
  * Create a Tabby checkout session for a single course.
- * Redirect to checkout_url when present.
+ * Pass voucherCode so Tabby charges the price after voucher discount.
  */
-export async function tabbyCheckout(courseId: string): Promise<TabbyCheckoutResponse> {
-  const response = await api.post<TabbyCheckoutResponse>("/tabby/checkout", {
-    courseId,
-  });
+export async function tabbyCheckout(
+  courseId: string,
+  voucherCode?: string
+): Promise<TabbyCheckoutResponse> {
+  const body: { courseId: string; voucherCode?: string } = { courseId };
+  if (voucherCode) body.voucherCode = voucherCode;
+  const response = await api.post<TabbyCheckoutResponse>("/tabby/checkout", body);
   return response;
 }
 

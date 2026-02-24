@@ -73,12 +73,13 @@ export async function checkTabbyEligibility(courseId: string): Promise<{
   }
 }
 
-/** Tabby payment for a single course - returns checkout_url for redirect */
+/** Tabby payment for a single course - returns checkout_url for redirect. Pass voucherCode to charge price after voucher. */
 export async function handleTabbyPayment(
   courseId: string,
-  _lang?: string
+  _lang?: string,
+  voucherCode?: string
 ): Promise<{ checkout_url: string }> {
-  const response = await tabbyCheckout(courseId);
+  const response = await tabbyCheckout(courseId, voucherCode);
   if (response.checkout_url && response.status === "created") {
     return { checkout_url: response.checkout_url };
   }
