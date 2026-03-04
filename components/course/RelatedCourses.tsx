@@ -194,18 +194,6 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                       e.currentTarget.style.backgroundColor = "#dbe1e3";
                     }}
                   >
-                    {course.level}
-                  </Badge>
-                  <Badge
-                    className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
-                    style={{ backgroundColor: "#dbe1e3" }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "#873b6f";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "#dbe1e3";
-                    }}
-                  >
                     {course.lessonsCount || course._count?.lessons || 0} درس
                   </Badge>
                 </div>

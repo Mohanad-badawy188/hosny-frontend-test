@@ -107,7 +107,7 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="py-8 bg-white"
+        className="bg-white pt-20 pb-2 md:pt-24"
       >
         <div className="container mx-auto px-4">
           <div className="text-right mb-16">
@@ -179,7 +179,7 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="py-8 bg-white"
+        className="bg-white pt-20 pb-2 md:pt-24"
       >
         <div className="container mx-auto px-4">
           <div className="text-right">
@@ -232,62 +232,46 @@ export default function CoursesSection() {
   }
 
   return (
-    <section id="courses-section" ref={ref} dir="rtl" className="py-8 bg-white">
+    <section id="courses-section" ref={ref} dir="rtl" className="bg-white pt-20 pb-2 md:pt-24">
+      {/* Header: title + subtitle right, orange pill button left */}
       <motion.div
         initial={{ opacity: 0, y: 50 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8 }}
-        className="text-right mb-16 px-4"
+        className="mx-auto mb-20 flex max-w-6xl flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:mb-24"
       >
-        <h2
-          className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto"
-          dir="rtl"
-          style={{
-            lineHeight: "1.4",
-            paddingTop: "0",
-            paddingBottom: "0.1rem",
-          }}
-        >
-          <Image
-            src="/icon2.png"
-            alt="Bullet point"
-            width={80}
-            height={80}
-            className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
-          />
-          <span
-            style={{
-              lineHeight: "1.4",
-              paddingTop: "0.5rem",
-              paddingBottom: "0.5rem",
-              display: "inline-block",
-            }}
+        <div className="flex-1 text-right">
+          <h2
+            className="mb-2 text-3xl font-bold md:text-4xl"
+            dir="rtl"
+            style={{ color: "#6f2c6f", lineHeight: 1.3 }}
           >
-            <span
-              className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent"
-              style={{
-                lineHeight: "1.4",
-                display: "inline-block",
-                paddingBottom: "0.2rem",
-              }}
-            >
-              الدورات الأكثر تقييماً
-            </span>
-          </span>
-        </h2>
-        <p
-          className="text-xl text-black text-right font-medium"
-          style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
+            الدورات الأكثر تقييماً
+          </h2>
+          <p
+            className="text-base text-black"
+            style={{ lineHeight: 1.6 }}
+          >
+            اكتشف مجموعة من أفضل الدورات التدريبية المصممة خصيصاً لتطوير مهاراتك
+          </p>
+        </div>
+        <motion.button
+          type="button"
+          onClick={() => router.push("/all-courses")}
+          className="shrink-0 rounded-full px-7 py-3.5 text-base font-semibold text-white shadow-md transition-colors"
+          style={{ backgroundColor: "#f9a249" }}
+          whileHover={{ scale: 1.05, boxShadow: "0 6px 20px rgba(249, 162, 73, 0.4)" }}
+          whileTap={{ scale: 0.98 }}
         >
-          اكتشف مجموعة من أفضل الدورات التدريبية المصممة خصيصاً لتطوير مهاراتك
-        </p>
+          عرض كل المواد
+        </motion.button>
       </motion.div>
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8, delay: 0.3 }}
-        className="mb-16 px-4"
+        className="mb-6 px-4"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 max-w-6xl mx-auto">
           {courses.slice(0, 6).map((course, index) => (
@@ -304,30 +288,6 @@ export default function CoursesSection() {
           ))}
         </div>
       </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8, delay: 1 }}
-        className="text-center px-4"
-      >
-        <motion.button
-          onClick={() => router.push("/all-courses")}
-          whileHover={{
-            scale: 1.05,
-            boxShadow: "0 20px 40px rgba(196, 76, 107, 0.3)",
-          }}
-          whileTap={{ scale: 0.95 }}
-          className="bg-gradient-to-r from-[#873b6f] to-[#873b6f] text-white px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer"
-        >
-          اعرض المزيد
-        </motion.button>
-      </motion.div>
-
-      {/* Luxury Separator Line */}
-      <div className="relative mt-16 mb-8">
-        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
-      </div>
 
       {/* Login Prompt Modal */}
       <LoginPromptModal

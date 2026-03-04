@@ -1,247 +1,129 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { useInView } from "framer-motion"
-import { useRef } from "react"
-import Image from "next/image"
-import { Card, CardContent } from "@/components/ui/card"
-import { Star, Quote } from "lucide-react"
+import { motion, useInView } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const ACCENT = "#873b6f"; // reddish-purple
+
+const testimonials = [
+  {
+    avatar: "/male1.png",
+    quote:
+      "منصة حسني غيرت طريقتي في الدراسة تماما. الشرح مبسط والأساتذة متمكنون جدا. حصلت على معدل 4.9 بفضل الله ثم المنصة.",
+    name: "فهد القحطاني",
+    affiliation: "طالب إدارة أعمال - جامعة الملك فيصل",
+  },
+  {
+    avatar: "/male1.png",
+    quote:
+      "أفضل منصة تعليمية جربتها في المملكة. المحتوى منظم والشرح واضح جداً. استفدت كثيراً من الدورات وحققت نتائج ممتازة في الاختبارات.",
+    name: "عبدالله الشمري",
+    affiliation: "طالب هندسة - جامعة الملك فيصل",
+  },
+  {
+    avatar: "/female1.png",
+    quote:
+      "تجربة رائعة ومنصة موثوقة. الأساتذة متميزون والمنهج يواكب أحدث المتطلبات الأكاديمية. أنصح بها كل طالب في السعودية.",
+    name: "نورة العتيبي",
+    affiliation: "طالبة طب - جامعة الملك فيصل",
+  },
+];
 
 export default function TestimonialsSection() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const [index, setIndex] = useState(0);
+  const t = testimonials[index];
 
-  const testimonials = [
-    {
-      name: "أحمد محمد",
-      role: "طالب هندسة",
-      content: "المنصة ساعدتني كثيراً في فهم المواد الصعبة. المدربون محترفون والمحتوى ممتاز",
-      rating: 5,
-      avatar: "أ",
-      color: "from-[#873b6f] to-[#873b6f]",
-    },
-    {
-      name: "فاطمة أحمد",
-      role: "طالبة طب",
-      content: "تجربة تعليمية رائعة مع أساليب تدريس حديثة ومتطورة. أنصح بها بشدة",
-      rating: 5,
-      avatar: "ف",
-      color: "from-[#873b6f] to-[#873b6f]",
-    },
-    {
-      name: "محمد علي",
-      role: "طالب حاسوب",
-      content: "المحتوى التفاعلي والدعم المستمر جعل التعلم أسهل وأكثر متعة",
-      rating: 5,
-      avatar: "م",
-      color: "from-[#873b6f] to-[#873b6f]",
-    },
-    {
-      name: "نورا سالم",
-      role: "طالبة أعمال",
-      content: "منصة متميزة بكل المقاييس. التنظيم والجودة في أعلى مستوياتها",
-      rating: 5,
-      avatar: "ن",
-      color: "from-[#873b6f] to-[#873b6f]",
-    },
-    {
-      name: "خالد يوسف",
-      role: "طالب صيدلة",
-      content: "الشرح واضح والأمثلة عملية. استفدت كثيراً من الدورات المتاحة",
-      rating: 5,
-      avatar: "خ",
-      color: "from-[#873b6f] to-[#873b6f]",
-    },
-    {
-      name: "سارة أحمد",
-      role: "طالبة تمريض",
-      content: "أفضل منصة تعليمية جربتها. المدربون ودودون والمحتوى شامل",
-      rating: 5,
-      avatar: "س",
-      color: "from-[#873b6f] to-[#873b6f]",
-    },
-  ]
+  const goPrev = () => setIndex((i) => (i - 1 + testimonials.length) % testimonials.length);
+  const goNext = () => setIndex((i) => (i + 1) % testimonials.length);
 
-  // Duplicate testimonials for seamless scrolling
-  const firstRow = [...testimonials, ...testimonials]
-  const secondRow = [...testimonials, ...testimonials]
+  useEffect(() => {
+    const t = setInterval(() => {
+      setIndex((i) => (i + 1) % testimonials.length);
+    }, 3000);
+    return () => clearInterval(t);
+  }, []);
 
   return (
-    <section ref={ref} className="py-8 bg-white">
-
-      {/* Title Section */}
-      <div className="container mx-auto px-4 mb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
+    <section ref={ref} className="bg-white py-12 md:py-16" dir="rtl">
+      <div className="mx-auto max-w-7xl px-6 lg:px-16">
+        {/* Title */}
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-right"
+          transition={{ duration: 0.6 }}
+          className="mb-10 text-center text-3xl font-bold md:text-4xl"
+          style={{ color: "#6f2c6f", lineHeight: 1.3 }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
-            <Image
-              src="/icon2.png"
-              alt="Bullet point"
-              width={80}
-              height={80}
-              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
-            />
-            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>ماذا قال طلابنا عن المنصة؟</span>
-            </span>
-          </h2>
-          <p className="text-xl text-black text-right font-medium" style={{marginLeft: 'auto', maxWidth: 'fit-content', fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
-            اكتشف تجارب طلابنا وآرائهم حول رحلتهم التعليمية معنا
-          </p>
+          ماذا قال طلابنا عن المنصة؟
+        </motion.h2>
+
+        {/* Carousel: arrows + card */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex items-center justify-center gap-4 md:gap-6"
+        >
+          {/* Left arrow (visually right in RTL) */}
+          <button
+            type="button"
+            onClick={goPrev}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-opacity hover:opacity-90"
+            style={{ borderColor: ACCENT }}
+            aria-label="السابق"
+          >
+            <ChevronRight className="h-6 w-6" style={{ color: ACCENT }} />
+          </button>
+
+          {/* Card */}
+          <motion.div
+            key={index}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            className="flex min-w-0 flex-1 max-w-4xl flex-col items-center rounded-3xl bg-white px-8 py-10 text-center shadow-lg md:px-12 md:py-12"
+            style={{
+              boxShadow: "0 10px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)",
+            }}
+          >
+            {/* Avatar */}
+            <div className="mb-6 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-50">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={t.avatar} alt="" className="h-full w-full object-cover" />
+            </div>
+            {/* Quote */}
+            <p
+              className="mb-6 max-w-xl text-center text-base leading-relaxed text-gray-800 md:text-[1.0625rem]"
+              style={{ lineHeight: 1.85 }}
+            >
+              &quot;{t.quote}&quot;
+            </p>
+            {/* Name */}
+            <p
+              className="mb-2 text-center text-xl font-bold md:text-2xl"
+              style={{ color: ACCENT }}
+            >
+              {t.name}
+            </p>
+            {/* Affiliation */}
+            <p className="text-center text-sm text-gray-500 md:text-base">{t.affiliation}</p>
+          </motion.div>
+
+          {/* Right arrow (visually left in RTL) */}
+          <button
+            type="button"
+            onClick={goNext}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-opacity hover:opacity-90"
+            style={{ borderColor: ACCENT }}
+            aria-label="التالي"
+          >
+            <ChevronLeft className="h-6 w-6" style={{ color: ACCENT }} />
+          </button>
         </motion.div>
       </div>
-
-      {/* Floating Auto-scrolling testimonials */}
-      {/* First row - Left to Right */}
-      <div className="relative mb-16">
-            <motion.div
-              className="flex gap-8"
-              animate={{
-                x: ["-50%", "0%"],
-              }}
-              transition={{
-                duration: 40,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "linear",
-              }}
-              style={{ width: "200%" }}
-            >
-              {firstRow.map((testimonial, index) => (
-                <motion.div 
-                  key={index} 
-                  className="flex-shrink-0 w-96"
-                  whileHover={{ 
-                    scale: 1.02,
-                    y: -5,
-                    transition: { duration: 0.3 }
-                  }}
-                >
-                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#873b6f]/30 transition-all duration-300">
-
-                    <CardContent className="p-6 relative" dir="rtl">
-                      {/* Enhanced Quote Icon */}
-                      <motion.div 
-                        className="absolute top-4 left-4 opacity-20 group-hover:opacity-40 transition-opacity duration-300"
-                        animate={{
-                          scale: [1, 1.1, 1],
-                        }}
-                        transition={{
-                          duration: 3,
-                          repeat: Number.POSITIVE_INFINITY,
-                          ease: "easeInOut",
-                        }}
-                      >
-                        <Quote className="w-6 h-6 text-gray-400" />
-                      </motion.div>
-
-                      {/* Author Info at Top */}
-                      <div className="mb-4">
-                        <h4 className="font-black text-gray-800 text-xl group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
-                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{testimonial.role}</p>
-                      </div>
-
-                      {/* Enhanced Rating */}
-                      <div className="flex items-center space-x-reverse space-x-1 mb-4">
-                        {[...Array(testimonial.rating)].map((_, i) => (
-                          <motion.div
-                            key={i}
-                            initial={{ scale: 0, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ delay: i * 0.1, duration: 0.3 }}
-                          >
-                            <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                          </motion.div>
-                        ))}
-                      </div>
-
-                      {/* Enhanced Content */}
-                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>"{testimonial.content}"</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* Second row - Right to Left */}
-          <div className="relative">
-            <motion.div
-              className="flex gap-8"
-              animate={{
-                x: ["0%", "-50%"],
-              }}
-              transition={{
-                duration: 35,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "linear",
-              }}
-              style={{ width: "200%" }}
-            >
-              {secondRow.map((testimonial, index) => (
-                <motion.div 
-                  key={index} 
-                  className="flex-shrink-0 w-96"
-                  whileHover={{ 
-                    scale: 1.02,
-                    y: -5,
-                    transition: { duration: 0.3 }
-                  }}
-                >
-                  <Card className="h-full border border-gray-200 shadow-lg bg-transparent relative overflow-hidden group hover:shadow-xl hover:border-[#873b6f]/30 transition-all duration-300">
-
-                    <CardContent className="p-6 relative" dir="rtl">
-                      {/* Enhanced Quote Icon */}
-                      <motion.div 
-                        className="absolute top-4 left-4 opacity-20 group-hover:opacity-40 transition-opacity duration-300"
-                        animate={{
-                          scale: [1, 1.1, 1],
-                        }}
-                        transition={{
-                          duration: 3,
-                          repeat: Number.POSITIVE_INFINITY,
-                          ease: "easeInOut",
-                        }}
-                      >
-                        <Quote className="w-6 h-6 text-gray-400" />
-                      </motion.div>
-
-                      {/* Author Info at Top */}
-                      <div className="mb-4">
-                        <h4 className="font-black text-gray-800 text-xl group-hover:text-gray-900 transition-colors duration-300 mb-1">{testimonial.name}</h4>
-                        <p className="text-lg font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{testimonial.role}</p>
-                      </div>
-
-                      {/* Enhanced Rating */}
-                      <div className="flex items-center space-x-reverse space-x-1 mb-4">
-                        {[...Array(testimonial.rating)].map((_, i) => (
-                          <motion.div
-                            key={i}
-                            initial={{ scale: 0, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ delay: i * 0.1, duration: 0.3 }}
-                          >
-                            <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                          </motion.div>
-                        ))}
-                      </div>
-
-                      {/* Enhanced Content */}
-                      <p className="text-gray-700 leading-relaxed text-sm group-hover:text-gray-800 transition-colors duration-300 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>"{testimonial.content}"</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-
-      {/* Luxury Separator Line */}
-      <div className="relative mt-16 mb-8">
-        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
-      </div>
     </section>
-  )
+  );
 }

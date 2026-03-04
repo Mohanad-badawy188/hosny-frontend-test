@@ -60,7 +60,7 @@ export default function ServicesSection() {
             </h2>
 
             {/* Intro paragraph */}
-            <p className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-gray-800" style={{ lineHeight: 1.85 }}>
+            <p className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black" style={{ lineHeight: 1.85 }}>
               نؤمن في منصة حسني أن جودة التعليم تبدأ من جودة المعلم، لذلك نحرص على اختيار مدرسين من تخصصات هندسية وعلمية دقيقة يجمعون بين عمق الفهم والخبرة الأكاديمية. مدرسونا مروا بتجربة الطالب نفسها، ويدركون احتياجاته وتحدياته بدقة.
             </p>
 
@@ -107,7 +107,7 @@ export default function ServicesSection() {
                     >
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-relaxed text-gray-700 md:text-base" style={{ lineHeight: 1.75 }}>
+                    <p className="text-sm leading-relaxed text-black md:text-base" style={{ lineHeight: 1.75 }}>
                       {item.description}
                     </p>
                   </div>
@@ -131,11 +131,6 @@ export default function ServicesSection() {
             />
           </div>
         </div>
-      </div>
-
-      {/* Luxury Separator Line */}
-      <div className="relative mt-16 mb-0">
-        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent" />
       </div>
     </section>
   );

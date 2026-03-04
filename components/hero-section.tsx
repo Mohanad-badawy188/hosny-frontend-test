@@ -64,14 +64,14 @@ export default function HeroSection() {
             <div className="flex w-full max-w-xl flex-col gap-10 sm:gap-12">
               <h1
                 className="text-5xl font-bold lg:text-6xl"
-                style={{ color: "#3D1535", lineHeight: "1.35" }}
+                style={{ color: "#6f2c6f", lineHeight: "1.35" }}
               >
                 <span className="block">منصة حسني</span>
                 <span className="mt-2 block">بوابتك نحو التفوق</span>
               </h1>
 
               <p
-                className="text-base leading-relaxed text-gray-600"
+                className="text-base leading-relaxed text-black"
                 style={{ lineHeight: "1.9" }}
               >
                 منصة حسني هي منصة تعليمية رقمية تهدف إلى تقديم تجربة تعليمية متكاملة
