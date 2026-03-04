@@ -10,6 +10,7 @@ import {
   Linkedin,
   Mail,
   Phone,
+  MapPin,
 } from "lucide-react";
 
 const FOOTER_BG = "#883b6f";
@@ -39,21 +40,20 @@ export default function Footer({ variant = "default" }: FooterProps) {
   ];
 
   return (
-    <footer ref={ref} dir="rtl" className="mt-auto overflow-hidden px-0 py-0">
-      {/* Single footer card: rounded on all four corners, inset from left/right like the image */}
+    <footer ref={ref} dir="rtl" className="mt-auto">
+      {/* Purple card — fully rounded on all 4 corners, inset on left/right */}
       <div className="mx-4 overflow-hidden rounded-3xl md:mx-8 lg:mx-12 xl:mx-16">
-        {/* Main purple section */}
         <div
           className="px-6 pb-10 pt-10 md:px-10 lg:px-16"
           style={
-          variant === "luxury"
-            ? {
-                backgroundImage:
-                  "linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)",
-              }
-            : { backgroundColor: FOOTER_BG }
-        }
-      >
+            variant === "luxury"
+              ? {
+                  backgroundImage:
+                    "linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)",
+                }
+              : { backgroundColor: FOOTER_BG }
+          }
+        >
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 gap-8 text-right md:grid-cols-2 lg:grid-cols-4 lg:gap-10">
             {/* Column 1: منصة حسني + description + social */}
@@ -179,64 +179,53 @@ export default function Footer({ variant = "default" }: FooterProps) {
               </h3>
               <div className="flex flex-col gap-2">
                 <a
-                  href="tel:+966500000000"
-                  className="flex items-center justify-end gap-2 text-sm text-white transition-opacity hover:opacity-90"
+                  href="tel:+966503617817"
+                  className="flex items-center gap-2 text-sm text-white transition-opacity hover:opacity-90"
                 >
-                  <span>+966 500 000 000</span>
                   <Phone className="h-4 w-4 shrink-0 text-white" />
+                  <span dir="ltr">+966503617817</span>
                 </a>
                 <a
-                  href="mailto:info@hosny-platform.com"
-                  className="flex items-center justify-end gap-2 text-sm text-white transition-opacity hover:opacity-90"
+                  href="mailto:info@husniacademy.com"
+                  className="flex items-center gap-2 text-sm text-white transition-opacity hover:opacity-90"
                 >
-                  <span>info@hosny-platform.com</span>
                   <Mail className="h-4 w-4 shrink-0 text-white" />
+                  <span>info@husniacademy.com</span>
                 </a>
+                <div className="flex items-center gap-2 text-sm text-white">
+                  <MapPin className="h-4 w-4 shrink-0 text-white" />
+                  <span>الرياض، المملكة العربية السعودية</span>
+                </div>
               </div>
             </motion.div>
           </div>
         </div>
+        </div>
       </div>
+      {/* Purple card ends — white strip below is separate, full width */}
 
-        {/* White bottom bar: same card, curved bottom from wrapper */}
-        <div className="flex flex-col items-center justify-between gap-4 bg-white px-6 py-5 md:flex-row md:px-10 lg:px-12">
-        <p className="text-center text-sm text-gray-700 md:text-right">
-          كل الحقوق محفوظة لي منصة حسني
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          <span className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            Apple Pay
-          </span>
-          <span className="text-xs font-semibold text-blue-600">VISA</span>
-          <span className="text-xs font-medium text-gray-600">STC Pay</span>
+      {/* White strip: full-width, no rounding, below the card */}
+      <div className="flex flex-col items-center justify-between gap-4 bg-white px-6 py-5 md:flex-row md:px-12 lg:px-20">
+        <p className="text-sm text-gray-700">
+          كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp; تم التطوير بواسطه{" "}
           <a
-            href="https://tabby.ai"
+            href="https://gadaou.ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center"
-            aria-label="Tabby"
+            className="font-semibold text-[#883b6f] hover:underline"
           >
-            <img
-              src="/tabby.svg"
-              alt="Tabby"
-              className="h-6 w-auto object-contain opacity-90"
-            />
+            Gadaou.Ai
           </a>
-          <span className="text-xs font-medium text-gray-600">Tamara</span>
-          <span className="flex h-6 items-center gap-0.5">
-            <span
-              className="h-4 w-4 rounded-full border-2 border-red-500"
-              style={{ borderColor: "#eb001b" }}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
+          {["f1", "f2", "f3", "f4", "f5", "f6"].map((name) => (
+            <img
+              key={name}
+              src={`/${name}.png`}
+              alt=""
+              className="h-5 w-auto object-contain"
             />
-            <span
-              className="h-4 w-4 rounded-full border-2 border-orange-500 -mr-2"
-              style={{ borderColor: "#f79e1b" }}
-            />
-            <span className="ml-1 text-xs font-medium text-gray-600">
-              Mastercard
-            </span>
-          </span>
-        </div>
+          ))}
         </div>
       </div>
     </footer>
