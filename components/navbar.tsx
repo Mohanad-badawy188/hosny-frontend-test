@@ -4,14 +4,13 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
-  Home,
-  BookOpen,
-  Search,
   User as UserIcon,
   ChevronDown,
   Menu,
   X,
   LayoutDashboard,
+  BookOpen,
+  BadgeCheck,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,42 +18,28 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CartIcon } from "@/components/cart";
 import { getUser, logout, User } from "@/server-actions/auth";
 
+const NAV_LINKS = [
+  { label: "الرئيسية", href: "/", scrollTo: "" },
+  { label: "المواد", href: "#subjects-section", scrollTo: "subjects-section" },
+  { label: "من نحن", href: "#features-section", scrollTo: "features-section" },
+];
+
 export default function Navbar() {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(1); // Demo count
-  const [searchQuery, setSearchQuery] = useState("");
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [dropdownPosition, setDropdownPosition] = useState({
-    top: 0,
-    right: 0,
-  });
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, right: 0 });
   const profileButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Always show navbar on cart page, all-courses page, auth pages, student pages, teacher pages, course pages, and teacher profile pages
-  const shouldShowNavbar =
-    isScrolled ||
-    pathname === "/cart" ||
-    pathname === "/all-courses" ||
-    pathname === "/login" ||
-    pathname === "/signup" ||
-    pathname.startsWith("/student/") ||
-    pathname.startsWith("/teacher/") ||
-    pathname.startsWith("/teacher-profile/") ||
-    pathname.startsWith("/course/") ||
-    pathname.startsWith("/admin/");
-
-  // Fetch user data on component mount
   useEffect(() => {
     const fetchUser = async () => {
       try {
         const userData = await getUser();
         setUser(userData);
-      } catch (error) {
-        console.error("Error fetching user:", error);
+      } catch {
+        // not logged in
       } finally {
         setIsLoading(false);
       }
@@ -62,63 +47,43 @@ export default function Navbar() {
     fetchUser();
   }, []);
 
-  // Handle scroll detection
-  useEffect(() => {
-    const handleScroll = () => {
-      const heroHeight = window.innerHeight;
-      setIsScrolled(window.scrollY > heroHeight * 0.8);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         isProfileOpen &&
         profileButtonRef.current &&
         !profileButtonRef.current.contains(event.target as Node) &&
-        !(event.target as Element).closest(
-          '[class*="bg-white rounded-lg shadow-lg"]'
-        )
+        !(event.target as Element).closest('[data-profile-dropdown]')
       ) {
         setIsProfileOpen(false);
       }
     };
-
     if (isProfileOpen) {
       document.addEventListener("mousedown", handleClickOutside);
-      return () =>
-        document.removeEventListener("mousedown", handleClickOutside);
+      return () => document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [isProfileOpen]);
 
-  // Handle smooth scrolling to sections
   const handleScrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    if (!sectionId) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     setIsMenuOpen(false);
   };
 
-  // Handle logout
   const handleLogout = async () => {
     try {
       await logout();
       setUser(null);
       setIsProfileOpen(false);
-    } catch (error) {
-      console.error("Logout error:", error);
+    } catch {
+      // ignore
     }
   };
 
-  // Calculate dropdown position
   const handleProfileClick = () => {
     if (profileButtonRef.current) {
       const rect = profileButtonRef.current.getBoundingClientRect();
@@ -130,316 +95,233 @@ export default function Navbar() {
     }
   };
 
-  // Determine user's name
-  const userName = user ? user.name : "";
+  const getDashboardUrl = (role: string) => {
+    switch (role) {
+      case "STUDENT": return "/student/dashboard";
+      case "TEACHER": return "/teacher/dashboard";
+      case "ADMIN":
+      case "SUPER_ADMIN": return "/admin/dashboard";
+      default: return "/";
+    }
+  };
+
+  const isHomePage = pathname === "/";
 
   return (
     <>
-      {/* Main Navbar */}
-      <motion.nav
-        initial={{ y: -100, opacity: 0 }}
-        animate={{
-          y: shouldShowNavbar ? 0 : -100,
-          opacity: shouldShowNavbar ? 1 : 0,
-        }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        className={`fixed top-0 left-0 right-0 z-50 bg-white ${
-          shouldShowNavbar ? "translate-y-0" : "-translate-y-full"
-        }`}
+      <nav
+        className="fixed left-0 right-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)]"
         dir="rtl"
       >
-        <div className="container mx-auto px-6 py-2">
-          <div className="flex items-center justify-center">
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center space-x-6 space-x-reverse">
-              {/* User Profile */}
-              {user && (
+        <div className="mx-auto max-w-7xl px-6 py-3 lg:px-16">
+          <div className="flex items-center justify-between">
+
+            {/* ── Right: Logo ── */}
+            <Link href="/" className="flex shrink-0 items-center transition-transform duration-200 hover:scale-105">
+              <Image
+                src="/logo new 2.png"
+                alt="منصة حسني"
+                width={115}
+                height={115}
+                className="object-contain"
+                priority
+              />
+            </Link>
+
+            {/* ── Center: Nav links (desktop) ── */}
+            <div className="hidden items-center gap-8 lg:flex">
+              {NAV_LINKS.map((link) => (
                 <button
-                  ref={profileButtonRef}
-                  onClick={handleProfileClick}
-                  className="flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-all duration-300 px-4 py-2 rounded-full hover:bg-gray-50 border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md -mr-6"
+                  key={link.label}
+                  onClick={() =>
+                    isHomePage
+                      ? handleScrollToSection(link.scrollTo)
+                      : (window.location.href = link.href)
+                  }
+                  className="text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
                 >
-                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{userName}</span>
-                  <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
-                  <ChevronDown className="w-4 h-4" />
+                  {link.label}
                 </button>
-              )}
+              ))}
 
-              {/* Home Button */}
-              <Link
-                href="/"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-300 -mr-6"
-                style={{ backgroundColor: '#873b6f', color: 'white' }}
+              {/* الضمان الذهبي — with badge icon */}
+              <button
+                onClick={() =>
+                  isHomePage
+                    ? handleScrollToSection("features-section")
+                    : (window.location.href = "/#features-section")
+                }
+                className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80"
               >
-                <Home className="w-4 h-4" style={{ color: 'white' }} />
-                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>الصفحة الرئيسية</span>
-              </Link>
-
-              {/* Courses Button - Only show when not logged in */}
-              {!user && (
-                <Link
-                  href="/all-courses"
-                  className="flex items-center gap-2 text-gray-600 hover:text-[#c44c6b] transition-colors duration-300 px-4 py-2 rounded-lg hover:bg-gray-50"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>الدورات</span>
-                </Link>
-              )}
-
-              {/* Search Bar */}
-              <div className="relative">
-                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <input
-                  type="text"
-                  placeholder="البحث عن دورة أو شارح..."
-                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500}}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-64 xl:w-96 pr-10 pl-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-sm"
-                />
-              </div>
-
-              {/* Shopping Cart - Only for students */}
-              {user && user.role === "STUDENT" && <CartIcon />}
-
-              {/* Not Logged In - Register Button */}
-              {!user && (
-                <Link
-                  href="/login"
-                  className="flex items-center gap-2 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300"
-                  style={{ backgroundColor: '#873b6f' }}
-                >
-                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تسجيل الدخول</span>
-                </Link>
-              )}
-
-              {/* Student - My Courses Button */}
-              {user && user.role === "STUDENT" && (
-                <Link
-                  href="/student/dashboard"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-300"
-                  style={{ backgroundColor: '#873b6f', color: 'white' }}
-                >
-                  <BookOpen className="w-4 h-4" style={{ color: 'white' }} />
-                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>دوراتي</span>
-                </Link>
-              )}
-
-              {/* Teacher - Dashboard Button */}
-              {user && user.role === "TEACHER" && (
-                <Link
-                  href="/teacher/dashboard"
-                  className="flex items-center gap-2 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300"
-                  style={{ backgroundColor: '#873b6f' }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#6d2f5a';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#873b6f';
-                  }}
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لوحة التحكم</span>
-                </Link>
-              )}
-
-              {/* Logo */}
-              <Link
-                href="/"
-                className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
-              >
-                <Image
-                  src="/logo new 2.png"
-                  alt="Logo"
-                  width={115}
-                  height={115}
-                  className="object-cover"
-                  priority
-                />
-              </Link>
+                <BadgeCheck className="size-4 text-[#FDA04A]" />
+                الضمان الذهبي
+              </button>
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* ── Left: Auth / user actions (desktop) ── */}
+            <div className="hidden items-center gap-3 lg:flex">
+              {isLoading ? null : user ? (
+                <>
+                  {/* Cart for students */}
+                  {user.role === "STUDENT" && <CartIcon />}
+
+                  {/* Dashboard button */}
+                  <Link
+                    href={getDashboardUrl(user.role)}
+                    className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:opacity-90"
+                    style={{ backgroundColor: "#873B6F" }}
+                  >
+                    <LayoutDashboard className="size-4" />
+                    لوحة التحكم
+                  </Link>
+
+                  {/* Profile dropdown trigger */}
+                  <button
+                    ref={profileButtonRef}
+                    onClick={handleProfileClick}
+                    className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md"
+                  >
+                    <UserIcon className="size-4 text-[#FDA04A]" />
+                    <span>{user.name}</span>
+                    <ChevronDown className="size-3.5" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  {/* تسجيل الدخول */}
+                  <Link
+                    href="/login"
+                    className="rounded-full px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:opacity-90"
+                    style={{ backgroundColor: "#873B6F" }}
+                  >
+                    تسجيل الدخول
+                  </Link>
+
+                  {/* انضم الآن */}
+                  <motion.a
+                    href="/signup"
+                    whileHover={{ scale: 1.05, backgroundColor: "#e88c3a" }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ duration: 0.15 }}
+                    className="rounded-full px-5 py-2 text-sm font-medium text-white"
+                    style={{ backgroundColor: "#FDA04A" }}
+                  >
+                    انضم الآن
+                  </motion.a>
+                </>
+              )}
+
+              {/* Mobile hamburger */}
+            </div>
+
+            {/* Mobile menu button */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden absolute left-6 flex items-center gap-2 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300"
+              className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F] lg:hidden"
             >
-              {isMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
+              {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
             </button>
           </div>
 
-          {/* Mobile Menu */}
+          {/* ── Mobile Menu ── */}
           <AnimatePresence>
             {isMenuOpen && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="lg:hidden mt-4 border-t border-gray-200 pt-4"
+                transition={{ duration: 0.25 }}
+                className="mt-3 overflow-hidden border-t border-gray-100 pt-4 lg:hidden"
               >
-                <div className="flex flex-col space-y-3">
-                  {/* User Profile Info - Mobile */}
-                  {user && (
+                <div className="flex flex-col gap-3">
+                  {NAV_LINKS.map((link) => (
                     <button
-                      ref={profileButtonRef}
-                      onClick={handleProfileClick}
-                      className="flex items-center gap-3 py-2 px-4 rounded-full border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md transition-all duration-300 w-full text-right"
+                      key={link.label}
+                      onClick={() =>
+                        isHomePage
+                          ? handleScrollToSection(link.scrollTo)
+                          : (window.location.href = link.href)
+                      }
+                      className="py-2 text-right text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
                     >
-                      <UserIcon className="w-4 h-4" style={{ color: '#fda04a' }} />
-                      <span className="font-medium text-gray-700" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
-                        {userName}
-                      </span>
+                      {link.label}
                     </button>
-                  )}
-
-                  {/* Search Bar - Mobile */}
-                  <div className="relative mb-4">
-                    <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                      type="text"
-                      placeholder="البحث عن دورة أو شارح..."
-                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500}}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pr-10 pl-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-sm"
-                    />
-                  </div>
-
-                  <Link
-                    href="/"
-                    className="flex items-center gap-3 transition-colors duration-300 py-2 px-3 rounded-lg"
-                    style={{ backgroundColor: '#873b6f', color: 'white' }}
-                    onClick={() => setIsMenuOpen(false)}
+                  ))}
+                  <button
+                    onClick={() =>
+                      isHomePage
+                        ? handleScrollToSection("features-section")
+                        : (window.location.href = "/#features-section")
+                    }
+                    className="flex items-center gap-1.5 py-2 text-right text-sm font-medium text-[#873B6F]"
                   >
-                    <Home className="w-5 h-5" style={{ color: 'white' }} />
-                    <span className="font-medium">الصفحة الرئيسية</span>
-                  </Link>
+                    <BadgeCheck className="size-4 text-[#FDA04A]" />
+                    الضمان الذهبي
+                  </button>
 
-                  {/* Courses Button - Only show when not logged in */}
-                  {!user && (
-                    <Link
-                      href="/all-courses"
-                      className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <BookOpen className="w-5 h-5" />
-                      <span className="font-medium">الدورات</span>
-                    </Link>
-                  )}
-
-                  {/* Shopping Cart - Only for students */}
-                  {user && user.role === "STUDENT" && (
-                    <div className="flex items-center gap-3 text-gray-700 hover:text-[#c44c6b] transition-colors duration-300 py-2 px-3 rounded-lg hover:bg-gray-50">
-                      <CartIcon />
-                      <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>السلة</span>
-                    </div>
-                  )}
-
-                  {/* Not Logged In - Register Button */}
-                  {!user && (
-                    <Link
-                      href="/login"
-                      className="flex items-center gap-3 text-white py-2 px-3 rounded-lg font-medium transition-all duration-300"
-                      style={{ backgroundColor: '#873b6f' }}
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تسجيل الدخول</span>
-                    </Link>
-                  )}
-
-                  {/* Student - My Courses Button */}
-                  {user && user.role === "STUDENT" && (
-                    <Link
-                      href="/student/dashboard"
-                      className="flex items-center gap-3 transition-colors duration-300 py-2 px-3 rounded-lg"
-                      style={{ backgroundColor: '#873b6f', color: 'white' }}
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <BookOpen className="w-5 h-5" style={{ color: 'white' }} />
-                      <span className="font-medium">دوراتي</span>
-                    </Link>
-                  )}
-
-                  {/* Teacher - Dashboard Button */}
-                  {user && user.role === "TEACHER" && (
-                    <Link
-                      href="/teacher/dashboard"
-                      className="flex items-center gap-3 text-white transition-colors duration-300 py-2 px-3 rounded-lg"
-                      style={{ backgroundColor: '#873b6f' }}
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <LayoutDashboard className="w-5 h-5" style={{ color: 'white' }} />
-                      <span className="font-medium">لوحة التحكم</span>
-                    </Link>
-                  )}
-
-                  {/* Logo - Mobile */}
-                  <div className="flex justify-center mb-4">
-                    <Link
-                      href="/"
-                      className="flex items-center transition-transform duration-300 hover:scale-105 ml-2"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <Image
-                        src="/logo new 2.png"
-                        alt="Logo"
-                        width={115}
-                        height={115}
-                        className="object-cover"
-                        priority
-                      />
-                    </Link>
+                  <div className="mt-2 flex flex-col gap-2">
+                    {!isLoading && !user && (
+                      <>
+                        <Link
+                          href="/login"
+                          onClick={() => setIsMenuOpen(false)}
+                          className="rounded-full py-2.5 text-center text-sm font-medium text-white"
+                          style={{ backgroundColor: "#873B6F" }}
+                        >
+                          تسجيل الدخول
+                        </Link>
+                        <Link
+                          href="/signup"
+                          onClick={() => setIsMenuOpen(false)}
+                          className="rounded-full py-2.5 text-center text-sm font-medium text-white"
+                          style={{ backgroundColor: "#FDA04A" }}
+                        >
+                          انضم الآن
+                        </Link>
+                      </>
+                    )}
+                    {!isLoading && user && (
+                      <Link
+                        href={getDashboardUrl(user.role)}
+                        onClick={() => setIsMenuOpen(false)}
+                        className="rounded-full py-2.5 text-center text-sm font-medium text-white"
+                        style={{ backgroundColor: "#873B6F" }}
+                      >
+                        لوحة التحكم
+                      </Link>
+                    )}
                   </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-      </motion.nav>
+      </nav>
 
-      {/* Portaled Dropdown */}
+      {/* ── Profile dropdown portal ── */}
       {isProfileOpen &&
         typeof window !== "undefined" &&
         createPortal(
           <AnimatePresence>
             <motion.div
-              initial={{ opacity: 0, y: -10 }}
+              data-profile-dropdown
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
               style={{
                 position: "fixed",
                 top: `${dropdownPosition.top}px`,
                 right: `${dropdownPosition.right}px`,
                 zIndex: 9999,
               }}
-              className="w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2"
+              className="w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl"
             >
-              {/* <Link
-                href="/profile"
-                className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#c44c6b] transition-colors duration-300"
-                onClick={() => setIsProfileOpen(false)}
-              >
-                الملف الشخصي
-              </Link>
-              <Link
-                href="/settings"
-                className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#c44c6b] transition-colors duration-300"
-                onClick={() => setIsProfileOpen(false)}
-              >
-                الإعدادات
-              </Link>
-              <hr className="my-2" /> */}
               <button
                 onClick={handleLogout}
-                className="block w-full text-right px-4 py-2 text-red-600 hover:bg-red-50 transition-colors duration-300"
+                className="block w-full px-4 py-2 text-right text-sm text-red-600 transition-colors duration-200 hover:bg-red-50"
               >
-                <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تسجيل الخروج</span>
+                تسجيل الخروج
               </button>
             </motion.div>
           </AnimatePresence>,
