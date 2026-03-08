@@ -144,7 +144,7 @@ export default function FAQSection() {
               <div className="mt-8 flex flex-col gap-4">
                 <a
                   href="mailto:support@husniacademy.com"
-                  className="flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-base font-medium text-white transition-opacity hover:opacity-95"
+                  className="flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-base font-medium text-white transition-all duration-300 ease-out hover:scale-[1.03] hover:opacity-95 hover:shadow-lg"
                   style={{ backgroundColor: EMAIL_BTN }}
                 >
                   <span>husniacademy.com</span>
@@ -154,7 +154,7 @@ export default function FAQSection() {
                   href="https://wa.me/966500000000"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-base font-medium text-white transition-opacity hover:opacity-95"
+                  className="flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-base font-medium text-white transition-all duration-300 ease-out hover:scale-[1.03] hover:opacity-95 hover:shadow-lg"
                   style={{ backgroundColor: WHATSAPP_BTN }}
                 >
                   <span>واتساب ابدأ محادثة</span>

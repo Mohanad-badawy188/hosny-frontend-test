@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { GraduationCap, User, MessageCircle } from "lucide-react";
 
 const TITLE_COLOR = "#701f66";
 const BORDER_COLOR = "#873b6f";
@@ -73,41 +72,96 @@ export default function ServicesSection() {
                 aria-hidden
               />
               {features.map((item, i) => (
-                <div key={i} className="relative flex gap-4 items-start">
+                <div
+                  key={i}
+                  className="group relative flex gap-4 items-start rounded-xl py-2 -my-1 pr-3 pl-1 transition-all duration-400 ease-out hover:bg-[#712F7C] hover:shadow-lg hover:shadow-[#712F7C]/25"
+                >
                   {/* Circular icon — white circle, light gray border, hover animation */}
                   <div
-                    className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-transform duration-300 ease-out hover:scale-110"
+                    className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-all duration-400 ease-out group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:shadow-md"
                     style={{ borderColor: CIRCLE_BORDER }}
                   >
                     {item.icon === "graduation" && (
-                      <GraduationCap className="h-6 w-6 shrink-0" style={{ color: ICON_PURPLE }} />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        className="h-6 w-6 shrink-0"
+                        style={{ color: ICON_PURPLE }}
+                        aria-hidden
+                      >
+                        <path
+                          fill="currentColor"
+                          d="m21.45 8.61l-9-4.5a1 1 0 0 0-.89 0l-6 3l-3 1.5l-1 .5a1 1 0 0 0-.55.89v6h2v-5.38l8.55 4.28c.14.07.29.11.45.11s.31-.04.45-.11l9-4.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M12 17c-.46 0-.93-.11-1.34-.32L5 13.85v1.59C5 17.5 8.12 20 12 20s7-2.49 7-4.56v-1.59l-5.66 2.83c-.41.21-.88.32-1.34.32"
+                        />
+                      </svg>
                     )}
                     {item.icon === "user" && (
-                      <User className="h-6 w-6 shrink-0" style={{ color: ICON_PURPLE }} />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        className="h-6 w-6 shrink-0"
+                        style={{ color: ICON_PURPLE }}
+                        aria-hidden
+                      >
+                        <path
+                          fill="currentColor"
+                          d="M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4"
+                        />
+                      </svg>
                     )}
                     {item.icon === "aplus" && (
-                      <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" aria-hidden>
-                        {/* Certificate/paper shape with wavy bottom */}
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 256 256"
+                        className="h-6 w-6 shrink-0"
+                        style={{ color: ICON_PURPLE }}
+                        aria-hidden
+                      >
                         <path
-                          d="M5 4h14v13.8c0 .25-.15.45-.35.55-.2.1-.45.05-.6-.1-1.2-.75-2.8-.75-4 0-.15.15-.4.2-.6.1-.2-.1-.35-.3-.35-.55V4z"
-                          fill={ICON_PURPLE}
+                          fill="currentColor"
+                          d="M96 113.89L107.06 136H84.94ZM232 56v160a8 8 0 0 1-11.58 7.16L192 208.94l-28.42 14.22a8 8 0 0 1-7.16 0L128 208.94l-28.42 14.22a8 8 0 0 1-7.16 0L64 208.94l-28.42 14.22A8 8 0 0 1 24 216V56a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16m-96.84 100.42l-32-64a8 8 0 0 0-14.32 0l-32 64a8 8 0 0 0 14.32 7.16L76.94 152h38.12l5.78 11.58a8 8 0 1 0 14.32-7.16M208 128a8 8 0 0 0-8-8h-16v-16a8 8 0 0 0-16 0v16h-16a8 8 0 0 0 0 16h16v16a8 8 0 0 0 16 0v-16h16a8 8 0 0 0 8-8"
                         />
-                        <path d="M5 17.2c1-0.5 2-0.5 3 0 1 0.5 2 0.5 3 0 1-0.5 2-0.5 3 0" stroke={ICON_PURPLE} strokeWidth="1" fill="none" strokeLinecap="round" />
-                        <text x="12" y="11" textAnchor="middle" fill="white" style={{ fontSize: 8, fontWeight: 700 }}>A+</text>
                       </svg>
                     )}
                     {item.icon === "message" && (
-                      <MessageCircle className="h-6 w-6 shrink-0" style={{ color: ICON_PURPLE }} />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        className="h-6 w-6 shrink-0"
+                        style={{ color: ICON_PURPLE }}
+                        aria-hidden
+                      >
+                        <path
+                          fill="currentColor"
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M12 21a9 9 0 1 0-7.605-4.185L3 21l4.185-1.395A8.96 8.96 0 0 0 12 21"
+                        />
+                      </svg>
                     )}
                   </div>
-                  <div className="min-w-0 flex-1 pt-0.5">
+                  <div className="min-w-0 flex-1 pt-0.5 transition-colors duration-400 ease-out">
                     <h3
-                      className="mb-1.5 text-lg font-bold md:text-xl"
-                      style={{ color: TITLE_COLOR }}
+                      className="mb-1.5 text-lg font-bold md:text-xl text-[#701f66] group-hover:text-white transition-colors duration-400 ease-out"
+                      style={{ lineHeight: 1.3 }}
                     >
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-relaxed text-black md:text-base" style={{ lineHeight: 1.75 }}>
+                    <p className="text-sm leading-relaxed text-black md:text-base group-hover:text-white/90 transition-colors duration-400 ease-out" style={{ lineHeight: 1.75 }}>
                       {item.description}
                     </p>
                   </div>
