@@ -20,7 +20,7 @@ import { getUser, logout, User } from "@/server-actions/auth";
 
 const NAV_LINKS = [
   { label: "الرئيسية", href: "/", scrollTo: "" },
-  { label: "المواد", href: "#subjects-section", scrollTo: "subjects-section" },
+  { label: "المواد", href: "/all-courses", scrollTo: "" },
   { label: "من نحن", href: "#features-section", scrollTo: "features-section" },
 ];
 
@@ -134,7 +134,7 @@ export default function Navbar() {
                 <button
                   key={link.label}
                   onClick={() =>
-                    isHomePage
+                    link.scrollTo && isHomePage
                       ? handleScrollToSection(link.scrollTo)
                       : (window.location.href = link.href)
                   }
@@ -238,7 +238,7 @@ export default function Navbar() {
                     <button
                       key={link.label}
                       onClick={() =>
-                        isHomePage
+                        link.scrollTo && isHomePage
                           ? handleScrollToSection(link.scrollTo)
                           : (window.location.href = link.href)
                       }

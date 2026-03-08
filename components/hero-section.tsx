@@ -9,7 +9,7 @@ import OrbitingSystem from "@/components/orbiting-system";
 import { getPublicUniversities, PublicUniversity } from "@/server-actions/course";
 
 export default function HeroSection() {
-  const [country, setCountry] = useState("");
+  const [country, setCountry] = useState("sa");
   const [university, setUniversity] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [universities, setUniversities] = useState<PublicUniversity[]>([]);
@@ -89,15 +89,9 @@ export default function HeroSection() {
                     <select
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
-                      className="w-full bg-transparent text-sm text-gray-500 outline-none"
+                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800"
                     >
-                      <option value="">الدولة</option>
                       <option value="sa">السعودية</option>
-                      <option value="ae">الإمارات</option>
-                      <option value="kw">الكويت</option>
-                      <option value="bh">البحرين</option>
-                      <option value="om">عُمان</option>
-                      <option value="qa">قطر</option>
                     </select>
                   </div>
 
@@ -109,7 +103,7 @@ export default function HeroSection() {
                     <select
                       value={university}
                       onChange={(e) => setUniversity(e.target.value)}
-                      className="w-full bg-transparent text-sm text-gray-500 outline-none"
+                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800"
                     >
                       <option value="">اختر الجامعة</option>
                       <option value="kfu">جامعة الملك فيصل</option>
@@ -127,7 +121,7 @@ export default function HeroSection() {
                     <select
                       value={specialty}
                       onChange={(e) => setSpecialty(e.target.value)}
-                      className="w-full bg-transparent text-sm text-gray-500 outline-none"
+                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800"
                     >
                       <option value="">اختر التخصص</option>
                       <option value="engineering">هندسة</option>
@@ -197,14 +191,14 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* University logos row — at line end of hero, same backend as اختر جامعتك */}
+      {/* University logos row — at line end of hero, auto-scroll right to left */}
       {universities.length > 0 && (
-        <div className="absolute bottom-0 left-0 right-0 z-10 w-full bg-transparent px-6 py-0 lg:px-16" style={{ transform: 'translateY(5rem)' }}>
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-wrap items-center justify-center gap-10 sm:gap-14 lg:gap-16">
-              {universities.map((u) => (
+        <div className="absolute bottom-0 left-0 right-0 z-10 w-full overflow-hidden bg-transparent px-6 py-0 lg:px-16" style={{ transform: "translateY(5rem)" }}>
+          <div className="mx-auto max-w-7xl overflow-hidden">
+            <div dir="ltr" className="flex w-max flex-nowrap items-center gap-10 px-10 sm:gap-14 sm:px-14 lg:gap-16 lg:px-16 animate-marquee-rtl" style={{ willChange: "transform" }}>
+              {[...universities, ...universities, ...universities, ...universities].map((u, index) => (
                 <motion.button
-                  key={u.id}
+                  key={`${u.id}-${index}`}
                   type="button"
                   onClick={() => router.push(`/all-courses?universityId=${encodeURIComponent(u.id)}`)}
                   className="flex shrink-0 items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#873B6F]/30 focus:ring-offset-2"
