@@ -613,31 +613,6 @@ export default function CartPage() {
                           {item.course.teacher?.lastName}
                         </p>
 
-                        {/* Course Info */}
-                        <div className="flex items-center gap-2 mb-3">
-                          <span
-                            className="text-xs text-gray-500 font-medium"
-                            style={{
-                              fontFamily:
-                                "Makdessi, Arial, Helvetica, sans-serif",
-                              fontWeight: 500,
-                              lineHeight: "1.6",
-                              wordBreak: "keep-all",
-                              overflowWrap: "break-word",
-                              WebkitFontSmoothing: "antialiased",
-                              textRendering: "optimizeLegibility",
-                              unicodeBidi: "embed",
-                              fontFeatureSettings:
-                                '"liga" 1, "kern" 1, "calt" 1',
-                            }}
-                          >
-                            {item.course.lessonsCount ||
-                              item.course._count?.lessons ||
-                              0}{" "}
-                            درس
-                          </span>
-                        </div>
-
                         {/* Price */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">

@@ -20,6 +20,29 @@ import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
 import VideoContent from "@/components/teacher/videos/VideoContent";
 import VideoNavigation from "@/components/teacher/videos/VideoNavigation";
 
+function linkifyText(text: string): React.ReactNode {
+  if (!text) return null;
+  const urlRegex = /(https?:\/\/\S+|www\.\S+)/g;
+  const parts = text.split(urlRegex);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) {
+      const href = part.startsWith("http") ? part : `https://${part}`;
+      return (
+        <a
+          key={i}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 hover:underline"
+        >
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 export default function StudentCoursePage() {
   const router = useRouter();
   const params = useParams();
@@ -272,7 +295,9 @@ export default function StudentCoursePage() {
                         className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700"
                         dir="rtl"
                       >
-                        {textContent || "لا يوجد محتوى."}
+                        {textContent
+                          ? linkifyText(textContent)
+                          : "لا يوجد محتوى."}
                       </div>
                     </div>
                   );
