@@ -214,13 +214,16 @@ export default function Navbar() {
               {/* Mobile hamburger */}
             </div>
 
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F] lg:hidden"
-            >
-              {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-            </button>
+            {/* Mobile: cart icon + hamburger */}
+            <div className="flex items-center gap-2 lg:hidden">
+              {!isLoading && user?.role === "STUDENT" && <CartIcon />}
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
+              >
+                {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+              </button>
+            </div>
           </div>
 
           {/* ── Mobile Menu ── */}
@@ -281,14 +284,31 @@ export default function Navbar() {
                       </>
                     )}
                     {!isLoading && user && (
-                      <Link
-                        href={getDashboardUrl(user.role)}
-                        onClick={() => setIsMenuOpen(false)}
-                        className="rounded-full py-2.5 text-center text-sm font-medium text-white"
-                        style={{ backgroundColor: "#873B6F" }}
-                      >
-                        لوحة التحكم
-                      </Link>
+                      <>
+                        {/* User identity */}
+                        <div className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2">
+                          <UserIcon className="size-4 text-[#FDA04A]" />
+                          <span className="text-sm font-medium text-gray-700">{user.name}</span>
+                        </div>
+
+                        {/* Dashboard */}
+                        <Link
+                          href={getDashboardUrl(user.role)}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="rounded-full py-2.5 text-center text-sm font-medium text-white"
+                          style={{ backgroundColor: "#873B6F" }}
+                        >
+                          لوحة التحكم
+                        </Link>
+
+                        {/* Logout */}
+                        <button
+                          onClick={() => { handleLogout(); setIsMenuOpen(false); }}
+                          className="w-full rounded-full border border-red-200 py-2.5 text-center text-sm font-medium text-red-600 transition-colors duration-200 hover:bg-red-50"
+                        >
+                          تسجيل الخروج
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
