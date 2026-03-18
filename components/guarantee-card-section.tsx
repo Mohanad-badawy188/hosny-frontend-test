@@ -2,14 +2,22 @@
 
 export default function GuaranteeCardSection() {
   return (
-    <section className="w-full px-6 lg:px-16">
+    <section className="-my-8 w-full px-6 lg:my-0 lg:px-16">
       <div className="mx-auto max-w-7xl">
         <div className="group relative overflow-hidden rounded-lg">
+          {/* Mobile: Frame 56.png */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/Frame 56.png"
+            alt="الضمان الذهبي"
+            className="w-full object-cover object-center lg:hidden"
+          />
+          {/* Desktop: daman.svg */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/daman.svg"
             alt="الضمان الذهبي"
-            className="w-full object-cover object-center"
+            className="hidden w-full object-cover object-center lg:block"
           />
           {/* Shine wave overlay — big, slow, cinematic sweep on hover */}
           <div

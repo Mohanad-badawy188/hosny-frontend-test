@@ -240,7 +240,7 @@ export default function CoursesSection() {
         transition={{ duration: 0.8 }}
         className="mx-auto mb-20 flex max-w-6xl flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:mb-24"
       >
-        <div className="flex-1 text-right">
+        <div className="min-w-0 flex-1 text-right">
           <h2
             className="mb-2 text-3xl font-bold md:text-4xl"
             dir="rtl"
@@ -258,7 +258,7 @@ export default function CoursesSection() {
         <motion.button
           type="button"
           onClick={() => router.push("/all-courses")}
-          className="shrink-0 rounded-full px-7 py-3.5 text-base font-semibold text-white shadow-md transition-colors"
+          className="w-full shrink-0 rounded-full px-7 py-3.5 text-base font-semibold text-white shadow-md transition-colors text-center sm:w-auto sm:text-right"
           style={{ backgroundColor: "#f9a249" }}
           whileHover={{ scale: 1.05, boxShadow: "0 6px 20px rgba(249, 162, 73, 0.4)" }}
           whileTap={{ scale: 0.98 }}

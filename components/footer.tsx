@@ -207,7 +207,9 @@ export default function Footer({ variant = "default" }: FooterProps) {
       {/* White strip: full-width, no rounding, below the card */}
       <div className="flex flex-col items-center justify-between gap-4 bg-white px-6 py-5 md:flex-row md:px-12 lg:px-20">
         <p className="text-sm text-gray-700">
-          كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp; تم التطوير بواسطه{" "}
+          كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp;
+          <br className="md:hidden" />
+          تم التطوير بواسطه{" "}
           <a
             href="https://gadaou.ai"
             target="_blank"
