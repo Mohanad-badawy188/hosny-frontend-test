@@ -1,0 +1,32 @@
+/**
+ * Figma homepage design tokens
+ * Paste values from Figma Dev Mode / Inspect here for pixel-perfect implementation.
+ * Use in components via var(--figma-*) or Tailwind arbitrary values.
+ */
+
+:root {
+  /* Layout (from Figma frame) */
+  --figma-container-max: 1280px;
+  --figma-section-padding-x: 1.5rem;
+  --figma-section-padding-y: 4rem;
+  --figma-gap-hero: 2rem;
+  --figma-gap-section: 1.5rem;
+
+  /* Typography – replace with your Figma values */
+  --figma-font-heading: 'Makdessi', Arial, sans-serif;
+  --figma-font-body: 'Makdessi', Arial, sans-serif;
+  --figma-hero-title-size: 2.5rem;
+  --figma-hero-title-weight: 700;
+  --figma-hero-title-line: 1.2;
+  --figma-hero-subtitle-size: 1.125rem;
+  --figma-body-size: 1rem;
+  --figma-body-line: 1.5;
+
+  /* Colors – replace with your Figma palette (HSL for theme compatibility) */
+  --figma-hero-bg: 0 0% 100%;
+  --figma-hero-text: 0 0% 9%;
+  --figma-hero-accent: 210 100% 50%;
+  --figma-section-bg: 0 0% 98%;
+  --figma-section-heading: 0 0% 9%;
+  --figma-section-body: 0 0% 45%;
+}

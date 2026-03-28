@@ -317,11 +317,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                   </div>
                                 </div>
                                 <div className="flex items-center space-x-1.5 space-x-reverse flex-shrink-0">
-                                  {lesson.duration && (
+                                  {lesson.duration != null && lesson.duration >= 0 && (
                                     <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
                                       <Clock className="w-3.5 h-3.5" />
                                       <span>
-                                        {Math.round(lesson.duration / 60)} ساعة
+                                        {Math.round(lesson.duration)} دقيقة
                                       </span>
                                     </div>
                                   )}

@@ -3,123 +3,187 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { Plus, Minus } from "lucide-react";
-import Image from "next/image";
+import { ChevronDown, Mail, MessageCircle } from "lucide-react";
 
-// Individual FAQ Item Component
+const TITLE_COLOR = "#6F3F6F"; /* same as الفترة التجريبية */
+const FAQ_ICON_BG = "#FFD9B3";
+const EMAIL_BTN = "#883b6f";
+const WHATSAPP_BTN = "#c24968";
+
 function FAQItem({
   faq,
-  index,
+  isOpen,
+  onToggle,
 }: {
   faq: { question: string; answer: string };
-  index: number;
+  isOpen: boolean;
+  onToggle: () => void;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const toggleOpen = () => {
-    console.log("got here !");
-    setIsOpen(!isOpen);
-  };
-  console.log(isOpen);
-
   return (
-    <div className="mb-4 cursor-pointer" onClick={toggleOpen}>
-      <div className="bg-transparent rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200">
-        <button
-          className="w-full p-6 text-right flex items-center justify-between focus:outline-none group cursor-pointer hover:bg-gray-50 transition-colors"
-          type="button"
+    <div
+      className="mb-3 cursor-pointer rounded-2xl border border-gray-200 bg-white/90 px-5 py-4 shadow-sm transition-shadow hover:shadow-md"
+      onClick={onToggle}
+    >
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-4 text-right focus:outline-none"
+      >
+        <h3 className="flex-1 text-base font-medium text-gray-800">
+          {faq.question}
+        </h3>
+        <div
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm"
+          style={{ backgroundColor: FAQ_ICON_BG }}
         >
-          <h3 className="text-lg font-bold text-gray-800 transition-all group-hover:bg-gradient-to-r group-hover:from-[#873b6f] group-hover:to-[#873b6f] group-hover:bg-clip-text group-hover:text-transparent flex-1">
-            {faq.question}
-          </h3>
-
-          <div className="flex-shrink-0 mr-4 transition-transform duration-300">
-            {isOpen ? (
-              <Minus className="w-6 h-6 text-[#873b6f]" />
-            ) : (
-              <Plus className="w-6 h-6 text-gray-600 group-hover:text-[#873b6f] transition-colors" />
-            )}
-          </div>
-        </button>
-
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden"
+          <motion.div
+            animate={{ rotate: isOpen ? 180 : 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <ChevronDown className="h-5 w-5 text-gray-700" />
+          </motion.div>
+        </div>
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden"
+          >
+            <p
+              className="mt-3 border-t border-gray-100 pt-3 text-sm leading-relaxed text-gray-600"
+              style={{ lineHeight: 1.8 }}
             >
-              <div className="px-6 pb-6">
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
-                  {faq.answer}
-                </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+              {faq.answer}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
 export default function FAQSection() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
   const [faqs, setFaqs] = useState<{ question: string; answer: string }[]>([]);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/content/faq.json")
       .then((res) => res.json())
-      .then((data) => {
-        console.log("FAQs loaded:", data);
-        setFaqs(data);
-      })
-      .catch((error) => {
-        console.error("Error loading FAQs:", error);
-      });
+      .then((data) => setFaqs(data))
+      .catch((err) => console.error("Error loading FAQs:", err));
   }, []);
 
   return (
-    <section ref={ref} dir="rtl" className="py-8 bg-white">
-      <div>
+    <section
+      id="faq-section"
+      ref={ref}
+      dir="rtl"
+      className="bg-white py-12 md:py-16"
+    >
+      <div className="mx-auto max-w-7xl px-6 lg:px-16">
+        {/* Header: centered; faq-section-header overrides global RTL text-align */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-right mb-8 px-6"
+          transition={{ duration: 0.6 }}
+          className="faq-section-header mb-10"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
-            <Image
-              src="/icon2.png"
-              alt="Bullet point"
-              width={80}
-              height={80}
-              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
-            />
-            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>الأسئلة الشائعة</span>
-            </span>
+          <p className="faq-section-label mb-2 text-sm font-medium text-black md:text-base">
+            الأسئلة الشائعة
+          </p>
+          <h2
+            className="mb-2 text-3xl font-bold md:text-4xl lg:text-[2.5rem]"
+            style={{ color: TITLE_COLOR, lineHeight: 1.3 }}
+          >
+            إجابات لأسئلتك
           </h2>
-          <p className="text-xl text-black text-right font-medium" style={{marginLeft: 'auto', maxWidth: 'fit-content', fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
-            إجابات على أكثر الأسئلة شيوعاً حول منصتنا وخدماتنا
+          <p className="faq-section-subtitle mt-0 text-base text-gray-500">
+            نحن هنا لمساعدتك، تصفح الأسئلة الشائعة أو تواصل معنا مباشرة
           </p>
         </motion.div>
 
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto">
+        {/* Two columns: FAQ list (left 2/3) + Support card (right 1/3) */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="grid grid-cols-1 gap-8 lg:grid-cols-[28rem,1fr] lg:gap-10"
+        >
+          {/* Support card */}
+          <div className="flex flex-col items-center lg:items-start">
+            <div
+              className="faq-support-card flex w-full min-h-[520px] max-w-md flex-col overflow-hidden rounded-2xl bg-white p-8 shadow-lg lg:min-h-[560px]"
+              style={{
+                boxShadow: "0 10px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)",
+              }}
+            >
+              <div className="mb-6 flex flex-1 flex-col justify-center">
+                <div className="flex justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/support.png"
+                    alt=""
+                    className="h-64 w-auto object-contain object-center md:h-72"
+                  />
+                </div>
+              </div>
+              <h3
+                className="faq-support-title mb-6 text-xl font-bold md:text-2xl"
+                style={{ color: TITLE_COLOR }}
+              >
+                هل تحتاج لمساعدة إضافية؟
+              </h3>
+              <p className="faq-support-subtitle mb-6 text-base text-gray-500">
+                فريق الدعم متواجد لمساعدتك على مدار الساعة
+              </p>
+              <div className="mt-8 flex flex-col gap-4">
+                <a
+                  href="mailto:support@husniacademy.com"
+                  className="flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-base font-medium text-white transition-all duration-300 ease-out hover:scale-[1.03] hover:opacity-95 hover:shadow-lg"
+                  style={{ backgroundColor: EMAIL_BTN }}
+                >
+                  <span>husniacademy.com</span>
+                  <Mail className="h-5 w-5 shrink-0" />
+                </a>
+                <a
+                  href="https://wa.me/966500000000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-base font-medium text-white transition-all duration-300 ease-out hover:scale-[1.03] hover:opacity-95 hover:shadow-lg"
+                  style={{ backgroundColor: WHATSAPP_BTN }}
+                >
+                  <span>واتساب ابدأ محادثة</span>
+                  <MessageCircle className="h-5 w-5 shrink-0" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* FAQ list */}
+          <div className="min-w-0">
             {faqs.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل الأسئلة الشائعة...</p>
+              <div className="rounded-2xl bg-white/90 px-6 py-8 text-center text-gray-500">
+                جاري تحميل الأسئلة الشائعة...
               </div>
             ) : (
               faqs.map((faq, index) => (
-                <FAQItem key={index} faq={faq} index={index} />
+                <FAQItem
+                  key={index}
+                  faq={faq}
+                  isOpen={openIndex === index}
+                  onToggle={() =>
+                    setOpenIndex((i) => (i === index ? null : index))
+                  }
+                />
               ))
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

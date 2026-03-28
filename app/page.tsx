@@ -5,21 +5,15 @@ import { Suspense, lazy } from "react";
 import HeroSection from "@/components/hero-section";
 import Navbar from "@/components/navbar";
 import ServicesSection from "@/components/services-section";
+import GuaranteeCardSection from "@/components/guarantee-card-section";
 import SubjectsSection from "@/components/subjects-section";
 import FeaturesSection from "@/components/features-section";
-import LearningExperience from "@/components/learning-experience";
-
 // Lazy load sections that are truly below the fold
-const UniversitiesSection = lazy(
-  () => import("@/components/universities-section")
-);
 const CoursesSection = lazy(() => import("@/components/courses-section"));
 const TestimonialsSection = lazy(
   () => import("@/components/testimonials-section")
 );
-const StatsSection = lazy(() => import("@/components/stats-section"));
 const FAQSection = lazy(() => import("@/components/faq-section"));
-const NewsletterSection = lazy(() => import("@/components/newsletter-section"));
 const Footer = lazy(() => import("@/components/footer"));
 
 // Loading component for lazy-loaded sections
@@ -46,6 +40,7 @@ export default function Home() {
       <Navbar />
       <HeroSection />
       <ServicesSection />
+      <GuaranteeCardSection />
 
       <Suspense fallback={<SectionLoader />}>
         <CoursesSection />
@@ -53,27 +48,13 @@ export default function Home() {
 
       <SubjectsSection />
       <FeaturesSection />
-      <LearningExperience />
-
       {/* Lazy loaded sections with Suspense */}
-      <Suspense fallback={<SectionLoader />}>
-        <UniversitiesSection />
-      </Suspense>
-
       <Suspense fallback={<SectionLoader />}>
         <TestimonialsSection />
       </Suspense>
 
       <Suspense fallback={<SectionLoader />}>
-        <StatsSection />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
         <FAQSection />
-      </Suspense>
-
-      <Suspense fallback={<SectionLoader />}>
-        <NewsletterSection />
       </Suspense>
 
       <Suspense fallback={<SectionLoader />}>

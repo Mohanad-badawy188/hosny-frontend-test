@@ -1,6 +1,5 @@
 /**
- * Developed by Gadaou
- * gadaou
+ * Developed by gadaou.ai
  * Root layout - applies to the entire application
  */
 import type { Metadata } from "next";
@@ -89,4 +88,3 @@ export default function RootLayout({
     </html>
   );
 }
-//gadaou.aiii

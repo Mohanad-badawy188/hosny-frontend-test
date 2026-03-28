@@ -1,151 +1,93 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import {
-  Calculator,
-  Atom,
-  Globe,
-  BookOpen,
-  Palette,
-  Music,
-  Microscope,
-  Languages,
-} from "lucide-react";
+
+const TITLE_COLOR = "#6f2c6f";
+const ORANGE = "#FF8C38";
+const CARDS = ["/card1.svg", "/card2.svg", "/card3.svg"];
+const ROTATE_INTERVAL_MS = 3000;
 
 export default function SubjectsSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const ref = useRef<HTMLElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
   const router = useRouter();
+  const [frontIndex, setFrontIndex] = useState(0);
 
-  const subjects = [
-    {
-      name: "الرياضيات",
-      icon: Calculator,
-      color: "from-blue-500 to-blue-600",
-    },
-    {
-      name: "الفيزياء",
-      icon: Atom,
-      color: "from-purple-500 to-purple-600",
-    },
-    {
-      name: "الكيمياء",
-      icon: Microscope,
-      color: "from-green-500 to-green-600",
-    },
-    {
-      name: "الأحياء",
-      icon: BookOpen,
-      color: "from-emerald-500 to-emerald-600",
-    },
-    {
-      name: "التاريخ",
-      icon: Globe,
-      color: "from-orange-500 to-orange-600",
-    },
-    {
-      name: "الجغرافيا",
-      icon: Globe,
-      color: "from-teal-500 to-teal-600",
-    },
-    {
-      name: "اللغة العربية",
-      icon: Languages,
-      color: "from-red-500 to-red-600",
-    },
-    {
-      name: "اللغة الإنجليزية",
-      icon: Languages,
-      color: "from-indigo-500 to-indigo-600",
-    },
-    {
-      name: "الفنون",
-      icon: Palette,
-      color: "from-pink-500 to-pink-600",
-    },
-    {
-      name: "الموسيقى",
-      icon: Music,
-      color: "from-yellow-500 to-yellow-600",
-    },
-  ];
+  useEffect(() => {
+    const t = setInterval(() => {
+      setFrontIndex((i) => (i + 1) % CARDS.length);
+    }, ROTATE_INTERVAL_MS);
+    return () => clearInterval(t);
+  }, []);
 
   return (
     <section
       id="subjects-section"
       ref={ref}
-      className="relative pt-0 pb-8 bg-white"
+      className="relative bg-white pt-0 pb-2 md:pb-3"
       dir="rtl"
     >
-      <div className="relative z-10 container mx-auto px-6">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-right mb-8"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto" dir="rtl" style={{lineHeight: '1.4', paddingTop: '0', paddingBottom: '0.1rem'}}>
-            <Image
-              src="/icon2.png"
-              alt="Bullet point"
-              width={80}
-              height={80}
-              className="object-contain transition-all duration-300 hover:scale-110 hover:rotate-12 hover:drop-shadow-lg cursor-pointer"
-            />
-            <span style={{lineHeight: '1.4', paddingTop: '0.5rem', paddingBottom: '0.5rem', display: 'inline-block'}}>
-              <span className="text-black" style={{lineHeight: '1.4', display: 'inline-block', paddingBottom: '0.2rem'}}>المواد الدراسية</span>
-            </span>
-          </h2>
-          <p className="text-xl text-gray-700 text-right font-medium" style={{marginLeft: 'auto', maxWidth: 'fit-content', fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', WebkitFontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1', textSizeAdjust: '100%', WebkitTextSizeAdjust: '100%'}}>
-            اكتشف مجموعة متنوعة من المواد الدراسية المميزة مع نخبة من المدرسين
-            المحترفين
-          </p>
-        </motion.div>
-
-        {/* Static Subjects Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-16"
-        >
-          {subjects.map((subject, index) => (
-            <div
-              key={subject.name}
-              className="group cursor-pointer"
-              onClick={() => {
-                router.push(`/all-courses?subject=${encodeURIComponent(subject.name)}`);
-              }}
+      <div className="mx-auto max-w-7xl px-6 lg:px-16">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          {/* Left column in RTL = text + button (appears on the right) */}
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.6 }}
+            className="text-right"
+          >
+            <h2
+              className="mb-4 text-3xl font-bold md:text-4xl lg:text-[2.5rem]"
+              style={{ color: TITLE_COLOR, lineHeight: 1.3 }}
             >
-              <div className="relative bg-white/20 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 ease-out group cursor-pointer relative overflow-hidden w-full">
-                {/* Light effect from edges */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
-                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#873b6f]/30 to-transparent"></div>
-                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
-                  <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-[#873b6f]/30 to-transparent"></div>
-                </div>
-                <div className="relative z-10 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 border-2 border-[#873b6f] rounded-full flex items-center justify-center mb-4 group-hover:bg-gradient-to-r group-hover:from-[#873b6f] group-hover:to-[#873b6f] group-hover:border-transparent transition-all duration-500">
-                    <subject.icon className="w-6 h-6 text-[#873b6f] group-hover:text-white transition-colors duration-500" strokeWidth={2.5} />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-800 group-hover:text-[#873b6f] transition-colors duration-500">
-                    {subject.name}
-                  </h3>
-                </div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-      </div>
+              الاختبارات
+            </h2>
+            <p
+              className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black md:text-[1.0625rem]"
+              style={{ lineHeight: 1.85 }}
+            >
+              تُجرى اختبارات قصيرة وتفاعلية بعد كل درس ووحدة تعليمية عبر المنصة مباشرة، لضمان ترسيخ المفاهيم أولا بأول. صممت باحترافية لقياس الفهم بدقة وكشف أي فجوات مبكرًا، مع تحديث مستمر لمحتواها بما يواكب أحدث المتطلبات الأكاديمية، ويضمن استعدادًا متكاملا قبل أي اختبار رسمي.
+            </p>
+            <motion.button
+              type="button"
+              onClick={() => router.push("/signup")}
+              className="rounded-full px-8 py-3.5 text-base font-semibold text-white shadow-lg transition-opacity hover:opacity-95"
+              style={{ backgroundColor: ORANGE, borderRadius: "2rem" }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              انضم الآن
+            </motion.button>
+          </motion.div>
 
-      {/* Luxury Separator Line */}
-      <div className="relative mt-1 mb-8">
-        <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-black to-transparent"></div>
+          {/* Right column in RTL = stacked card images only (card1, card2, card3.svg) */}
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="relative flex justify-center lg:justify-start"
+          >
+            <div className="relative h-[460px] w-full max-w-[560px] sm:h-[520px] lg:h-[560px] lg:max-w-[640px]">
+              {/* Only the current card visible, no stack */}
+              <motion.div
+                key={frontIndex}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4 }}
+                className="absolute inset-0"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={CARDS[frontIndex]}
+                  alt=""
+                  className="h-full w-full object-contain object-center"
+                />
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

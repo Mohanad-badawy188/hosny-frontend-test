@@ -370,6 +370,22 @@
     letter-spacing: normal !important;
     -webkit-text-size-adjust: 100% !important;
   }
+  /* FAQ section: center header text (overrides RTL right-align for this block only) */
+  [dir="rtl"] .faq-section-header,
+  [dir="rtl"] .faq-section-header p,
+  [dir="rtl"] .faq-section-header h2 {
+    text-align: center !important;
+  }
+  /* Higher specificity so label/subtitle win over [dir="rtl"] p.text-sm / p.text-base */
+  [dir="rtl"] .faq-section-header p.faq-section-label,
+  [dir="rtl"] .faq-section-header p.faq-section-subtitle {
+    text-align: center !important;
+  }
+  /* FAQ support card: center heading and subtitle */
+  [dir="rtl"] .faq-support-card .faq-support-title,
+  [dir="rtl"] .faq-support-card .faq-support-subtitle {
+    text-align: center !important;
+  }
   /* Specific fix for course descriptions and subtitles - match title styling */
   [dir="rtl"] [class*="description"],
   [dir="rtl"] [class*="subtitle"],
@@ -448,6 +464,17 @@
       text-align: right !important;
       direction: rtl !important;
       font-weight: 500 !important;
+    }
+    /* FAQ header stays centered on iOS */
+    [dir="rtl"] .faq-section-header p.faq-section-label,
+    [dir="rtl"] .faq-section-header p.faq-section-subtitle,
+    [dir="rtl"] .faq-section-header h2 {
+      text-align: center !important;
+    }
+    /* FAQ support card text centered on iOS */
+    [dir="rtl"] .faq-support-card .faq-support-title,
+    [dir="rtl"] .faq-support-card .faq-support-subtitle {
+      text-align: center !important;
     }
   }
   
