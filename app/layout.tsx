@@ -1,5 +1,5 @@
+// developed by gadaou.ai
 /**
- * Developed by gadaou.ai
  * Root layout - applies to the entire application
  */
 import type { Metadata } from "next";
