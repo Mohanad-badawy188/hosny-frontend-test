@@ -139,13 +139,18 @@ export default function VideoSidebar({
         <div className="px-2 sm:px-3 py-2 border-b border-gray-200">
           <Button
             onClick={async () => {
+              let newWindow: Window | null = null;
               try {
                 setIsTelegramLoading(true);
+                newWindow = window.open("about:blank", "_blank");
                 const result = await onGetTelegramInvite(courseId);
-                if (result?.inviteLink) {
-                  window.open(result.inviteLink, "_blank");
+                if (result?.inviteLink && newWindow) {
+                  newWindow.location.href = result.inviteLink;
+                } else {
+                  newWindow?.close();
                 }
               } catch (err: any) {
+                newWindow?.close();
                 toast.error(
                   err?.message || "فشل في الحصول على رابط التليجرام"
                 );
