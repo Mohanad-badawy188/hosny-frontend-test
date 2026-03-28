@@ -28,10 +28,11 @@ import {
   tabbyCheckout,
   tabbyCheckoutCart,
 } from "@/server-actions/tabby";
+import { tamaraCheckout, tamaraCheckoutCart } from "@/server-actions/tamara";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
-import { TabbyPromo, TabbyCard } from "@/components/payment";
+import { TabbyPromo, TabbyCard, TamaraWidget } from "@/components/payment";
 import Footer from "@/components/footer";
 
 /** Response from POST /checkout/cart when using Moyasar (no url/transactionUrl) */
@@ -79,6 +80,10 @@ export default function CartPage() {
     string | null
   >(null);
   const [isTabbyProcessing, setIsTabbyProcessing] = useState(false);
+  const [isTamaraProcessing, setIsTamaraProcessing] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<
+    "moyasar" | "tabby" | "tamara"
+  >("moyasar");
 
   // Sync applied voucher from cart when cart has voucher; don't clear when cart was refetched without voucher but still has discount (e.g. after Tabby eligibility refetch)
   useEffect(() => {
@@ -103,7 +108,8 @@ export default function CartPage() {
     let cancelled = false;
     setTabbyEligibilityLoading(true);
     setTabbyRejectionMessage(null);
-    const voucherForEligibility = cart?.voucher?.code || appliedVoucher?.code || undefined;
+    const voucherForEligibility =
+      cart?.voucher?.code || appliedVoucher?.code || undefined;
     const check =
       cart.items.length === 1
         ? tabbyPreScore(cart.items[0].courseId)
@@ -167,7 +173,8 @@ export default function CartPage() {
         // Re-check Tabby eligibility with updated price (pass voucher so backend uses discounted amount)
         setTabbyEligibilityLoading(true);
         setTabbyRejectionMessage(null);
-        const voucherForEligibilityAfterApply = updatedCart?.voucher?.code || undefined;
+        const voucherForEligibilityAfterApply =
+          updatedCart?.voucher?.code || undefined;
         const check =
           updatedCart.items.length === 1
             ? tabbyPreScore(updatedCart.items[0].courseId)
@@ -441,7 +448,10 @@ export default function CartPage() {
       setIsTabbyProcessing(true);
       // Use cart.voucher.code so Tabby gets the discounted price (cart.voucher is set by backend when voucher was applied)
       const voucherToSend =
-        cart?.voucher?.code || appliedVoucher?.code || voucherCode.trim() || undefined;
+        cart?.voucher?.code ||
+        appliedVoucher?.code ||
+        voucherCode.trim() ||
+        undefined;
       const response =
         cart.items.length === 1
           ? await tabbyCheckout(cart.items[0].courseId, voucherToSend)
@@ -477,6 +487,46 @@ export default function CartPage() {
       toast.error(msg, { position: "top-right", autoClose: 5000 });
     } finally {
       setIsTabbyProcessing(false);
+    }
+  };
+
+  const handleTamaraCheckout = async () => {
+    if (!cart || cart.items.length === 0) return;
+    try {
+      setIsTamaraProcessing(true);
+      const voucherToSend =
+        cart?.voucher?.code ||
+        appliedVoucher?.code ||
+        voucherCode.trim() ||
+        undefined;
+      const response =
+        cart.items.length === 1
+          ? await tamaraCheckout(cart.items[0].courseId, voucherToSend)
+          : await tamaraCheckoutCart(voucherToSend);
+      if (response.checkout_url) {
+        window.location.href = response.checkout_url;
+        return;
+      }
+      toast.error("تعذر إنشاء جلسة الدفع عبر تمارا. حاول مرة أخرى.", {
+        position: "top-right",
+        autoClose: 5000,
+      });
+    } catch (error: unknown) {
+      const err = error as {
+        message?: string;
+        data?: { message?: string; detail?: string | string[] };
+      };
+      const msg =
+        err?.data?.message ||
+        (Array.isArray(err?.data?.detail)
+          ? err.data.detail.join(", ")
+          : err?.data?.detail) ||
+        err?.message ||
+        "حدث خطأ أثناء إنشاء جلسة تمارا";
+      console.error("Tamara checkout error:", error);
+      toast.error(msg, { position: "top-right", autoClose: 5000 });
+    } finally {
+      setIsTamaraProcessing(false);
     }
   };
 
@@ -537,7 +587,7 @@ export default function CartPage() {
     <div className="min-h-screen bg-gray-50 " dir="rtl">
       <Navbar />
       <div className="pt-28 pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -561,9 +611,9 @@ export default function CartPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="min-w-60 grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Cart Items - Left Side */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-7">
               <Card className="mb-6">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -677,111 +727,21 @@ export default function CartPage() {
                   ))}
                 </CardContent>
               </Card>
+            </div>
 
-              {/* Order Summary */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-[#873b6f]" />
-                    ملخص الطلب
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span
-                        className="text-gray-600 font-medium"
-                        style={{
-                          fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
-                          fontWeight: 500,
-                          lineHeight: "1.6",
-                          wordBreak: "keep-all",
-                          overflowWrap: "break-word",
-                          WebkitFontSmoothing: "antialiased",
-                          textRendering: "optimizeLegibility",
-                          unicodeBidi: "embed",
-                          fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
-                        }}
-                      >
-                        المجموع الفرعي:
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <span className="font-semibold">
-                          {formatMoney(cart.summary.subtotal)}
-                        </span>
-                        <Image
-                          src="/SAR.svg"
-                          alt="SAR"
-                          width={14}
-                          height={14}
-                          className="object-contain"
-                        />
-                      </div>
-                    </div>
-                    {cart.summary.discount > 0 && (
-                      <div className="flex justify-between text-sm">
-                        <span
-                          className="text-gray-600 flex items-center gap-1 font-medium"
-                          style={{
-                            fontFamily:
-                              "Makdessi, Arial, Helvetica, sans-serif",
-                            fontWeight: 500,
-                            lineHeight: "1.6",
-                            wordBreak: "keep-all",
-                            overflowWrap: "break-word",
-                            WebkitFontSmoothing: "antialiased",
-                            textRendering: "optimizeLegibility",
-                            unicodeBidi: "embed",
-                            fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
-                          }}
-                        >
-                          الخصم
-                          {appliedVoucher && (
-                            <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
-                              {appliedVoucher.code}
-                            </Badge>
-                          )}
-                          :
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <span className="font-semibold text-green-600">
-                            -{formatMoney(cart.summary.discount)}
-                          </span>
-                          <Image
-                            src="/SAR.svg"
-                            alt="SAR"
-                            width={14}
-                            height={14}
-                            className="object-contain"
-                          />
-                        </div>
-                      </div>
-                    )}
-                    <Separator />
-                    <div className="flex justify-between text-xl font-bold">
-                      <span>المجموع الكلي:</span>
-                      <div className="flex items-center gap-1">
-                        <span className="text-[#873b6f]">
-                          {formatMoney(
-                            cart.summary.subtotal - cart.summary.discount,
-                          )}
-                        </span>
-                        <Image
-                          src="/SAR.svg"
-                          alt="SAR"
-                          width={18}
-                          height={18}
-                          className="object-contain"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Security Badge */}
-                  <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
-                    <Shield className="w-5 h-5 text-green-600" />
+            {/* Order Summary */}
+            <Card className="lg:col-span-5">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-[#873b6f]" />
+                  ملخص الطلب
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
                     <span
-                      className="text-sm text-green-700 font-medium"
+                      className="text-gray-600 font-medium"
                       style={{
                         fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                         fontWeight: 500,
@@ -794,34 +754,25 @@ export default function CartPage() {
                         fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
                       }}
                     >
-                      معاملة آمنة ومحمية
+                      المجموع الفرعي:
                     </span>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Checkout Summary - Right Side */}
-            <div className="lg:col-span-1">
-              <Card className="sticky top-8">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Lock className="w-5 h-5 text-[#873b6f]" />
-                    اتمام الطلب
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {/* Order Summary */}
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">عدد الدورات:</span>
+                    <div className="flex items-center gap-1">
                       <span className="font-semibold">
-                        {cart.summary.totalItems}
+                        {formatMoney(cart.summary.subtotal)}
                       </span>
+                      <Image
+                        src="/SAR.svg"
+                        alt="SAR"
+                        width={14}
+                        height={14}
+                        className="object-contain"
+                      />
                     </div>
+                  </div>
+                  {cart.summary.discount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span
-                        className="text-gray-600 font-medium"
+                        className="text-gray-600 flex items-center gap-1 font-medium"
                         style={{
                           fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                           fontWeight: 500,
@@ -834,11 +785,147 @@ export default function CartPage() {
                           fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
                         }}
                       >
-                        المجموع الفرعي:
+                        الخصم
+                        {appliedVoucher && (
+                          <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
+                            {appliedVoucher.code}
+                          </Badge>
+                        )}
+                        :
                       </span>
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold">
-                          {formatMoney(cart.summary.subtotal)}
+                        <span className="font-semibold text-green-600">
+                          -{formatMoney(cart.summary.discount)}
+                        </span>
+                        <Image
+                          src="/SAR.svg"
+                          alt="SAR"
+                          width={14}
+                          height={14}
+                          className="object-contain"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <Separator />
+                  <div className="flex justify-between text-xl font-bold">
+                    <span>المجموع الكلي:</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[#873b6f]">
+                        {formatMoney(
+                          cart.summary.subtotal - cart.summary.discount,
+                        )}
+                      </span>
+                      <Image
+                        src="/SAR.svg"
+                        alt="SAR"
+                        width={18}
+                        height={18}
+                        className="object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Security Badge */}
+                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
+                  <Shield className="w-5 h-5 text-green-600" />
+                  <span
+                    className="text-sm text-green-700 font-medium"
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
+                  >
+                    معاملة آمنة ومحمية
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Checkout Summary - Right Side */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-8">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Lock className="w-5 h-5 text-[#873b6f]" />
+                  اتمام الطلب
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Order Summary */}
+                <div className="space-y-3">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">عدد الدورات:</span>
+                    <span className="font-semibold">
+                      {cart.summary.totalItems}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span
+                      className="text-gray-600 font-medium"
+                      style={{
+                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                        fontWeight: 500,
+                        lineHeight: "1.6",
+                        wordBreak: "keep-all",
+                        overflowWrap: "break-word",
+                        WebkitFontSmoothing: "antialiased",
+                        textRendering: "optimizeLegibility",
+                        unicodeBidi: "embed",
+                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                      }}
+                    >
+                      المجموع الفرعي:
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <span className="font-semibold">
+                        {formatMoney(cart.summary.subtotal)}
+                      </span>
+                      <Image
+                        src="/SAR.svg"
+                        alt="SAR"
+                        width={12}
+                        height={12}
+                        className="object-contain"
+                      />
+                    </div>
+                  </div>
+                  {cart.summary.discount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span
+                        className="text-gray-600 flex items-center gap-1 font-medium"
+                        style={{
+                          fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                          fontWeight: 500,
+                          lineHeight: "1.6",
+                          wordBreak: "keep-all",
+                          overflowWrap: "break-word",
+                          WebkitFontSmoothing: "antialiased",
+                          textRendering: "optimizeLegibility",
+                          unicodeBidi: "embed",
+                          fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                        }}
+                      >
+                        الخصم
+                        {appliedVoucher && (
+                          <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
+                            {appliedVoucher.code}
+                          </Badge>
+                        )}
+                        :
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <span className="font-semibold text-green-600">
+                          -{formatMoney(cart.summary.discount)}
                         </span>
                         <Image
                           src="/SAR.svg"
@@ -849,69 +936,32 @@ export default function CartPage() {
                         />
                       </div>
                     </div>
-                    {cart.summary.discount > 0 && (
-                      <div className="flex justify-between text-sm">
-                        <span
-                          className="text-gray-600 flex items-center gap-1 font-medium"
-                          style={{
-                            fontFamily:
-                              "Makdessi, Arial, Helvetica, sans-serif",
-                            fontWeight: 500,
-                            lineHeight: "1.6",
-                            wordBreak: "keep-all",
-                            overflowWrap: "break-word",
-                            WebkitFontSmoothing: "antialiased",
-                            textRendering: "optimizeLegibility",
-                            unicodeBidi: "embed",
-                            fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
-                          }}
-                        >
-                          الخصم
-                          {appliedVoucher && (
-                            <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
-                              {appliedVoucher.code}
-                            </Badge>
-                          )}
-                          :
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <span className="font-semibold text-green-600">
-                            -{formatMoney(cart.summary.discount)}
-                          </span>
-                          <Image
-                            src="/SAR.svg"
-                            alt="SAR"
-                            width={12}
-                            height={12}
-                            className="object-contain"
-                          />
-                        </div>
-                      </div>
-                    )}
-                    <Separator />
-                    <div className="flex justify-between text-lg font-bold">
-                      <span>المجموع الكلي:</span>
-                      <div className="flex items-center gap-1">
-                        <span className="text-[#873b6f]">
-                          {formatMoney(
-                            cart.summary.subtotal - cart.summary.discount,
-                          )}
-                        </span>
-                        <Image
-                          src="/SAR.svg"
-                          alt="SAR"
-                          width={16}
-                          height={16}
-                          className="object-contain"
-                        />
-                      </div>
+                  )}
+                  <Separator />
+                  <div className="flex justify-between text-lg font-bold">
+                    <span>المجموع الكلي:</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[#873b6f]">
+                        {formatMoney(
+                          cart.summary.subtotal - cart.summary.discount,
+                        )}
+                      </span>
+                      <Image
+                        src="/SAR.svg"
+                        alt="SAR"
+                        width={16}
+                        height={16}
+                        className="object-contain"
+                      />
                     </div>
+                  </div>
 
-                    {/* TabbyPromo - Cart snippet (below total per docs) */}
-                    {cart.summary.subtotal - cart.summary.discount > 0 &&
-                      process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
-                      process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
-                        <div className="pt-2">
+                  {/* BNPL widgets (under total) */}
+                  {cart.summary.subtotal - cart.summary.discount > 0 && (
+                    <div className="pt-2 space-y-2">
+                      {/* TabbyPromo - Cart snippet */}
+                      {process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
+                        process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
                           <TabbyPromo
                             price={
                               cart.summary.subtotal - cart.summary.discount
@@ -925,103 +975,187 @@ export default function CartPage() {
                               process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
                             }
                           />
-                        </div>
-                      )}
-                  </div>
+                        )}
 
-                  {/* Discount Voucher Code */}
-                  <div className="space-y-2">
-                    <label
-                      className="text-sm font-medium text-gray-700 flex items-center gap-2"
-                      style={{
-                        fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
-                        fontWeight: 500,
-                        lineHeight: "1.6",
-                        wordBreak: "keep-all",
-                        overflowWrap: "break-word",
-                        WebkitFontSmoothing: "antialiased",
-                        textRendering: "optimizeLegibility",
-                        unicodeBidi: "embed",
-                        fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
-                      }}
-                    >
-                      <Ticket className="w-4 h-4 text-[#873b6f]" />
-                      كود الخصم
-                    </label>
-                    {appliedVoucher ? (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
-                          <div className="flex items-center gap-2">
-                            <Check className="w-4 h-4 text-green-600" />
-                            <div>
-                              <div className="text-sm font-semibold text-green-900">
-                                {appliedVoucher.code}
-                              </div>
-                              <div className="text-xs text-green-700">
-                                خصم:{" "}
-                                {formatMoney(appliedVoucher.discountAmount)} ر.س
-                              </div>
+                      {/* TamaraWidget - Cart widget */}
+                      {process.env.NEXT_PUBLIC_TAMARA_PUBLIC_KEY && (
+                        <TamaraWidget
+                          price={cart.summary.subtotal - cart.summary.discount}
+                          currency="SAR"
+                          lang="ar"
+                          className="w-full"
+                          publicKey={process.env.NEXT_PUBLIC_TAMARA_PUBLIC_KEY}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Discount Voucher Code */}
+                <div className="space-y-2">
+                  <label
+                    className="text-sm font-medium text-gray-700 flex items-center gap-2"
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
+                  >
+                    <Ticket className="w-4 h-4 text-[#873b6f]" />
+                    كود الخصم
+                  </label>
+                  {appliedVoucher ? (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="flex items-center gap-2">
+                          <Check className="w-4 h-4 text-green-600" />
+                          <div>
+                            <div className="text-sm font-semibold text-green-900">
+                              {appliedVoucher.code}
+                            </div>
+                            <div className="text-xs text-green-700">
+                              خصم: {formatMoney(appliedVoucher.discountAmount)}{" "}
+                              ر.س
                             </div>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleRemoveVoucher}
-                            disabled={isApplyingVoucher}
-                            className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="flex gap-2">
-                        <Input
-                          type="text"
-                          value={voucherCode}
-                          onChange={(e) =>
-                            setVoucherCode(e.target.value.toUpperCase())
-                          }
-                          onKeyPress={(e) => {
-                            if (e.key === "Enter") {
-                              handleApplyVoucher();
-                            }
-                          }}
-                          placeholder="أدخل كود الخصم"
-                          className="h-12 border-gray-200 focus:border-[#873b6f] focus:ring-[#873b6f]/20 text-right font-mono"
-                          disabled={isApplyingVoucher}
-                        />
                         <Button
-                          onClick={handleApplyVoucher}
-                          disabled={isApplyingVoucher || !voucherCode.trim()}
-                          className="bg-[#873b6f] hover:bg-[#6d2f5a] text-white px-4"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleRemoveVoucher}
+                          disabled={isApplyingVoucher}
+                          className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
                         >
-                          {isApplyingVoucher ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            "تطبيق"
-                          )}
+                          <X className="w-4 h-4" />
                         </Button>
                       </div>
-                    )}
-                  </div>
-
-                  {/* Checkout: Moyasar form or payment options */}
-                  {showMoyasarForm ? (
-                    <div className="space-y-3">
-                      <div className="mysr-form" />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={handleCancelMoyasarForm}
-                        className="w-full text-gray-600 hover:text-gray-800"
-                      >
-                        رجوع وتعديل الطلب
-                      </Button>
                     </div>
                   ) : (
-                    <div className="space-y-4">
-                      {/* Moyasar - Card / Apple Pay */}
+                    <div className="flex gap-2">
+                      <Input
+                        type="text"
+                        value={voucherCode}
+                        onChange={(e) =>
+                          setVoucherCode(e.target.value.toUpperCase())
+                        }
+                        onKeyPress={(e) => {
+                          if (e.key === "Enter") {
+                            handleApplyVoucher();
+                          }
+                        }}
+                        placeholder="أدخل كود الخصم"
+                        className="h-12 border-gray-200 focus:border-[#873b6f] focus:ring-[#873b6f]/20 text-right font-mono"
+                        disabled={isApplyingVoucher}
+                      />
+                      <Button
+                        onClick={handleApplyVoucher}
+                        disabled={isApplyingVoucher || !voucherCode.trim()}
+                        className="bg-[#873b6f] hover:bg-[#6d2f5a] text-white px-4"
+                      >
+                        {isApplyingVoucher ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          "تطبيق"
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Checkout: Moyasar form or payment options */}
+                {showMoyasarForm ? (
+                  <div className="space-y-3">
+                    <div className="mysr-form" />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleCancelMoyasarForm}
+                      className="w-full text-gray-600 hover:text-gray-800"
+                    >
+                      رجوع وتعديل الطلب
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Payment method selector */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("moyasar")}
+                        className={`w-full rounded-xl border p-3 text-right transition ${
+                          paymentMethod === "moyasar"
+                            ? "border-[#873b6f] bg-[#873b6f]/5 shadow-sm"
+                            : "border-gray-200 bg-white hover:bg-gray-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="text-sm font-semibold text-gray-800">
+                            بطاقة / Apple Pay
+                          </div>
+                          <CreditCard className="w-5 h-5 text-[#873b6f]" />
+                        </div>
+                        <div className="text-xs text-gray-600 mt-1">
+                          دفع فوري وآمن
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("tabby")}
+                        className={`w-full rounded-xl border p-3 text-right transition ${
+                          paymentMethod === "tabby"
+                            ? "border-[#00D9B7] bg-[#00D9B7]/5 shadow-sm"
+                            : "border-gray-200 bg-white hover:bg-gray-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="text-sm font-semibold text-gray-800">
+                            تابي
+                          </div>
+                          <img
+                            src="/tabby.svg"
+                            alt="Tabby"
+                            className="h-8 w-auto object-contain"
+                          />
+                        </div>
+                        <div className="text-xs text-gray-600 mt-1">
+                          ادفع لاحقًا عبر تابي
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("tamara")}
+                        className={`w-full rounded-xl border p-3 text-right transition ${
+                          paymentMethod === "tamara"
+                            ? "border-[#FF7B7B] bg-[#FF7B7B]/5 shadow-sm"
+                            : "border-gray-200 bg-white hover:bg-gray-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="text-sm font-semibold text-gray-800">
+                            تمارا
+                          </div>
+                          <img
+                            src="/tamara.svg"
+                            alt="Tamara"
+                            className="h-6 w-auto object-contain"
+                          />
+                        </div>
+                        <div className="text-xs text-gray-600 mt-1">
+                          3 دفعات بدون فوائد
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* Selected method details */}
+                    {paymentMethod === "moyasar" ? (
                       <Button
                         onClick={handleCheckout}
                         disabled={isProcessing || loading}
@@ -1039,14 +1173,18 @@ export default function CartPage() {
                           </>
                         )}
                       </Button>
-
-                      {/* Tabby panel - Buy Now, Pay Later */}
+                    ) : paymentMethod === "tabby" ? (
                       <Card className="border-[#00D9B7]/40 bg-[#00D9B7]/5">
                         <CardHeader className="pb-2 pt-4 px-4">
-                          <CardTitle className="text-base flex items-center gap-2 text-gray-800">
+                          <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800">
                             <span className="font-semibold">
                               ادفع لاحقًا عبر تابي
                             </span>
+                            <img
+                              src="/tabby.svg"
+                              alt="Tabby"
+                              className="h-8 w-auto object-contain"
+                            />
                           </CardTitle>
                           <p className="text-xs text-gray-600 mt-0.5">
                             استخدم أي بطاقة
@@ -1058,14 +1196,19 @@ export default function CartPage() {
                               <Loader2 className="w-4 h-4 animate-spin" />
                               جاري التحقق من الأهلية...
                             </div>
-                          ) : tabbyEligible === true ? (
+                          ) : tabbyEligible === false &&
+                            tabbyRejectionMessage ? (
+                            <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5 text-center">
+                              {tabbyRejectionMessage}
+                            </p>
+                          ) : (
                             <>
                               <Button
                                 type="button"
                                 variant="outline"
                                 onClick={handleTabbyCheckout}
                                 disabled={isTabbyProcessing || isProcessing}
-                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-6"
+                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3"
                               >
                                 {isTabbyProcessing ? (
                                   <>
@@ -1077,13 +1220,12 @@ export default function CartPage() {
                                     <img
                                       src="/tabby.svg"
                                       alt="Tabby"
-                                      className="h-20 w-auto ml-2 object-contain text-2xl"
+                                      className="h-24 w-auto ml-2 object-contain"
                                     />
-                                    ادفع لاحقًا عبر تابي
+                                    متابعة الدفع عبر تابي
                                   </>
                                 )}
                               </Button>
-                              {/* TabbyCard - Checkout snippet (under Tabby option per docs) */}
                               {process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
                                 process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
                                   <TabbyCard
@@ -1104,43 +1246,61 @@ export default function CartPage() {
                                   />
                                 )}
                             </>
-                          ) : tabbyEligible === false &&
-                            tabbyRejectionMessage ? (
-                            <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5 text-center">
-                              {tabbyRejectionMessage}
-                            </p>
-                          ) : (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={handleTabbyCheckout}
-                              disabled={isTabbyProcessing || isProcessing}
-                              className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3"
-                            >
-                              {isTabbyProcessing ? (
-                                <>
-                                  <Loader2 className="w-5 h-5 ml-2 animate-spin" />
-                                  جاري التوجيه...
-                                </>
-                              ) : (
-                                <>
-                                  <img
-                                    src="/tabby.svg"
-                                    alt="Tabby"
-                                    className="h-5 w-auto ml-2 object-contain"
-                                  />
-                                  ادفع لاحقًا عبر تابي
-                                </>
-                              )}
-                            </Button>
                           )}
                         </CardContent>
                       </Card>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+                    ) : (
+                      <Card className="border-[#FF7B7B]/40 bg-[#FF7B7B]/5">
+                        <CardHeader className="pb-2 pt-4 px-4">
+                          <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800">
+                            <span className="font-semibold">
+                              ادفع على أقساط عبر تمارا
+                            </span>
+                            <img
+                              src="/tamara.svg"
+                              alt="Tamara"
+                              className="h-6 w-auto object-contain"
+                            />
+                          </CardTitle>
+                          <p className="text-xs text-gray-600 mt-0.5">
+                            قسّم مبلغك على 3 دفعات بدون فوائد
+                          </p>
+                        </CardHeader>
+                        <CardContent className="px-4 pb-4 pt-0 space-y-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleTamaraCheckout}
+                            disabled={
+                              isTamaraProcessing ||
+                              isProcessing ||
+                              isTabbyProcessing
+                            }
+                            className="w-full border-[#FF7B7B] text-[#FF7B7B] hover:bg-[#FF7B7B]/15 font-medium py-3"
+                          >
+                            {isTamaraProcessing ? (
+                              <>
+                                <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                                جاري التوجيه إلى تمارا...
+                              </>
+                            ) : (
+                              <>
+                                <img
+                                  src="/tamara.svg"
+                                  alt="Tamara"
+                                  className="h-5 w-auto ml-2 object-contain"
+                                />
+                                متابعة الدفع عبر تمارا
+                              </>
+                            )}
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>

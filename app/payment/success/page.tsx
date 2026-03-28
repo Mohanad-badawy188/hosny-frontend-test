@@ -1,7 +1,7 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,22 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
 function PaymentSuccessContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
+
+  // Auto-redirect to the student's dashboard after successful payment.
+  // This matches user expectation of landing on their courses/orders area.
+  // Keep the success screen briefly visible for confirmation.
+  // (Still leaves buttons for manual navigation.)
+  // Note: dashboard is the closest "order page" in this app.
+  // If you add a dedicated orders page later, change this path.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      router.push("/student/dashboard");
+    }, 1800);
+    return () => clearTimeout(t);
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">

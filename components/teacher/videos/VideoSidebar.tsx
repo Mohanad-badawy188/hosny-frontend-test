@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Module, Lesson } from "@/types/course";
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 import ModuleCard from "./ModuleCard";
 
 interface Quiz {
@@ -39,6 +40,8 @@ interface VideoSidebarProps {
   onSelectLesson: (lesson: Lesson) => void;
   onStartQuiz: (quiz: Quiz) => void;
   onToggleModule: (moduleId: string) => void;
+  courseId?: string;
+  onGetTelegramInvite?: (courseId: string) => Promise<{ inviteLink: string }>;
 }
 
 export default function VideoSidebar({
@@ -48,11 +51,14 @@ export default function VideoSidebar({
   onSelectLesson,
   onStartQuiz,
   onToggleModule,
+  courseId,
+  onGetTelegramInvite,
 }: VideoSidebarProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [expandedModules, setExpandedModules] = useState<Set<string>>(
     new Set()
   );
+  const [isTelegramLoading, setIsTelegramLoading] = useState(false);
 
   // Initialize expanded modules when modules change or when currentLesson changes
   useEffect(() => {
@@ -127,6 +133,38 @@ export default function VideoSidebar({
           </Button>
         </div>
       </div>
+
+      {/* Telegram Group Button */}
+      {!sidebarCollapsed && courseId && onGetTelegramInvite && (
+        <div className="px-2 sm:px-3 py-2 border-b border-gray-200">
+          <Button
+            onClick={async () => {
+              try {
+                setIsTelegramLoading(true);
+                const result = await onGetTelegramInvite(courseId);
+                if (result?.inviteLink) {
+                  window.open(result.inviteLink, "_blank");
+                }
+              } catch (err: any) {
+                toast.error(
+                  err?.message || "فشل في الحصول على رابط التليجرام"
+                );
+              } finally {
+                setIsTelegramLoading(false);
+              }
+            }}
+            disabled={isTelegramLoading}
+            className="w-full bg-[#0088cc] hover:bg-[#006da3] text-white text-xs sm:text-sm py-2"
+          >
+            {isTelegramLoading ? (
+              <Loader2 className="w-4 h-4 ml-1 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4 ml-1" />
+            )}
+            انضم لقروب التليجرام
+          </Button>
+        </div>
+      )}
 
       {/* Modules List */}
       {!sidebarCollapsed && (

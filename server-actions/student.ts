@@ -491,6 +491,27 @@ export interface StudentNotification {
 }
 
 /**
+ * Get a single-use Telegram invite link for a course the student is enrolled in.
+ */
+export async function getTelegramInvite(courseId: string): Promise<{
+  inviteLink: string;
+  isUsed: boolean;
+  courseTitle: string;
+}> {
+  try {
+    const response = await api.get(
+      `/student/courses/${courseId}/telegram-invite`
+    );
+    return response;
+  } catch (error: any) {
+    console.error("Error fetching Telegram invite:", error);
+    throw new Error(
+      error.message || "فشل في الحصول على رابط التليجرام"
+    );
+  }
+}
+
+/**
  * Get student notifications
  * Returns all notifications for the authenticated student
  */

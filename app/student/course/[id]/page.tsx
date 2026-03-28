@@ -10,6 +10,7 @@ import {
   updateLessonProgress,
   getEnrolledCourse,
   getAttachmentUrl,
+  getTelegramInvite,
 } from "@/server-actions/student";
 import { QuizTakingInterface } from "@/components/student/quiz-taking-interface";
 import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
@@ -234,6 +235,8 @@ export default function StudentCoursePage() {
           onSelectLesson={selectLesson}
           onStartQuiz={handleStartQuiz}
           onToggleModule={toggleModule}
+          courseId={courseId}
+          onGetTelegramInvite={getTelegramInvite}
         />
 
         <div className="flex-1 lg:mr-64">

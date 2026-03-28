@@ -78,6 +78,7 @@ export default function CreateCourseForm() {
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [availableFields, setAvailableFields] = useState<TeacherField[]>([]);
   const [isLoadingUniversities, setIsLoadingUniversities] = useState(false);
+  const [enrollmentDurationDays, setEnrollmentDurationDays] = useState<string>("");
 
   // Video upload states
   const [introVideo, setIntroVideo] = useState<File | null>(null);
@@ -422,6 +423,9 @@ export default function CreateCourseForm() {
         introVideoDuration: videoDuration > 0 ? videoDuration : undefined,
         universityId: selectedUniversityId,
         fieldId: selectedFieldId,
+        enrollmentDurationDays: enrollmentDurationDays
+          ? parseInt(enrollmentDurationDays)
+          : undefined,
       };
 
       // Call the server action
@@ -443,6 +447,7 @@ export default function CreateCourseForm() {
       setSelectedUniversityId(null);
       setSelectedFieldId(null);
       setAvailableFields([]);
+      setEnrollmentDurationDays("");
       setIntroVideo(null);
       setVideoPreview(null);
       setVideoDuration(0);
@@ -687,6 +692,24 @@ export default function CreateCourseForm() {
                 اختر التخصص المرتبط بهذه الدورة
               </p>
             </div>
+          </div>
+
+          {/* Enrollment Duration */}
+          <div>
+            <Label className="block text-sm font-medium text-gray-700 mb-2">
+              مدة الاشتراك بالأيام (اختياري)
+            </Label>
+            <Input
+              type="number"
+              min="1"
+              placeholder="مثال: 90 يوم (ترم واحد)"
+              value={enrollmentDurationDays}
+              onChange={(e) => setEnrollmentDurationDays(e.target.value)}
+              className="w-full md:w-1/2"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              حدد عدد الأيام التي يستطيع فيها الطالب الوصول للدورة بعد التسجيل. اتركه فارغاً للوصول غير المحدود.
+            </p>
           </div>
 
           {/* Target Audience */}

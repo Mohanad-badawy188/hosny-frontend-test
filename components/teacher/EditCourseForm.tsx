@@ -75,6 +75,7 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
     []
   );
   const [discountPercentage, setDiscountPercentage] = useState<string>("");
+  const [enrollmentDurationDays, setEnrollmentDurationDays] = useState<string>("");
 
   // Video upload states
   const [introVideo, setIntroVideo] = useState<File | null>(null);
@@ -396,6 +397,9 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
         // Set university and field if exists
         setSelectedUniversityId(courseData.universityId || null);
         setSelectedFieldId(courseData.fieldId || null);
+        setEnrollmentDurationDays(
+          courseData.enrollmentDurationDays?.toString() || ""
+        );
 
         // Set video data if exists
         if (courseData.introVideo) {
@@ -513,8 +517,10 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
           videoDuration > 0 ? videoDuration : course?.introVideoDuration,
         universityId: selectedUniversityId,
         fieldId: selectedFieldId,
+        enrollmentDurationDays: enrollmentDurationDays
+          ? parseInt(enrollmentDurationDays)
+          : null,
       };
-      console.log(courseData);
 
       // Call the server action
       const updatedCourse = await updateCourse(courseId, courseData);
@@ -549,6 +555,9 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
       setCourseImage(null);
       setSelectedUniversityId(course.universityId || null);
       setSelectedFieldId(course.fieldId || null);
+      setEnrollmentDurationDays(
+        course.enrollmentDurationDays?.toString() || ""
+      );
 
       // Reset video data
       if (course.introVideo) {
@@ -775,6 +784,24 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
                 اختر "بدون تخصص" لإزالة التخصص
               </p>
             </div>
+          </div>
+
+          {/* Enrollment Duration */}
+          <div>
+            <Label className="block text-sm font-medium text-gray-700 mb-2">
+              مدة الاشتراك بالأيام (اختياري)
+            </Label>
+            <Input
+              type="number"
+              min="1"
+              placeholder="مثال: 90 يوم (ترم واحد)"
+              value={enrollmentDurationDays}
+              onChange={(e) => setEnrollmentDurationDays(e.target.value)}
+              className="w-full md:w-1/2"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              حدد عدد الأيام التي يستطيع فيها الطالب الوصول للدورة بعد التسجيل. اتركه فارغاً للوصول غير المحدود.
+            </p>
           </div>
 
           {/* Target Audience */}

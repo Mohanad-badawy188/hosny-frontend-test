@@ -31,7 +31,7 @@ import { formatLessonDuration } from "../helpers/formatHours";
 import CourseMediaDisplay from "./CourseMediaDisplay";
 import { getUser, User } from "@/server-actions/auth";
 import { useCart } from "@/contexts/CartContext";
-import { TabbyPromo, TabbyCard } from "@/components/payment";
+import { TabbyPromo, TabbyCard, TamaraWidget } from "@/components/payment";
 import { Loader2 } from "lucide-react";
 
 interface CoursePreviewCardProps {
@@ -277,6 +277,27 @@ export default function CoursePreviewCard({
                     merchantCode={
                       process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE
                     }
+                  />
+                </div>
+              )}
+
+            {/* TamaraWidget - Product page promo (below price, above CTA) */}
+            {!isOwner &&
+              !isEnrolled &&
+              course.price &&
+              course.price > 0 &&
+              process.env.NEXT_PUBLIC_TAMARA_PUBLIC_KEY && (
+                <div className="my-2">
+                  <TamaraWidget
+                    price={
+                      course.discountPercentage
+                        ? course.price -
+                          (course.price * course.discountPercentage) / 100
+                        : course.price
+                    }
+                    currency="SAR"
+                    lang="ar"
+                    publicKey={process.env.NEXT_PUBLIC_TAMARA_PUBLIC_KEY}
                   />
                 </div>
               )}

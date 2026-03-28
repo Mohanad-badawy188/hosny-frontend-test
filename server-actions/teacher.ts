@@ -38,8 +38,9 @@ export interface CreateCourseData {
   introVideo?: string; // S3 key for intro video
   introVideoDuration?: number; // Duration in minutes
   faqs?: Array<{ question: string; answer: string }>;
-  universityId?: string | null; // University ID for course association
-  fieldId?: string | null; // Field ID for course association
+  universityId?: string | null;
+  fieldId?: string | null;
+  enrollmentDurationDays?: number | null;
 }
 
 export interface UpdateCourseData {
@@ -58,8 +59,9 @@ export interface UpdateCourseData {
   introVideo?: string; // S3 key for intro video
   introVideoDuration?: number; // Duration in minutes
   faqs?: Array<{ question: string; answer: string }>;
-  universityId?: string | null; // University ID for course association (null to remove)
-  fieldId?: string | null; // Field ID for course association (null to remove)
+  universityId?: string | null;
+  fieldId?: string | null;
+  enrollmentDurationDays?: number | null;
 }
 
 // University and Field types for teacher
@@ -829,11 +831,14 @@ export async function enrollStudent(data: EnrollStudentData): Promise<{
 // Get enrolled students for a course
 export interface EnrolledStudent {
   id: string;
+  enrollmentId?: string;
   firstName: string;
   lastName: string;
   email: string;
   progress: number;
   enrollmentDate: string;
+  expiresAt?: string | null;
+  enrollmentStatus?: string;
 }
 
 export interface CourseStudentsResponse {
@@ -864,6 +869,29 @@ export async function getCourseStudents(
     `/teacher/courses/${courseId}/enrolled-students`
   );
   return response;
+}
+
+export async function removeStudentFromCourse(
+  courseId: string,
+  enrollmentId: string
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const response = await makeRequest(
+      `/teacher/courses/${courseId}/enrollments/${enrollmentId}`,
+      { method: "DELETE" }
+    );
+    revalidatePath(`/teacher/course/${courseId}/students`);
+    return {
+      success: true,
+      message: response?.message || "تم إزالة الطالب من الدورة بنجاح",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message:
+        error?.message || "حدث خطأ أثناء إزالة الطالب من الدورة",
+    };
+  }
 }
 
 // Voucher Management
