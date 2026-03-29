@@ -77,6 +77,8 @@ export interface Course {
     name: string;
   } | null;
 
+  enrollmentDurationDays?: number | null;
+
   // Additional fields for UI
   isPopular?: boolean;
   isBestseller?: boolean;

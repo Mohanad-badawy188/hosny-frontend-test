@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Module, Lesson } from "@/types/course";
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 import ModuleCard from "./ModuleCard";
+import type { TelegramInviteResult } from "@/server-actions/student";
 
 interface Quiz {
   id: string;
@@ -39,6 +41,8 @@ interface VideoSidebarProps {
   onSelectLesson: (lesson: Lesson) => void;
   onStartQuiz: (quiz: Quiz) => void;
   onToggleModule: (moduleId: string) => void;
+  courseId?: string;
+  onGetTelegramInvite?: (courseId: string) => Promise<TelegramInviteResult>;
 }
 
 export default function VideoSidebar({
@@ -48,11 +52,14 @@ export default function VideoSidebar({
   onSelectLesson,
   onStartQuiz,
   onToggleModule,
+  courseId,
+  onGetTelegramInvite,
 }: VideoSidebarProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [expandedModules, setExpandedModules] = useState<Set<string>>(
-    new Set()
+    new Set(),
   );
+  const [isTelegramLoading, setIsTelegramLoading] = useState(false);
 
   // Initialize expanded modules when modules change or when currentLesson changes
   useEffect(() => {
@@ -62,7 +69,7 @@ export default function VideoSidebar({
       // If there's a current lesson, find its module and expand it
       if (currentLesson) {
         const moduleWithCurrentLesson = modules.find((module) =>
-          module.lessons.some((lesson) => lesson.id === currentLesson.id)
+          module.lessons.some((lesson) => lesson.id === currentLesson.id),
         );
         if (moduleWithCurrentLesson) {
           moduleToExpand = moduleWithCurrentLesson.id;
@@ -127,6 +134,56 @@ export default function VideoSidebar({
           </Button>
         </div>
       </div>
+
+      {/* Telegram Group Button */}
+      {!sidebarCollapsed && courseId && onGetTelegramInvite && (
+        <div className="px-2 sm:px-3 py-2 border-b border-gray-200">
+          <Button
+            onClick={async () => {
+              try {
+                setIsTelegramLoading(true);
+                const result = await onGetTelegramInvite(courseId);
+                if (!result.ok || !result.inviteLink) {
+                  toast.error(
+                    !result.ok
+                      ? result.message
+                      : "فشل في الحصول على رابط التليجرام",
+                  );
+                  return;
+                }
+
+                const opened = window.open(
+                  result.inviteLink,
+                  "_blank",
+                  "noopener,noreferrer",
+                );
+                if (!opened) {
+                  toast.error(
+                    "يتطلب فتح الرابط السماح بالنوافذ المنبثقة لهذا الموقع.",
+                  );
+                }
+              } catch (err: unknown) {
+                const msg =
+                  err instanceof Error && err.message?.trim()
+                    ? err.message
+                    : "فشل في الحصول على رابط التليجرام";
+                toast.error(msg);
+              } finally {
+                setIsTelegramLoading(false);
+              }
+            }}
+            disabled={isTelegramLoading}
+            className="w-full bg-[#0088cc] hover:bg-[#006da3] text-white text-xs sm:text-sm py-2"
+          >
+            {isTelegramLoading ? (
+              <Loader2 className="w-4 h-4 ml-1 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4 ml-1" />
+            )}
+            انضم لقروب التليجرام
+          </Button>
+        </div>
+      )}
 
       {/* Modules List */}
       {!sidebarCollapsed && (

@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import {
   getCourseStudents,
   getCourse,
+  removeStudentFromCourse,
   EnrolledStudent,
   CourseStudentsResponse,
 } from "@/server-actions/teacher";
@@ -26,6 +27,29 @@ export default function CourseStudentsPage() {
     "enrolledAt"
   );
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [removingStudentId, setRemovingStudentId] = useState<string | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+
+  const handleRemoveStudent = async (student: EnrolledStudent) => {
+    const enrollmentId = student.enrollmentId || student.id;
+    if (!courseId || !enrollmentId) return;
+
+    setRemovingStudentId(enrollmentId);
+    try {
+      const result = await removeStudentFromCourse(courseId, enrollmentId);
+      if (result.success) {
+        toast.success(result.message);
+        fetchData();
+      } else {
+        toast.error(result.message);
+      }
+    } catch {
+      toast.error("حدث خطأ أثناء إزالة الطالب");
+    } finally {
+      setRemovingStudentId(null);
+      setConfirmRemoveId(null);
+    }
+  };
 
   // Handle async params
   useEffect(() => {
@@ -418,6 +442,9 @@ export default function CourseStudentsPage() {
                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                       تاريخ التسجيل
                     </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      الإجراءات
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -484,6 +511,34 @@ export default function CourseStudentsPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatDate(student.enrollmentDate)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        {confirmRemoveId === (student.enrollmentId || student.id) ? (
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleRemoveStudent(student)}
+                              disabled={removingStudentId === (student.enrollmentId || student.id)}
+                              className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 disabled:opacity-50"
+                            >
+                              {removingStudentId === (student.enrollmentId || student.id)
+                                ? "جاري الإزالة..."
+                                : "تأكيد"}
+                            </button>
+                            <button
+                              onClick={() => setConfirmRemoveId(null)}
+                              className="bg-gray-200 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-300"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmRemoveId(student.enrollmentId || student.id)}
+                            className="text-red-600 hover:text-red-800 px-3 py-1 rounded border border-red-200 hover:bg-red-50 text-xs transition-colors"
+                          >
+                            إزالة
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
