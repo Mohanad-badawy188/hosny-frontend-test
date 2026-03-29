@@ -21,37 +21,33 @@ function CoursesBackground() {
     <div className="absolute inset-0 overflow-hidden">
       {/* Top-left corner fade - curved */}
       <div
-        className="absolute top-0 left-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
+        className="absolute top-0 left-0 h-64 w-64 opacity-[0.18] dark:opacity-[0.14] sm:h-80 sm:w-80 lg:h-96 lg:w-96"
         style={{
           background: `radial-gradient(circle at 0% 0%, #873b6f 0%, #873b6f 30%, transparent 50%)`,
-          opacity: 0.18,
         }}
       />
 
       {/* Top-right corner fade - curved */}
       <div
-        className="absolute top-0 right-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
+        className="absolute top-0 right-0 h-64 w-64 opacity-[0.18] dark:opacity-[0.14] sm:h-80 sm:w-80 lg:h-96 lg:w-96"
         style={{
           background: `radial-gradient(circle at 100% 0%, #873b6f 0%, #873b6f 30%, transparent 50%)`,
-          opacity: 0.18,
         }}
       />
 
       {/* Bottom-left corner fade - curved */}
       <div
-        className="absolute bottom-0 left-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
+        className="absolute bottom-0 left-0 h-64 w-64 opacity-[0.15] dark:opacity-[0.12] sm:h-80 sm:w-80 lg:h-96 lg:w-96"
         style={{
           background: `radial-gradient(circle at 0% 100%, #873b6f 0%, #873b6f 25%, transparent 45%)`,
-          opacity: 0.15,
         }}
       />
 
       {/* Bottom-right corner fade - curved */}
       <div
-        className="absolute bottom-0 right-0 w-64 sm:w-80 lg:w-96 h-64 sm:h-80 lg:h-96"
+        className="absolute bottom-0 right-0 h-64 w-64 opacity-[0.15] dark:opacity-[0.12] sm:h-80 sm:w-80 lg:h-96 lg:w-96"
         style={{
           background: `radial-gradient(circle at 100% 100%, #873b6f 0%, #873b6f 25%, transparent 45%)`,
-          opacity: 0.15,
         }}
       />
     </div>
@@ -107,12 +103,12 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="bg-white pt-20 pb-2 md:pt-24"
+        className="bg-white pt-20 pb-2 dark:bg-background md:pt-24"
       >
         <div className="container mx-auto px-4">
           <div className="text-right mb-16">
             <h2
-              className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto"
+              className="mb-2 flex items-center gap-2 text-4xl font-bold text-black dark:text-zinc-100 md:text-5xl ml-auto"
               dir="rtl"
               style={{
                 lineHeight: "1.4",
@@ -136,7 +132,7 @@ export default function CoursesSection() {
                 }}
               >
                 <span
-                  className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent dark:from-[#d4a5cf] dark:to-zinc-300"
                   style={{
                     lineHeight: "1.4",
                     display: "inline-block",
@@ -148,7 +144,7 @@ export default function CoursesSection() {
               </span>
             </h2>
             <p
-              className="text-xl text-black text-right font-medium"
+              className="text-right text-xl font-medium text-black dark:text-zinc-200"
               style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
             >
               جاري التحميل...
@@ -157,12 +153,12 @@ export default function CoursesSection() {
           <div className="flex gap-8 overflow-x-auto pb-6 scrollbar-hide">
             {[...Array(4)].map((_, index) => (
               <div key={index} className="flex-shrink-0 w-96">
-                <Card className="overflow-hidden border-0 shadow-xl bg-white/80 backdrop-blur-sm">
-                  <div className="h-56 bg-gray-200 animate-pulse"></div>
+                <Card className="overflow-hidden border-0 bg-white/80 shadow-xl backdrop-blur-sm dark:bg-card/80">
+                  <div className="h-56 animate-pulse bg-gray-200 dark:bg-zinc-700"></div>
                   <CardContent className="p-6">
-                    <div className="h-6 bg-gray-200 animate-pulse mb-3"></div>
-                    <div className="h-4 bg-gray-200 animate-pulse mb-4"></div>
-                    <div className="h-8 bg-gray-200 animate-pulse"></div>
+                    <div className="mb-3 h-6 animate-pulse bg-gray-200 dark:bg-zinc-700"></div>
+                    <div className="mb-4 h-4 animate-pulse bg-gray-200 dark:bg-zinc-700"></div>
+                    <div className="h-8 animate-pulse bg-gray-200 dark:bg-zinc-700"></div>
                   </CardContent>
                 </Card>
               </div>
@@ -179,12 +175,12 @@ export default function CoursesSection() {
         id="courses-section"
         ref={ref}
         dir="rtl"
-        className="bg-white pt-20 pb-2 md:pt-24"
+        className="bg-white pt-20 pb-2 dark:bg-background md:pt-24"
       >
         <div className="container mx-auto px-4">
           <div className="text-right">
             <h2
-              className="text-4xl md:text-5xl font-bold text-black mb-2 flex items-center gap-2 ml-auto"
+              className="mb-2 flex items-center gap-2 text-4xl font-bold text-black dark:text-zinc-100 md:text-5xl ml-auto"
               dir="rtl"
               style={{
                 lineHeight: "1.4",
@@ -208,7 +204,7 @@ export default function CoursesSection() {
                 }}
               >
                 <span
-                  className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-[#873b6f] to-black bg-clip-text text-transparent dark:from-[#d4a5cf] dark:to-zinc-300"
                   style={{
                     lineHeight: "1.4",
                     display: "inline-block",
@@ -220,7 +216,7 @@ export default function CoursesSection() {
               </span>
             </h2>
             <p
-              className="text-xl text-black text-right font-medium"
+              className="text-right text-xl font-medium text-black dark:text-zinc-200"
               style={{ marginLeft: "auto", maxWidth: "fit-content", fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1' }}
             >
               {error}
@@ -232,7 +228,7 @@ export default function CoursesSection() {
   }
 
   return (
-    <section id="courses-section" ref={ref} dir="rtl" className="bg-white pt-20 pb-2 md:pt-24">
+    <section id="courses-section" ref={ref} dir="rtl" className="bg-white pt-20 pb-2 dark:bg-background md:pt-24">
       {/* Header: title + subtitle right, orange pill button left */}
       <motion.div
         initial={{ opacity: 0, y: 50 }}
@@ -242,14 +238,14 @@ export default function CoursesSection() {
       >
         <div className="min-w-0 flex-1 text-right">
           <h2
-            className="mb-2 text-3xl font-bold md:text-4xl"
+            className="mb-2 text-3xl font-bold text-[#6f2c6f] dark:text-[#d4a5cf] md:text-4xl"
             dir="rtl"
-            style={{ color: "#6f2c6f", lineHeight: 1.3 }}
+            style={{ lineHeight: 1.3 }}
           >
             الدورات الأكثر تقييماً
           </h2>
           <p
-            className="text-base text-black"
+            className="text-base text-black dark:text-zinc-200"
             style={{ lineHeight: 1.6 }}
           >
             اكتشف مجموعة من أفضل الدورات التدريبية المصممة خصيصاً لتطوير مهاراتك

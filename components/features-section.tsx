@@ -4,8 +4,6 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 
-const TITLE_COLOR = "#6F3F6F";
-
 export default function FeaturesSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
@@ -15,7 +13,7 @@ export default function FeaturesSection() {
     <section
       id="features-section"
       ref={ref}
-      className="bg-white py-6 md:py-8"
+      className="bg-white py-6 dark:bg-background md:py-8"
       dir="rtl"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-16">
@@ -43,13 +41,13 @@ export default function FeaturesSection() {
             className="text-right"
           >
             <h2
-              className="mb-6 text-3xl font-bold md:text-4xl lg:text-[2.5rem]"
-              style={{ color: TITLE_COLOR, lineHeight: 1.3 }}
+              className="mb-6 text-3xl font-bold text-[#6F3F6F] dark:text-[#d4a5cf] md:text-4xl lg:text-[2.5rem]"
+              style={{ lineHeight: 1.3 }}
             >
               الفترة التجريبية
             </h2>
             <p
-              className="mb-8 max-w-xl ml-auto text-[1.0625rem] leading-relaxed text-black md:text-[1.125rem]"
+              className="mb-8 max-w-xl ml-auto text-[1.0625rem] leading-relaxed text-black dark:text-zinc-200 md:text-[1.125rem]"
               style={{ lineHeight: 1.85 }}
             >
               تمنحك التجربة المجانية فرصة الاطلاع على جزء من محتوى المادة. وقد يشمل ذلك دروسًا مختارة والوصول حتى أول كويز، وفقًا لطبيعة كل مادة. صممت هذه المرحلة لتمنحك تصورًا واضحًا عن أسلوب الشرح وجودة المحتوى قبل اتخاذ قرار الاشتراك

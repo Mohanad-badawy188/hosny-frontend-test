@@ -38,14 +38,22 @@ export default function HeroSection() {
   return (
     <section
       dir="rtl"
-      className="relative flex min-h-[calc(100vh-80px)] w-full flex-col overflow-hidden bg-white pt-16 lg:pt-0"
+      className="relative flex min-h-[calc(100vh-80px)] w-full flex-col overflow-hidden bg-white pt-16 dark:bg-background lg:pt-0"
     >
-      {/* Soft pink radial gradient blob — right side */}
+      {/* Soft pink radial gradient blob — right side (light) */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 dark:hidden"
         style={{
           background:
             "radial-gradient(ellipse 70% 80% at 72% 50%, #F5E0EF 0%, transparent 65%)",
+        }}
+      />
+      {/* Dark: muted violet brand wash */}
+      <div
+        className="pointer-events-none absolute inset-0 hidden dark:block"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 80% at 72% 50%, rgba(135, 59, 111, 0.28) 0%, transparent 65%)",
         }}
       />
 
@@ -63,15 +71,15 @@ export default function HeroSection() {
             {/* Aligned block: same width for heading, paragraph, and search */}
             <div className="flex w-full max-w-xl flex-col gap-5 lg:gap-10">
               <h1
-                className="text-5xl font-bold lg:text-6xl"
-                style={{ color: "#6f2c6f", lineHeight: "1.35" }}
+                className="text-5xl font-bold text-[#6f2c6f] dark:text-[#d4a5cf] lg:text-6xl"
+                style={{ lineHeight: "1.35" }}
               >
                 <span className="block">منصة حسني</span>
                 <span className="mt-2 block">بوابتك نحو التفوق</span>
               </h1>
 
               <p
-                className="text-base leading-relaxed text-black"
+                className="text-base leading-relaxed text-black dark:text-zinc-200"
                 style={{ lineHeight: "1.9" }}
               >
                 منصة حسني هي منصة تعليمية رقمية تهدف إلى تقديم تجربة تعليمية متكاملة
@@ -81,29 +89,29 @@ export default function HeroSection() {
               </p>
 
               {/* ── Search filter bar (desktop only) ── */}
-              <div className="hidden lg:block w-full rounded-2xl bg-white p-3 shadow-[0_4px_24px_rgba(0,0,0,0.10)]">
+              <div className="hidden w-full rounded-2xl border border-transparent bg-white p-3 shadow-[0_4px_24px_rgba(0,0,0,0.10)] dark:border-border dark:bg-card dark:shadow-[0_4px_28px_rgba(0,0,0,0.35)] lg:block">
                 <div className="flex items-center gap-0">
                   {/* Country */}
                   <div className="flex flex-1 items-center gap-2 px-3">
-                    <Globe className="size-4 shrink-0 text-gray-400" />
+                    <Globe className="size-4 shrink-0 text-gray-400 dark:text-zinc-500" />
                     <select
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
-                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800"
+                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus:text-zinc-100"
                     >
                       <option value="sa">السعودية</option>
                     </select>
                   </div>
 
-                  <div className="h-8 w-px bg-gray-200" />
+                  <div className="h-8 w-px bg-gray-200 dark:bg-zinc-600" />
 
                   {/* University */}
                   <div className="flex flex-1 items-center gap-2 px-3">
-                    <Building2 className="size-4 shrink-0 text-gray-400" />
+                    <Building2 className="size-4 shrink-0 text-gray-400 dark:text-zinc-500" />
                     <select
                       value={university}
                       onChange={(e) => setUniversity(e.target.value)}
-                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800"
+                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus:text-zinc-100"
                     >
                       <option value="">اختر الجامعة</option>
                       <option value="kfu">جامعة الملك فيصل</option>
@@ -113,15 +121,15 @@ export default function HeroSection() {
                     </select>
                   </div>
 
-                  <div className="h-8 w-px bg-gray-200" />
+                  <div className="h-8 w-px bg-gray-200 dark:bg-zinc-600" />
 
                   {/* Specialty */}
                   <div className="flex flex-1 items-center gap-2 px-3">
-                    <GraduationCap className="size-4 shrink-0 text-gray-400" />
+                    <GraduationCap className="size-4 shrink-0 text-gray-400 dark:text-zinc-500" />
                     <select
                       value={specialty}
                       onChange={(e) => setSpecialty(e.target.value)}
-                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800"
+                      className="w-full cursor-pointer bg-transparent py-1 text-sm font-medium tracking-wide text-gray-600 outline-none transition-colors hover:text-gray-800 focus:text-gray-800 dark:text-zinc-300 dark:hover:text-zinc-100 dark:focus:text-zinc-100"
                     >
                       <option value="">اختر التخصص</option>
                       <option value="engineering">هندسة</option>
@@ -307,7 +315,7 @@ export default function HeroSection() {
                   key={`${u.id}-${index}`}
                   type="button"
                   onClick={() => router.push(`/all-courses?universityId=${encodeURIComponent(u.id)}`)}
-                  className="flex shrink-0 items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#873B6F]/30 focus:ring-offset-2"
+                  className="flex shrink-0 items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#873B6F]/30 focus:ring-offset-2 dark:focus:ring-offset-zinc-950"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}
                 >
@@ -319,7 +327,7 @@ export default function HeroSection() {
                       className="h-40 w-auto object-contain sm:h-52 lg:h-64"
                     />
                   ) : (
-                    <span className="flex h-40 w-60 items-center justify-center rounded-lg bg-gray-100 text-3xl font-bold text-[#873B6F] sm:h-52 sm:w-72 lg:h-64 lg:w-80">
+                    <span className="flex h-40 w-60 items-center justify-center rounded-lg bg-gray-100 text-3xl font-bold text-[#873B6F] dark:bg-zinc-800 dark:text-[#d4a5cf] sm:h-52 sm:w-72 lg:h-64 lg:w-80">
                       {u.name.charAt(0)}
                     </span>
                   )}

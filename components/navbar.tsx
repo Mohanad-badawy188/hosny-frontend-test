@@ -10,13 +10,16 @@ import {
   Menu,
   X,
   LayoutDashboard,
-  BookOpen,
   BadgeCheck,
+  Moon,
+  Sun,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { CartIcon } from "@/components/cart";
+import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
+import { cn } from "@/lib/utils";
 import { getUser, logout, User } from "@/server-actions/auth";
 
 const NAV_LINKS = [
@@ -27,6 +30,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const homeTheme = useHomePageTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -107,11 +111,12 @@ export default function Navbar() {
   };
 
   const isHomePage = pathname === "/";
+  const isHomeDark = Boolean(isHomePage && homeTheme?.isDark);
 
   return (
     <>
       <nav
-        className="fixed left-0 right-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)]"
+        className="fixed left-0 right-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)] dark:border-b dark:border-white/10 dark:bg-zinc-950/95 dark:shadow-[0_1px_20px_rgba(0,0,0,0.45)]"
         dir="rtl"
       >
         <div className="mx-auto max-w-7xl px-6 pt-0 pb-0 -mb-2 lg:px-16 lg:pt-1 lg:pb-0 lg:mb-0">
@@ -139,7 +144,7 @@ export default function Navbar() {
                       ? handleScrollToSection(link.scrollTo)
                       : (window.location.href = link.href)
                   }
-                  className="text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
+                  className="text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F] dark:text-zinc-200 dark:hover:text-[#d4a5cf]"
                 >
                   {link.label}
                 </button>
@@ -152,7 +157,7 @@ export default function Navbar() {
                     ? handleScrollToSection("features-section")
                     : (window.location.href = "/#features-section")
                 }
-                className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80"
+                className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80 dark:text-[#d4a5cf]"
               >
                 <BadgeCheck className="size-4 text-[#FDA04A]" />
                 الضمان الذهبي
@@ -161,6 +166,20 @@ export default function Navbar() {
 
             {/* ── Left: Auth / user actions (desktop) ── */}
             <div className="hidden items-center gap-3 lg:flex">
+              {isHomePage && homeTheme && (
+                <button
+                  type="button"
+                  onClick={homeTheme.toggle}
+                  className="flex size-9 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition-colors hover:border-[#873B6F]/40 hover:text-[#873B6F] dark:border-zinc-600 dark:text-zinc-200 dark:hover:border-[#d4a5cf]/50 dark:hover:text-[#d4a5cf]"
+                  aria-label={homeTheme.isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+                >
+                  {homeTheme.isDark ? (
+                    <Sun className="size-[1.15rem]" />
+                  ) : (
+                    <Moon className="size-[1.15rem]" />
+                  )}
+                </button>
+              )}
               {isLoading ? null : user ? (
                 <>
                   {/* Cart for students */}
@@ -180,7 +199,7 @@ export default function Navbar() {
                   <button
                     ref={profileButtonRef}
                     onClick={handleProfileClick}
-                    className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md"
+                    className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md dark:border-zinc-600 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:border-zinc-500"
                   >
                     <UserIcon className="size-4 text-[#FDA04A]" />
                     <span>{user.name}</span>
@@ -217,10 +236,20 @@ export default function Navbar() {
 
             {/* Mobile: cart icon + hamburger */}
             <div className="flex items-center gap-2 lg:hidden">
+              {isHomePage && homeTheme && (
+                <button
+                  type="button"
+                  onClick={homeTheme.toggle}
+                  className="flex size-9 items-center justify-center rounded-full border border-gray-200 text-gray-700 dark:border-zinc-600 dark:text-zinc-200"
+                  aria-label={homeTheme.isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+                >
+                  {homeTheme.isDark ? <Sun className="size-[1.15rem]" /> : <Moon className="size-[1.15rem]" />}
+                </button>
+              )}
               {!isLoading && user?.role === "STUDENT" && <CartIcon />}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
+                className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F] dark:text-zinc-200 dark:hover:text-[#d4a5cf]"
               >
                 {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
               </button>
@@ -353,11 +382,15 @@ export default function Navbar() {
                 right: `${dropdownPosition.right}px`,
                 zIndex: 9999,
               }}
-              className="w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl"
+              className={cn(
+                "w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl",
+                isHomeDark &&
+                  "dark border-zinc-600 bg-zinc-900 text-zinc-100 shadow-black/40"
+              )}
             >
               <button
                 onClick={handleLogout}
-                className="block w-full px-4 py-2 text-right text-sm text-red-600 transition-colors duration-200 hover:bg-red-50"
+                className="block w-full px-4 py-2 text-right text-sm text-red-600 transition-colors duration-200 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
               >
                 تسجيل الخروج
               </button>

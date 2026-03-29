@@ -2,11 +2,8 @@
 
 import Image from "next/image";
 
-const TITLE_COLOR = "#701f66";
-const BORDER_COLOR = "#873b6f";
 const ICON_PURPLE = "#712F7C";
 const CIRCLE_BORDER = "#DCDCDC";
-const CONNECTOR_LINE = "#c4c4c4";
 
 const features: Array<{
   title: string;
@@ -43,7 +40,7 @@ export default function ServicesSection() {
   return (
     <section
       id="services-section"
-      className="relative bg-white pt-2 pb-16 md:py-20"
+      className="relative bg-white pt-2 pb-16 dark:bg-background md:py-20"
       dir="rtl"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-16">
@@ -52,14 +49,13 @@ export default function ServicesSection() {
           <div className="order-1 min-w-0 text-right lg:order-none">
             {/* Title */}
             <h2
-              className="mb-6 text-3xl font-bold md:text-4xl lg:text-[2.5rem]"
-              style={{ color: TITLE_COLOR }}
+              className="mb-6 text-3xl font-bold text-[#701f66] dark:text-[#d4a5cf] md:text-4xl lg:text-[2.5rem]"
             >
               جودة المدرسين
             </h2>
 
             {/* Intro paragraph */}
-            <p className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black" style={{ lineHeight: 1.85 }}>
+            <p className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black dark:text-zinc-200" style={{ lineHeight: 1.85 }}>
               نؤمن في منصة حسني أن جودة التعليم تبدأ من جودة المعلم، لذلك نحرص على اختيار مدرسين من تخصصات هندسية وعلمية دقيقة يجمعون بين عمق الفهم والخبرة الأكاديمية. مدرسونا مروا بتجربة الطالب نفسها، ويدركون احتياجاته وتحدياته بدقة.
             </p>
 
@@ -67,8 +63,7 @@ export default function ServicesSection() {
             <div className="relative hidden lg:flex flex-col gap-6">
               {/* Bold vertical line — connects icon centers */}
               <div
-                className="absolute top-6 bottom-6 right-6 w-0.5"
-                style={{ backgroundColor: CONNECTOR_LINE }}
+                className="absolute top-6 bottom-6 right-6 w-0.5 bg-[#c4c4c4] dark:bg-zinc-600"
                 aria-hidden
               />
               {features.map((item, i) => (
@@ -78,8 +73,7 @@ export default function ServicesSection() {
                 >
                   {/* Circular icon — white circle, light gray border, hover animation */}
                   <div
-                    className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-all duration-400 ease-out group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:shadow-md"
-                    style={{ borderColor: CIRCLE_BORDER }}
+                    className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#DCDCDC] bg-white transition-all duration-400 ease-out group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:shadow-md dark:border-zinc-500 dark:bg-card dark:group-hover:border-white dark:group-hover:bg-white"
                   >
                     {item.icon === "graduation" && (
                       <svg
@@ -156,12 +150,12 @@ export default function ServicesSection() {
                   </div>
                   <div className="min-w-0 flex-1 pt-0.5 transition-colors duration-400 ease-out">
                     <h3
-                      className="mb-1.5 text-lg font-bold md:text-xl text-[#701f66] group-hover:text-white transition-colors duration-400 ease-out"
+                      className="mb-1.5 text-lg font-bold text-[#701f66] transition-colors duration-400 ease-out group-hover:text-white dark:text-[#d4a5cf] dark:group-hover:text-white md:text-xl"
                       style={{ lineHeight: 1.3 }}
                     >
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-relaxed text-black md:text-base group-hover:text-white/90 transition-colors duration-400 ease-out" style={{ lineHeight: 1.75 }}>
+                    <p className="text-sm leading-relaxed text-black transition-colors duration-400 ease-out group-hover:text-white/90 dark:text-zinc-300 dark:group-hover:text-white/90 md:text-base" style={{ lineHeight: 1.75 }}>
                       {item.description}
                     </p>
                   </div>

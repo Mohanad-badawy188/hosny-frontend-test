@@ -11,8 +11,8 @@ function Orbit3() {
       transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
       style={{ originX: 0.5, originY: 0.5 }}
     >
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 532 532">
-        <circle cx="266" cy="266" r="265.5" stroke="#e5e5e5" strokeWidth="1" />
+      <svg className="block size-full text-[#e5e5e5] dark:text-zinc-600" fill="none" preserveAspectRatio="none" viewBox="0 0 532 532">
+        <circle cx="266" cy="266" r="265.5" stroke="currentColor" strokeWidth="1" />
       </svg>
       {/* Physics - Atom */}
       <div className="absolute left-[1px] top-[123px] flex size-[54px] items-center justify-center rounded-full bg-[#873B6F] shadow-[0_0_20px_rgba(135,59,111,0.4)]">
@@ -34,8 +34,8 @@ function Orbit1() {
       transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
       style={{ originX: 0.5, originY: 0.5 }}
     >
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 986 996">
-        <circle cx="493" cy="503" r="492.5" stroke="#e5e5e5" strokeWidth="1" />
+      <svg className="block size-full text-[#e5e5e5] dark:text-zinc-600" fill="none" preserveAspectRatio="none" viewBox="0 0 986 996">
+        <circle cx="493" cy="503" r="492.5" stroke="currentColor" strokeWidth="1" />
       </svg>
       {/* Science - Microscope */}
       <div className="absolute left-[597px] top-[0px] flex size-[54px] items-center justify-center rounded-full bg-[#873B6F] shadow-[0_0_20px_rgba(135,59,111,0.4)]">
@@ -65,8 +65,8 @@ function Orbit2() {
       transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
       style={{ originX: 0.5, originY: 0.5 }}
     >
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 786 786">
-        <circle cx="393" cy="393" r="392.5" stroke="#e5e5e5" strokeWidth="1" />
+      <svg className="block size-full text-[#e5e5e5] dark:text-zinc-600" fill="none" preserveAspectRatio="none" viewBox="0 0 786 786">
+        <circle cx="393" cy="393" r="392.5" stroke="currentColor" strokeWidth="1" />
       </svg>
       {/* Mathematics - Pi */}
       <div className="absolute left-[19px] top-[548px] flex size-[54px] items-center justify-center rounded-full bg-[#FDA04A] shadow-[0_0_20px_rgba(253,160,74,0.4)]">

@@ -43,14 +43,14 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-1 h-[calc(100vh-4px)] w-full sm:w-96 md:w-[28rem] bg-white shadow-2xl z-50 flex flex-col"
+            className="fixed right-0 top-1 z-50 flex h-[calc(100vh-4px)] w-full flex-col bg-white shadow-2xl dark:border-l dark:border-border dark:bg-zinc-950 sm:w-96 md:w-[28rem]"
             dir="rtl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b">
+            <div className="flex items-center justify-between border-b border-border p-6 dark:border-zinc-700">
               <div className="flex items-center gap-3">
-                <ShoppingCart className="w-6 h-6 text-[#873b6f]" />
-                <h2 className="text-xl font-bold text-gray-900">سلة التسوق</h2>
+                <ShoppingCart className="h-6 w-6 text-[#873b6f] dark:text-[#d4a5cf]" />
+                <h2 className="text-xl font-bold text-gray-900 dark:text-zinc-100">سلة التسوق</h2>
                 {cart && cart.summary.totalItems > 0 && (
                   <Badge className="bg-[#873b6f] text-white">
                     {cart.summary.totalItems}
@@ -61,9 +61,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 hover:text-gray-700 dark:text-zinc-400 dark:hover:text-zinc-200"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </Button>
             </div>
 
@@ -74,12 +74,12 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   <div className="w-8 h-8 border-4 border-[#873b6f] border-t-transparent rounded-full animate-spin" />
                 </div>
               ) : !cart || cart.items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-center p-6">
-                  <ShoppingCart className="w-16 h-16 text-gray-300 mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-600 mb-2">
+                <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+                  <ShoppingCart className="mb-4 h-16 w-16 text-gray-300 dark:text-zinc-600" />
+                  <h3 className="mb-2 text-lg font-semibold text-gray-600 dark:text-zinc-300">
                     سلة التسوق فارغة
                   </h3>
-                  <p className="text-gray-500">
+                  <p className="text-gray-500 dark:text-zinc-400">
                     أضف بعض الدورات لتبدأ رحلة التعلم
                   </p>
                 </div>
@@ -91,7 +91,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
-                      className="bg-gray-50 rounded-lg p-4"
+                      className="rounded-lg bg-gray-50 p-4 dark:bg-zinc-900"
                     >
                       <div className="flex gap-4">
                         {/* Course Image */}
@@ -106,10 +106,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
                         {/* Course Details */}
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-gray-900 text-sm line-clamp-2 mb-1">
+                          <h4 className="mb-1 line-clamp-2 text-sm font-semibold text-gray-900 dark:text-zinc-100">
                             {item.course.title}
                           </h4>
-                          <p className="text-xs text-gray-600 mb-2">
+                          <p className="mb-2 text-xs text-gray-600 dark:text-zinc-400">
                             {item.course.teacher?.firstName}{" "}
                             {item.course.teacher?.lastName}
                           </p>
@@ -140,7 +140,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="w-8 h-8 text-red-500 hover:text-red-700 hover:bg-red-50"
+                              className="h-8 w-8 text-red-500 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                               onClick={() => removeFromCart(item.courseId)}
                               disabled={loading}
                             >
@@ -157,13 +157,13 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
             {/* Footer */}
             {cart && cart.items.length > 0 && (
-              <div className="border-t bg-white p-6 space-y-4">
+              <div className="space-y-4 border-t border-border bg-white p-6 dark:border-zinc-700 dark:bg-zinc-950">
                 {/* Summary */}
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">المجموع الفرعي:</span>
+                    <span className="text-gray-600 dark:text-zinc-400">المجموع الفرعي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="font-semibold">
+                      <span className="font-semibold text-gray-900 dark:text-zinc-100">
                         {formatMoney(cart.summary.subtotal)}
                       </span>
                       <Image
@@ -177,7 +177,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   </div>
                   {cart.summary.discount > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">الخصم:</span>
+                      <span className="text-gray-600 dark:text-zinc-400">الخصم:</span>
                       <div className="flex items-center gap-1">
                         <span className="font-semibold text-green-600">
                           -{formatMoney(cart.summary.discount)}
@@ -193,7 +193,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     </div>
                   )}
                   <Separator />
-                  <div className="flex justify-between text-lg font-bold">
+                  <div className="flex justify-between text-lg font-bold text-gray-900 dark:text-zinc-100">
                     <span>المجموع الكلي:</span>
                     <div className="flex items-center gap-1">
                       <span className="text-[#873b6f]">
@@ -225,7 +225,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     variant="outline"
                     onClick={clearCart}
                     disabled={loading}
-                    className="w-full"
+                    className="w-full dark:border-zinc-600 dark:bg-transparent dark:text-zinc-200 dark:hover:bg-zinc-800"
                   >
                     مسح السلة
                   </Button>
