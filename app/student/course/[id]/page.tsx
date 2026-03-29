@@ -20,6 +20,8 @@ import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
 import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
 import VideoContent from "@/components/teacher/videos/VideoContent";
 import VideoNavigation from "@/components/teacher/videos/VideoNavigation";
+import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
+import { cn } from "@/lib/utils";
 
 function linkifyText(text: string): React.ReactNode {
   if (!text) return null;
@@ -34,7 +36,7 @@ function linkifyText(text: string): React.ReactNode {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-600 hover:underline dark:text-sky-400"
         >
           {part}
         </a>
@@ -45,6 +47,13 @@ function linkifyText(text: string): React.ReactNode {
 }
 
 export default function StudentCoursePage() {
+  const theme = useHomePageTheme();
+  const isDark = theme?.isDark ?? false;
+  const pageShell = cn(
+    "husni-home-root min-h-screen bg-background text-foreground",
+    isDark && "dark"
+  );
+
   const router = useRouter();
   const params = useParams();
   const courseId = params.id as string;
@@ -211,11 +220,7 @@ export default function StudentCoursePage() {
 
   if (takingQuiz && currentQuiz) {
     return (
-      <div
-        className="min-h-screen"
-        style={{ backgroundColor: '#fbfbfe' }}
-        dir="rtl"
-      >
+      <div className={pageShell} dir="rtl">
         <QuizTakingInterface
           quiz={currentQuiz}
           onComplete={handleQuizComplete}
@@ -228,23 +233,18 @@ export default function StudentCoursePage() {
   if (!course || isLoading)
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ backgroundColor: '#fbfbfe' }}
+        className={cn(pageShell, "flex min-h-screen items-center justify-center")}
         dir="rtl"
       >
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري تحميل الفيديو...</p>
+          <p className="text-gray-600 dark:text-zinc-300">جاري تحميل الفيديو...</p>
         </div>
       </div>
     );
 
   return (
-    <div
-      className="min-h-screen"
-      style={{ backgroundColor: '#fbfbfe' }}
-      dir="rtl"
-    >
+    <div className={pageShell} dir="rtl">
       <Navbar />
       
       {/* Spacing to prevent overlap with fixed navbar */}
@@ -293,9 +293,9 @@ export default function StudentCoursePage() {
                     currentLesson?.textLesson?.content ??
                     "";
                   return (
-                    <div className="w-full min-h-[200px] bg-white rounded-xl border border-gray-200 p-6 overflow-y-auto">
+                    <div className="w-full min-h-[200px] bg-white rounded-xl border border-gray-200 p-6 overflow-y-auto dark:bg-card dark:border-border">
                       <div
-                        className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700"
+                        className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700 dark:prose-invert dark:text-zinc-200"
                         dir="rtl"
                       >
                         {textContent
@@ -306,8 +306,8 @@ export default function StudentCoursePage() {
                   );
                 })()
               ) : (
-                <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
+                <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center dark:bg-muted">
+                  <p className="text-gray-500 dark:text-zinc-400">نوع المحتوى غير مدعوم</p>
                 </div>
               )}
             </div>

@@ -1,6 +1,7 @@
 /**
- * Home page only: when .husni-home-root has .dark, override semantic tokens
- * to a purple-forward palette aligned with brand (#873b6f, #6f2c6f, accents).
+ * Themed routes (home, all-courses, course detail, student dashboard, etc.):
+ * when `.husni-home-root` also has `.dark`, override semantic tokens to a
+ * purple-forward palette aligned with brand (#873b6f, #6f2c6f, accents).
  */
 .husni-home-root.dark {
   --background: 285 24% 9%;

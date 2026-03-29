@@ -17,7 +17,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-12">
-        <h3 className="text-3xl font-bold text-gray-900">دوراتي</h3>
+        <h3 className="text-3xl font-bold text-gray-900 dark:text-zinc-100">دوراتي</h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16 pt-4">
         {courses.map((course, index) => (
@@ -42,7 +42,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
             }}
             className="group cursor-pointer perspective-1000 h-full"
           >
-            <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl group">
+            <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl group dark:border-zinc-600 dark:bg-card/90">
               <CardHeader className="p-3 pb-0 relative">
                 <motion.div
                   whileHover={{ scale: 1.05, y: -5 }}
@@ -61,13 +61,13 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                     whileHover={{ scale: 1, opacity: 1 }}
                     className="absolute inset-0 flex items-center justify-center"
                   >
-                    <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
-                      <Play className="w-6 h-6 text-gray-700 ml-1" />
+                    <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg dark:bg-zinc-900/90">
+                      <Play className="w-6 h-6 text-gray-700 ml-1 dark:text-zinc-200" />
                     </div>
                   </motion.div>
 
                   {/* Progress Badge */}
-                  <div className="absolute top-4 right-4 bg-white rounded-full px-4 py-1.5 shadow-lg">
+                  <div className="absolute top-4 right-4 bg-white rounded-full px-4 py-1.5 shadow-lg dark:bg-card">
                     <span className="text-sm font-bold text-[#873b6f]">
                       {course.progress}%
                     </span>
@@ -75,7 +75,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                 </motion.div>
               </CardHeader>
               <CardContent className="p-3 flex-1 flex flex-col gap-1">
-                <h4 className="text-base font-bold text-gray-900 line-clamp-2">
+                <h4 className="text-base font-bold text-gray-900 line-clamp-2 dark:text-zinc-100">
                   {course.course.title}
                 </h4>
                 <div
@@ -88,7 +88,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                     }
                   }}
                 >
-                  <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f]">
+                  <span className="inline-flex items-center bg-gray-100 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-full border border-gray-200 transition-all duration-300 group-hover:bg-[#873b6f] group-hover:text-white group-hover:border-[#873b6f] dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-600">
                     {course.course.teacher.firstName}{" "}
                     {course.course.teacher.lastName}
                   </span>
@@ -98,7 +98,7 @@ export default function EnrolledCourses({ courses }: EnrolledCoursesProps) {
                 <div className="flex-1 flex items-center gap-3 -mt-3 mb-0">
                   {/* Text Content */}
                   <div className="flex-1 mt-3">
-                    <span className="text-xs font-medium text-gray-600">
+                    <span className="text-xs font-medium text-gray-600 dark:text-zinc-400">
                       {course.course.totalCompletedLessons} من{" "}
                       {course.course.totalLessons} دروس
                     </span>

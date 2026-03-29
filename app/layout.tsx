@@ -4,9 +4,8 @@
  */
 import type { Metadata } from "next";
 import "./globals.css";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import StructuredData from "@/components/StructuredData";
+import { AppProviders } from "@/components/AppProviders";
 import { CartProvider } from "@/contexts/CartContext";
 
 export const metadata: Metadata = {
@@ -70,19 +69,7 @@ export default function RootLayout({
       </head>
       <body className="overflow-x-hidden min-h-screen">
         <CartProvider>
-          {children}
-          <ToastContainer
-            position="top-right"
-            autoClose={5000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick={false}
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-          />
+          <AppProviders>{children}</AppProviders>
         </CartProvider>
       </body>
     </html>

@@ -99,7 +99,7 @@ export default function WelcomeSection() {
         {stats.map((stat, index) => (
           <Card
             key={stat.title}
-            className="border border-gray-100 shadow-sm bg-white rounded-2xl"
+            className="border border-gray-100 shadow-sm bg-white rounded-2xl dark:border-border dark:bg-card"
           >
             <CardContent className="p-4">
               <div className="flex items-center gap-4">
@@ -110,14 +110,14 @@ export default function WelcomeSection() {
                 
                 {/* Text Content in Center */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-gray-900 text-base font-bold truncate">
+                  <p className="text-gray-900 text-base font-bold truncate dark:text-zinc-100">
                     {stat.title}
                   </p>
                 </div>
                 
                 {/* Number on Right */}
                 <div className="flex-shrink-0">
-                  <p className="text-black text-base font-normal">
+                  <p className="text-black text-base font-normal dark:text-zinc-100">
                     {stat.value}
                   </p>
                 </div>

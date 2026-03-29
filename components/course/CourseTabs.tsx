@@ -96,24 +96,24 @@ export default function CourseTabs({ course }: CourseTabsProps) {
     <div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList
-          className="grid w-full grid-cols-3 bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border border-white/40 rounded-lg p-1 shadow-2xl ring-1 ring-white/20"
+          className="grid w-full grid-cols-3 bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border border-white/40 rounded-lg p-1 shadow-2xl ring-1 ring-white/20 dark:from-zinc-800/70 dark:via-zinc-800/60 dark:to-zinc-800/70 dark:border-white/10 dark:ring-white/10"
           dir="rtl"
         >
           <TabsTrigger
             value="overview"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f]"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
           >
             نظرة عامة
           </TabsTrigger>
           <TabsTrigger
             value="outcomes"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f]"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
           >
             مخرجات التعلم
           </TabsTrigger>
           <TabsTrigger
             value="faq"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f]"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
           >
             الأسئلة
           </TabsTrigger>
@@ -122,15 +122,15 @@ export default function CourseTabs({ course }: CourseTabsProps) {
         {/* Overview Tab */}
         <TabsContent value="overview" className="mt-2 space-y-8">
           {/* Course Description - First Section */}
-          <Card className="shadow-lg border-gray-200 bg-white">
+          <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
             <CardHeader dir="rtl" className="pb-1 pt-3">
               <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
                 وصف الدورة
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-1 pb-4" dir="rtl">
-              <div className="prose prose-gray max-w-none">
-                <p className={`text-gray-700 leading-relaxed whitespace-pre-line text-right font-medium ${
+              <div className="prose prose-gray max-w-none dark:prose-invert">
+                <p className={`text-gray-700 leading-relaxed whitespace-pre-line text-right font-medium dark:text-zinc-200 ${
                   !showFullDescription ? "line-clamp-2" : ""
                 }`} style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {course.description}
@@ -157,9 +157,9 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
           {/* Course Curriculum - Second Section */}
           {course.modules && course.modules.length > 0 && (
-            <Card className="shadow-lg border-gray-200 bg-white">
+            <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
               <CardHeader
-                className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 py-3 shadow-lg ring-1 ring-white/20"
+                className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 py-3 shadow-lg ring-1 ring-white/20 dark:from-zinc-800/70 dark:via-zinc-800/60 dark:to-zinc-800/70 dark:border-white/10 dark:ring-white/10"
                 dir="rtl"
               >
                 <div className="flex items-center justify-between">
@@ -177,7 +177,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                   return (
                   <div
                     key={module.id}
-                    className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-sm transition-all duration-200"
+                    className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-sm transition-all duration-200 dark:border-border"
                     dir="rtl"
                   >
                     <div
@@ -190,11 +190,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                           onClick={() => toggleModule(module.id)}
                           dir="rtl"
                         >
-                          <div className="w-6 h-6 rounded-md bg-[#dbe1e3] flex items-center justify-center text-gray-900 text-xs font-bold flex-shrink-0">
+                          <div className="w-6 h-6 rounded-md bg-[#dbe1e3] flex items-center justify-center text-gray-900 text-xs font-bold flex-shrink-0 dark:bg-zinc-600 dark:text-zinc-100">
                             {index + 1}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-semibold text-gray-900 text-base leading-tight">
+                            <h4 className="font-semibold text-gray-900 text-base leading-tight dark:text-zinc-100">
                               {module.title}
                             </h4>
                           </div>
@@ -205,19 +205,19 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                           )}
                         </div>
                         <div className="flex items-center space-x-2 space-x-reverse">
-                          <span className="text-sm text-gray-600 font-medium">
+                          <span className="text-sm text-gray-600 font-medium dark:text-zinc-300">
                             {module.lessons.length} درس
                           </span>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => toggleModule(module.id)}
-                            className="p-1 h-7 w-7 hover:bg-gray-100 transition-colors duration-200 flex-shrink-0"
+                            className="p-1 h-7 w-7 hover:bg-gray-100 transition-colors duration-200 flex-shrink-0 dark:hover:bg-zinc-800"
                           >
                             {expandedModules.has(module.id) ? (
-                              <ChevronUp className="w-4 h-4 text-gray-600" />
+                              <ChevronUp className="w-4 h-4 text-gray-600 dark:text-zinc-400" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 text-gray-600" />
+                              <ChevronDown className="w-4 h-4 text-gray-600 dark:text-zinc-400" />
                             )}
                           </Button>
                         </div>
@@ -226,8 +226,8 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
                     {/* Module Description */}
                     {module.description && (
-                      <div className="px-3 py-2 border-b border-gray-100">
-                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                      <div className="px-3 py-2 border-b border-gray-100 dark:border-border">
+                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-1 font-medium dark:text-zinc-400" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {module.description}
                       </p>
                       </div>
@@ -235,7 +235,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
                     {/* Lessons Section */}
                     {expandedModules.has(module.id) && (
-                      <div className="bg-white">
+                      <div className="bg-white dark:bg-card">
                         <div className="p-2 space-y-1.5">
                           {module.lessons.map((lesson, lessonIndex) => {
                             const isPreview = lesson.isPreview;
@@ -257,11 +257,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                     );
                                   default:
                                     return (
-                                      <Lock className="w-4 h-4 text-gray-400" />
+                                      <Lock className="w-4 h-4 text-gray-400 dark:text-zinc-500" />
                                     );
                                 }
                               }
-                              return <Lock className="w-4 h-4 text-gray-400" />;
+                              return <Lock className="w-4 h-4 text-gray-400 dark:text-zinc-500" />;
                             };
 
                             const getPreviewText = () => {
@@ -281,7 +281,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 className={`flex items-center justify-between p-2.5 rounded-md border transition-all duration-200 ${
                                   isClickable
                                     ? "bg-gradient-to-r from-emerald-50/50 to-blue-50/50 border-emerald-200/50 hover:border-emerald-300 cursor-pointer"
-                                    : "bg-white border-gray-200/50 hover:border-gray-300"
+                                    : "bg-white border-gray-200/50 hover:border-gray-300 dark:bg-card dark:border-zinc-600/50 dark:hover:border-zinc-500"
                                 }`}
                                 dir="rtl"
                                 onClick={() => {
@@ -295,7 +295,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                     className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-medium flex-shrink-0 ${
                                       isClickable
                                         ? "bg-emerald-100 text-emerald-700"
-                                        : "bg-[#dbe1e3] text-gray-900"
+                                        : "bg-[#dbe1e3] text-gray-900 dark:bg-zinc-600 dark:text-zinc-100"
                                     }`}
                                   >
                                     {lessonIndex + 1}
@@ -305,7 +305,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center space-x-1.5 space-x-reverse">
-                                      <h5 className="font-medium text-gray-900 text-base leading-tight truncate">
+                                      <h5 className="font-medium text-gray-900 text-base leading-tight truncate dark:text-zinc-100">
                                         {lesson.title}
                                       </h5>
                                       {isClickable && (
@@ -318,7 +318,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 </div>
                                 <div className="flex items-center space-x-1.5 space-x-reverse flex-shrink-0">
                                   {lesson.duration != null && lesson.duration >= 0 && (
-                                    <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
+                                    <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500 dark:text-zinc-400">
                                       <Clock className="w-3.5 h-3.5" />
                                       <span>
                                         {Math.round(lesson.duration)} دقيقة
@@ -340,13 +340,13 @@ export default function CourseTabs({ course }: CourseTabsProps) {
           )}
 
           {/* What You'll Learn */}
-          <Card className="shadow-lg border-gray-200 bg-white">
+          <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
             <CardHeader
-              className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20"
+              className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20 dark:from-zinc-800/70 dark:via-zinc-800/60 dark:to-zinc-800/70 dark:border-white/10 dark:ring-white/10"
               dir="rtl"
             >
               <CardTitle className="flex items-center space-x-2 space-x-reverse text-xl text-right" style={{ color: '#873b6f' }}>
-                <Target className="w-5 h-5 text-gray-700" />
+                <Target className="w-5 h-5 text-gray-700 dark:text-zinc-300" />
                 <span>ما ستتعلمه في هذه الدورة</span>
               </CardTitle>
             </CardHeader>
@@ -358,8 +358,8 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     className="flex items-start space-x-3 space-x-reverse p-3 rounded-lg hover:bg-gradient-to-br hover:from-[#dbe1e3]/35 hover:via-[#dbe1e3]/30 hover:to-[#dbe1e3]/35 hover:backdrop-blur-2xl transition-all duration-300"
                     dir="rtl"
                   >
-                    <CheckCircle className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0" />
-                  <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                    <CheckCircle className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0 dark:text-zinc-300" />
+                  <span className="text-gray-700 text-right leading-relaxed font-medium dark:text-zinc-200" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     {item}
                   </span>
                   </div>
@@ -371,9 +371,9 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
           {/* Requirements */}
           {course.requirements && course.requirements.length > 0 && (
-            <Card className="shadow-lg border-gray-200 bg-white">
+            <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
               <CardHeader dir="rtl">
-                <CardTitle className="text-xl text-gray-900 text-right">
+                <CardTitle className="text-xl text-gray-900 text-right dark:text-zinc-100">
                   المتطلبات
                 </CardTitle>
               </CardHeader>
@@ -385,8 +385,8 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       className="flex items-start space-x-3 space-x-reverse"
                       dir="rtl"
                     >
-                      <div className="w-2 h-2 bg-gray-700 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                      <div className="w-2 h-2 bg-gray-700 rounded-full mt-2 flex-shrink-0 dark:bg-zinc-300"></div>
+                      <span className="text-gray-700 text-right leading-relaxed font-medium dark:text-zinc-200" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {requirement}
                       </span>
                     </li>
@@ -398,7 +398,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
           {/* Target Audience */}
           {course.targetAudience && course.targetAudience.length > 0 && (
-            <Card className="shadow-lg border-gray-200 bg-white">
+            <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
               <CardHeader dir="rtl">
                 <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
                   الجمهور المستهدف
@@ -412,8 +412,8 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       className="flex items-start space-x-3 space-x-reverse"
                       dir="rtl"
                     >
-                      <Users className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                      <Users className="w-5 h-5 text-gray-700 mt-0.5 flex-shrink-0 dark:text-zinc-300" />
+                      <span className="text-gray-700 text-right leading-relaxed font-medium dark:text-zinc-200" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {audience}
                       </span>
                     </li>
@@ -426,9 +426,9 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
         {/* Learning Outcomes Tab */}
         <TabsContent value="outcomes" className="mt-8">
-          <Card className="shadow-lg border-gray-200 bg-white">
+          <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
             <CardHeader
-              className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20"
+              className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20 dark:from-zinc-800/70 dark:via-zinc-800/60 dark:to-zinc-800/70 dark:border-white/10 dark:ring-white/10"
               dir="rtl"
             >
               <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
@@ -445,7 +445,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       dir="rtl"
                     >
                       <CheckCircle className="w-5 h-5 text-[#fbbf24] mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                      <span className="text-gray-700 text-right leading-relaxed font-medium dark:text-zinc-200" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {item}
                       </span>
                     </div>
@@ -453,7 +453,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-gray-500 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد مخرجات تعلم متاحة</p>
+                  <p className="text-gray-500 font-medium dark:text-zinc-400" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد مخرجات تعلم متاحة</p>
                 </div>
               )}
             </CardContent>
@@ -463,9 +463,9 @@ export default function CourseTabs({ course }: CourseTabsProps) {
         {/* FAQ Tab */}
         <TabsContent value="faq" className="mt-8">
           {course.faqs && course.faqs.length > 0 && (
-            <Card className="shadow-lg border-gray-200 bg-white">
+            <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
               <CardHeader
-                className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20"
+                className="bg-gradient-to-br from-[#dbe1e3]/40 via-[#dbe1e3]/35 to-[#dbe1e3]/40 backdrop-blur-3xl border-b border-white/40 shadow-lg ring-1 ring-white/20 dark:from-zinc-800/70 dark:via-zinc-800/60 dark:to-zinc-800/70 dark:border-white/10 dark:ring-white/10"
                 dir="rtl"
               >
                 <CardTitle className="text-xl text-right" style={{ color: '#873b6f' }}>
@@ -488,13 +488,13 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                 ].map((faq, index) => (
                   <div
                     key={index}
-                    className="border-b border-gray-200 pb-4 last:border-b-0 text-right"
+                    className="border-b border-gray-200 pb-4 last:border-b-0 text-right dark:border-border"
                     dir="rtl"
                   >
                     <h4 className="font-semibold mb-2 text-right leading-relaxed" style={{ color: '#873b6f' }}>
                       {faq.question}
                     </h4>
-                <p className="text-gray-700 text-right leading-relaxed font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <p className="text-gray-700 text-right leading-relaxed font-medium dark:text-zinc-200" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {faq.answer}
                 </p>
                   </div>

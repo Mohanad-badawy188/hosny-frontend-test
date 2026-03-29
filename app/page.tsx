@@ -8,7 +8,7 @@ import ServicesSection from "@/components/services-section";
 import GuaranteeCardSection from "@/components/guarantee-card-section";
 import SubjectsSection from "@/components/subjects-section";
 import FeaturesSection from "@/components/features-section";
-import { HomePageThemeProvider, useHomePageTheme } from "@/contexts/HomePageThemeContext";
+import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
 import { cn } from "@/lib/utils";
 // Lazy load sections that are truly below the fold
 const CoursesSection = lazy(() => import("@/components/courses-section"));
@@ -71,11 +71,7 @@ function HomeInner() {
 }
 
 export default function Home() {
-  return (
-    <HomePageThemeProvider>
-      <HomeInner />
-    </HomePageThemeProvider>
-  );
+  return <HomeInner />;
 }
 //gadaou.ai
 // Deploy trigger - PR #9 merged

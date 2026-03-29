@@ -13,8 +13,12 @@ import { EnrolledCourse, getEnrolledCourses } from "@/server-actions/student";
 import { toast } from "react-toastify";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
+import { cn } from "@/lib/utils";
 
 export default function StudentDashboard() {
+  const theme = useHomePageTheme();
+  const isDark = theme?.isDark ?? false;
   const [isGettingEnrolledCourses, setIsGettingEnrolledCourses] =
     useState(false);
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
@@ -37,7 +41,10 @@ export default function StudentDashboard() {
 
   return (
     <div
-      className="min-h-screen bg-gray-50"
+      className={cn(
+        "husni-home-root min-h-screen bg-background text-foreground",
+        isDark && "dark"
+      )}
       dir="rtl"
     >
       {/* Main Navbar */}

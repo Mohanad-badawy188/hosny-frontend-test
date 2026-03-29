@@ -340,7 +340,7 @@ export default function StudentSidebar() {
 
   return (
     <div
-      className="hidden lg:block fixed right-1 top-24 bottom-1 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      className="hidden lg:block fixed right-1 top-24 bottom-1 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl dark:border-border dark:bg-card [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       dir="rtl"
     >
       <div className="pt-6 px-6 pb-6">
@@ -441,7 +441,7 @@ export default function StudentSidebar() {
                         value={selectedUniversityId}
                         onValueChange={setSelectedUniversityId}
                       >
-                        <SelectTrigger className="bg-white/90 border-white/20 text-gray-900">
+                        <SelectTrigger className="bg-white/90 border-white/20 text-gray-900 dark:bg-zinc-900/90 dark:text-zinc-100 dark:border-zinc-600">
                           <SelectValue placeholder="اختر الجامعة" />
                         </SelectTrigger>
                         <SelectContent>
@@ -465,7 +465,7 @@ export default function StudentSidebar() {
                           value={selectedFieldId}
                           onValueChange={setSelectedFieldId}
                         >
-                          <SelectTrigger className="bg-white/90 border-white/20 text-gray-900">
+                          <SelectTrigger className="bg-white/90 border-white/20 text-gray-900 dark:bg-zinc-900/90 dark:text-zinc-100 dark:border-zinc-600">
                             <SelectValue placeholder="اختر القسم" />
                           </SelectTrigger>
                           <SelectContent>
@@ -565,24 +565,24 @@ export default function StudentSidebar() {
         )}
 
         {/* Calendar and Notifications Section */}
-        <Card className="border border-gray-200 shadow-sm mb-6 rounded-xl">
+        <Card className="border border-gray-200 shadow-sm mb-6 rounded-xl dark:border-border dark:bg-card/80">
           <CardContent className="p-3">
             {/* Calendar Header */}
             <div className="flex items-center justify-between mb-3">
               <button
                 onClick={() => navigateMonth("prev")}
-                className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
+                className="p-1 rounded-lg hover:bg-gray-100 transition-colors dark:hover:bg-zinc-800"
               >
-                <ChevronRight className="w-3.5 h-3.5 text-gray-600" />
+                <ChevronRight className="w-3.5 h-3.5 text-gray-600 dark:text-zinc-400" />
               </button>
-              <h4 className="text-xs font-semibold text-gray-900">
+              <h4 className="text-xs font-semibold text-gray-900 dark:text-zinc-100">
                 {currentMonth} {currentYear}
               </h4>
               <button
                 onClick={() => navigateMonth("next")}
-                className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
+                className="p-1 rounded-lg hover:bg-gray-100 transition-colors dark:hover:bg-zinc-800"
               >
-                <ChevronLeft className="w-3.5 h-3.5 text-gray-600" />
+                <ChevronLeft className="w-3.5 h-3.5 text-gray-600 dark:text-zinc-400" />
               </button>
             </div>
 
@@ -591,7 +591,7 @@ export default function StudentSidebar() {
               {weekDays.map((day, index) => (
                 <div
                   key={index}
-                  className="text-center text-[9px] font-semibold text-gray-500 py-0.5"
+                  className="text-center text-[9px] font-semibold text-gray-500 py-0.5 dark:text-zinc-400"
                 >
                   {day}
                 </div>
@@ -636,7 +636,7 @@ export default function StudentSidebar() {
                         ? "bg-transparent"
                         : isSelected || day === today
                         ? "text-white"
-                        : "bg-gray-50 hover:bg-gray-100 text-gray-700 cursor-pointer"
+                        : "bg-gray-50 hover:bg-gray-100 text-gray-700 cursor-pointer dark:bg-zinc-800/50 dark:hover:bg-zinc-800 dark:text-zinc-200"
                     }`}
                     style={
                       isSelected || day === today
@@ -660,8 +660,8 @@ export default function StudentSidebar() {
 
             {/* Selected Date Title */}
             {selectedDate && (
-              <div className="mb-3 pb-3 border-b border-gray-200">
-                <h4 className="text-xs font-semibold text-gray-900 text-center">
+              <div className="mb-3 pb-3 border-b border-gray-200 dark:border-border">
+                <h4 className="text-xs font-semibold text-gray-900 text-center dark:text-zinc-100">
                   {formatSelectedDate(selectedDate)}
                 </h4>
               </div>
@@ -681,7 +681,7 @@ export default function StudentSidebar() {
                     return (
                       <Card
                         key={notification.id}
-                        className="border border-gray-200 shadow-sm rounded-xl"
+                        className="border border-gray-200 shadow-sm rounded-xl dark:border-border dark:bg-muted/30"
                       >
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
@@ -690,18 +690,18 @@ export default function StudentSidebar() {
                                 className={`w-5 h-5 ${iconColor} flex-shrink-0`}
                               />
                               <div className="flex-1 min-w-0">
-                                <h4 className="text-sm font-semibold text-gray-900 truncate">
+                                <h4 className="text-sm font-semibold text-gray-900 truncate dark:text-zinc-100">
                                   {notification.header}
                                 </h4>
-                                <p className="text-xs text-gray-500 truncate">
+                                <p className="text-xs text-gray-500 truncate dark:text-zinc-400">
                                   {notification.description}
                                 </p>
                                 {notification.course && (
-                                  <p className="text-xs text-gray-400 mt-1">
+                                  <p className="text-xs text-gray-400 mt-1 dark:text-zinc-500">
                                     {notification.course.title}
                                   </p>
                                 )}
-                                <p className="text-xs text-gray-400 mt-1">
+                                <p className="text-xs text-gray-400 mt-1 dark:text-zinc-500">
                                   {formatTime(notification.createdAt)}
                                 </p>
                               </div>
@@ -713,7 +713,7 @@ export default function StudentSidebar() {
                   })
                 ) : (
                   <div className="text-center py-4">
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-zinc-400">
                       لا توجد إشعارات لهذا اليوم
                     </p>
                   </div>

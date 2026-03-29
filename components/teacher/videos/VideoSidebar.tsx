@@ -105,17 +105,17 @@ export default function VideoSidebar({
     <div
       className={`${
         sidebarCollapsed ? "w-12 sm:w-16" : "w-full lg:w-64"
-      } bg-white border border-slate-300 rounded-3xl transition-all duration-300 flex flex-col shadow-lg fixed top-24 right-1 bottom-1 z-40`}
+      } bg-white border border-slate-300 rounded-3xl transition-all duration-300 flex flex-col shadow-lg fixed top-24 right-1 bottom-1 z-40 dark:border-border dark:bg-card`}
     >
       {/* Sidebar Header */}
-      <div className="p-1 sm:p-2 border-b border-gray-200">
+      <div className="p-1 sm:p-2 border-b border-gray-200 dark:border-border">
         <div className="flex items-center justify-between">
           {!sidebarCollapsed && (
             <div>
-              <h3 className="font-bold text-gray-900 text-sm sm:text-base">
+              <h3 className="font-bold text-gray-900 text-sm sm:text-base dark:text-zinc-100">
                 محتوى الدورة
               </h3>
-              <p className="text-xs sm:text-sm text-gray-600">
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-400">
                 {/* {completedLessons} من {totalLessons} دروس */}
               </p>
             </div>
@@ -124,7 +124,7 @@ export default function VideoSidebar({
             onClick={onToggleSidebar}
             variant="ghost"
             size="sm"
-            className="hover:bg-gray-100 p-1 sm:p-2"
+            className="hover:bg-gray-100 p-1 sm:p-2 dark:hover:bg-zinc-800"
           >
             {sidebarCollapsed ? (
               <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -137,7 +137,7 @@ export default function VideoSidebar({
 
       {/* Telegram Group Button */}
       {!sidebarCollapsed && courseId && onGetTelegramInvite && (
-        <div className="px-2 sm:px-3 py-2 border-b border-gray-200">
+        <div className="px-2 sm:px-3 py-2 border-b border-gray-200 dark:border-border">
           <Button
             onClick={async () => {
               try {

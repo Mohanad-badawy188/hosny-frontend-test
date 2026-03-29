@@ -244,7 +244,7 @@ export function QuizTakingInterface({
             placeholder="أدخل إجابتك"
             value={(currentResponse?.answer as string) || ""}
             onChange={(e) => updateResponse(currentQuestion.id, e.target.value)}
-            className="text-base border-2 border-gray-200 focus:border-[#c44c6b]"
+            className="text-base border-2 border-gray-200 focus:border-[#c44c6b] dark:border-border dark:bg-card dark:text-zinc-100"
             dir="rtl"
           />
         );
@@ -255,7 +255,7 @@ export function QuizTakingInterface({
             placeholder="أدخل إجابتك القصيرة"
             value={(currentResponse?.answer as string) || ""}
             onChange={(e) => updateResponse(currentQuestion.id, e.target.value)}
-            className="text-base border-2 border-gray-200 focus:border-[#c44c6b]"
+            className="text-base border-2 border-gray-200 focus:border-[#c44c6b] dark:border-border dark:bg-card dark:text-zinc-100"
             dir="rtl"
           />
         );
@@ -267,7 +267,7 @@ export function QuizTakingInterface({
             value={(currentResponse?.answer as string) || ""}
             onChange={(e) => updateResponse(currentQuestion.id, e.target.value)}
             rows={6}
-            className="text-base border-2 border-gray-200 focus:border-[#c44c6b]"
+            className="text-base border-2 border-gray-200 focus:border-[#c44c6b] dark:border-border dark:bg-card dark:text-zinc-100"
             dir="rtl"
           />
         );
@@ -295,13 +295,13 @@ export function QuizTakingInterface({
         dir="rtl"
       >
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4 dark:text-zinc-100">
             لا توجد أسئلة متاحة
           </h2>
-          <p className="text-gray-600 mb-4">
+          <p className="text-gray-600 mb-4 dark:text-zinc-400">
             هذا الاختبار لا يحتوي على أسئلة حالياً
           </p>
-          <Button onClick={onExit} variant="outline">
+          <Button onClick={onExit} variant="outline" className="dark:border-zinc-600 dark:text-zinc-100 dark:hover:bg-zinc-800">
             العودة
           </Button>
         </div>
@@ -364,11 +364,11 @@ export function QuizTakingInterface({
       {/* Question Content */}
       <div className="container mx-auto px-6 py-8">
         <div className="max-w-3xl mx-auto">
-          <Card className="border-2 border-gray-200">
+          <Card className="border-2 border-gray-200 dark:border-border dark:bg-card">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="space-y-2">
-                  <CardTitle className="text-lg">
+                  <CardTitle className="text-lg dark:text-zinc-100">
                     السؤال {currentQuestionIndex + 1}
                     <Badge
                       variant="outline"
@@ -377,7 +377,7 @@ export function QuizTakingInterface({
                       {currentQuestion.points} نقطة
                     </Badge>
                   </CardTitle>
-                  <p className="text-base leading-relaxed">
+                  <p className="text-base leading-relaxed dark:text-zinc-200">
                     {currentQuestion.questionText}
                   </p>
                 </div>
@@ -404,12 +404,12 @@ export function QuizTakingInterface({
             <CardContent className="space-y-6">
               {renderQuestionInput()}
 
-              <div className="flex items-center justify-between pt-6 border-t">
+              <div className="flex items-center justify-between pt-6 border-t dark:border-border">
                 <Button
                   variant="outline"
                   onClick={handlePrevious}
                   disabled={currentQuestionIndex === 0}
-                  className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                  className="border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   <ChevronLeft className="h-4 w-4 mr-2" />
                   السابق

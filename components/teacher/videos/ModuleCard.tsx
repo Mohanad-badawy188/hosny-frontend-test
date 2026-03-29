@@ -80,10 +80,10 @@ export default function ModuleCard({
                 <span style={{ display: 'block', textAlign: 'center' }}>{module.order}</span>
               </div>
               <div className="text-right">
-                <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1">
+                <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1 dark:text-zinc-100">
                   {module.title}
                 </h4>
-                <p className="text-xs text-gray-600 mt-1">
+                <p className="text-xs text-gray-600 mt-1 dark:text-zinc-400">
                   {module.lessons.length} درس
                   {module.quizzes && module.quizzes.length > 0 && (
                     <span className="mr-2">
@@ -107,7 +107,7 @@ export default function ModuleCard({
 
       {/* Lessons and Quizzes List */}
       {module.isExpanded && (
-        <div className="bg-white">
+        <div className="bg-white dark:bg-card">
           {module.lessons.map((lesson, lessonIndex) => (
             <div key={lesson.id}>
               <LessonItem

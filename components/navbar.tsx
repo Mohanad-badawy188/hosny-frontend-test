@@ -111,7 +111,7 @@ export default function Navbar() {
   };
 
   const isHomePage = pathname === "/";
-  const isHomeDark = Boolean(isHomePage && homeTheme?.isDark);
+  const isThemeDark = Boolean(homeTheme?.isDark);
 
   return (
     <>
@@ -166,7 +166,7 @@ export default function Navbar() {
 
             {/* ── Left: Auth / user actions (desktop) ── */}
             <div className="hidden items-center gap-3 lg:flex">
-              {isHomePage && homeTheme && (
+              {homeTheme && (
                 <button
                   type="button"
                   onClick={homeTheme.toggle}
@@ -236,7 +236,7 @@ export default function Navbar() {
 
             {/* Mobile: cart icon + hamburger */}
             <div className="flex items-center gap-2 lg:hidden">
-              {isHomePage && homeTheme && (
+              {homeTheme && (
                 <button
                   type="button"
                   onClick={homeTheme.toggle}
@@ -384,7 +384,7 @@ export default function Navbar() {
               }}
               className={cn(
                 "w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl",
-                isHomeDark &&
+                isThemeDark &&
                   "dark border-zinc-600 bg-zinc-900 text-zinc-100 shadow-black/40"
               )}
             >

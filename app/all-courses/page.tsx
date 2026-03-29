@@ -11,11 +11,10 @@ import {
   SearchCoursesParams,
 } from "@/server-actions/course";
 import { Course, Category } from "@/types/course";
-import {
-  CategoryFilter,
-  CoursesGrid,
-} from "@/components/course";
+import { CoursesGrid } from "@/components/course";
 import Navbar from "@/components/navbar";
+import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
+import { cn } from "@/lib/utils";
 import { Building2, GraduationCap, X } from "lucide-react";
 
 // Lazy load footer like in homepage
@@ -26,15 +25,17 @@ const SectionLoader = () => (
   <div className="py-20">
     <div className="container mx-auto px-6">
       <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 rounded mb-4"></div>
-        <div className="h-4 bg-gray-200 rounded mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+        <div className="mb-4 h-8 rounded bg-gray-200 dark:bg-zinc-700"></div>
+        <div className="mb-2 h-4 rounded bg-gray-200 dark:bg-zinc-700"></div>
+        <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-zinc-700"></div>
       </div>
     </div>
   </div>
 );
 
 function AllCoursesContent() {
+  const theme = useHomePageTheme();
+  const isDark = theme?.isDark ?? false;
   const searchParams = useSearchParams();
   
   const [searchQuery, setSearchQuery] = useState("");
@@ -279,7 +280,10 @@ function AllCoursesContent() {
 
   return (
     <div
-      className="min-h-screen bg-white"
+      className={cn(
+        "husni-home-root min-h-screen bg-background text-foreground",
+        isDark && "dark"
+      )}
       dir="rtl"
     >
       {/* Navbar */}
@@ -291,7 +295,7 @@ function AllCoursesContent() {
         {/* University and Field Filters */}
         {universities.length > 0 && (
           <div className="mb-16">
-            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2 dark:text-zinc-100">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
               <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تصفح حسب الجامعة والتخصص</span>
             </h3>
@@ -332,13 +336,13 @@ function AllCoursesContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* University Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   الجامعة
                 </label>
                 <select
                   value={selectedUniversityId || ""}
                   onChange={(e) => setSelectedUniversityId(e.target.value || null)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all font-medium"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all font-medium dark:border-border dark:bg-card dark:text-zinc-100"
                   style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
                   disabled={universitiesLoading}
                 >
@@ -353,13 +357,13 @@ function AllCoursesContent() {
 
               {/* Field Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   التخصص
                 </label>
                 <select
                   value={selectedFieldId || ""}
                   onChange={(e) => setSelectedFieldId(e.target.value || null)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all disabled:bg-gray-100 disabled:cursor-not-allowed font-medium"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all disabled:bg-gray-100 disabled:cursor-not-allowed font-medium dark:border-border dark:bg-card dark:text-zinc-100 dark:disabled:bg-muted"
                   style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
                   disabled={!selectedUniversityId || availableFields.length === 0}
                 >

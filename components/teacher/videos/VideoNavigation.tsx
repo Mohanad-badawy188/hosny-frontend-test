@@ -46,7 +46,7 @@ export default function VideoNavigation({
         onClick={onPreviousLesson}
         variant="outline"
         disabled={!hasPrevious}
-        className="border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        className="border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm dark:border-zinc-600 dark:bg-card dark:text-zinc-100 dark:hover:bg-zinc-800"
       >
         <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
         الدرس السابق

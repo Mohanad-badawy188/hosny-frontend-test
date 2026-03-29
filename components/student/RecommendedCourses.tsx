@@ -142,23 +142,23 @@ export default function RecommendedCourses() {
   return (
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-16 gap-4">
-        <h3 className="text-3xl font-bold text-gray-900">
+        <h3 className="text-3xl font-bold text-gray-900 dark:text-zinc-100">
           الدورات الموصى بها
         </h3>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="relative flex-1 sm:flex-initial">
-            <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 dark:text-zinc-500" />
             <Input
               placeholder="البحث عن دورة..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pr-10 w-full sm:w-64 border-gray-300 focus:border-[#873b6f] focus:ring-[#873b6f]"
+              className="pr-10 w-full sm:w-64 border-gray-300 focus:border-[#873b6f] focus:ring-[#873b6f] dark:border-border dark:bg-card dark:text-zinc-100"
             />
           </div>
           <Button 
             variant="outline" 
             onClick={() => setIsFilterModalOpen(true)}
-            className="border-gray-300 hover:bg-gray-50 hover:border-[#873b6f]"
+            className="border-gray-300 hover:bg-gray-50 hover:border-[#873b6f] dark:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:border-[#d4a5cf]"
           >
             <Filter className="w-4 h-4 ml-2" />
             تصفية
@@ -172,8 +172,8 @@ export default function RecommendedCourses() {
         </div>
       ) : filteredCourses.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-gray-500 text-lg font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات موصى بها</p>
-          <p className="text-gray-400 text-sm mt-2 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+          <p className="text-gray-500 text-lg font-medium dark:text-zinc-400" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات موصى بها</p>
+          <p className="text-gray-400 text-sm mt-2 font-medium dark:text-zinc-500" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             جرب تغيير معايير البحث أو التصفية
           </p>
         </div>

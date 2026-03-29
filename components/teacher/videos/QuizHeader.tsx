@@ -19,12 +19,12 @@ export default function QuizHeader({
   progress,
 }: QuizHeaderProps) {
   return (
-    <div className="border-b border-gray-200 p-4">
+    <div className="border-b border-gray-200 p-4 dark:border-border">
       {reviewMode && (
-        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg dark:border-blue-800/50 dark:bg-blue-950/30">
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-blue-600" />
-            <span className="text-sm font-medium text-blue-800">
+            <CheckCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
               وضع المراجعة - مراجعة الإجابات الصحيحة
             </span>
           </div>
@@ -46,9 +46,9 @@ export default function QuizHeader({
       )}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
-          <h3 className="text-lg font-semibold text-gray-900">{lessonTitle}</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">{lessonTitle}</h3>
         </div>
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-gray-600 dark:text-zinc-400">
           {currentQuestionIndex + 1} من {totalQuestions}
         </div>
       </div>
