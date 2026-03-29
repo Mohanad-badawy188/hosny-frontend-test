@@ -490,24 +490,68 @@ export interface StudentNotification {
   };
 }
 
+/** Result returned to the client (avoids Next.js stripping thrown messages in production). */
+export type TelegramInviteResult =
+  | {
+      ok: true;
+      inviteLink: string;
+      isUsed: boolean;
+      courseTitle: string;
+    }
+  | { ok: false; message: string };
+
+function telegramInviteErrorMessage(error: unknown): string {
+  const fallback = "فشل في الحصول على رابط التليجرام";
+  if (error instanceof Error && error.message?.trim()) {
+    return error.message;
+  }
+  if (error && typeof error === "object") {
+    const e = error as Record<string, unknown>;
+    const data =
+      (e.data as Record<string, unknown> | undefined) ??
+      ((e.response as { data?: Record<string, unknown> } | undefined)?.data as
+        | Record<string, unknown>
+        | undefined);
+    if (data) {
+      const m = data.message;
+      if (typeof m === "string" && m.trim()) return m;
+      if (Array.isArray(m) && m.length > 0 && typeof m[0] === "string") {
+        return m[0];
+      }
+    }
+  }
+  return fallback;
+}
+
 /**
  * Get a single-use Telegram invite link for a course the student is enrolled in.
  */
-export async function getTelegramInvite(courseId: string): Promise<{
-  inviteLink: string;
-  isUsed: boolean;
-  courseTitle: string;
-}> {
+export async function getTelegramInvite(
+  courseId: string
+): Promise<TelegramInviteResult> {
   try {
     const response = await api.get(
       `/student/courses/${courseId}/telegram-invite`
     );
-    return response;
-  } catch (error: any) {
+    const inviteLink =
+      response?.inviteLink ??
+      (typeof response?.invite_link === "string" ? response.invite_link : null);
+    if (!inviteLink || typeof inviteLink !== "string") {
+      return {
+        ok: false,
+        message:
+          "تعذر الحصول على رابط الدعوة من الخادم. إذا تكرر ذلك، تواصل مع الدعم.",
+      };
+    }
+    return {
+      ok: true,
+      inviteLink,
+      isUsed: Boolean(response?.isUsed),
+      courseTitle: typeof response?.courseTitle === "string" ? response.courseTitle : "",
+    };
+  } catch (error: unknown) {
     console.error("Error fetching Telegram invite:", error);
-    throw new Error(
-      error.message || "فشل في الحصول على رابط التليجرام"
-    );
+    return { ok: false, message: telegramInviteErrorMessage(error) };
   }
 }
 

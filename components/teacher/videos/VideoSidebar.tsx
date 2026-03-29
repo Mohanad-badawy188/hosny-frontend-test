@@ -6,6 +6,7 @@ import { Module, Lesson } from "@/types/course";
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import ModuleCard from "./ModuleCard";
+import type { TelegramInviteResult } from "@/server-actions/student";
 
 interface Quiz {
   id: string;
@@ -41,7 +42,7 @@ interface VideoSidebarProps {
   onStartQuiz: (quiz: Quiz) => void;
   onToggleModule: (moduleId: string) => void;
   courseId?: string;
-  onGetTelegramInvite?: (courseId: string) => Promise<{ inviteLink: string }>;
+  onGetTelegramInvite?: (courseId: string) => Promise<TelegramInviteResult>;
 }
 
 export default function VideoSidebar({
@@ -56,7 +57,7 @@ export default function VideoSidebar({
 }: VideoSidebarProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [expandedModules, setExpandedModules] = useState<Set<string>>(
-    new Set()
+    new Set(),
   );
   const [isTelegramLoading, setIsTelegramLoading] = useState(false);
 
@@ -68,7 +69,7 @@ export default function VideoSidebar({
       // If there's a current lesson, find its module and expand it
       if (currentLesson) {
         const moduleWithCurrentLesson = modules.find((module) =>
-          module.lessons.some((lesson) => lesson.id === currentLesson.id)
+          module.lessons.some((lesson) => lesson.id === currentLesson.id),
         );
         if (moduleWithCurrentLesson) {
           moduleToExpand = moduleWithCurrentLesson.id;
@@ -139,21 +140,34 @@ export default function VideoSidebar({
         <div className="px-2 sm:px-3 py-2 border-b border-gray-200">
           <Button
             onClick={async () => {
-              let newWindow: Window | null = null;
               try {
                 setIsTelegramLoading(true);
-                newWindow = window.open("about:blank", "_blank");
                 const result = await onGetTelegramInvite(courseId);
-                if (result?.inviteLink && newWindow) {
-                  newWindow.location.href = result.inviteLink;
-                } else {
-                  newWindow?.close();
+                if (!result.ok || !result.inviteLink) {
+                  toast.error(
+                    !result.ok
+                      ? result.message
+                      : "فشل في الحصول على رابط التليجرام",
+                  );
+                  return;
                 }
-              } catch (err: any) {
-                newWindow?.close();
-                toast.error(
-                  err?.message || "فشل في الحصول على رابط التليجرام"
+
+                const opened = window.open(
+                  result.inviteLink,
+                  "_blank",
+                  "noopener,noreferrer",
                 );
+                if (!opened) {
+                  toast.error(
+                    "يتطلب فتح الرابط السماح بالنوافذ المنبثقة لهذا الموقع.",
+                  );
+                }
+              } catch (err: unknown) {
+                const msg =
+                  err instanceof Error && err.message?.trim()
+                    ? err.message
+                    : "فشل في الحصول على رابط التليجرام";
+                toast.error(msg);
               } finally {
                 setIsTelegramLoading(false);
               }
