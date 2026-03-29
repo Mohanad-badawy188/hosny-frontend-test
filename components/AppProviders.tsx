@@ -6,7 +6,23 @@ import {
   HomePageThemeProvider,
   useHomePageTheme,
 } from "@/contexts/HomePageThemeContext";
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
+
+function HusniThemeRoot({ children }: { children: ReactNode }) {
+  const theme = useHomePageTheme();
+  const isDark = theme?.isDark ?? false;
+  return (
+    <div
+      className={cn(
+        "husni-home-root min-h-screen bg-background text-foreground",
+        isDark && "dark"
+      )}
+    >
+      {children}
+    </div>
+  );
+}
 
 function ToastWithTheme({ children }: { children: ReactNode }) {
   const theme = useHomePageTheme();
@@ -32,7 +48,9 @@ function ToastWithTheme({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <HomePageThemeProvider>
-      <ToastWithTheme>{children}</ToastWithTheme>
+      <HusniThemeRoot>
+        <ToastWithTheme>{children}</ToastWithTheme>
+      </HusniThemeRoot>
     </HomePageThemeProvider>
   );
 }

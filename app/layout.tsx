@@ -68,9 +68,9 @@ export default function RootLayout({
         <StructuredData />
       </head>
       <body className="overflow-x-hidden min-h-screen">
-        <CartProvider>
-          <AppProviders>{children}</AppProviders>
-        </CartProvider>
+        <AppProviders>
+          <CartProvider>{children}</CartProvider>
+        </AppProviders>
       </body>
     </html>
   );

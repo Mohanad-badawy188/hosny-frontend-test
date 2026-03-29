@@ -20,8 +20,9 @@ import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
 import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
 import VideoContent from "@/components/teacher/videos/VideoContent";
 import VideoNavigation from "@/components/teacher/videos/VideoNavigation";
-import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
 import { cn } from "@/lib/utils";
+
+const pageShell = "min-h-screen w-full";
 
 function linkifyText(text: string): React.ReactNode {
   if (!text) return null;
@@ -47,13 +48,6 @@ function linkifyText(text: string): React.ReactNode {
 }
 
 export default function StudentCoursePage() {
-  const theme = useHomePageTheme();
-  const isDark = theme?.isDark ?? false;
-  const pageShell = cn(
-    "husni-home-root min-h-screen bg-background text-foreground",
-    isDark && "dark"
-  );
-
   const router = useRouter();
   const params = useParams();
   const courseId = params.id as string;

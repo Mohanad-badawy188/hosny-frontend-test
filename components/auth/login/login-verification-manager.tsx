@@ -89,7 +89,7 @@ export function LoginVerificationManager({
   if (currentStep === "email") {
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
+        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden dark:bg-none dark:bg-background dark:text-foreground"
         dir="rtl"
       >
         <BackgroundAnimations />
@@ -124,7 +124,7 @@ export function LoginVerificationManager({
   // Completed state - this will rarely be shown as we redirect quickly
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden"
+      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4 relative overflow-hidden dark:bg-none dark:bg-background dark:text-foreground"
       dir="rtl"
     >
       <BackgroundAnimations />

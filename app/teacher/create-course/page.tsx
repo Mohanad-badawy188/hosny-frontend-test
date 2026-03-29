@@ -6,7 +6,7 @@ import CreateCourseForm from "@/components/teacher/CreateCourseForm";
 export default function CreateCoursePage() {
   return (
     <div
-      className="min-h-screen bg-white"
+      className="min-h-screen bg-white dark:bg-background dark:text-foreground"
       dir="rtl"
     >
       {/* Header */}

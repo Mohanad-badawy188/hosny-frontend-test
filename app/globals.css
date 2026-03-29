@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import "../styles/home-dark-tokens.css";
+
 /* Makdessi Font Family */
 @font-face {
   font-family: 'Makdessi';

@@ -211,9 +211,9 @@ export function MainSignupForm() {
   }
 
   return (
-    <div className="min-h-screen flex relative" dir="rtl">
+    <div className="min-h-screen flex relative dark:bg-background dark:text-foreground" dir="rtl">
       {/* Left Side - Signup Form Section (40-45% width) */}
-      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white flex items-center justify-center p-8">
+      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white dark:bg-background flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">

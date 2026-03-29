@@ -13,8 +13,6 @@ import {
 import { Course, Category } from "@/types/course";
 import { CoursesGrid } from "@/components/course";
 import Navbar from "@/components/navbar";
-import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
-import { cn } from "@/lib/utils";
 import { Building2, GraduationCap, X } from "lucide-react";
 
 // Lazy load footer like in homepage
@@ -34,8 +32,6 @@ const SectionLoader = () => (
 );
 
 function AllCoursesContent() {
-  const theme = useHomePageTheme();
-  const isDark = theme?.isDark ?? false;
   const searchParams = useSearchParams();
   
   const [searchQuery, setSearchQuery] = useState("");
@@ -279,13 +275,7 @@ function AllCoursesContent() {
   }, [categories, totalCourses]);
 
   return (
-    <div
-      className={cn(
-        "husni-home-root min-h-screen bg-background text-foreground",
-        isDark && "dark"
-      )}
-      dir="rtl"
-    >
+    <div className="min-h-screen w-full" dir="rtl">
       {/* Navbar */}
       <Navbar />
 

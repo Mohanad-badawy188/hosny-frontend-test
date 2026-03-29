@@ -532,7 +532,7 @@ export default function CartPage() {
 
   if (loading && !cart) {
     return (
-      <div className="min-h-screen bg-gray-50" dir="rtl">
+      <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-[60vh]">
           <div className="w-12 h-12 border-4 border-[#873b6f] border-t-transparent rounded-full animate-spin" />
@@ -544,7 +544,7 @@ export default function CartPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50" dir="rtl">
+      <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
@@ -584,7 +584,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 " dir="rtl">
+    <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
       <Navbar />
       <div className="pt-28 pb-8">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">

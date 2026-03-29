@@ -15,17 +15,10 @@ import { UNAUTHORIZED_MESSAGE } from "@/lib/api-constants";
 import { handlePayment } from "@/server-actions/payment";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
-import { cn } from "@/lib/utils";
+
+const pageShell = "min-h-screen w-full";
 
 export default function CourseOverviewPage() {
-  const theme = useHomePageTheme();
-  const isDark = theme?.isDark ?? false;
-  const pageShell = cn(
-    "husni-home-root min-h-screen bg-background text-foreground",
-    isDark && "dark"
-  );
-
   const router = useRouter();
   const params = useParams();
   const courseId = params.id as string;

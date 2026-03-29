@@ -8,8 +8,6 @@ import ServicesSection from "@/components/services-section";
 import GuaranteeCardSection from "@/components/guarantee-card-section";
 import SubjectsSection from "@/components/subjects-section";
 import FeaturesSection from "@/components/features-section";
-import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
-import { cn } from "@/lib/utils";
 // Lazy load sections that are truly below the fold
 const CoursesSection = lazy(() => import("@/components/courses-section"));
 const TestimonialsSection = lazy(
@@ -31,18 +29,12 @@ const SectionLoader = () => (
 );
 
 function HomeInner() {
-  const theme = useHomePageTheme();
-  const isDark = theme?.isDark ?? false;
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className={cn(
-        "husni-home-root min-h-screen bg-background text-foreground",
-        isDark && "dark"
-      )}
+      className="min-h-screen w-full"
     >
       <Navbar />
       <HeroSection />
