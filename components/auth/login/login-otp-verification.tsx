@@ -149,7 +149,7 @@ export function LoginOtpVerification({
       transition={{ duration: 0.8 }}
       className="w-full max-w-md"
     >
-      <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
+      <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm dark:border dark:border-border dark:bg-card/95">
         <CardHeader className="text-center pb-8">
           <motion.div
             initial={{ scale: 0 }}
@@ -196,7 +196,7 @@ export function LoginOtpVerification({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.6 }}
-            className="text-gray-600 mt-2"
+            className="text-gray-600 mt-2 dark:text-white"
           >
             {subtitle}
           </motion.p>
@@ -204,7 +204,7 @@ export function LoginOtpVerification({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="text-sm text-gray-500 mt-2"
+            className="text-sm text-gray-500 mt-2 dark:text-white"
           >
             <span className="font-semibold">{email}</span>
           </motion.p>
@@ -225,14 +225,14 @@ export function LoginOtpVerification({
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 1 }}
             >
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-white">
                 رمز التحقق
               </label>
               <Input
                 type="text"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="h-12 border-gray-200 text-center text-lg tracking-widest focus:border-[#873b6f] focus:ring-[#873b6f]"
+                className="h-12 border-gray-200 text-center text-lg tracking-widest focus:border-[#873b6f] focus:ring-[#873b6f] dark:border-zinc-600 dark:bg-transparent dark:text-white dark:placeholder:text-zinc-400"
                 placeholder="أدخل رمز التحقق"
                 maxLength={6}
                 required
@@ -323,7 +323,7 @@ export function LoginOtpVerification({
                   type="button"
                   variant="ghost"
                   onClick={onBack}
-                  className="text-gray-600 hover:text-gray-700"
+                  className="text-gray-600 hover:text-gray-700 dark:text-white dark:hover:text-zinc-200"
                 >
                   العودة
                 </Button>

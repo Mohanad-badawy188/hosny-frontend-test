@@ -181,7 +181,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     dir="rtl"
                   >
                     <div
-                      className="p-3 bg-gradient-to-br from-[#dbe1e3]/35 via-[#dbe1e3]/30 to-[#dbe1e3]/35 backdrop-blur-2xl border-b border-white/30"
+                      className="p-3 bg-gradient-to-br from-[#dbe1e3]/35 via-[#dbe1e3]/30 to-[#dbe1e3]/35 backdrop-blur-2xl border-b border-white/30 dark:from-zinc-800/80 dark:via-zinc-800/70 dark:to-zinc-800/80 dark:border-b dark:border-white/10"
                       dir="rtl"
                     >
                       <div className="flex items-center justify-between gap-24">
@@ -205,7 +205,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                           )}
                         </div>
                         <div className="flex items-center space-x-2 space-x-reverse">
-                          <span className="text-sm text-gray-600 font-medium dark:text-zinc-300">
+                          <span className="text-sm text-gray-600 font-medium dark:text-white">
                             {module.lessons.length} درس
                           </span>
                           <Button
@@ -215,9 +215,9 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                             className="p-1 h-7 w-7 hover:bg-gray-100 transition-colors duration-200 flex-shrink-0 dark:hover:bg-zinc-800"
                           >
                             {expandedModules.has(module.id) ? (
-                              <ChevronUp className="w-4 h-4 text-gray-600 dark:text-zinc-400" />
+                              <ChevronUp className="w-4 h-4 text-gray-600 dark:text-white" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 text-gray-600 dark:text-zinc-400" />
+                              <ChevronDown className="w-4 h-4 text-gray-600 dark:text-white" />
                             )}
                           </Button>
                         </div>
@@ -227,7 +227,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                     {/* Module Description */}
                     {module.description && (
                       <div className="px-3 py-2 border-b border-gray-100 dark:border-border">
-                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-1 font-medium dark:text-zinc-400" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-1 font-medium dark:text-white" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                         {module.description}
                       </p>
                       </div>
@@ -257,11 +257,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                     );
                                   default:
                                     return (
-                                      <Lock className="w-4 h-4 text-gray-400 dark:text-zinc-500" />
+                                      <Lock className="w-4 h-4 text-gray-400 dark:text-white" />
                                     );
                                 }
                               }
-                              return <Lock className="w-4 h-4 text-gray-400 dark:text-zinc-500" />;
+                              return <Lock className="w-4 h-4 text-gray-400 dark:text-white" />;
                             };
 
                             const getPreviewText = () => {
@@ -318,7 +318,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 </div>
                                 <div className="flex items-center space-x-1.5 space-x-reverse flex-shrink-0">
                                   {lesson.duration != null && lesson.duration >= 0 && (
-                                    <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500 dark:text-zinc-400">
+                                    <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500 dark:text-white">
                                       <Clock className="w-3.5 h-3.5" />
                                       <span>
                                         {Math.round(lesson.duration)} دقيقة

@@ -112,10 +112,10 @@ export default function VideoSidebar({
         <div className="flex items-center justify-between">
           {!sidebarCollapsed && (
             <div>
-              <h3 className="font-bold text-gray-900 text-sm sm:text-base dark:text-zinc-100">
+              <h3 className="font-bold text-gray-900 text-sm sm:text-base dark:text-white">
                 محتوى الدورة
               </h3>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-400">
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-300">
                 {/* {completedLessons} من {totalLessons} دروس */}
               </p>
             </div>

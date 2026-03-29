@@ -129,7 +129,7 @@ export function LoginVerificationManager({
     >
       <BackgroundAnimations />
       <div className="w-full max-w-md mx-auto text-center">
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-8">
+        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-8 dark:bg-card/95 dark:border dark:border-border">
           <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8 text-white"
@@ -145,10 +145,10 @@ export function LoginVerificationManager({
               />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-white">
             تم تسجيل الدخول بنجاح!
           </h2>
-          <p className="text-gray-600">جاري توجيهك إلى لوحة التحكم...</p>
+          <p className="text-gray-600 dark:text-white">جاري توجيهك إلى لوحة التحكم...</p>
         </div>
       </div>
     </div>

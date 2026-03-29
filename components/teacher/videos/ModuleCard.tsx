@@ -80,10 +80,10 @@ export default function ModuleCard({
                 <span style={{ display: 'block', textAlign: 'center' }}>{module.order}</span>
               </div>
               <div className="text-right">
-                <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1 dark:text-zinc-100">
+                <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1 dark:text-neutral-900">
                   {module.title}
                 </h4>
-                <p className="text-xs text-gray-600 mt-1 dark:text-zinc-400">
+                <p className="text-xs text-gray-600 mt-1 dark:text-neutral-700">
                   {module.lessons.length} درس
                   {module.quizzes && module.quizzes.length > 0 && (
                     <span className="mr-2">
@@ -96,9 +96,9 @@ export default function ModuleCard({
             </div>
             <div className="flex items-center space-x-1 sm:space-x-2 space-x-reverse">
               {module.isExpanded ? (
-                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#6b7280' : '#6b7280' }} />
+                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4 text-[#6b7280] dark:text-neutral-600" />
               ) : (
-                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: isSelectedModule ? '#6b7280' : '#6b7280' }} />
+                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-[#6b7280] dark:text-neutral-600" />
               )}
             </div>
           </div>
