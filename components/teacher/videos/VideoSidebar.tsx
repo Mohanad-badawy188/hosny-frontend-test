@@ -136,11 +136,15 @@ export default function VideoSidebar({
       </div>
 
       {/* Telegram Group Button */}
-      {!sidebarCollapsed && courseId && onGetTelegramInvite && (
+      {!sidebarCollapsed && courseId && (
         <div className="px-2 sm:px-3 py-2 border-b border-gray-200">
           <Button
             onClick={async () => {
               try {
+                if (!onGetTelegramInvite) {
+                  toast.error("رابط التليجرام غير متاح حاليا. حاول مرة اخرى.");
+                  return;
+                }
                 setIsTelegramLoading(true);
                 const result = await onGetTelegramInvite(courseId);
                 if (!result.ok || !result.inviteLink) {
