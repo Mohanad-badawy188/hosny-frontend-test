@@ -86,7 +86,7 @@ export function SignupFormFields({
           type="text"
           value={formData.firstName}
           onChange={(e) => handleInputChange("firstName", e.target.value)}
-          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right dark:text-black dark:caret-black"
           placeholder="اكتب هنا"
           required
         />
@@ -101,7 +101,7 @@ export function SignupFormFields({
           type="text"
           value={formData.lastName}
           onChange={(e) => handleInputChange("lastName", e.target.value)}
-          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right dark:text-black dark:caret-black"
           placeholder="اكتب هنا"
           required
         />
@@ -116,7 +116,7 @@ export function SignupFormFields({
           type="email"
           value={formData.email}
           onChange={(e) => handleInputChange("email", e.target.value)}
-          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right"
+          className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c44c6b]/20 focus:border-[#c44c6b] text-right dark:text-black dark:caret-black"
           placeholder="اكتب هنا"
           required
         />

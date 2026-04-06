@@ -31,14 +31,16 @@ export default function QuizResultsScreen({
 }: QuizResultsScreenProps) {
   return (
     <div
-      className="w-full bg-white rounded-lg border border-gray-200 p-6"
+      className="w-full bg-white rounded-lg border border-gray-200 p-6 dark:border-border dark:bg-card"
       dir="rtl"
     >
       <div className="flex flex-col items-center justify-center text-center space-y-6">
         {/* Result Icon */}
         <div
           className={`w-16 h-16 rounded-full flex items-center justify-center ${
-            passed ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
+            passed
+              ? "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400"
+              : "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400"
           }`}
         >
           {passed ? (
@@ -50,34 +52,34 @@ export default function QuizResultsScreen({
 
         {/* Result Title */}
         <div className="space-y-2">
-          <h3 className="text-2xl font-bold text-gray-900">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">
             {passed ? "تهانينا! لقد نجحت في الاختبار" : "لم تنجح في الاختبار"}
           </h3>
-          <p className="text-gray-600">نتيجة الاختبار</p>
+          <p className="text-gray-600 dark:text-zinc-400">نتيجة الاختبار</p>
         </div>
 
         {/* Score Display */}
         <div className="grid grid-cols-3 gap-4 w-full max-w-md">
-          <div className="bg-gray-50 rounded-lg p-4">
-            <div className="text-2xl font-bold text-gray-900">{score}</div>
-            <div className="text-sm text-gray-600">النقاط المكتسبة</div>
+          <div className="bg-gray-50 rounded-lg p-4 dark:bg-muted">
+            <div className="text-2xl font-bold text-gray-900 dark:text-zinc-100">{score}</div>
+            <div className="text-sm text-gray-600 dark:text-zinc-400">النقاط المكتسبة</div>
           </div>
-          <div className="bg-gray-50 rounded-lg p-4">
-            <div className="text-2xl font-bold text-gray-900">{total}</div>
-            <div className="text-sm text-gray-600">إجمالي النقاط</div>
+          <div className="bg-gray-50 rounded-lg p-4 dark:bg-muted">
+            <div className="text-2xl font-bold text-gray-900 dark:text-zinc-100">{total}</div>
+            <div className="text-sm text-gray-600 dark:text-zinc-400">إجمالي النقاط</div>
           </div>
-          <div className="bg-gray-50 rounded-lg p-4">
-            <div className="text-2xl font-bold text-gray-900">
+          <div className="bg-gray-50 rounded-lg p-4 dark:bg-muted">
+            <div className="text-2xl font-bold text-gray-900 dark:text-zinc-100">
               {percentage}%
             </div>
-            <div className="text-sm text-gray-600">النسبة المئوية</div>
+            <div className="text-sm text-gray-600 dark:text-zinc-400">النسبة المئوية</div>
           </div>
         </div>
 
         {/* Progress Bar */}
         <div className="w-full max-w-md">
           <Progress value={percentage} className="h-3" />
-          <p className="text-sm text-gray-600 mt-2">
+          <p className="text-sm text-gray-600 mt-2 dark:text-zinc-400">
             {quiz.passingScore && `درجة النجاح: ${quiz.passingScore}%`}
           </p>
         </div>
@@ -114,8 +116,8 @@ export default function QuizResultsScreen({
           </div>
 
           {attempts.length > 0 && (
-            <div className="w-full bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-blue-900 mb-2">
+            <div className="w-full bg-blue-50 border border-blue-200 rounded-lg p-4 dark:border-blue-800/50 dark:bg-blue-950/30">
+              <h4 className="text-sm font-medium text-blue-900 mb-2 dark:text-blue-200">
                 سجل المحاولات ({attempts.length})
               </h4>
               <div className="space-y-1">
@@ -124,7 +126,7 @@ export default function QuizResultsScreen({
                     key={attempt.id}
                     className="flex items-center justify-between text-xs"
                   >
-                    <span className="text-blue-800">
+                    <span className="text-blue-800 dark:text-blue-200">
                       محاولة {attempt.attemptNumber}
                     </span>
                     <div className="flex items-center gap-2">
@@ -137,7 +139,7 @@ export default function QuizResultsScreen({
                       >
                         {attempt.passed ? "نجح" : "لم ينجح"}
                       </span>
-                      <span className="text-blue-700 font-medium">
+                      <span className="text-blue-700 font-medium dark:text-blue-300">
                         {attempt.score}%
                       </span>
                     </div>

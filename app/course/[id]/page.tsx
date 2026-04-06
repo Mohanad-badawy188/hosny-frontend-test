@@ -16,6 +16,8 @@ import { handlePayment } from "@/server-actions/payment";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
+const pageShell = "min-h-screen w-full";
+
 export default function CourseOverviewPage() {
   const router = useRouter();
   const params = useParams();
@@ -161,13 +163,13 @@ export default function CourseOverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white" dir="rtl">
+      <div className={pageShell} dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-screen">
           <div className="text-center">
             <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#c44c6b] mx-auto"></div>
             <p
-              className="mt-4 text-gray-600 font-medium"
+              className="mt-4 text-gray-600 font-medium dark:text-zinc-300"
               style={{
                 fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                 fontWeight: 500,
@@ -191,12 +193,12 @@ export default function CourseOverviewPage() {
 
   if (error || !course) {
     return (
-      <div className="min-h-screen bg-white" dir="rtl">
+      <div className={pageShell} dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-screen">
           <div className="text-center">
             <h2
-              className="text-2xl font-bold text-gray-900 mb-4 font-medium"
+              className="text-2xl font-bold text-gray-900 mb-4 font-medium dark:text-zinc-100"
               style={{
                 fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                 fontWeight: 500,
@@ -212,7 +214,7 @@ export default function CourseOverviewPage() {
               حدث خطأ
             </h2>
             <p
-              className="text-gray-600 mb-4 font-medium"
+              className="text-gray-600 mb-4 font-medium dark:text-zinc-300"
               style={{
                 fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                 fontWeight: 500,
@@ -241,7 +243,7 @@ export default function CourseOverviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className={pageShell} dir="rtl">
       {/* Navbar */}
       <Navbar />
 

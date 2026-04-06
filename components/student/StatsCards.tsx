@@ -51,15 +51,15 @@ export default function StatsCards() {
           className="group cursor-pointer"
         >
           <Card
-            className={`border-0 shadow-lg hover:shadow-xl transition-all duration-300 ${
+            className={`border-0 shadow-lg hover:shadow-xl transition-all duration-300 dark:bg-card dark:border dark:border-border ${
               !hasCourses && index > 0 ? "hidden md:block" : ""
             }`}
           >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-600 text-base">{stat.title}</p>
-                  <p className="text-4xl font-bold text-gray-800">
+                  <p className="text-gray-600 text-base dark:text-zinc-400">{stat.title}</p>
+                  <p className="text-4xl font-bold text-gray-800 dark:text-zinc-100">
                     {stat.value}
                   </p>
                 </div>

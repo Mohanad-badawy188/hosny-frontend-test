@@ -36,7 +36,7 @@ function PaymentCancelledContent() {
   const orderId = searchParams.get("orderId");
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
       <Navbar />
       <div className="pt-28 pb-8 min-h-[60vh] flex items-center justify-center px-4">
         <Card className="w-full max-w-md border-amber-200 bg-amber-50/30">
@@ -95,7 +95,7 @@ export default function PaymentCancelledPage() {
     <Suspense
       fallback={
         <div
-          className="min-h-screen bg-gray-50 flex items-center justify-center"
+          className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground flex items-center justify-center"
           dir="rtl"
         >
           <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />

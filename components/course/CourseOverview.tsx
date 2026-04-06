@@ -94,32 +94,32 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
       {/* Intro Video */}
       {course.introVideo && (
         <div className="mb-6">
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-gray-100">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-card dark:border-border">
+            <div className="p-4 border-b border-gray-100 dark:border-border">
               <div className="flex items-center space-x-2 space-x-reverse">
-                <Play className="w-5 h-5 text-gray-700" />
-                <h3 className="text-lg font-semibold text-gray-900">
+                <Play className="w-5 h-5 text-gray-700 dark:text-zinc-300" />
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">
                   فيديو التعريف بالدورة
                 </h3>
               </div>
             </div>
             <div className="p-4">
               {isLoadingVideo ? (
-                <div className="flex items-center justify-center h-48 bg-gray-50 rounded-lg">
+                <div className="flex items-center justify-center h-48 bg-gray-50 rounded-lg dark:bg-muted">
                   <div className="text-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-gray-700 mx-auto mb-2" />
-                    <p className="text-gray-600 text-sm">
+                    <Loader2 className="w-8 h-8 animate-spin text-gray-700 mx-auto mb-2 dark:text-zinc-300" />
+                    <p className="text-gray-600 text-sm dark:text-zinc-400">
                       جاري تحميل الفيديو...
                     </p>
                   </div>
                 </div>
               ) : videoError ? (
-                <div className="flex items-center justify-center h-48 bg-red-50 rounded-lg">
+                <div className="flex items-center justify-center h-48 bg-red-50 rounded-lg dark:bg-red-950/30">
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <Play className="w-6 h-6 text-red-600" />
+                    <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2 dark:bg-red-900/40">
+                      <Play className="w-6 h-6 text-red-600 dark:text-red-400" />
                     </div>
-                    <p className="text-red-600 text-sm">{videoError}</p>
+                    <p className="text-red-600 text-sm dark:text-red-400">{videoError}</p>
                   </div>
                 </div>
               ) : introVideoUrl ? (

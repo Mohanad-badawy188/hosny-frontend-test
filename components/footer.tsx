@@ -40,7 +40,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
   ];
 
   return (
-    <footer ref={ref} dir="rtl" className="mt-auto">
+    <footer ref={ref} dir="rtl" className="mt-auto bg-background dark:bg-background">
       {/* Purple card — fully rounded on all 4 corners, inset on left/right */}
       <div className="mx-4 overflow-hidden rounded-3xl md:mx-8 lg:mx-12 xl:mx-16">
         <div
@@ -205,14 +205,16 @@ export default function Footer({ variant = "default" }: FooterProps) {
       {/* Purple card ends — white strip below is separate, full width */}
 
       {/* White strip: full-width, no rounding, below the card */}
-      <div className="flex flex-col items-center justify-between gap-4 bg-white px-6 py-5 md:flex-row md:px-12 lg:px-20">
-        <p className="text-sm text-gray-700">
-          كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp; تم التطوير بواسطه{" "}
+      <div className="flex flex-col items-center justify-between gap-4 bg-white px-6 py-5 dark:bg-background md:flex-row md:px-12 lg:px-20">
+        <p className="text-sm text-gray-700 dark:text-zinc-300">
+          كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp;
+          <br className="md:hidden" />
+          تم التطوير بواسطه{" "}
           <a
             href="https://gadaou.ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#883b6f] hover:underline"
+            className="font-semibold text-[#883b6f] hover:underline dark:text-[#d4a5cf]"
           >
             Gadaou.Ai
           </a>

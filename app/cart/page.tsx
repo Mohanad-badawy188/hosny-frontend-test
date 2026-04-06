@@ -52,6 +52,40 @@ declare global {
   }
 }
 
+/** Apple silhouette — viewBox matches path (814×1000) for correct proportions */
+function AppleGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 814 1000"
+      className={className}
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.1 0 101.8-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c32.1-38.2 53.9-91.1 53.9-143.9 0-7.5-.6-15-1.8-21.1-51.4 2.1-111.4 34.3-147.5 77.4-29.5 35.5-56.8 91.6-56.8 146.9 0 8.4 1.4 16.8 2.1 19.4 3.4.6 9 1.1 14.7 1.1 46.4 0 103.2-31.2 135.6-79.7z" />
+    </svg>
+  );
+}
+
+function ApplePayMark({
+  className,
+  compactIcon,
+}: {
+  className?: string;
+  /** Smaller glyph vs text (e.g. main checkout bar) */
+  compactIcon?: boolean;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 text-current ${className ?? ""}`}
+    >
+      <AppleGlyph
+        className={`shrink-0 ${compactIcon ? "h-[0.78em] w-[0.635em]" : "h-[0.92em] w-[0.749em]"}`}
+      />
+      <span className="font-semibold tracking-tight font-sans">Apple Pay</span>
+    </span>
+  );
+}
+
 export default function CartPage() {
   const router = useRouter();
   const {
@@ -377,6 +411,18 @@ export default function CartPage() {
         direction: rtl !important;
         text-align: right !important;
       }
+
+      /* Dark mode: Moyasar fields are typically light — force readable typed text */
+      .dark .mysr-form input[type="text"],
+      .dark .mysr-form input[type="tel"],
+      .dark .mysr-form input[type="number"] {
+        color: #000000 !important;
+        caret-color: #000000;
+      }
+      .dark .mysr-form input::placeholder {
+        color: #6b7280;
+        opacity: 1;
+      }
     `;
     document.head.appendChild(style);
 
@@ -532,7 +578,7 @@ export default function CartPage() {
 
   if (loading && !cart) {
     return (
-      <div className="min-h-screen bg-gray-50" dir="rtl">
+      <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-[60vh]">
           <div className="w-12 h-12 border-4 border-[#873b6f] border-t-transparent rounded-full animate-spin" />
@@ -544,7 +590,7 @@ export default function CartPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50" dir="rtl">
+      <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="pt-20 flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
@@ -584,17 +630,17 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 " dir="rtl">
+    <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
       <Navbar />
       <div className="pt-28 pb-8">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 dark:text-white">
               سلة التسوق
             </h1>
             <p
-              className="text-gray-600 font-medium"
+              className="text-gray-600 font-medium dark:text-white"
               style={{
                 fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                 fontWeight: 500,
@@ -678,12 +724,11 @@ export default function CartPage() {
                                 className="object-contain"
                               />
                             </div>
-                            {item.course.discountPercentage &&
-                              item.course.discountPercentage > 0 && (
-                                <Badge className="bg-green-500 text-white text-xs">
-                                  -{item.course.discountPercentage}% خصم
-                                </Badge>
-                              )}
+                            {Number(item.course.discountPercentage) > 0 && (
+                              <Badge className="bg-green-500 text-white text-xs">
+                                -{item.course.discountPercentage}% خصم
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -704,8 +749,9 @@ export default function CartPage() {
               </Card>
             </div>
 
+            <div className="flex flex-col gap-8 lg:col-span-5">
             {/* Order Summary */}
-            <Card className="lg:col-span-5">
+            <Card className="dark:border-border">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-[#873b6f]" />
@@ -716,7 +762,7 @@ export default function CartPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span
-                      className="text-gray-600 font-medium"
+                      className="text-gray-600 font-medium dark:text-white"
                       style={{
                         fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                         fontWeight: 500,
@@ -824,13 +870,11 @@ export default function CartPage() {
                 </div>
               </CardContent>
             </Card>
-          </div>
 
-          {/* Checkout Summary - Right Side */}
-          <div className="lg:col-span-1">
-            <Card className="sticky top-8">
+            {/* Checkout Summary */}
+            <Card className="sticky top-8 dark:border-border">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 dark:text-zinc-50">
                   <Lock className="w-5 h-5 text-[#873b6f]" />
                   اتمام الطلب
                 </CardTitle>
@@ -839,14 +883,16 @@ export default function CartPage() {
                 {/* Order Summary */}
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">عدد الدورات:</span>
-                    <span className="font-semibold">
+                    <span className="text-gray-600 dark:text-zinc-300">
+                      عدد الدورات:
+                    </span>
+                    <span className="font-semibold dark:text-zinc-50">
                       {cart.summary.totalItems}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span
-                      className="text-gray-600 font-medium"
+                      className="text-gray-600 font-medium dark:text-white"
                       style={{
                         fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                         fontWeight: 500,
@@ -862,7 +908,7 @@ export default function CartPage() {
                       المجموع الفرعي:
                     </span>
                     <div className="flex items-center gap-1">
-                      <span className="font-semibold">
+                      <span className="font-semibold dark:text-zinc-50">
                         {formatMoney(cart.summary.subtotal)}
                       </span>
                       <Image
@@ -877,7 +923,7 @@ export default function CartPage() {
                   {cart.summary.discount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span
-                        className="text-gray-600 flex items-center gap-1 font-medium"
+                        className="text-gray-600 flex items-center gap-1 font-medium dark:text-zinc-300"
                         style={{
                           fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                           fontWeight: 500,
@@ -892,14 +938,14 @@ export default function CartPage() {
                       >
                         الخصم
                         {appliedVoucher && (
-                          <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0">
+                          <Badge className="bg-green-100 text-green-700 text-xs px-2 py-0 dark:bg-green-900/50 dark:text-green-200">
                             {appliedVoucher.code}
                           </Badge>
                         )}
                         :
                       </span>
                       <div className="flex items-center gap-1">
-                        <span className="font-semibold text-green-600">
+                        <span className="font-semibold text-green-600 dark:text-green-400">
                           -{formatMoney(cart.summary.discount)}
                         </span>
                         <Image
@@ -914,9 +960,9 @@ export default function CartPage() {
                   )}
                   <Separator />
                   <div className="flex justify-between text-lg font-bold">
-                    <span>المجموع الكلي:</span>
+                    <span className="dark:text-zinc-50">المجموع الكلي:</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[#873b6f]">
+                      <span className="text-[#873b6f] dark:text-[#e891a8]">
                         {formatMoney(
                           cart.summary.subtotal - cart.summary.discount,
                         )}
@@ -969,7 +1015,7 @@ export default function CartPage() {
                 {/* Discount Voucher Code */}
                 <div className="space-y-2">
                   <label
-                    className="text-sm font-medium text-gray-700 flex items-center gap-2"
+                    className="text-sm font-medium text-gray-700 flex items-center gap-2 dark:text-zinc-200"
                     style={{
                       fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                       fontWeight: 500,
@@ -987,14 +1033,14 @@ export default function CartPage() {
                   </label>
                   {appliedVoucher ? (
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                      <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-800">
                         <div className="flex items-center gap-2">
-                          <Check className="w-4 h-4 text-green-600" />
+                          <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                           <div>
-                            <div className="text-sm font-semibold text-green-900">
+                            <div className="text-sm font-semibold text-green-900 dark:text-green-100">
                               {appliedVoucher.code}
                             </div>
-                            <div className="text-xs text-green-700">
+                            <div className="text-xs text-green-700 dark:text-green-300">
                               خصم: {formatMoney(appliedVoucher.discountAmount)}{" "}
                               ر.س
                             </div>
@@ -1005,7 +1051,7 @@ export default function CartPage() {
                           size="sm"
                           onClick={handleRemoveVoucher}
                           disabled={isApplyingVoucher}
-                          className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/50"
                         >
                           <X className="w-4 h-4" />
                         </Button>
@@ -1025,7 +1071,7 @@ export default function CartPage() {
                           }
                         }}
                         placeholder="أدخل كود الخصم"
-                        className="h-12 border-gray-200 focus:border-[#873b6f] focus:ring-[#873b6f]/20 text-right font-mono"
+                        className="h-12 border-gray-200 focus:border-[#873b6f] focus:ring-[#873b6f]/20 text-right font-mono dark:border-zinc-600"
                         disabled={isApplyingVoucher}
                       />
                       <Button
@@ -1051,7 +1097,7 @@ export default function CartPage() {
                       type="button"
                       variant="ghost"
                       onClick={handleCancelMoyasarForm}
-                      className="w-full text-gray-600 hover:text-gray-800"
+                      className="w-full text-gray-600 hover:text-gray-800 dark:text-zinc-300 dark:hover:text-zinc-100"
                     >
                       رجوع وتعديل الطلب
                     </Button>
@@ -1059,47 +1105,63 @@ export default function CartPage() {
                 ) : (
                   <div className="space-y-4">
                     {/* Payment method selector */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("moyasar")}
-                        className={`w-full rounded-xl border p-3 text-right transition ${
+                        className={`min-w-0 w-full overflow-hidden rounded-xl border px-2.5 py-2.5 text-right transition sm:px-3 sm:py-3 ${
                           paymentMethod === "moyasar"
-                            ? "border-[#873b6f] bg-[#873b6f]/5 shadow-sm"
-                            : "border-gray-200 bg-white hover:bg-gray-50"
+                            ? "border-black bg-black shadow-md ring-2 ring-black/20 dark:ring-white/25"
+                            : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="text-sm font-semibold text-gray-800">
-                            بطاقة / Apple Pay
+                        {paymentMethod === "moyasar" ? (
+                          <div className="flex min-w-0 flex-col items-stretch gap-1">
+                            <div className="flex min-w-0 justify-center px-0.5 py-0.5 text-base text-white sm:text-lg">
+                              <ApplePayMark className="max-w-full scale-[0.92] sm:scale-100" />
+                            </div>
+                            <div className="text-xs font-semibold leading-snug text-white/90 break-words">
+                              بطاقة / Apple Pay
+                            </div>
+                            <div className="text-[0.6875rem] leading-snug text-white/70 break-words sm:text-xs">
+                              دفع فوري وآمن
+                            </div>
                           </div>
-                          <CreditCard className="w-5 h-5 text-[#873b6f]" />
-                        </div>
-                        <div className="text-xs text-gray-600 mt-1">
-                          دفع فوري وآمن
-                        </div>
+                        ) : (
+                          <div className="flex min-w-0 flex-col items-stretch gap-1.5">
+                            <div className="flex min-w-0 justify-center rounded-md bg-black px-1.5 py-1.5 text-white">
+                              <ApplePayMark className="max-w-full scale-[0.88] text-xs sm:scale-100 sm:text-sm" />
+                            </div>
+                            <div className="text-sm font-semibold leading-snug text-gray-800 break-words dark:text-zinc-100">
+                              بطاقة / Apple Pay
+                            </div>
+                            <div className="text-xs leading-snug text-gray-600 break-words dark:text-zinc-400">
+                              دفع فوري وآمن
+                            </div>
+                          </div>
+                        )}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("tabby")}
-                        className={`w-full rounded-xl border p-3 text-right transition ${
+                        className={`min-w-0 w-full overflow-hidden rounded-xl border px-2.5 py-2.5 text-right transition sm:px-3 sm:py-3 ${
                           paymentMethod === "tabby"
-                            ? "border-[#00D9B7] bg-[#00D9B7]/5 shadow-sm"
-                            : "border-gray-200 bg-white hover:bg-gray-50"
+                            ? "border-[#00D9B7] bg-[#00D9B7]/5 shadow-sm dark:border-[#00f5d4] dark:bg-[#00D9B7]/20 dark:ring-2 dark:ring-[#00D9B7]/35"
+                            : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="text-sm font-semibold text-gray-800">
+                        <div className="flex min-w-0 items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1 text-sm font-semibold leading-snug text-gray-800 break-words dark:text-zinc-100">
                             تابي
                           </div>
                           <img
                             src="/tabby.svg"
                             alt="Tabby"
-                            className="h-8 w-auto object-contain"
+                            className="h-9 max-h-9 w-auto max-w-[42%] shrink-0 origin-right scale-[1.26] object-contain object-right sm:h-10 sm:max-h-10 sm:max-w-[45%] sm:scale-[1.2]"
                           />
                         </div>
-                        <div className="text-xs text-gray-600 mt-1">
+                        <div className="mt-1 text-xs leading-snug text-gray-600 break-words dark:text-zinc-400">
                           ادفع لاحقًا عبر تابي
                         </div>
                       </button>
@@ -1107,23 +1169,23 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("tamara")}
-                        className={`w-full rounded-xl border p-3 text-right transition ${
+                        className={`min-w-0 w-full overflow-hidden rounded-xl border px-2.5 py-2.5 text-right transition sm:px-3 sm:py-3 ${
                           paymentMethod === "tamara"
-                            ? "border-[#FF7B7B] bg-[#FF7B7B]/5 shadow-sm"
-                            : "border-gray-200 bg-white hover:bg-gray-50"
+                            ? "border-[#FF7B7B] bg-[#FF7B7B]/5 shadow-sm dark:border-[#ff9a9a] dark:bg-[#FF7B7B]/20 dark:ring-2 dark:ring-[#FF7B7B]/35"
+                            : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="text-sm font-semibold text-gray-800">
+                        <div className="flex min-w-0 items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1 text-sm font-semibold leading-snug text-gray-800 break-words dark:text-zinc-100">
                             تمارا
                           </div>
                           <img
                             src="/tamara.svg"
                             alt="Tamara"
-                            className="h-6 w-auto object-contain"
+                            className="h-9 max-h-9 w-auto max-w-[42%] shrink-0 origin-right scale-[1.26] object-contain object-right sm:h-10 sm:max-h-10 sm:max-w-[45%] sm:scale-[1.2]"
                           />
                         </div>
-                        <div className="text-xs text-gray-600 mt-1">
+                        <div className="mt-1 text-xs leading-snug text-gray-600 break-words dark:text-zinc-400">
                           3 دفعات بدون فوائد
                         </div>
                       </button>
@@ -1134,46 +1196,48 @@ export default function CartPage() {
                       <Button
                         onClick={handleCheckout}
                         disabled={isProcessing || loading}
-                        className="w-full bg-[#873b6f] hover:bg-[#6d2f5a] text-white font-semibold py-3 text-lg"
+                        className="w-full rounded-lg border-0 bg-black py-3 text-lg font-semibold text-white hover:bg-black/90 focus-visible:ring-white/40"
                       >
                         {isProcessing ? (
                           <>
-                            <div className="w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            <div className="h-5 w-5 shrink-0 rounded-full border-2 border-white border-t-transparent animate-spin" />
                             جاري المعالجة...
                           </>
                         ) : (
-                          <>
-                            <CreditCard className="w-5 h-5 mr-2" />
-                            اتمام الطلب (بطاقة / Apple Pay)
-                          </>
+                          <span className="inline-flex items-center gap-2 text-white">
+                            <ApplePayMark
+                              compactIcon
+                              className="text-[1.125rem] sm:text-[1.2rem]"
+                            />
+                          </span>
                         )}
                       </Button>
                     ) : paymentMethod === "tabby" ? (
-                      <Card className="border-[#00D9B7]/40 bg-[#00D9B7]/5">
+                      <Card className="border-[#00D9B7]/40 bg-[#00D9B7]/5 dark:border-[#00D9B7]/50 dark:bg-[#00D9B7]/10">
                         <CardHeader className="pb-2 pt-4 px-4">
-                          <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800">
-                            <span className="font-semibold">
+                          <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800 dark:text-zinc-100">
+                            <span className="min-w-0 font-semibold">
                               ادفع لاحقًا عبر تابي
                             </span>
                             <img
                               src="/tabby.svg"
                               alt="Tabby"
-                              className="h-8 w-auto object-contain"
+                              className="h-11 w-auto shrink-0 object-contain"
                             />
                           </CardTitle>
-                          <p className="text-xs text-gray-600 mt-0.5">
+                          <p className="text-xs text-gray-600 mt-0.5 dark:text-zinc-400">
                             استخدم أي بطاقة
                           </p>
                         </CardHeader>
                         <CardContent className="px-4 pb-4 pt-0 space-y-2">
                           {tabbyEligibilityLoading ? (
-                            <div className="flex items-center justify-center gap-2 py-3 text-sm text-gray-500">
+                            <div className="flex items-center justify-center gap-2 py-3 text-sm text-gray-500 dark:text-zinc-400">
                               <Loader2 className="w-4 h-4 animate-spin" />
                               جاري التحقق من الأهلية...
                             </div>
                           ) : tabbyEligible === false &&
                             tabbyRejectionMessage ? (
-                            <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5 text-center">
+                            <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5 text-center dark:text-amber-100 dark:bg-amber-950/60 dark:border dark:border-amber-800/80">
                               {tabbyRejectionMessage}
                             </p>
                           ) : (
@@ -1183,7 +1247,7 @@ export default function CartPage() {
                                 variant="outline"
                                 onClick={handleTabbyCheckout}
                                 disabled={isTabbyProcessing || isProcessing}
-                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3"
+                                className="w-full border-[#00D9B7] text-[#00D9B7] hover:bg-[#00D9B7]/15 font-medium py-3 dark:border-[#00f5d4] dark:text-[#5eead4] dark:hover:bg-[#00D9B7]/20"
                               >
                                 {isTabbyProcessing ? (
                                   <>
@@ -1195,7 +1259,7 @@ export default function CartPage() {
                                     <img
                                       src="/tabby.svg"
                                       alt="Tabby"
-                                      className="h-24 w-auto ml-2 object-contain"
+                                      className="ml-2 h-11 w-auto shrink-0 object-contain"
                                     />
                                     متابعة الدفع عبر تابي
                                   </>
@@ -1225,19 +1289,19 @@ export default function CartPage() {
                         </CardContent>
                       </Card>
                     ) : (
-                      <Card className="border-[#FF7B7B]/40 bg-[#FF7B7B]/5">
+                      <Card className="border-[#FF7B7B]/40 bg-[#FF7B7B]/5 dark:border-[#FF7B7B]/50 dark:bg-[#FF7B7B]/10">
                         <CardHeader className="pb-2 pt-4 px-4">
-                          <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800">
-                            <span className="font-semibold">
+                          <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800 dark:text-zinc-100">
+                            <span className="min-w-0 font-semibold">
                               ادفع على أقساط عبر تمارا
                             </span>
                             <img
                               src="/tamara.svg"
                               alt="Tamara"
-                              className="h-6 w-auto object-contain"
+                              className="h-10 w-auto shrink-0 object-contain"
                             />
                           </CardTitle>
-                          <p className="text-xs text-gray-600 mt-0.5">
+                          <p className="text-xs text-gray-600 mt-0.5 dark:text-zinc-400">
                             قسّم مبلغك على 3 دفعات بدون فوائد
                           </p>
                         </CardHeader>
@@ -1251,7 +1315,7 @@ export default function CartPage() {
                               isProcessing ||
                               isTabbyProcessing
                             }
-                            className="w-full border-[#FF7B7B] text-[#FF7B7B] hover:bg-[#FF7B7B]/15 font-medium py-3"
+                            className="w-full border-[#FF7B7B] text-[#FF7B7B] hover:bg-[#FF7B7B]/15 font-medium py-3 dark:border-[#ff9a9a] dark:text-[#fecaca] dark:hover:bg-[#FF7B7B]/20"
                           >
                             {isTamaraProcessing ? (
                               <>
@@ -1263,7 +1327,7 @@ export default function CartPage() {
                                 <img
                                   src="/tamara.svg"
                                   alt="Tamara"
-                                  className="h-5 w-auto ml-2 object-contain"
+                                  className="ml-2 h-10 w-auto shrink-0 object-contain"
                                 />
                                 متابعة الدفع عبر تمارا
                               </>
@@ -1276,6 +1340,7 @@ export default function CartPage() {
                 )}
               </CardContent>
             </Card>
+            </div>
           </div>
         </div>
       </div>

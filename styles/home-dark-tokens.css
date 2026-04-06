@@ -1,0 +1,39 @@
+/**
+ * Themed routes (home, all-courses, course detail, student dashboard, etc.):
+ * when `.husni-home-root` also has `.dark`, override semantic tokens to a
+ * purple-forward palette aligned with brand (#873b6f, #6f2c6f, accents).
+ */
+.husni-home-root.dark {
+  --background: 285 24% 9%;
+  --foreground: 300 10% 96%;
+  --card: 285 22% 13%;
+  --card-foreground: 300 10% 96%;
+  --popover: 285 22% 12%;
+  --popover-foreground: 300 10% 96%;
+  --primary: 314 39% 52%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 285 18% 18%;
+  --secondary-foreground: 300 10% 94%;
+  --muted: 285 16% 20%;
+  --muted-foreground: 300 8% 68%;
+  --accent: 32 95% 58%;
+  --accent-foreground: 285 30% 12%;
+  --destructive: 0 62.8% 45%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 285 14% 22%;
+  --input: 285 14% 22%;
+  --ring: 314 45% 50%;
+  --chart-1: 314 55% 55%;
+  --chart-2: 32 90% 58%;
+  --chart-3: 285 40% 45%;
+  --chart-4: 340 55% 50%;
+  --chart-5: 25 85% 55%;
+  --sidebar-background: 285 24% 10%;
+  --sidebar-foreground: 300 10% 92%;
+  --sidebar-primary: 314 39% 52%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 285 18% 18%;
+  --sidebar-accent-foreground: 300 10% 94%;
+  --sidebar-border: 285 14% 22%;
+  --sidebar-ring: 314 45% 50%;
+}

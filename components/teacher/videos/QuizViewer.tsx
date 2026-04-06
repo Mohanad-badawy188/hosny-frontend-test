@@ -45,18 +45,18 @@ function QuizViewerContent({ lesson }: QuizViewerProps) {
   if (!quiz) {
     return (
       <div
-        className="w-full bg-white rounded-lg border border-gray-200 p-6"
+        className="w-full bg-white rounded-lg border border-gray-200 p-6 dark:border-border dark:bg-card"
         dir="rtl"
       >
         <div className="flex flex-col items-center justify-center text-center space-y-4">
-          <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
+          <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600 dark:bg-yellow-900/40 dark:text-yellow-400">
             <Target className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">
               {lesson.title}
             </h3>
-            <p className="text-sm text-gray-600 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد بيانات اختبار متاحة</p>
+            <p className="text-sm text-gray-600 font-medium dark:text-zinc-400" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد بيانات اختبار متاحة</p>
           </div>
         </div>
       </div>
@@ -97,7 +97,7 @@ function QuizViewerContent({ lesson }: QuizViewerProps) {
   // Active Quiz Screen
   return (
     <div
-      className="w-full bg-white rounded-lg border border-gray-200"
+      className="w-full bg-white rounded-lg border border-gray-200 dark:border-border dark:bg-card"
       dir="rtl"
     >
       <QuizHeader

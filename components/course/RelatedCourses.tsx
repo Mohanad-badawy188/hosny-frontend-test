@@ -46,7 +46,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
 
   return (
     <section className="mt-16">
-      <h2 className="text-3xl font-bold text-gray-900 mb-12">دورات ذات صلة</h2>
+      <h2 className="text-3xl font-bold text-gray-900 mb-12 dark:text-zinc-100">دورات ذات صلة</h2>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {courses.map((course, index) => (
           <motion.div
@@ -71,7 +71,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
             className="group cursor-pointer perspective-1000 h-full"
             onClick={() => router.push(`/course/${course.id}`)}
           >
-            <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl">
+            <Card className="overflow-visible border-2 border-[#dbe1e3] shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white/80 backdrop-blur-sm h-full flex flex-col rounded-2xl dark:border-zinc-600 dark:bg-card/90">
               <CardHeader className="p-4 pb-0 relative">
                 <motion.div
                   whileHover={{ scale: 1.05, y: -5 }}
@@ -94,8 +94,8 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                     whileHover={{ scale: 1, opacity: 1 }}
                     className="absolute inset-0 flex items-center justify-center"
                   >
-                    <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
-                      <Play className="w-6 h-6 text-gray-700 ml-1" />
+                    <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg dark:bg-zinc-900/90">
+                      <Play className="w-6 h-6 text-gray-700 ml-1 dark:text-zinc-200" />
                     </div>
                   </motion.div>
 
@@ -107,7 +107,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                       transition={{ delay: index * 0.2 + 0.7 }}
                       className="absolute bottom-4 left-4"
                     >
-                      <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs">
+                      <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs dark:bg-zinc-600 dark:text-zinc-100">
                         {
                           formatPriceWithDiscountPercentage(
                             course.price,
@@ -124,7 +124,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                 {/* Course Title and Price */}
                 <div className="flex items-start justify-between mb-1">
                   <motion.h3
-                    className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1"
+                    className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors flex-1 dark:text-zinc-100 dark:group-hover:text-zinc-50"
                     whileHover={{ scale: 1.02 }}
                   >
                     {course.title}
@@ -144,7 +144,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                           <img src="/SAR.svg" alt="SAR" className="w-5 h-5" />
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-sm text-gray-500 line-through">
+                          <span className="text-sm text-gray-500 line-through dark:text-zinc-400">
                             {
                               formatPriceWithDiscountPercentage(
                                 course.price,
@@ -171,11 +171,11 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                 </div>
 
                 {/* Teacher Name */}
-                <p className="text-sm text-gray-600 mb-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <p className="text-sm text-gray-600 mb-1 font-medium dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                   {course.teacher?.firstName} {course.teacher?.lastName}
                 </p>
 
-                <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+                <div className="flex items-center justify-between text-sm text-gray-600 mb-2 dark:text-zinc-300">
                   <div className="flex items-center space-x-1">
                     <Star className="w-4 h-4 text-yellow-500 fill-current" />
                     <span>{course.rating.toFixed(1)}</span>
@@ -185,7 +185,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-2">
                   <Badge
-                    className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer"
+                    className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100"
                     style={{ backgroundColor: "#dbe1e3" }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor = "#873b6f";

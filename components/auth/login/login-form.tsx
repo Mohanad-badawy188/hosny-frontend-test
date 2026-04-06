@@ -163,7 +163,7 @@ export default function LoginForm() {
   if (showOtpVerification) {
     return (
       <div
-        className="min-h-screen bg-white relative overflow-hidden"
+        className="min-h-screen bg-white relative overflow-hidden dark:bg-background dark:text-foreground"
         dir="rtl"
       >
         <div className="flex items-center justify-center p-4 pt-32 pb-24">
@@ -179,9 +179,9 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex relative" dir="rtl">
+    <div className="min-h-screen flex relative dark:bg-background dark:text-foreground" dir="rtl">
       {/* Left Side - Login Form Section (40-45% width) */}
-      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white flex items-center justify-center p-8">
+      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white dark:bg-background flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
@@ -216,7 +216,7 @@ export default function LoginForm() {
           </div>
 
           {/* Title */}
-          <h2 className="text-2xl xl:text-3xl font-bold text-gray-900 text-center mb-8">
+          <h2 className="text-2xl xl:text-3xl font-bold text-gray-900 text-center mb-8 dark:text-white">
             تسجيل الدخول
           </h2>
 
@@ -224,14 +224,14 @@ export default function LoginForm() {
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             {/* Email Field */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2 text-right">
+              <label className="block text-sm font-medium text-gray-700 mb-2 text-right dark:text-white">
                 البريد الإلكتروني
               </label>
               <input
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#873b6f]/20 focus:border-[#873b6f] text-right"
+                className="w-full h-12 px-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#873b6f]/20 focus:border-[#873b6f] text-right dark:bg-transparent dark:text-white dark:border-zinc-600 dark:placeholder:text-zinc-400"
                 placeholder="اكتب هنا"
                 required
                 disabled={isLoading}
@@ -256,7 +256,7 @@ export default function LoginForm() {
 
             {/* Sign Up Link */}
             <div className="text-center mt-6">
-              <span className="text-sm text-gray-600">
+              <span className="text-sm text-gray-600 dark:text-white">
                 ليس لديك حساب ؟{" "}
                 <button
                   type="button"

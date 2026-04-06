@@ -102,7 +102,7 @@ export default function TeacherProfilePage() {
   // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-white" dir="rtl">
+      <div className="min-h-screen bg-white dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
@@ -118,7 +118,7 @@ export default function TeacherProfilePage() {
   // Error state
   if (error || !teacher) {
     return (
-      <div className="min-h-screen bg-white" dir="rtl">
+      <div className="min-h-screen bg-white dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
@@ -139,7 +139,7 @@ export default function TeacherProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white dark:bg-background dark:text-foreground" dir="rtl">
       {/* Navbar */}
       <Navbar />
 

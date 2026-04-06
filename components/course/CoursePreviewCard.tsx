@@ -85,14 +85,14 @@ export default function CoursePreviewCard({
   const courseLoading = isCourseLoading(course.id);
   return (
     <div>
-      <Card className="overflow-visible border border-[#dbe1e3]/70 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white h-full flex flex-col rounded-2xl">
+      <Card className="overflow-visible border border-[#dbe1e3]/70 shadow-xl hover:shadow-2xl transition-all duration-500 transform-gpu bg-white h-full flex flex-col rounded-2xl dark:border-zinc-600 dark:bg-card">
         <div className="relative">
           {/* Preview Image/Video */}
           <div className="p-4 pb-0 relative">
             <motion.div
               whileHover={{ scale: 1.05, y: -5 }}
               transition={{ duration: 0.4 }}
-              className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0 aspect-video bg-gray-100 group"
+              className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0 aspect-video bg-gray-100 group dark:bg-zinc-800"
               style={{
                 boxShadow:
                   "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",
@@ -123,7 +123,7 @@ export default function CoursePreviewCard({
               course.price &&
               course.discountPercentage ? (
                 <div className="absolute bottom-4 left-4">
-                  <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs sm:text-sm">
+                  <Badge className="bg-[#dbe1e3] text-gray-900 font-bold text-xs sm:text-sm dark:bg-zinc-600 dark:text-zinc-100">
                     {
                       formatPriceWithDiscountPercentage(
                         course.price,
@@ -141,13 +141,13 @@ export default function CoursePreviewCard({
             <div className="flex items-start justify-between mb-4">
               {/* Course Name, Teacher, and Reviews - Left side */}
               <div className="flex-1 text-right -mr-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 dark:text-zinc-100">
                   {course.title}
                 </h2>
                 {/* Teacher Name */}
                 {course.teacher && (
                   <div
-                    className="flex items-center gap-2 text-base text-gray-600 mb-2 cursor-pointer hover:text-[#c44c6b] transition-colors"
+                    className="flex items-center gap-2 text-base text-gray-600 mb-2 cursor-pointer hover:text-[#c44c6b] transition-colors dark:text-zinc-300"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (course.teacher?.id) {
@@ -181,13 +181,13 @@ export default function CoursePreviewCard({
                         className={`w-4 h-4 ${
                           i < Math.round(course.rating)
                             ? "text-yellow-500 fill-current"
-                            : "text-gray-300"
+                            : "text-gray-300 dark:text-zinc-600"
                         }`}
                       />
                     ))}
                   </div>
                   <span
-                    className="text-sm text-gray-600 font-medium"
+                    className="text-sm text-gray-600 font-medium dark:text-zinc-300"
                     style={{
                       fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                       fontWeight: 500,
@@ -227,7 +227,7 @@ export default function CoursePreviewCard({
                       </div>
                       {/* Original price (crossed out) - below */}
                       <div className="flex items-center gap-1">
-                        <span className="text-sm text-gray-500 line-through">
+                        <span className="text-sm text-gray-500 line-through dark:text-zinc-400">
                           {formatMoney(course.price)}
                         </span>
                         <img
@@ -363,12 +363,12 @@ export default function CoursePreviewCard({
               onEnrollWithTabby &&
               process.env.NEXT_PUBLIC_TABBY_PUBLIC_KEY &&
               process.env.NEXT_PUBLIC_TABBY_MERCHANT_CODE && (
-                <div className="mt-3 p-3 rounded-xl border border-[#00D9B7]/40 bg-[#00D9B7]/5 space-y-2">
-                  <p className="text-xs font-semibold text-gray-700">
+                <div className="mt-3 p-3 rounded-xl border border-[#00D9B7]/40 bg-[#00D9B7]/5 space-y-2 dark:border-[#00D9B7]/30 dark:bg-[#00D9B7]/10">
+                  <p className="text-xs font-semibold text-gray-700 dark:text-zinc-200">
                     ادفع لاحقًا عبر تابي
                   </p>
                   {tabbyEligibilityLoading ? (
-                    <div className="flex items-center justify-center gap-2 py-2 text-sm text-gray-500">
+                    <div className="flex items-center justify-center gap-2 py-2 text-sm text-gray-500 dark:text-zinc-400">
                       <Loader2 className="w-4 h-4 animate-spin" />
                       جاري التحقق من الأهلية...
                     </div>
@@ -420,7 +420,7 @@ export default function CoursePreviewCard({
               {isOwner ? (
                 // Teacher/Owner View - Show management features
                 <>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Play className="w-4 h-4 text-blue-600" />
                     <span
                       className="font-medium"
@@ -439,7 +439,7 @@ export default function CoursePreviewCard({
                       إدارة المحتوى والدروس
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Certificate className="w-4 h-4 text-blue-600" />
                     <span
                       className="font-medium"
@@ -458,7 +458,7 @@ export default function CoursePreviewCard({
                       عرض إحصائيات الطلاب
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Shield className="w-4 h-4 text-blue-600" />
                     <span
                       className="font-medium"
@@ -477,7 +477,7 @@ export default function CoursePreviewCard({
                       تعديل إعدادات الدورة
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Smartphone className="w-4 h-4 text-blue-600" />
                     <span
                       className="font-medium"
@@ -500,7 +500,7 @@ export default function CoursePreviewCard({
               ) : isEnrolled ? (
                 // Enrolled Student View - Show learning features
                 <>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Play className="w-4 h-4 text-green-600" />
                     <span
                       className="font-medium"
@@ -519,7 +519,7 @@ export default function CoursePreviewCard({
                       وصول كامل للمحتوى
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Certificate className="w-4 h-4 text-green-600" />
                     <span
                       className="font-medium"
@@ -538,7 +538,7 @@ export default function CoursePreviewCard({
                       شهادة إتمام معتمدة
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Shield className="w-4 h-4 text-green-600" />
                     <span
                       className="font-medium"
@@ -557,7 +557,7 @@ export default function CoursePreviewCard({
                       تتبع التقدم الشخصي
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Smartphone className="w-4 h-4 text-green-600" />
                     <span
                       className="font-medium"
@@ -580,7 +580,7 @@ export default function CoursePreviewCard({
               ) : (
                 // Regular User View - Show cart features
                 <>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <FileVideo className="w-4 h-4 text-[#873b6f]" />
                     <span
                       className="font-medium"
@@ -599,7 +599,7 @@ export default function CoursePreviewCard({
                       دروس واختبارات مسجلة
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Users className="w-4 h-4 text-[#873b6f]" />
                     <span
                       className="font-medium"
@@ -618,7 +618,7 @@ export default function CoursePreviewCard({
                       قروب للنقاش والتواصل
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                  <div className="flex items-center space-x-2 space-x-reverse text-gray-700 dark:text-zinc-200">
                     <Shield className="w-4 h-4 text-[#873b6f]" />
                     <span
                       className="font-medium"
@@ -643,7 +643,7 @@ export default function CoursePreviewCard({
 
             {/* Course Tags */}
             <div className="flex flex-wrap gap-2 mt-4">
-              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
+              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100">
                 {course.lessonsCount ||
                   course._count?.lessons ||
                   course?.totalLessons ||
@@ -651,11 +651,11 @@ export default function CoursePreviewCard({
                 درس
               </Badge>
               {course.duration && (
-                <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
+                <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100">
                   {Math.round(course.duration / 60)} ساعة
                 </Badge>
               )}
-              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer">
+              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100">
                 جامعة
               </Badge>
             </div>
@@ -685,23 +685,23 @@ export default function CoursePreviewCard({
       <div className="mt-6 sm:mt-8 space-y-4 sm:space-y-6">
         {/* Course Features */}
         {course.features && course.features.length > 0 && (
-          <Card className="shadow-lg border-gray-200 bg-white">
+          <Card className="shadow-lg border-gray-200 bg-white dark:border-border dark:bg-card">
             <CardContent className="p-3 sm:p-4 space-y-3 sm:space-y-4">
-              <h3 className="text-base sm:text-lg font-bold text-gray-900 text-center mb-3 sm:mb-4">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900 text-center mb-3 sm:mb-4 dark:text-zinc-100">
                 مميزات الدورة
               </h3>
               {course.features && course.features.length > 0 ? (
                 course.features.map((feature, index) => (
                   <div
                     key={index}
-                    className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-700 hover:text-gray-900 transition-colors duration-300"
+                    className="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm text-gray-700 hover:text-gray-900 transition-colors duration-300 dark:text-zinc-200 dark:hover:text-zinc-100"
                   >
                     <div className="w-2 h-2 bg-[#c44c6b] rounded-full flex-shrink-0"></div>
                     <span>{feature}</span>
                   </div>
                 ))
               ) : (
-                <div className="text-gray-500 text-center text-sm">
+                <div className="text-gray-500 text-center text-sm dark:text-zinc-400">
                   <span
                     className="font-medium"
                     style={{

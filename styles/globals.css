@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @import "./figma-homepage-tokens.css";
+@import "./home-dark-tokens.css";
 
 body {
   font-family: 'Makdessi', Arial, Helvetica, sans-serif;

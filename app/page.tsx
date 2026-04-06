@@ -16,26 +16,25 @@ const TestimonialsSection = lazy(
 const FAQSection = lazy(() => import("@/components/faq-section"));
 const Footer = lazy(() => import("@/components/footer"));
 
-// Loading component for lazy-loaded sections
 const SectionLoader = () => (
   <div className="py-20">
     <div className="container mx-auto px-6">
       <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 rounded mb-4"></div>
-        <div className="h-4 bg-gray-200 rounded mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+        <div className="mb-4 h-8 rounded bg-gray-200 dark:bg-zinc-700"></div>
+        <div className="mb-2 h-4 rounded bg-gray-200 dark:bg-zinc-700"></div>
+        <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-zinc-700"></div>
       </div>
     </div>
   </div>
 );
 
-export default function Home() {
+function HomeInner() {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className="min-h-screen"
+      className="min-h-screen w-full"
     >
       <Navbar />
       <HeroSection />
@@ -48,7 +47,6 @@ export default function Home() {
 
       <SubjectsSection />
       <FeaturesSection />
-      {/* Lazy loaded sections with Suspense */}
       <Suspense fallback={<SectionLoader />}>
         <TestimonialsSection />
       </Suspense>
@@ -62,6 +60,10 @@ export default function Home() {
       </Suspense>
     </motion.div>
   );
+}
+
+export default function Home() {
+  return <HomeInner />;
 }
 //gadaou.ai
 // Deploy trigger - PR #9 merged

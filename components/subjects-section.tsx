@@ -4,7 +4,6 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-const TITLE_COLOR = "#6f2c6f";
 const ORANGE = "#FF8C38";
 const CARDS = ["/card1.svg", "/card2.svg", "/card3.svg"];
 const ROTATE_INTERVAL_MS = 3000;
@@ -26,7 +25,7 @@ export default function SubjectsSection() {
     <section
       id="subjects-section"
       ref={ref}
-      className="relative bg-white pt-0 pb-2 md:pb-3"
+      className="relative bg-white pt-0 pb-2 dark:bg-background md:pb-3"
       dir="rtl"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-16">
@@ -39,13 +38,13 @@ export default function SubjectsSection() {
             className="text-right"
           >
             <h2
-              className="mb-4 text-3xl font-bold md:text-4xl lg:text-[2.5rem]"
-              style={{ color: TITLE_COLOR, lineHeight: 1.3 }}
+              className="mb-4 text-3xl font-bold text-[#6f2c6f] dark:text-[#d4a5cf] md:text-4xl lg:text-[2.5rem]"
+              style={{ lineHeight: 1.3 }}
             >
               الاختبارات
             </h2>
             <p
-              className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black md:text-[1.0625rem]"
+              className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black dark:text-zinc-200 md:text-[1.0625rem]"
               style={{ lineHeight: 1.85 }}
             >
               تُجرى اختبارات قصيرة وتفاعلية بعد كل درس ووحدة تعليمية عبر المنصة مباشرة، لضمان ترسيخ المفاهيم أولا بأول. صممت باحترافية لقياس الفهم بدقة وكشف أي فجوات مبكرًا، مع تحديث مستمر لمحتواها بما يواكب أحدث المتطلبات الأكاديمية، ويضمن استعدادًا متكاملا قبل أي اختبار رسمي.

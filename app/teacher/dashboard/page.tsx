@@ -168,7 +168,7 @@ export default function TeacherDashboard() {
   };
   return (
     <div
-      className="min-h-screen bg-white"
+      className="min-h-screen bg-white dark:bg-background dark:text-foreground"
       dir="rtl"
     >
       {/* Navbar */}

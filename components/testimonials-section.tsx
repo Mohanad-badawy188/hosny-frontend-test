@@ -4,8 +4,6 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ACCENT = "#873b6f"; // reddish-purple
-
 const testimonials = [
   {
     avatar: "/male1.png",
@@ -47,15 +45,15 @@ export default function TestimonialsSection() {
   }, []);
 
   return (
-    <section ref={ref} className="bg-white py-12 md:py-16" dir="rtl">
+    <section ref={ref} className="bg-white py-12 dark:bg-background md:py-16" dir="rtl">
       <div className="mx-auto max-w-7xl px-6 lg:px-16">
         {/* Title */}
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="mb-10 text-center text-3xl font-bold md:text-4xl"
-          style={{ color: "#6f2c6f", lineHeight: 1.3 }}
+          className="mb-10 text-center text-3xl font-bold text-[#6f2c6f] dark:text-[#d4a5cf] md:text-4xl"
+          style={{ lineHeight: 1.3 }}
         >
           ماذا قال طلابنا عن المنصة؟
         </motion.h2>
@@ -71,11 +69,10 @@ export default function TestimonialsSection() {
           <button
             type="button"
             onClick={goPrev}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-opacity hover:opacity-90"
-            style={{ borderColor: ACCENT }}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#873b6f] bg-white transition-opacity hover:opacity-90 dark:border-[#d4a5cf] dark:bg-card"
             aria-label="السابق"
           >
-            <ChevronRight className="h-6 w-6" style={{ color: ACCENT }} />
+            <ChevronRight className="h-6 w-6 text-[#873b6f] dark:text-[#d4a5cf]" />
           </button>
 
           {/* Card */}
@@ -84,43 +81,39 @@ export default function TestimonialsSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
-            className="flex min-w-0 flex-1 max-w-4xl flex-col items-center rounded-3xl bg-white px-8 py-10 text-center shadow-lg md:px-12 md:py-12"
+            className="flex min-w-0 max-w-4xl flex-1 flex-col items-center rounded-3xl border border-transparent bg-white px-8 py-10 text-center shadow-lg dark:border-border dark:bg-card md:px-12 md:py-12"
             style={{
               boxShadow: "0 10px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)",
             }}
           >
             {/* Avatar */}
-            <div className="mb-6 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-50">
+            <div className="mb-6 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-50 dark:bg-zinc-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={t.avatar} alt="" className="h-full w-full object-cover" />
             </div>
             {/* Quote */}
             <p
-              className="mb-6 max-w-xl text-center text-base leading-relaxed text-gray-800 md:text-[1.0625rem]"
+              className="mb-6 max-w-xl text-center text-base leading-relaxed text-gray-800 dark:text-zinc-200 md:text-[1.0625rem]"
               style={{ lineHeight: 1.85 }}
             >
               &quot;{t.quote}&quot;
             </p>
             {/* Name */}
-            <p
-              className="mb-2 text-center text-xl font-bold md:text-2xl"
-              style={{ color: ACCENT }}
-            >
+            <p className="mb-2 text-center text-xl font-bold text-[#873b6f] dark:text-[#d4a5cf] md:text-2xl">
               {t.name}
             </p>
             {/* Affiliation */}
-            <p className="text-center text-sm text-gray-500 md:text-base">{t.affiliation}</p>
+            <p className="text-center text-sm text-gray-500 dark:text-zinc-400 md:text-base">{t.affiliation}</p>
           </motion.div>
 
           {/* Right arrow (visually left in RTL) */}
           <button
             type="button"
             onClick={goNext}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition-opacity hover:opacity-90"
-            style={{ borderColor: ACCENT }}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#873b6f] bg-white transition-opacity hover:opacity-90 dark:border-[#d4a5cf] dark:bg-card"
             aria-label="التالي"
           >
-            <ChevronLeft className="h-6 w-6" style={{ color: ACCENT }} />
+            <ChevronLeft className="h-6 w-6 text-[#873b6f] dark:text-[#d4a5cf]" />
           </button>
         </motion.div>
       </div>

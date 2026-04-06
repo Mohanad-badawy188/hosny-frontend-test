@@ -145,7 +145,7 @@ export default function VouchersPage() {
 
   return (
     <div
-      className=" bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      className=" bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:bg-none dark:bg-background dark:text-foreground"
       dir="rtl"
     >
       {/* Navbar */}

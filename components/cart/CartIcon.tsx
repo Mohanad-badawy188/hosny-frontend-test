@@ -16,7 +16,7 @@ export default function CartIcon() {
     <>
       <button
         onClick={() => setIsDrawerOpen(true)}
-        className="relative p-2 text-gray-600 hover:text-[#c44c6b] transition-colors"
+        className="relative p-2 text-gray-600 transition-colors hover:text-[#c44c6b] dark:text-zinc-300 dark:hover:text-[#e891a8]"
       >
         <ShoppingCart className="w-6 h-6" />
         {itemCount > 0 && (

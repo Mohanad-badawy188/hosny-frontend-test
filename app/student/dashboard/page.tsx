@@ -36,10 +36,7 @@ export default function StudentDashboard() {
   }, []);
 
   return (
-    <div
-      className="min-h-screen bg-gray-50"
-      dir="rtl"
-    >
+    <div className="min-h-screen w-full" dir="rtl">
       {/* Main Navbar */}
       <Navbar />
       

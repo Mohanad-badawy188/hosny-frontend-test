@@ -6,7 +6,7 @@ import Link from "next/link"
 
 export default function DemoLinks() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 py-20">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 py-20 dark:bg-none dark:bg-background dark:text-foreground">
       <div className="container mx-auto px-4">
         <Card className="border-0 shadow-2xl bg-white/80 backdrop-blur-sm">
           <CardHeader className="text-center">

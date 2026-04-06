@@ -6,16 +6,20 @@ import { createPortal } from "react-dom";
 import {
   User as UserIcon,
   ChevronDown,
+  ChevronLeft,
   Menu,
   X,
   LayoutDashboard,
-  BookOpen,
   BadgeCheck,
+  Moon,
+  Sun,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { CartIcon } from "@/components/cart";
+import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
+import { cn } from "@/lib/utils";
 import { getUser, logout, User } from "@/server-actions/auth";
 
 const NAV_LINKS = [
@@ -26,6 +30,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const homeTheme = useHomePageTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -106,14 +111,15 @@ export default function Navbar() {
   };
 
   const isHomePage = pathname === "/";
+  const isThemeDark = Boolean(homeTheme?.isDark);
 
   return (
     <>
       <nav
-        className="fixed left-0 right-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)]"
+        className="fixed left-0 right-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)] dark:border-b dark:border-white/10 dark:bg-zinc-950/95 dark:shadow-[0_1px_20px_rgba(0,0,0,0.45)]"
         dir="rtl"
       >
-        <div className="mx-auto max-w-7xl px-6 py-3 lg:px-16">
+        <div className="mx-auto max-w-7xl px-6 pt-0 pb-0 -mb-2 lg:px-16 lg:pt-1 lg:pb-0 lg:mb-0">
           <div className="flex items-center justify-between">
 
             {/* ── Right: Logo ── */}
@@ -138,7 +144,7 @@ export default function Navbar() {
                       ? handleScrollToSection(link.scrollTo)
                       : (window.location.href = link.href)
                   }
-                  className="text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
+                  className="text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F] dark:text-zinc-200 dark:hover:text-[#d4a5cf]"
                 >
                   {link.label}
                 </button>
@@ -151,7 +157,7 @@ export default function Navbar() {
                     ? handleScrollToSection("features-section")
                     : (window.location.href = "/#features-section")
                 }
-                className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80"
+                className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80 dark:text-[#d4a5cf]"
               >
                 <BadgeCheck className="size-4 text-[#FDA04A]" />
                 الضمان الذهبي
@@ -160,6 +166,20 @@ export default function Navbar() {
 
             {/* ── Left: Auth / user actions (desktop) ── */}
             <div className="hidden items-center gap-3 lg:flex">
+              {homeTheme && (
+                <button
+                  type="button"
+                  onClick={homeTheme.toggle}
+                  className="flex size-9 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition-colors hover:border-[#873B6F]/40 hover:text-[#873B6F] dark:border-zinc-600 dark:text-zinc-200 dark:hover:border-[#d4a5cf]/50 dark:hover:text-[#d4a5cf]"
+                  aria-label={homeTheme.isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+                >
+                  {homeTheme.isDark ? (
+                    <Sun className="size-[1.15rem]" />
+                  ) : (
+                    <Moon className="size-[1.15rem]" />
+                  )}
+                </button>
+              )}
               {isLoading ? null : user ? (
                 <>
                   {/* Cart for students */}
@@ -179,7 +199,7 @@ export default function Navbar() {
                   <button
                     ref={profileButtonRef}
                     onClick={handleProfileClick}
-                    className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md"
+                    className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md dark:border-zinc-600 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:border-zinc-500"
                   >
                     <UserIcon className="size-4 text-[#FDA04A]" />
                     <span>{user.name}</span>
@@ -216,107 +236,134 @@ export default function Navbar() {
 
             {/* Mobile: cart icon + hamburger */}
             <div className="flex items-center gap-2 lg:hidden">
+              {homeTheme && (
+                <button
+                  type="button"
+                  onClick={homeTheme.toggle}
+                  className="flex size-9 items-center justify-center rounded-full border border-gray-200 text-gray-700 dark:border-zinc-600 dark:text-zinc-200"
+                  aria-label={homeTheme.isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+                >
+                  {homeTheme.isDark ? <Sun className="size-[1.15rem]" /> : <Moon className="size-[1.15rem]" />}
+                </button>
+              )}
               {!isLoading && user?.role === "STUDENT" && <CartIcon />}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
+                className="flex items-center text-gray-700 transition-colors duration-200 hover:text-[#873B6F] dark:text-zinc-200 dark:hover:text-[#d4a5cf]"
               >
                 {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
               </button>
             </div>
           </div>
 
-          {/* ── Mobile Menu ── */}
-          <AnimatePresence>
-            {isMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.25 }}
-                className="mt-3 overflow-hidden border-t border-gray-100 pt-4 lg:hidden"
-              >
-                <div className="flex flex-col gap-3">
-                  {NAV_LINKS.map((link) => (
-                    <button
-                      key={link.label}
-                      onClick={() =>
-                        link.scrollTo && isHomePage
-                          ? handleScrollToSection(link.scrollTo)
-                          : (window.location.href = link.href)
-                      }
-                      className="py-2 text-right text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F]"
-                    >
-                      {link.label}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() =>
-                      isHomePage
-                        ? handleScrollToSection("features-section")
-                        : (window.location.href = "/#features-section")
-                    }
-                    className="flex items-center gap-1.5 py-2 text-right text-sm font-medium text-[#873B6F]"
-                  >
-                    <BadgeCheck className="size-4 text-[#FDA04A]" />
-                    الضمان الذهبي
-                  </button>
-
-                  <div className="mt-2 flex flex-col gap-2">
-                    {!isLoading && !user && (
-                      <>
-                        <Link
-                          href="/login"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="rounded-full py-2.5 text-center text-sm font-medium text-white"
-                          style={{ backgroundColor: "#873B6F" }}
-                        >
-                          تسجيل الدخول
-                        </Link>
-                        <Link
-                          href="/signup"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="rounded-full py-2.5 text-center text-sm font-medium text-white"
-                          style={{ backgroundColor: "#FDA04A" }}
-                        >
-                          انضم الآن
-                        </Link>
-                      </>
-                    )}
-                    {!isLoading && user && (
-                      <>
-                        {/* User identity */}
-                        <div className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2">
-                          <UserIcon className="size-4 text-[#FDA04A]" />
-                          <span className="text-sm font-medium text-gray-700">{user.name}</span>
-                        </div>
-
-                        {/* Dashboard */}
-                        <Link
-                          href={getDashboardUrl(user.role)}
-                          onClick={() => setIsMenuOpen(false)}
-                          className="rounded-full py-2.5 text-center text-sm font-medium text-white"
-                          style={{ backgroundColor: "#873B6F" }}
-                        >
-                          لوحة التحكم
-                        </Link>
-
-                        {/* Logout */}
-                        <button
-                          onClick={() => { handleLogout(); setIsMenuOpen(false); }}
-                          className="w-full rounded-full border border-red-200 py-2.5 text-center text-sm font-medium text-red-600 transition-colors duration-200 hover:bg-red-50"
-                        >
-                          تسجيل الخروج
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </nav>
+
+      {/* ── Mobile full-screen overlay menu ── */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            className="fixed inset-0 z-[100] flex flex-col lg:hidden"
+            style={{ backgroundColor: "#53205F" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            dir="rtl"
+          >
+            {/* Top bar: logo (right) + close arrow (left) — mobile overlay uses foot logo */}
+            <div className="flex items-center justify-between px-5 py-3">
+              <Link href="/" onClick={() => setIsMenuOpen(false)} className="shrink-0">
+                <Image
+                  src="/foot logo.png"
+                  alt="منصة حسني"
+                  width={110}
+                  height={50}
+                  className="object-contain"
+                  priority
+                />
+              </Link>
+              <button
+                onClick={() => setIsMenuOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white"
+                aria-label="إغلاق القائمة"
+              >
+                <ChevronLeft className="size-6" />
+              </button>
+            </div>
+
+            {/* Nav links — centered */}
+            <div className="flex flex-1 flex-col items-center justify-center gap-8">
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.label}
+                  onClick={() =>
+                    link.scrollTo && isHomePage
+                      ? handleScrollToSection(link.scrollTo)
+                      : (window.location.href = link.href)
+                  }
+                  className="text-2xl font-medium text-white transition-opacity duration-150 hover:opacity-75"
+                >
+                  {link.label}
+                </button>
+              ))}
+              <button
+                onClick={() =>
+                  isHomePage
+                    ? handleScrollToSection("features-section")
+                    : (window.location.href = "/#features-section")
+                }
+                className="flex items-center gap-2 text-2xl font-medium text-[#FDA04A] transition-opacity duration-150 hover:opacity-75"
+              >
+                <BadgeCheck className="size-6 text-[#FDA04A]" />
+                الضمان الذهبي
+              </button>
+            </div>
+
+            {/* CTA buttons */}
+            <div className="flex flex-col gap-3 px-6 pb-14">
+              {!isLoading && !user && (
+                <>
+                  <Link
+                    href="/signup"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-full py-4 text-center text-lg font-semibold text-white"
+                    style={{ backgroundColor: "#FDA04A" }}
+                  >
+                    انضم الآن
+                  </Link>
+                  <Link
+                    href="/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-full py-4 text-center text-lg font-semibold text-white"
+                    style={{ backgroundColor: "#873B6F" }}
+                  >
+                    تسجيل الدخول
+                  </Link>
+                </>
+              )}
+              {!isLoading && user && (
+                <>
+                  <Link
+                    href={getDashboardUrl(user.role)}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-full py-4 text-center text-lg font-semibold text-white"
+                    style={{ backgroundColor: "#873B6F" }}
+                  >
+                    لوحة التحكم
+                  </Link>
+                  <button
+                    onClick={() => { handleLogout(); setIsMenuOpen(false); }}
+                    className="w-full rounded-full border border-white/30 py-4 text-center text-lg font-semibold text-white/90 transition-colors hover:bg-white/10"
+                  >
+                    تسجيل الخروج
+                  </button>
+                </>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Profile dropdown portal ── */}
       {isProfileOpen &&
@@ -335,11 +382,15 @@ export default function Navbar() {
                 right: `${dropdownPosition.right}px`,
                 zIndex: 9999,
               }}
-              className="w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl"
+              className={cn(
+                "w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl",
+                isThemeDark &&
+                  "dark border-zinc-600 bg-zinc-900 text-zinc-100 shadow-black/40"
+              )}
             >
               <button
                 onClick={handleLogout}
-                className="block w-full px-4 py-2 text-right text-sm text-red-600 transition-colors duration-200 hover:bg-red-50"
+                className="block w-full px-4 py-2 text-right text-sm text-red-600 transition-colors duration-200 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
               >
                 تسجيل الخروج
               </button>

@@ -148,7 +148,7 @@ export default function CourseStudentsPage() {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center"
+        className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center dark:bg-none dark:bg-background dark:text-foreground"
         dir="rtl"
       >
         <div className="text-center">
@@ -161,7 +161,7 @@ export default function CourseStudentsPage() {
 
   if (!courseData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center dark:bg-none dark:bg-background dark:text-foreground">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-gray-800 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
             الدورة غير موجودة
@@ -173,7 +173,7 @@ export default function CourseStudentsPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50"
+      className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:bg-none dark:bg-background dark:text-foreground"
       dir="rtl"
     >
       {/* Header */}

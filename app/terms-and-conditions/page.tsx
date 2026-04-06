@@ -227,7 +227,7 @@ export default function TermsAndConditions() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100"
+      className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-background dark:text-foreground"
       dir="rtl"
     >
       {/* Header */}

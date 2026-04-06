@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import "../styles/home-dark-tokens.css";
+
 /* Makdessi Font Family */
 @font-face {
   font-family: 'Makdessi';
@@ -113,6 +115,17 @@
 .PhoneInput .PhoneInputInput:focus {
   outline: none !important;
   box-shadow: none !important;
+}
+
+/* Dark mode: white PhoneInput shell inherits light foreground — force readable text */
+.dark .PhoneInput .PhoneInputInput {
+  color: #000000 !important;
+  caret-color: #000000;
+}
+
+.dark .PhoneInput .PhoneInputInput::placeholder {
+  color: #6b7280;
+  opacity: 1;
 }
 
 .PhoneInput .PhoneInputCountryIcon {

@@ -45,7 +45,7 @@ export default function CoursesGrid({
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600 mb-4">{error}</p>
+        <p className="text-red-600 mb-4 dark:text-red-400">{error}</p>
         <button
           onClick={() => window.location.reload()}
           className="text-white px-6 py-2 rounded-lg"
@@ -60,7 +60,7 @@ export default function CoursesGrid({
   if (courses.length === 0 && !loading) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-600 text-lg font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات متاحة</p>
+        <p className="text-gray-600 text-lg font-medium dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات متاحة</p>
       </div>
     );
   }
@@ -98,7 +98,7 @@ export default function CoursesGrid({
         <div className="text-center mt-8">
           <div className="flex items-center justify-center space-x-2 space-x-reverse">
             <Loader2 className="w-6 h-6 animate-spin text-[#c44c6b]" />
-            <span className="text-gray-600">
+            <span className="text-gray-600 dark:text-zinc-300">
               جاري تحميل المزيد من الدورات...
             </span>
           </div>
@@ -112,7 +112,7 @@ export default function CoursesGrid({
             onClick={onLoadMore}
             variant="outline"
             size="lg"
-            className="border-gray-300 bg-transparent hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] text-gray-600 hover:text-white hover:border-transparent transition-all duration-300 px-12 py-4 text-lg font-semibold"
+            className="border-gray-300 bg-transparent hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] text-gray-600 hover:text-white hover:border-transparent transition-all duration-300 px-12 py-4 text-lg font-semibold dark:border-zinc-600 dark:text-zinc-300"
           >
             تحميل المزيد من الدورات
           </Button>
@@ -122,7 +122,7 @@ export default function CoursesGrid({
       {/* End of results message */}
       {!hasMore && courses.length > 0 && (
         <div className="text-center mt-8 py-4">
-          <p className="text-gray-500">تم عرض جميع الدورات المتاحة</p>
+          <p className="text-gray-500 dark:text-zinc-400">تم عرض جميع الدورات المتاحة</p>
         </div>
       )}
 

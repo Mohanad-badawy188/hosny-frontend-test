@@ -124,38 +124,50 @@ export default function LessonItem({
               <Play className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             )
           ) : lesson.type === "VIDEO" ? (
-            <Video className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <Video className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "QUIZ" ? (
-            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "ATTACHMENT" ? (
-            <File className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <File className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "DOCUMENT" ? (
-            <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "TEXT" ? (
-            <Type className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <Type className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "LIVE_SESSION" ? (
-            <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : (
-            <Circle className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+            <Circle className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           )}
         </div>
         <div className="flex-1 text-right">
           <h5
             className={`text-xs sm:text-sm font-medium line-clamp-1 ${
               currentLesson?.id === lesson.id
-                ? "text-gray-900 font-semibold"
-                : "text-gray-700"
+                ? "text-gray-900 font-semibold dark:text-gray-900"
+                : "text-gray-700 dark:text-zinc-100"
             }`}
           >
             {lesson.title}
           </h5>
           <div className="flex items-center justify-between mt-0.5">
-            <div className="flex items-center space-x-1 space-x-reverse text-xs text-gray-500">
+            <div
+              className={`flex items-center space-x-1 space-x-reverse text-xs text-gray-500 ${
+                currentLesson?.id === lesson.id
+                  ? "dark:text-gray-700"
+                  : "dark:text-zinc-300"
+              }`}
+            >
               {getLessonIcon(lesson.type)}
               <span>{getLessonTypeLabel(lesson.type)}</span>
             </div>
             {lesson.duration > 0 && (
-              <div className="text-xs text-gray-500">
+              <div
+                className={`text-xs text-gray-500 ${
+                  currentLesson?.id === lesson.id
+                    ? "dark:text-gray-700"
+                    : "dark:text-zinc-300"
+                }`}
+              >
                 {formatLessonDuration(lesson.duration)}
               </div>
             )}
