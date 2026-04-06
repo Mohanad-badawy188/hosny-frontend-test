@@ -206,7 +206,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                         </div>
                         <div className="flex items-center space-x-2 space-x-reverse">
                           <span className="text-sm text-gray-600 font-medium dark:text-white">
-                            {module.lessons.length} درس
+                            {module.lessons.length} دروس
                           </span>
                           <Button
                             variant="ghost"

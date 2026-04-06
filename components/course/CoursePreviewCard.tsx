@@ -648,16 +648,18 @@ export default function CoursePreviewCard({
                   course._count?.lessons ||
                   course?.totalLessons ||
                   0}{" "}
-                درس
+                دروس
               </Badge>
               {course.duration && (
                 <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100">
                   {Math.round(course.duration / 60)} ساعة
                 </Badge>
               )}
-              <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100">
-                جامعة
-              </Badge>
+              {course.university?.name && (
+                <Badge className="bg-[#dbe1e3] text-gray-900 text-xs px-2 py-1 hover:bg-gradient-to-r hover:from-[#c44c6b] hover:to-[#ad445f] hover:text-white transition-all duration-300 cursor-pointer dark:bg-zinc-600 dark:text-zinc-100">
+                  {course.university.name}
+                </Badge>
+              )}
             </div>
 
             {/* Login Button - After tags */}

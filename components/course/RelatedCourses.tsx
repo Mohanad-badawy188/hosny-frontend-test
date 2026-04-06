@@ -194,7 +194,7 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
                       e.currentTarget.style.backgroundColor = "#dbe1e3";
                     }}
                   >
-                    {course.lessonsCount || course._count?.lessons || 0} درس
+                    {course.lessonsCount || course._count?.lessons || 0} دروس
                   </Badge>
                 </div>
               </CardContent>

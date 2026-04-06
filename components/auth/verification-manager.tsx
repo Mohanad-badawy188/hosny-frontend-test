@@ -83,7 +83,7 @@ export function VerificationManager({
 
   if (currentStep === "email") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#c44c6b]/10 via-[#ad445f]/10 to-[#c44c6b]/5 relative overflow-hidden dark:bg-none dark:bg-background dark:text-foreground" dir="rtl">
+      <div className="min-h-screen bg-white relative overflow-hidden dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
         <div className="flex items-center justify-center p-4 pt-32 pb-24">
           <EmailVerification

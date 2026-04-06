@@ -364,10 +364,23 @@ export async function getTeacherProfile(
   try {
     // Use api helper from lib/api.ts for public endpoints
     const { api } = await import("@/lib/api");
-    const response = await api.get<TeacherProfileResponse>(
+    const response = await api.get<TeacherProfileResponse | { data: TeacherProfileResponse }>(
       `/courses/teachers/${teacherId}/profile`
     );
-    return response;
+    // Some deployments wrap JSON as { data: { teacher, courses, ... } }
+    const payload =
+      response &&
+      typeof response === "object" &&
+      "teacher" in response &&
+      (response as TeacherProfileResponse).teacher
+        ? (response as TeacherProfileResponse)
+        : response &&
+            typeof response === "object" &&
+            "data" in response &&
+            (response as { data: TeacherProfileResponse }).data?.teacher
+          ? (response as { data: TeacherProfileResponse }).data
+          : (response as TeacherProfileResponse);
+    return payload;
   } catch (error: any) {
     console.error("Error fetching teacher profile:", error);
     throw new Error(

@@ -18,8 +18,48 @@ import Footer from "@/components/footer";
 import { CourseCard } from "@/components/course";
 import { Course, Category } from "@/types/course";
 import { User as UserType } from "@/types/user";
-import { getCategories } from "@/server-actions/course";
+import {
+  getCategories,
+  getCourse,
+  getCoursesByTeacher,
+} from "@/server-actions/course";
 import { getTeacherProfile } from "@/server-actions/teacher";
+
+function numFromApi(v: unknown): number {
+  if (typeof v === "number" && !Number.isNaN(v)) return v;
+  if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))) {
+    return Number(v);
+  }
+  return 0;
+}
+
+/** Teacher profile / catalog courses may use tallies, Prisma _count, modules, or a lessons[] array. */
+function resolveLessonsCountForCourse(course: Course): number {
+  const raw = course as Course & Record<string, unknown>;
+  if (Array.isArray(raw.lessons)) {
+    return raw.lessons.length;
+  }
+  const fromModules =
+    course.modules?.reduce(
+      (sum, m) => sum + (m.lessons?.length ?? 0),
+      0,
+    ) ?? 0;
+  const _count = raw._count as Record<string, unknown> | undefined;
+
+  return (
+    numFromApi(course.lessonsCount) ||
+    numFromApi(course.totalLessons) ||
+    numFromApi(
+      typeof course.lessons === "number" ? course.lessons : undefined,
+    ) ||
+    numFromApi(raw.lessonCount) ||
+    numFromApi(raw.lessons_count) ||
+    numFromApi(_count?.lessons) ||
+    numFromApi(_count?.Lesson) ||
+    numFromApi(_count?.lesson) ||
+    fromModules
+  );
+}
 
 export default function TeacherProfilePage() {
   const params = useParams();
@@ -41,8 +81,18 @@ export default function TeacherProfilePage() {
         const categoriesData = await getCategories();
         setCategories(categoriesData || []);
 
-        // Fetch teacher profile from API
-        const profileData = await getTeacherProfile(teacherId);
+        const [profileData, teacherCatalog] = await Promise.all([
+          getTeacherProfile(teacherId),
+          getCoursesByTeacher(teacherId).catch(() => ({
+            courses: [] as Course[],
+            total: 0,
+          })),
+        ]);
+
+        const lessonCountByCourseId = new Map<string, number>();
+        for (const c of teacherCatalog.courses) {
+          lessonCountByCourseId.set(c.id, resolveLessonsCountForCourse(c));
+        }
 
         // Map teacher data
         const teacherData: UserType = {
@@ -62,22 +112,54 @@ export default function TeacherProfilePage() {
 
         // Filter and map courses - only show published courses on public profile
         // Also ensure teacher data is set on each course
-        const publishedCourses = profileData.courses
+        const publishedCoursesBase = profileData.courses
           .filter((course) => course.status === "PUBLISHED")
-          .map((course) => ({
-            ...course,
-            teacher: {
-              id: profileData.teacher.id,
-              firstName: profileData.teacher.firstName,
-              lastName: profileData.teacher.lastName,
-              email: profileData.teacher.email,
-              role: "TEACHER" as const,
-              phoneNumber: profileData.teacher.phoneNumber || "",
-              profileImage: profileData.teacher.profileImage || undefined,
-              createdAt: profileData.teacher.createdAt,
-              updatedAt: profileData.teacher.createdAt,
-            },
-          }));
+          .map((course) => {
+            const fromCatalog = lessonCountByCourseId.get(course.id);
+            const lessonTotal =
+              fromCatalog !== undefined
+                ? fromCatalog
+                : resolveLessonsCountForCourse(course);
+            return {
+              ...course,
+              lessonsCount: lessonTotal,
+              totalLessons: lessonTotal,
+              _count: {
+                ...course._count,
+                lessons: lessonTotal,
+              },
+              teacher: {
+                id: profileData.teacher.id,
+                firstName: profileData.teacher.firstName,
+                lastName: profileData.teacher.lastName,
+                email: profileData.teacher.email,
+                role: "TEACHER" as const,
+                phoneNumber: profileData.teacher.phoneNumber || "",
+                profileImage: profileData.teacher.profileImage || undefined,
+                createdAt: profileData.teacher.createdAt,
+                updatedAt: profileData.teacher.createdAt,
+              },
+            };
+          });
+
+        const publishedCourses = await Promise.all(
+          publishedCoursesBase.map(async (course) => {
+            if ((course.lessonsCount ?? 0) > 0) return course;
+            try {
+              const full = await getCourse(course.id);
+              const n = resolveLessonsCountForCourse(full);
+              if (n <= 0) return course;
+              return {
+                ...course,
+                lessonsCount: n,
+                totalLessons: n,
+                _count: { ...course._count, lessons: n },
+              };
+            } catch {
+              return course;
+            }
+          }),
+        );
         setCourses(publishedCourses);
       } catch (err: any) {
         console.error("Error fetching teacher data:", err);

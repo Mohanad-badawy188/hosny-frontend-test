@@ -338,10 +338,33 @@ export async function getCoursesByTeacher(teacherId: string): Promise<{
   total: number;
 }> {
   try {
-    const response = await api.get<{ courses: Course[]; total: number }>(
-      `/courses?teacherId=${teacherId}`
-    );
-    return response;
+    const response = await api.get<
+      | Course[]
+      | { courses: Course[]; total: number }
+      | { data: { courses: Course[]; total: number } }
+    >(`/courses?teacherId=${teacherId}`);
+    if (Array.isArray(response)) {
+      return { courses: response, total: response.length };
+    }
+    const payload =
+      response &&
+      typeof response === "object" &&
+      "courses" in response &&
+      Array.isArray((response as { courses: Course[] }).courses)
+        ? (response as { courses: Course[]; total: number })
+        : response &&
+            typeof response === "object" &&
+            "data" in response &&
+            (response as { data: { courses: Course[] } }).data?.courses
+          ? (response as { data: { courses: Course[]; total: number } }).data
+          : { courses: [] as Course[], total: 0 };
+    return {
+      courses: payload.courses ?? [],
+      total:
+        typeof payload.total === "number"
+          ? payload.total
+          : (payload.courses?.length ?? 0),
+    };
   } catch (error) {
     console.error("Error fetching teacher courses:", error);
     throw error;

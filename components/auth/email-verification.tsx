@@ -9,6 +9,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import { verifyEmail, resendEmailVerification } from "@/server-actions/auth";
+import { logError } from "@/lib/error-logger";
 import { SpamFolderTip } from "./spam-folder-tip";
 
 interface EmailVerificationProps {
@@ -28,6 +29,10 @@ export function EmailVerification({
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [countdown, setCountdown] = useState(0);
+
+  useEffect(() => {
+    setCountdown(120);
+  }, []);
 
   // Start countdown for resend button
   useEffect(() => {
@@ -109,7 +114,7 @@ export function EmailVerification({
       transition={{ duration: 0.8 }}
       className="w-full max-w-md"
     >
-      <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
+      <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm dark:border dark:border-border dark:bg-card/95">
         <CardHeader className="text-center pb-8">
           <motion.div
             initial={{ scale: 0 }}
@@ -118,18 +123,37 @@ export function EmailVerification({
             className="flex justify-center mb-6"
           >
             <Image
-              src="/13-02.png"
+              src="/logo new 2.png"
               alt="Logo"
               width={160}
               height={160}
               className="object-contain"
+              priority
+              loading="eager"
             />
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex justify-center mb-6"
+          >
+            <div className="w-24 h-24 rounded-full overflow-hidden">
+              <Image
+                src="/login/pass.png"
+                alt="Status"
+                width={96}
+                height={96}
+                className="w-full h-full object-cover"
+              />
+            </div>
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-3xl font-bold bg-gradient-to-r from-[#c44c6b] to-[#ad445f] bg-clip-text text-transparent"
+            className="text-3xl font-bold"
+            style={{ color: "#873b6f" }}
           >
             تأكيد البريد الإلكتروني
           </motion.h1>
@@ -137,7 +161,7 @@ export function EmailVerification({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.6 }}
-            className="text-gray-600 mt-2"
+            className="text-gray-600 mt-2 dark:text-white"
           >
             أدخل رمز التحقق المرسل إلى بريدك الإلكتروني
           </motion.p>
@@ -145,7 +169,7 @@ export function EmailVerification({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="text-sm text-gray-500 mt-2"
+            className="text-sm text-gray-500 mt-2 dark:text-white"
           >
             <span className="font-semibold">{email}</span>
           </motion.p>
@@ -166,14 +190,14 @@ export function EmailVerification({
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 1 }}
             >
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-white">
                 رمز التحقق من البريد الإلكتروني
               </label>
               <Input
                 type="text"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="h-12 border-gray-200 focus:border-[#c44c6b] focus:ring-[#c44c6b] text-center text-lg tracking-widest"
+                className="h-12 border-gray-200 text-center text-lg tracking-widest focus:border-[#873b6f] focus:ring-[#873b6f] dark:border-zinc-600 dark:bg-transparent dark:text-white dark:placeholder:text-zinc-400"
                 placeholder="أدخل رمز التحقق"
                 maxLength={6}
                 required
@@ -189,7 +213,14 @@ export function EmailVerification({
               <Button
                 type="submit"
                 disabled={isVerifying || !otp.trim()}
-                className="w-full h-12 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] hover:from-[#ad445f] hover:to-[#c44c6b] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                className="w-full h-12 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                style={{ backgroundColor: "#873b6f" }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "#6d2f5a";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "#873b6f";
+                }}
               >
                 {isVerifying ? (
                   <>
@@ -216,7 +247,18 @@ export function EmailVerification({
                 variant="ghost"
                 onClick={handleResendOtp}
                 disabled={countdown > 0 || isResending}
-                className="text-[#c44c6b] hover:text-[#ad445f]"
+                className={`transition-opacity duration-300 ${
+                  countdown > 0 ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                style={{ color: "#873b6f" }}
+                onMouseEnter={(e) => {
+                  if (countdown === 0) {
+                    e.currentTarget.style.color = "#6d2f5a";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = "#873b6f";
+                }}
               >
                 {isResending ? (
                   <>
@@ -246,7 +288,7 @@ export function EmailVerification({
                   type="button"
                   variant="ghost"
                   onClick={onBack}
-                  className="text-gray-600 hover:text-gray-700"
+                  className="text-gray-600 hover:text-gray-700 dark:text-white dark:hover:text-zinc-200"
                 >
                   العودة
                 </Button>
