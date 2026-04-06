@@ -251,16 +251,6 @@ export default function CoursesSection() {
             اكتشف مجموعة من أفضل الدورات التدريبية المصممة خصيصاً لتطوير مهاراتك
           </p>
         </div>
-        <motion.button
-          type="button"
-          onClick={() => router.push("/all-courses")}
-          className="w-full shrink-0 rounded-full px-7 py-3.5 text-base font-semibold text-white shadow-md transition-colors text-center sm:w-auto sm:text-right"
-          style={{ backgroundColor: "#f9a249" }}
-          whileHover={{ scale: 1.05, boxShadow: "0 6px 20px rgba(249, 162, 73, 0.4)" }}
-          whileTap={{ scale: 0.98 }}
-        >
-          عرض كل المواد
-        </motion.button>
       </motion.div>
 
       <motion.div
@@ -283,6 +273,24 @@ export default function CoursesSection() {
             />
           ))}
         </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.8, delay: 0.45 }}
+        className="flex justify-center px-4 pb-6"
+      >
+        <motion.button
+          type="button"
+          onClick={() => router.push("/all-courses")}
+          className="w-full shrink-0 rounded-full px-7 py-3.5 text-base font-semibold text-white shadow-md transition-colors text-center sm:w-auto sm:text-right"
+          style={{ backgroundColor: "#f9a249" }}
+          whileHover={{ scale: 1.05, boxShadow: "0 6px 20px rgba(249, 162, 73, 0.4)" }}
+          whileTap={{ scale: 0.98 }}
+        >
+          عرض كل المواد
+        </motion.button>
       </motion.div>
 
       {/* Login Prompt Modal */}

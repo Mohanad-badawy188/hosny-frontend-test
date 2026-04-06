@@ -71,8 +71,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
                 />
               </a>
               <p className="max-w-xs text-sm leading-relaxed text-white">
-                منصة حسني هي منصة تعليمية رقمية تهدف إلى تقديم تجربة تعليمية
-                متكاملة
+                تجربة تعليمية مصممة بعناية، تمنحك وضوحًا في الفهم وثقة في الأداء.
               </p>
               <div className="flex gap-3">
                 <a

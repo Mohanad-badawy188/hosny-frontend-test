@@ -75,17 +75,14 @@ export default function HeroSection() {
                 style={{ lineHeight: "1.35" }}
               >
                 <span className="block">منصة حسني</span>
-                <span className="mt-2 block">بوابتك نحو التفوق</span>
+                <span className="mt-2 block whitespace-nowrap">بوابتك للتفوق الجامعي</span>
               </h1>
 
               <p
                 className="text-base leading-relaxed text-black dark:text-zinc-200"
                 style={{ lineHeight: "1.9" }}
               >
-                منصة حسني هي منصة تعليمية رقمية تهدف إلى تقديم تجربة تعليمية متكاملة
-                تعتمد على الشرح الواضح، والتنظيم الذكي، والمتابعة المستمرة لمستوى الطالب.
-                نحرص على تبسيط المعلومات وتقديمها بأسلوب عملي يساعد الطلاب على الفهم
-                الحقيقي وتحقيق أفضل النتائج الأكاديمية.
+                تجربة تعليمية مصممة بعناية، تمنحك وضوحًا في الفهم وثقة في الأداء.
               </p>
 
               {/* ── Search filter bar (desktop only) ── */}
