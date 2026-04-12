@@ -13,7 +13,8 @@ import {
 import { Course, Category } from "@/types/course";
 import { CoursesGrid } from "@/components/course";
 import Navbar from "@/components/navbar";
-import { Building2, GraduationCap, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Building2, GraduationCap, Search, X } from "lucide-react";
 
 // Lazy load footer like in homepage
 const Footer = lazy(() => import("@/components/footer"));
@@ -35,6 +36,8 @@ function AllCoursesContent() {
   const searchParams = useSearchParams();
   
   const [searchQuery, setSearchQuery] = useState("");
+  /** Local value for search field; debounced into `searchQuery` for API calls */
+  const [searchInput, setSearchInput] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [sortBy, setSortBy] = useState("popular");
@@ -72,6 +75,15 @@ function AllCoursesContent() {
       setSelectedFieldId(fieldIdFromUrl);
     }
   }, [searchParams]);
+
+  // Debounce name search before updating query used by getCourses
+  useEffect(() => {
+    const delayMs = searchInput ? 400 : 0;
+    const id = setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, delayMs);
+    return () => clearTimeout(id);
+  }, [searchInput]);
 
   // Fetch universities on mount
   useEffect(() => {
@@ -289,6 +301,23 @@ function AllCoursesContent() {
               <Building2 className="w-6 h-6 text-[#873b6f]" />
               <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تصفح حسب الجامعة والتخصص</span>
             </h3>
+
+            <div className="relative mb-6 group max-w-2xl">
+              <Search
+                className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none group-focus-within:text-[#873b6f] transition-colors"
+                aria-hidden
+              />
+              <Input
+                type="search"
+                placeholder="ابحث عن الدورة التي تريدها..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="pr-12 h-12 w-full border-gray-300 bg-white dark:border-border dark:bg-card dark:text-zinc-100 focus-visible:ring-[#873b6f]/30 focus-visible:border-[#873b6f]"
+                style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
+                autoComplete="off"
+                aria-label="البحث عن دورة بالاسم"
+              />
+            </div>
             
             {/* Active Filters Display */}
             {(selectedUniversityName || selectedFieldName) && (
