@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -47,7 +47,7 @@ export default function SubjectsSection() {
               className="mb-8 max-w-xl ml-auto text-base leading-relaxed text-black dark:text-zinc-200 md:text-[1.0625rem]"
               style={{ lineHeight: 1.85 }}
             >
-              تُجرى اختبارات قصيرة وتفاعلية بعد كل درس ووحدة تعليمية عبر المنصة مباشرة، لضمان ترسيخ المفاهيم أولا بأول. صممت باحترافية لقياس الفهم بدقة وكشف أي فجوات مبكرًا، مع تحديث مستمر لمحتواها بما يواكب أحدث المتطلبات الأكاديمية، ويضمن استعدادًا متكاملا قبل أي اختبار رسمي.
+              اختبارات قصيرة بعد كل درس لقياس فهمك، مع تحديث مستمر لمواكبة أحدث متطلبات الاختبارات.
             </p>
             <motion.button
               type="button"
@@ -68,22 +68,24 @@ export default function SubjectsSection() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="relative flex justify-center lg:justify-start"
           >
-            <div className="relative h-[460px] w-full max-w-[560px] sm:h-[520px] lg:h-[560px] lg:max-w-[640px]">
-              {/* Only the current card visible, no stack */}
-              <motion.div
-                key={frontIndex}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4 }}
-                className="absolute inset-0"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={CARDS[frontIndex]}
-                  alt=""
-                  className="h-full w-full object-contain object-center"
-                />
-              </motion.div>
+            <div className="relative h-[460px] w-full max-w-[560px] overflow-hidden sm:h-[520px] lg:h-[560px] lg:max-w-[640px]">
+              <AnimatePresence initial={false} mode="sync">
+                <motion.div
+                  key={frontIndex}
+                  initial={{ opacity: 0, y: "-22%" }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: "28%" }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={CARDS[frontIndex]}
+                    alt=""
+                    className="h-full w-full object-contain object-center"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
           </motion.div>
         </div>

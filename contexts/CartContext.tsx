@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from "r
 import { useRouter } from "next/navigation";
 import { Cart, CartContextType } from "@/types/cart";
 import { toast } from "@/hooks/use-toast";
+import { toast as toastify } from "react-toastify";
 import {
   getCart,
   addToCart as addToCartAPI,
@@ -128,10 +129,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Clear pending request
       pendingRequests.current.delete(courseId);
       
-      toast({
-        title: "تم إضافة الدورة إلى السلة",
-        description: "تم إضافة الدورة بنجاح",
-        duration: 3000,
+      toastify.success("تمت الإضافة إلى السلة", {
+        position: "top-right",
+        autoClose: 2800,
+        hideProgressBar: true,
+        style: {
+          background: "#16a34a",
+          color: "#fff",
+          borderRadius: "8px",
+          fontSize: "14px",
+          padding: "10px 16px",
+          minHeight: "auto",
+          boxShadow: "0 4px 14px rgba(22, 163, 74, 0.35)",
+        },
       });
     } catch (err: any) {
       // Don't catch NEXT_REDIRECT - let it propagate

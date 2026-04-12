@@ -341,7 +341,7 @@ export default function LoginForm() {
           href="https://gadaou.ai"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-black hover:text-gray-700 transition-colors"
+          className="inline-block text-xs font-medium leading-snug tracking-wide text-black/85 antialiased transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:text-gray-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100"
         >
           Developed By Gadaou.Ai
         </a>

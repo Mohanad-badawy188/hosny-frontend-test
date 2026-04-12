@@ -213,7 +213,7 @@ export default function AddAttachmentModal({
   };
 
   const uploadAttachmentDirectly = async (
-    zipFile: Blob,
+    uploadBlob: Blob & { name?: string },
     data: any
   ): Promise<any> => {
     const token = getAuthToken();
@@ -230,8 +230,8 @@ export default function AddAttachmentModal({
       setUploadStage(stage);
     });
 
-    // Step 1: Upload the ZIP file to storage and get file URL/key
-    const attachmentUrl = await uploader.uploadAttachment(zipFile);
+    // Step 1: Upload the file to storage and get file URL/key
+    const attachmentUrl = await uploader.uploadAttachment(uploadBlob);
     console.log(attachmentUrl);
 
     if (!attachmentUrl) {
@@ -244,9 +244,6 @@ export default function AddAttachmentModal({
     setUploadStage("creating-lesson");
     setUploadProgress(90);
 
-    // Calculate total size of all files
-    const totalSize = attachmentFiles.reduce((sum, file) => sum + file.size, 0);
-
     const payload = {
       title: data.title,
       description: data.description,
@@ -257,7 +254,7 @@ export default function AddAttachmentModal({
       duration: 0,
       attachment: {
         attachmentUrl: attachmentUrl,
-        attachmentSize: zipFile.size,
+        attachmentSize: uploadBlob.size,
       },
     };
 
@@ -298,11 +295,12 @@ export default function AddAttachmentModal({
         throw new Error("يرجى اختيار ملف واحد على الأقل");
       }
 
-      // Create ZIP file from all selected files
-      const zipFile = await createZipFile(attachmentFiles);
+      const uploadBlob =
+        attachmentFiles.length === 1
+          ? attachmentFiles[0]
+          : await createZipFile(attachmentFiles);
 
-      // Upload the ZIP file
-      await uploadAttachmentDirectly(zipFile, data);
+      await uploadAttachmentDirectly(uploadBlob, data);
 
       toast.success("تم إضافة المرفقات بنجاح");
       reset();
