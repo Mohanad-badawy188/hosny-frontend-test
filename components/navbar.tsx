@@ -154,8 +154,8 @@ export default function Navbar() {
               <button
                 onClick={() =>
                   isHomePage
-                    ? handleScrollToSection("features-section")
-                    : (window.location.href = "/#features-section")
+                    ? handleScrollToSection("guarantee-section")
+                    : (window.location.href = "/#guarantee-section")
                 }
                 className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80 dark:text-[#d4a5cf]"
               >
@@ -310,8 +310,8 @@ export default function Navbar() {
               <button
                 onClick={() =>
                   isHomePage
-                    ? handleScrollToSection("features-section")
-                    : (window.location.href = "/#features-section")
+                    ? handleScrollToSection("guarantee-section")
+                    : (window.location.href = "/#guarantee-section")
                 }
                 className="flex items-center gap-2 text-2xl font-medium text-[#FDA04A] transition-opacity duration-150 hover:opacity-75"
               >

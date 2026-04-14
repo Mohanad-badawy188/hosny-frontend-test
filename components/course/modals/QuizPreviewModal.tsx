@@ -125,7 +125,7 @@ export default function QuizPreviewModal({
     <Dialog open={show} onOpenChange={onClose}>
       <DialogContent
         closeButton={false}
-        className="max-w-4xl w-full h-[80vh] p-0"
+        className="max-w-4xl w-full h-[80vh] p-0 dark:border-zinc-700 dark:bg-zinc-900"
         dir="rtl"
       >
         {isTakingQuiz ? (
@@ -148,10 +148,10 @@ export default function QuizPreviewModal({
                     <HelpCircle className="w-5 h-5" />
                   </div>
                   <div>
-                    <DialogTitle className="text-xl font-bold text-gray-900 text-right">
+                    <DialogTitle className="text-xl font-bold text-gray-900 text-right dark:text-zinc-100">
                       معاينة الاختبار
                     </DialogTitle>
-                    <p className="text-sm text-gray-600 text-right">
+                    <p className="text-sm text-gray-600 text-right dark:text-zinc-400">
                       {lesson.title}
                     </p>
                   </div>
@@ -160,7 +160,7 @@ export default function QuizPreviewModal({
                   variant="ghost"
                   size="sm"
                   onClick={onClose}
-                  className="p-2 hover:bg-gray-100"
+                  className="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800"
                 >
                   <X className="w-5 h-5" />
                 </Button>
@@ -174,24 +174,24 @@ export default function QuizPreviewModal({
                     <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                       <XCircle className="w-8 h-8 text-red-500" />
                     </div>
-                    <p className="text-gray-600 text-sm mb-2">{error}</p>
+                    <p className="text-gray-600 text-sm mb-2 dark:text-zinc-400">{error}</p>
                   </div>
                 </div>
               ) : quiz ? (
                 <div className="space-y-6">
                   {/* Quiz Info */}
-                  <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="bg-gray-50 rounded-lg p-4 dark:bg-zinc-800/80">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 text-lg mb-2 text-right">
+                        <h3 className="font-semibold text-gray-900 text-lg mb-2 text-right dark:text-zinc-100">
                           {lesson.title}
                         </h3>
-                        <p className="text-gray-700 text-sm leading-relaxed mb-3 text-right">
+                        <p className="text-gray-700 text-sm leading-relaxed mb-3 text-right dark:text-zinc-300">
                           {lesson.description}
                         </p>
                         {lesson.notes && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
-                            <p className="text-blue-800 text-sm leading-relaxed text-right">
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3 dark:bg-blue-950/40 dark:border-blue-800">
+                            <p className="text-blue-800 text-sm leading-relaxed text-right dark:text-blue-200">
                               <strong>ملاحظات:</strong> {lesson.notes}
                             </p>
                           </div>
@@ -200,7 +200,7 @@ export default function QuizPreviewModal({
                     </div>
 
                     {/* Quiz Stats */}
-                    <div className="flex items-center space-x-4 space-x-reverse text-sm text-gray-600">
+                    <div className="flex items-center space-x-4 space-x-reverse text-sm text-gray-600 dark:text-zinc-400">
                       <div className="flex items-center space-x-1 space-x-reverse">
                         <Clock className="w-4 h-4" />
                         <span>{formatDuration(lesson.duration)}</span>
@@ -217,21 +217,21 @@ export default function QuizPreviewModal({
                   </div>
 
                   {/* Quiz Settings */}
-                  <div className="bg-white border border-gray-200 rounded-lg p-4">
-                    <h4 className="font-semibold text-gray-900 mb-3 text-right">
+                  <div className="bg-white border border-gray-200 rounded-lg p-4 dark:bg-zinc-900 dark:border-zinc-700">
+                    <h4 className="font-semibold text-gray-900 mb-3 text-right dark:text-zinc-100">
                       إعدادات الاختبار
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {quiz.passingScore && (
                         <div className="flex items-center space-x-2 space-x-reverse">
                           <CheckCircle className="w-4 h-4 text-gray-500" />
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-gray-700 dark:text-zinc-300">
                             النجاح: {quiz.passingScore}%
                           </span>
                         </div>
                       )}
                       <div className="flex items-center space-x-2 space-x-reverse">
-                        <span className="text-sm text-gray-700">
+                        <span className="text-sm text-gray-700 dark:text-zinc-300">
                           إعادة المحاولة:{" "}
                           {quiz.allowRetakes ? "مسموح" : "غير مسموح"}
                         </span>
@@ -242,7 +242,7 @@ export default function QuizPreviewModal({
                   {/* Questions Preview */}
                   {quiz.questions && quiz.questions.length > 0 && (
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900 text-right">
+                      <h4 className="font-semibold text-gray-900 text-right dark:text-zinc-100">
                         عينة من الأسئلة
                       </h4>
                       <div className="space-y-3">
@@ -252,7 +252,7 @@ export default function QuizPreviewModal({
                             <div
                               dir="rtl"
                               key={question.id}
-                              className="bg-white border border-gray-200 rounded-lg p-4"
+                              className="bg-white border border-gray-200 rounded-lg p-4 dark:bg-zinc-900 dark:border-zinc-700"
                             >
                               <div className="flex items-start space-x-3 space-x-reverse">
                                 <div className="w-6 h-6 bg-[#c44c6b] text-white rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0">
@@ -275,7 +275,7 @@ export default function QuizPreviewModal({
                                       </Badge>
                                     )}
                                   </div>
-                                  <p className="text-sm text-gray-900 leading-relaxed text-right mb-2">
+                                  <p className="text-sm text-gray-900 leading-relaxed text-right mb-2 dark:text-zinc-100">
                                     {question.questionText}
                                   </p>
                                   {question.options &&
@@ -287,9 +287,9 @@ export default function QuizPreviewModal({
                                           (option: any, optIndex: number) => (
                                             <div
                                               key={option.id}
-                                              className="flex items-center space-x-2 space-x-reverse text-xs text-gray-600"
+                                              className="flex items-center space-x-2 space-x-reverse text-xs text-gray-600 dark:text-zinc-400"
                                             >
-                                              <div className="w-4 h-4 border border-gray-300 rounded flex items-center justify-center">
+                                              <div className="w-4 h-4 border border-gray-300 rounded flex items-center justify-center dark:border-zinc-600">
                                                 {option.isCorrect && (
                                                   <CheckCircle className="w-3 h-3 text-green-500" />
                                                 )}
@@ -299,14 +299,14 @@ export default function QuizPreviewModal({
                                           )
                                         )}
                                       {question.options.length > 4 && (
-                                        <p className="text-xs text-gray-500 text-right">
+                                        <p className="text-xs text-gray-500 text-right dark:text-zinc-500">
                                           +{question.options.length - 4} خيارات
                                           أخرى
                                         </p>
                                       )}
                                     </div>
                                   ) : (
-                                    <div className="text-xs text-gray-500 text-right">
+                                    <div className="text-xs text-gray-500 text-right dark:text-zinc-500">
                                       {question.type === "TRUE_FALSE"
                                         ? "سؤال صحيح/خطأ"
                                         : "لا توجد خيارات متاحة"}
@@ -318,7 +318,7 @@ export default function QuizPreviewModal({
                           ))}
                         {quiz.questions.length > 3 && (
                           <div className="text-center">
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-500 dark:text-zinc-500">
                               +{quiz.questions.length - 3} أسئلة أخرى
                             </p>
                           </div>
@@ -329,7 +329,7 @@ export default function QuizPreviewModal({
                 </div>
               ) : (
                 <div className="flex items-center justify-center h-64">
-                  <p className="text-gray-500 text-sm">لا يوجد اختبار متاح</p>
+                  <p className="text-gray-500 text-sm dark:text-zinc-500">لا يوجد اختبار متاح</p>
                 </div>
               )}
 
@@ -345,16 +345,16 @@ export default function QuizPreviewModal({
               </div>
 
               {/* Preview Notice */}
-              <div className="mt-6 bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200 rounded-lg p-4">
+              <div className="mt-6 bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200 rounded-lg p-4 dark:from-emerald-950/40 dark:to-blue-950/40 dark:border-emerald-800">
                 <div className="flex items-center space-x-2 space-x-reverse">
                   <div className="w-8 h-8 bg-emerald-500 text-white rounded-full flex items-center justify-center">
                     <Eye className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-emerald-800 text-sm">
+                    <h4 className="font-semibold text-emerald-800 text-sm dark:text-emerald-200">
                       معاينة مجانية
                     </h4>
-                    <p className="text-emerald-700 text-xs">
+                    <p className="text-emerald-700 text-xs dark:text-emerald-300">
                       هذا اختبار معاينة مجاني. سجل في الدورة للوصول إلى جميع
                       الاختبارات
                     </p>

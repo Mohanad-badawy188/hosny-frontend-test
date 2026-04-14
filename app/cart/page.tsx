@@ -673,7 +673,7 @@ export default function CartPage() {
                       key={item.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="flex gap-4 p-4 bg-gray-50 rounded-lg"
+                      className="flex gap-4 p-4 bg-gray-50 rounded-lg dark:bg-zinc-900"
                     >
                       {/* Course Image */}
                       <div className="relative w-24 h-24 flex-shrink-0">
@@ -681,17 +681,17 @@ export default function CartPage() {
                           src={item.course.thumbnail || "/placeholder.svg"}
                           alt={item.course.title}
                           fill
-                          className="object-contain rounded-lg bg-gray-100"
+                          className="object-contain rounded-lg bg-gray-100 dark:bg-zinc-800"
                         />
                       </div>
 
                       {/* Course Details */}
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 text-lg mb-1 line-clamp-2">
+                        <h3 className="font-semibold text-gray-900 text-lg mb-1 line-clamp-2 dark:text-zinc-100">
                           {item.course.title}
                         </h3>
                         <p
-                          className="text-sm text-gray-600 mb-2 font-medium"
+                          className="text-sm text-gray-600 mb-2 font-medium dark:text-zinc-400"
                           style={{
                             fontFamily:
                               "Makdessi, Arial, Helvetica, sans-serif",
@@ -737,7 +737,7 @@ export default function CartPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="w-8 h-8 text-red-500 hover:text-red-700 hover:bg-red-50"
+                        className="w-8 h-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/50"
                         onClick={() => removeFromCart(item.courseId)}
                         disabled={loading}
                       >
@@ -849,10 +849,10 @@ export default function CartPage() {
                 </div>
 
                 {/* Security Badge */}
-                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg dark:bg-green-950/40">
                   <Shield className="w-5 h-5 text-green-600" />
                   <span
-                    className="text-sm text-green-700 font-medium"
+                    className="text-sm text-green-700 font-medium dark:text-green-300"
                     style={{
                       fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
                       fontWeight: 500,

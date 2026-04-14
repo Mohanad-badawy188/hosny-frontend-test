@@ -2,7 +2,7 @@
 
 export default function GuaranteeCardSection() {
   return (
-    <section className="-my-8 w-full px-6 lg:my-0 lg:px-16">
+    <section id="guarantee-section" className="-my-8 w-full px-6 lg:my-0 lg:px-16">
       <div className="mx-auto max-w-7xl">
         <div className="group relative overflow-hidden rounded-lg ring-1 ring-transparent dark:ring-white/10 dark:brightness-[0.92]">
           {/* Mobile: Frame 56.png */}

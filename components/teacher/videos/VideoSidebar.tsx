@@ -140,14 +140,19 @@ export default function VideoSidebar({
         <div className="px-2 sm:px-3 py-2 border-b border-gray-200 dark:border-border">
           <Button
             onClick={async () => {
+              // Open the new tab synchronously (within the user gesture)
+              // so Safari/WebKit doesn't block it as a popup.
+              const newWindow = window.open("about:blank", "_blank");
               try {
                 if (!onGetTelegramInvite) {
+                  newWindow?.close();
                   toast.error("رابط التليجرام غير متاح حاليا. حاول مرة اخرى.");
                   return;
                 }
                 setIsTelegramLoading(true);
                 const result = await onGetTelegramInvite(courseId);
                 if (!result.ok || !result.inviteLink) {
+                  newWindow?.close();
                   toast.error(
                     !result.ok
                       ? result.message
@@ -156,17 +161,13 @@ export default function VideoSidebar({
                   return;
                 }
 
-                const opened = window.open(
-                  result.inviteLink,
-                  "_blank",
-                  "noopener,noreferrer",
-                );
-                if (!opened) {
-                  toast.error(
-                    "يتطلب فتح الرابط السماح بالنوافذ المنبثقة لهذا الموقع.",
-                  );
+                if (newWindow) {
+                  newWindow.location.href = result.inviteLink;
+                } else {
+                  window.location.href = result.inviteLink;
                 }
               } catch (err: unknown) {
+                newWindow?.close();
                 const msg =
                   err instanceof Error && err.message?.trim()
                     ? err.message

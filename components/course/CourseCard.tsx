@@ -1,7 +1,7 @@
 "use client";
 // Deployment trigger
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Star, Clock, Play, ShoppingCart } from "lucide-react";
@@ -21,6 +21,27 @@ import {
   formatPriceWithDiscountPercentage,
 } from "../helpers/formatMoney";
 import { useCart } from "@/contexts/CartContext";
+import { getPublicUniversities } from "@/server-actions/course";
+
+let universityImageMapPromise: Promise<Map<string, string>> | null = null;
+
+const getUniversityImageMap = async (): Promise<Map<string, string>> => {
+  if (!universityImageMapPromise) {
+    universityImageMapPromise = getPublicUniversities()
+      .then((response) => {
+        const map = new Map<string, string>();
+        response.universities.forEach((university) => {
+          if (university.image) {
+            map.set(university.id, university.image);
+          }
+        });
+        return map;
+      })
+      .catch(() => new Map<string, string>());
+  }
+
+  return universityImageMapPromise;
+};
 
 interface CourseCardProps {
   course: Course;
@@ -48,6 +69,36 @@ export default function CourseCard({
 }: CourseCardWithModalProps) {
   const { addToCart, isInCart, isCourseLoading } = useCart();
   const router = useRouter();
+  const [resolvedUniversityImage, setResolvedUniversityImage] = useState<string | null>(
+    course.university?.image || null
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const resolveUniversityImage = async () => {
+      if (course.university?.image) {
+        setResolvedUniversityImage(course.university.image);
+        return;
+      }
+
+      if (!course.universityId) {
+        setResolvedUniversityImage(null);
+        return;
+      }
+
+      const imageMap = await getUniversityImageMap();
+      if (isMounted) {
+        setResolvedUniversityImage(imageMap.get(course.universityId) || null);
+      }
+    };
+
+    resolveUniversityImage();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [course.university?.image, course.universityId]);
 
   const handleAddToCart = async (courseId: string) => {
     // Prevent multiple clicks
@@ -157,7 +208,7 @@ export default function CourseCard({
             >
               {course.title}
             </motion.h3>
-            <div className="flex flex-col items-end ml-1 mt-0">
+            <div className="flex flex-col items-end ml-1 mt-0 relative">
               {course.discountPercentage && course.price ? (
                 <>
                   <div className="flex items-center gap-1">
@@ -200,6 +251,13 @@ export default function CourseCard({
                   </span>
                   <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
                 </div>
+              )}
+              {resolvedUniversityImage && (
+                <img
+                  src={resolvedUniversityImage}
+                  alt={course.university.name || "University logo"}
+                  className="h-[124px] w-auto object-contain absolute right-0 top-[65%] pointer-events-none"
+                />
               )}
             </div>
           </div>
