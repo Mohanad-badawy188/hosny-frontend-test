@@ -2,6 +2,12 @@ import "server-only";
 import { cookies } from "next/headers";
 import { logApiError } from "./error-logger";
 import { UNAUTHORIZED_MESSAGE } from "./api-constants";
+import {
+  REFRESH_COOKIE_OPTIONS,
+  TOKEN_COOKIE_OPTIONS,
+  USER_COOKIE_OPTIONS,
+  clearAuthSessionCookies,
+} from "./auth-session";
 
 export { UNAUTHORIZED_MESSAGE };
 
@@ -9,9 +15,93 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 interface FetchOptions extends RequestInit {}
 
+type RefreshResponse = {
+  access_token?: string;
+  refresh_token?: string;
+  refreshToken?: string;
+  user?: unknown;
+};
+
+async function revokeServerSession(refreshToken?: string) {
+  try {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (refreshToken) {
+      headers.Cookie = `refresh_token=${refreshToken}`;
+    }
+
+    await fetch(`${API_BASE_URL}/auth/logout`, {
+      method: "POST",
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    // best-effort revocation
+  }
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  const cookieStore = await cookies();
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+
+  if (!refreshToken) {
+    return null;
+  }
+
+  const refreshResponse = await fetch(`${API_BASE_URL}/auth/refresh`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: `refresh_token=${refreshToken}`,
+    },
+    credentials: "include",
+    body: JSON.stringify({ refreshToken }),
+  });
+
+  if (!refreshResponse.ok) {
+    return null;
+  }
+
+  const payload = (await refreshResponse.json()) as RefreshResponse;
+  if (!payload.access_token) {
+    return null;
+  }
+
+  cookieStore.set("token", payload.access_token, TOKEN_COOKIE_OPTIONS);
+  if (payload.user !== undefined) {
+    cookieStore.set("user", JSON.stringify(payload.user), USER_COOKIE_OPTIONS);
+  }
+  const rotatedRefreshToken = payload.refresh_token ?? payload.refreshToken;
+  if (rotatedRefreshToken) {
+    cookieStore.set("refresh_token", rotatedRefreshToken, REFRESH_COOKIE_OPTIONS);
+  }
+
+  return payload.access_token;
+}
+
+export async function tryRefreshSession(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+  try {
+    const refreshedToken = await refreshAccessToken();
+    if (!refreshedToken) {
+      await revokeServerSession(refreshToken);
+      await clearAuthSessionCookies();
+      return false;
+    }
+    return true;
+  } catch {
+    await revokeServerSession(refreshToken);
+    await clearAuthSessionCookies();
+    return false;
+  }
+}
+
 export async function apiRequest<T = any>(
   endpoint: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
+  canRetry = true
 ): Promise<any> {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
@@ -37,6 +127,7 @@ export async function apiRequest<T = any>(
     const response = await fetch(url, {
       ...options,
       headers,
+      credentials: "include",
     });
 
     let data;
@@ -51,9 +142,16 @@ export async function apiRequest<T = any>(
     }
 
     if (!response.ok) {
-      // Handle 401 Unauthorized - delete token and throw so client can redirect (redirect() from server actions doesn't navigate browser in prod)
+      // On 401, attempt a single refresh before forcing logout.
       if (response.status === 401) {
-        cookieStore.delete("token");
+        if (canRetry && endpoint !== "/auth/refresh") {
+          const hasRefreshed = await tryRefreshSession();
+          if (hasRefreshed) {
+            return apiRequest<T>(endpoint, options, false);
+          }
+        }
+        await revokeServerSession(cookieStore.get("refresh_token")?.value);
+        await clearAuthSessionCookies();
         const err = new Error(UNAUTHORIZED_MESSAGE) as Error & { status?: number };
         err.status = 401;
         throw err;

@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { logServerActionError } from "@/lib/error-logger";
+import { clearAuthSessionCookies, setAuthSessionCookies } from "@/lib/auth-session";
 
 // Types
 export interface RegisterDto {
@@ -39,7 +40,10 @@ export interface User {
 
 export interface LoginResponse {
   access_token: string;
+  refresh_token?: string;
+  refreshToken?: string;
   user: User;
+  message?: string;
 }
 
 export interface Teacher {
@@ -57,6 +61,72 @@ export interface VerificationUserData {
   name: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+}
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+function extractRefreshTokenFromSetCookieHeader(response: Response): string | undefined {
+  const setCookieValues =
+    (response.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie?.() ||
+    [];
+
+  for (const cookieValue of setCookieValues) {
+    const match = cookieValue.match(/(?:^|;\s*)refresh_token=([^;]+)/);
+    if (match?.[1]) {
+      return decodeURIComponent(match[1]);
+    }
+  }
+
+  const singleSetCookieHeader = response.headers.get("set-cookie");
+  if (!singleSetCookieHeader) return undefined;
+  const fallbackMatch = singleSetCookieHeader.match(/refresh_token=([^;]+)/);
+  return fallbackMatch?.[1] ? decodeURIComponent(fallbackMatch[1]) : undefined;
+}
+
+async function postAuthJson<T>(endpoint: string, body: unknown): Promise<{
+  data: T;
+  refreshToken?: string;
+}> {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    credentials: "include",
+  });
+
+  let data: any = {};
+  try {
+    data = await response.json();
+  } catch {
+    data = { message: `Server returned ${response.status} ${response.statusText}` };
+  }
+
+  if (!response.ok) {
+    const error = new Error(data?.message || `HTTP error! status: ${response.status}`);
+    (error as any).response = { data, status: response.status };
+    (error as any).data = data;
+    (error as any).status = response.status;
+    throw error;
+  }
+
+  const refreshToken =
+    data?.refresh_token ||
+    data?.refreshToken ||
+    extractRefreshTokenFromSetCookieHeader(response);
+
+  return { data: data as T, refreshToken };
+}
+
+function assertRefreshTokenPresent(
+  refreshToken: string | undefined,
+  flow: string
+): string {
+  if (!refreshToken) {
+    throw new Error(
+      `Session persistence setup failed (${flow}): refresh token was not returned by backend response/cookies`
+    );
+  }
+  return refreshToken;
 }
 
 // Registration Actions
@@ -93,12 +163,17 @@ export async function registerTeacher(data: RegisterDto) {
 // Login Actions
 export async function login(data: LoginDto) {
   try {
-    const response = await api.post<LoginResponse>("/auth/login", data);
-    // The API response is wrapped, so we need to access the actual data
-    const cookieStore = await cookies();
+    const { data: response, refreshToken } = await postAuthJson<LoginResponse>(
+      "/auth/login",
+      data
+    );
+    const requiredRefreshToken = assertRefreshTokenPresent(refreshToken, "login");
     if (response) {
-      cookieStore.set("token", response.access_token);
-      cookieStore.set("user", JSON.stringify(response.user));
+      await setAuthSessionCookies({
+        accessToken: response.access_token,
+        refreshToken: requiredRefreshToken,
+        user: response.user,
+      });
     }
     return { success: true, data: response };
   } catch (error: any) {
@@ -152,12 +227,20 @@ export async function loginRequest(data: LoginRequestDto) {
 
 export async function loginVerify(data: LoginVerifyDto) {
   try {
-    const response = await api.post<LoginResponse>("/auth/login/verify", data);
-    // The API response is wrapped, so we need to access the actual data
-    const cookieStore = await cookies();
+    const { data: response, refreshToken } = await postAuthJson<LoginResponse>(
+      "/auth/login/verify",
+      data
+    );
+    const requiredRefreshToken = assertRefreshTokenPresent(
+      refreshToken,
+      "loginVerify"
+    );
     if (response) {
-      cookieStore.set("token", response.access_token);
-      cookieStore.set("user", JSON.stringify(response.user));
+      await setAuthSessionCookies({
+        accessToken: response.access_token,
+        refreshToken: requiredRefreshToken,
+        user: response.user,
+      });
     }
     return { success: true, data: response };
   } catch (error: any) {
@@ -180,17 +263,26 @@ export async function verifyEmail(data: {
   userType?: "student" | "teacher";
 }) {
   try {
-    const response = await api.post<LoginResponse>("/auth/verify-email", {
-      email: data.email,
-      otp: data.otp,
-    });
+    const { data: response, refreshToken } = await postAuthJson<LoginResponse>(
+      "/auth/verify-email",
+      {
+        email: data.email,
+        otp: data.otp,
+      }
+    );
 
     // Set cookies for students (like phone verification did), teachers should login manually
     if (data.userType === "student") {
-      const cookieStore = cookies();
+      const requiredRefreshToken = assertRefreshTokenPresent(
+        refreshToken,
+        "verifyEmail"
+      );
       if (response) {
-        cookieStore.set("token", response.access_token);
-        cookieStore.set("user", JSON.stringify(response.user));
+        await setAuthSessionCookies({
+          accessToken: response.access_token,
+          refreshToken: requiredRefreshToken,
+          user: response.user,
+        });
       }
     }
 
@@ -217,17 +309,26 @@ export async function verifyPhone(data: {
   userType?: "student" | "teacher";
 }) {
   try {
-    const response = await api.post<LoginResponse>("/auth/verify-phone", {
-      phoneNumber: data.phoneNumber,
-      otp: data.otp,
-    });
+    const { data: response, refreshToken } = await postAuthJson<LoginResponse>(
+      "/auth/verify-phone",
+      {
+        phoneNumber: data.phoneNumber,
+        otp: data.otp,
+      }
+    );
 
     // Only set cookies for students, teachers should login manually
     if (data.userType === "student") {
-      const cookieStore = cookies();
+      const requiredRefreshToken = assertRefreshTokenPresent(
+        refreshToken,
+        "verifyPhone"
+      );
       if (response) {
-        cookieStore.set("token", response.access_token);
-        cookieStore.set("user", JSON.stringify(response.user));
+        await setAuthSessionCookies({
+          accessToken: response.access_token,
+          refreshToken: requiredRefreshToken,
+          user: response.user,
+        });
       }
     }
 
@@ -376,9 +477,12 @@ export async function deactivateTeacher(teacherId: string, token: string) {
   }
 }
 export async function logout() {
-  const cookieStore = cookies();
-  cookieStore.delete("token");
-  cookieStore.delete("user");
+  try {
+    await api.post("/auth/logout", {});
+  } catch (error) {
+    logServerActionError(error, "logout");
+  }
+  await clearAuthSessionCookies();
   redirect("/login");
 }
 export const getUser = async (): Promise<User | null> => {

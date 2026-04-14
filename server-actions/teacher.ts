@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
 import { redirect } from "next/navigation";
+import { tryRefreshSession } from "@/lib/api";
+import { clearAuthSessionCookies } from "@/lib/auth-session";
 import { Voucher, CreateVoucherData, UpdateVoucherData } from "@/types/voucher";
 import {
   Notification,
@@ -190,7 +192,8 @@ async function getAuthToken(): Promise<string> {
 // Helper function to make API requests
 async function makeRequest(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  canRetry = true
 ): Promise<any> {
   try {
     const token = await getAuthToken();
@@ -206,10 +209,13 @@ async function makeRequest(
 
     if (!response.ok) {
       if (response.status === 401) {
-        // Delete the token cookie
-        const cookieStore = cookies();
-        cookieStore.delete("token");
-        // Redirect to login page
+        if (canRetry) {
+          const refreshed = await tryRefreshSession();
+          if (refreshed) {
+            return makeRequest(endpoint, options, false);
+          }
+        }
+        await clearAuthSessionCookies();
         redirect("/login");
       }
 
