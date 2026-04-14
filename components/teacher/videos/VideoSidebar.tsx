@@ -160,6 +160,11 @@ export default function VideoSidebar({
                   );
                   return;
                 }
+                if (result.isUsed) {
+                  newWindow?.close();
+                  toast.info("تم استخدام رابط التليجرام مسبقا لهذه الدورة");
+                  return;
+                }
 
                 if (newWindow) {
                   newWindow.location.href = result.inviteLink;
