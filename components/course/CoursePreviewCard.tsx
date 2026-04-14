@@ -92,7 +92,7 @@ export default function CoursePreviewCard({
             <motion.div
               whileHover={{ scale: 1.05, y: -5 }}
               transition={{ duration: 0.4 }}
-              className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0 aspect-video bg-gray-100 group dark:bg-zinc-800"
+              className="relative -mt-12 mb-4 -mx-2 rounded-xl overflow-hidden shadow-2xl transform translate-y-0 h-36 bg-gray-100 group dark:bg-zinc-800"
               style={{
                 boxShadow:
                   "0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)",

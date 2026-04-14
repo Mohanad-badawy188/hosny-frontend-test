@@ -681,7 +681,7 @@ export default function CartPage() {
                           src={item.course.thumbnail || "/placeholder.svg"}
                           alt={item.course.title}
                           fill
-                          className="object-cover rounded-lg"
+                          className="object-contain rounded-lg bg-gray-100"
                         />
                       </div>
 

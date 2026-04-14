@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import EnhancedVideoPlayer from "./EnhancedVideoPlayer";
+import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
 import { Lesson } from "@/types/course";
 import { getVideoUrl } from "@/server-actions/course";
 import { formatLessonDuration } from "@/components/helpers/formatHours";
@@ -36,14 +36,9 @@ export default function VideoPreviewModal({
           setIsLoading(true);
           setError(null);
 
-          // Check if lesson has videoLesson data directly
-          if (lesson.videoLesson?.videoUrl) {
-            setVideoUrl(lesson.videoLesson.videoUrl);
-          } else {
-            // Fallback to API call
-            const { videoUrl } = await getVideoUrl(lesson.id);
-            setVideoUrl(videoUrl);
-          }
+          // Always fetch playable URL from API (same behavior as student lesson flow)
+          const { videoUrl } = await getVideoUrl(lesson.id);
+          setVideoUrl(videoUrl);
         } catch (err) {
           console.error("Error fetching video URL:", err);
           setError("حدث خطأ في تحميل الفيديو");
@@ -65,14 +60,14 @@ export default function VideoPreviewModal({
     <Dialog open={show} onOpenChange={onClose}>
       <DialogContent
         closeButton={false}
-        className="max-w-4xl w-full h-[90vh] p-0"
+        className="max-w-4xl w-full h-[90vh] p-0 flex flex-col overflow-hidden"
         dir="rtl"
       >
         <DialogHeader className="p-6 pb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3 space-x-reverse">
-              <div className="w-10 h-10 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] text-white rounded-full flex items-center justify-center">
-                <Play className="w-5 h-5" />
+              <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                <Play className="w-5 h-5 text-yellow-600" />
               </div>
               <div>
                 <DialogTitle className="text-xl font-bold text-gray-900 text-right">
@@ -94,7 +89,7 @@ export default function VideoPreviewModal({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 p-6 pt-0">
+        <div className="flex-1 overflow-y-auto p-6 pt-0">
           {/* Video Player */}
           <div className="w-full bg-black rounded-lg overflow-hidden mb-4">
             {isLoading ? (
@@ -141,7 +136,7 @@ export default function VideoPreviewModal({
                 </div>
               </div>
             ) : videoUrl ? (
-              <EnhancedVideoPlayer videoUrl={videoUrl} isLoading={isLoading} />
+              <VideoPlayer videoUrl={videoUrl} isLoading={isLoading} />
             ) : (
               <div className="aspect-video flex items-center justify-center">
                 <p className="text-white text-sm">لا يوجد فيديو متاح</p>

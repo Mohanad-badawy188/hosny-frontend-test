@@ -249,11 +249,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 switch (lesson.type) {
                                   case "VIDEO":
                                     return (
-                                      <Play className="w-4 h-4 text-emerald-600" />
+                                      <Play className="w-4 h-4 text-yellow-600" />
                                     );
                                   case "ATTACHMENT":
                                     return (
-                                      <FileText className="w-4 h-4 text-emerald-600" />
+                                      <FileText className="w-4 h-4 text-yellow-600" />
                                     );
                                   default:
                                     return (
@@ -280,7 +280,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 key={lesson.id}
                                 className={`flex items-center justify-between p-2.5 rounded-md border transition-all duration-200 ${
                                   isClickable
-                                    ? "bg-gradient-to-r from-emerald-50/50 to-blue-50/50 border-emerald-200/50 hover:border-emerald-300 cursor-pointer"
+                                    ? "bg-gradient-to-r from-yellow-50/60 to-amber-50/40 border-yellow-200/60 hover:border-yellow-300 cursor-pointer"
                                     : "bg-white border-gray-200/50 hover:border-gray-300 dark:bg-card dark:border-zinc-600/50 dark:hover:border-zinc-500"
                                 }`}
                                 dir="rtl"
@@ -294,7 +294,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                   <div
                                     className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-medium flex-shrink-0 ${
                                       isClickable
-                                        ? "bg-emerald-100 text-emerald-700"
+                                        ? "bg-yellow-100 text-yellow-700"
                                         : "bg-[#dbe1e3] text-gray-900 dark:bg-zinc-600 dark:text-zinc-100"
                                     }`}
                                   >
@@ -309,7 +309,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                         {lesson.title}
                                       </h5>
                                       {isClickable && (
-                                        <span className="text-[10px] text-emerald-600 font-medium flex-shrink-0">
+                                        <span className="text-[10px] text-yellow-700 font-medium flex-shrink-0">
                                           معاينة
                                         </span>
                                       )}

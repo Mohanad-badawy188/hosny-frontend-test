@@ -33,6 +33,7 @@ interface CourseCardProps {
 interface CourseCardWithModalProps extends CourseCardProps {
   onAddToCartClick?: (courseId: string) => void;
   isHomePage?: boolean;
+  imageClassName?: string;
 }
 
 export default function CourseCard({
@@ -43,6 +44,7 @@ export default function CourseCard({
   isInView = true,
   onAddToCartClick,
   isHomePage = false,
+  imageClassName,
 }: CourseCardWithModalProps) {
   const { addToCart, isInCart, isCourseLoading } = useCart();
   const router = useRouter();
@@ -111,7 +113,7 @@ export default function CourseCard({
             <img
               src={course.thumbnail}
               alt={course.title}
-              className="w-full h-36 object-cover rounded-lg"
+              className={`w-full h-36 rounded-lg ${imageClassName || "object-cover"}`}
             />
 
             {/* Play Button Overlay */}
