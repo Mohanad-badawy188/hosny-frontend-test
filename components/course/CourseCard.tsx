@@ -255,7 +255,7 @@ export default function CourseCard({
               {resolvedUniversityImage && (
                 <img
                   src={resolvedUniversityImage}
-                  alt={course.university.name || "University logo"}
+                  alt={course.university?.name || "University logo"}
                   className="h-[124px] w-auto object-contain absolute right-0 top-[65%] pointer-events-none"
                 />
               )}

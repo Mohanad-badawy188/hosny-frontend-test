@@ -72,7 +72,6 @@ export default function StudentSidebar() {
         // Fetch notifications
         try {
           const notifications = await getStudentNotifications();
-          console.log("Fetched notifications:", notifications);
           setAllNotifications(notifications);
         } catch (error) {
           console.error("Error fetching notifications:", error);
@@ -299,31 +298,8 @@ export default function StudentSidebar() {
       // Convert UTC date to local date string for comparison
       const notificationDateString = getDateString(notificationDate);
 
-      // Debug logging (can be removed in production)
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "Date comparison:",
-          "\n  Selected (local):",
-          selectedDateString,
-          "\n  Notification UTC:",
-          notification.createdAt,
-          "\n  Notification (local):",
-          notificationDateString,
-          "\n  Match:",
-          notificationDateString === selectedDateString
-        );
-      }
-
       return notificationDateString === selectedDateString;
     });
-
-    console.log(
-      "Filtering notifications for date:",
-      selectedDateString,
-      "Found:",
-      filtered.length,
-      "notifications"
-    );
     return filtered;
   };
 

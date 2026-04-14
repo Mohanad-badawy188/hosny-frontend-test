@@ -71,12 +71,10 @@ export function formatPriceWithDiscountPercentage(
   discountPercentage: number,
   showOriginal: boolean = true
 ) {
-  console.log(originalPrice, discountPercentage);
   // Round up the discount percentage to the nearest larger number (e.g., 9.5 -> 10)
   const roundedDiscountPercentage = Math.ceil(discountPercentage);
   const currentPrice =
     originalPrice - (originalPrice * discountPercentage) / 100;
-  console.log("currentPrice", currentPrice);
   return {
     originalPrice: formatMoney(originalPrice),
     currentPrice: formatMoney(currentPrice),
