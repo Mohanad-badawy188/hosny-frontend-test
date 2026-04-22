@@ -104,7 +104,7 @@ export default function TrueFalseQuestion({
 
           {/* True/False Answer Selection */}
           <div className="space-y-4">
-            <h4 className="font-medium text-gray-900">الإجابة الصحيحة</h4>
+            <h4 className="font-medium text-gray-900 dark:text-zinc-100">الإجابة الصحيحة</h4>
             <div className="flex gap-4">
               <Button
                 type="button"
@@ -137,14 +137,14 @@ export default function TrueFalseQuestion({
                 خطأ
               </Button>
             </div>
-            <p className="text-xs text-gray-500 text-center">
+            <p className="text-xs text-gray-500 text-center dark:text-zinc-400">
               اختر الإجابة الصحيحة للسؤال
             </p>
           </div>
 
           {showAdvanced && (
             <div className="border-t pt-4 space-y-4">
-              <h4 className="font-medium text-gray-900">إعدادات متقدمة</h4>
+              <h4 className="font-medium text-gray-900 dark:text-zinc-100">إعدادات متقدمة</h4>
 
               <div>
                 <Label htmlFor="feedback">التعليق العام</Label>

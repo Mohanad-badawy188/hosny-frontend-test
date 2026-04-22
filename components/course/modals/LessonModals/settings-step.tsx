@@ -45,7 +45,7 @@ export function SettingsStep({
     return (
       <div className="space-y-6" dir="rtl">
         <div>
-          <h3 className="text-lg font-medium mb-4 text-gray-900">
+          <h3 className="text-lg font-medium mb-4 text-gray-900 dark:text-zinc-100">
             إعدادات الاختبار
           </h3>
           <div className="space-y-6">
@@ -88,12 +88,12 @@ export function SettingsStep({
               </CardContent>
             </Card> */}
 
-            <Card className="border-2 border-gray-200">
+            <Card className="border-2 border-gray-200 dark:border-border dark:bg-card">
               <CardHeader>
-                <CardTitle className="text-base text-gray-900">
+                <CardTitle className="text-base text-gray-900 dark:text-zinc-100">
                   درجة النجاح
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="dark:text-zinc-400">
                   الحد الأدنى للنجاح في الاختبار
                 </CardDescription>
               </CardHeader>
@@ -112,7 +112,7 @@ export function SettingsStep({
                     }
                     className="w-20 border-2 border-gray-200 focus:border-[#c44c6b]"
                   />
-                  <Label>%</Label>
+                  <Label className="dark:text-zinc-300">%</Label>
                 </div>
               </CardContent>
             </Card>

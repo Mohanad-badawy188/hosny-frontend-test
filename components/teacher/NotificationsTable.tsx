@@ -1,6 +1,11 @@
 "use client";
 
 import { Notification } from "@/types/notification";
+import {
+  NOTIFICATION_COLOR_HEX,
+  getNotificationLucideIcon,
+  type NotificationColorKey,
+} from "@/lib/notification-appearance";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -18,6 +23,14 @@ import {
   Bell,
 } from "lucide-react";
 import { formatDate } from "@/components/helpers/formatDate";
+
+function calendarDayLabel(notification: Notification): string {
+  const raw = notification.scheduledDate?.trim();
+  if (raw) {
+    return formatDate(`${raw.slice(0, 10)}T12:00:00`);
+  }
+  return formatDate(notification.createdAt);
+}
 
 interface NotificationsTableProps {
   notifications: Notification[];
@@ -52,6 +65,15 @@ export default function NotificationsTable({
               </TableHead>
               <TableHead className="font-semibold text-gray-900">
                 الدورة
+              </TableHead>
+              <TableHead className="font-semibold text-gray-900">
+                يوم الظهور
+              </TableHead>
+              <TableHead className="font-semibold text-gray-900 text-center">
+                اللون
+              </TableHead>
+              <TableHead className="font-semibold text-gray-900 text-center">
+                الأيقونة
               </TableHead>
               <TableHead className="font-semibold text-gray-900">
                 تاريخ الإنشاء
@@ -89,6 +111,44 @@ export default function NotificationsTable({
                       {notification.course?.title || "دورة غير معروفة"}
                     </span>
                   </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Calendar className="w-4 h-4 text-gray-400" />
+                    <span className="text-gray-900 whitespace-nowrap">
+                      {calendarDayLabel(notification)}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-center">
+                  <span
+                    className="inline-block h-4 w-4 rounded-full ring-1 ring-black/10"
+                    style={{
+                      backgroundColor:
+                        NOTIFICATION_COLOR_HEX[
+                          (notification.colorKey ?? "purple") as NotificationColorKey
+                        ],
+                    }}
+                    title={notification.colorKey ?? "purple"}
+                  />
+                </TableCell>
+                <TableCell className="text-center">
+                  {(() => {
+                    const Icon = getNotificationLucideIcon(
+                      notification.iconKey
+                    );
+                    const hex =
+                      NOTIFICATION_COLOR_HEX[
+                        (notification.colorKey ?? "purple") as NotificationColorKey
+                      ];
+                    return (
+                      <Icon
+                        className="mx-auto h-5 w-5"
+                        style={{ color: hex }}
+                        aria-hidden
+                      />
+                    );
+                  })()}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2 text-sm">

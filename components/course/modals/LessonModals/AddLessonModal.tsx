@@ -113,9 +113,9 @@ export default function AddLessonModal({
   return (
     <>
       <Dialog open={show} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto dark:border-border dark:bg-card">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-center text-slate-900">
+            <DialogTitle className="text-2xl font-bold text-center text-slate-900 dark:text-zinc-100">
               اختر نوع الدرس
             </DialogTitle>
           </DialogHeader>
@@ -139,16 +139,16 @@ export default function AddLessonModal({
                   >
                     <lessonType.icon className="w-8 h-8" />
                   </div>
-                  <CardTitle className="text-lg font-bold text-slate-900">
+                  <CardTitle className="text-lg font-bold text-slate-900 dark:text-zinc-100">
                     {lessonType.title}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-center">
-                  <CardDescription className="text-slate-600 text-sm leading-relaxed">
+                  <CardDescription className="text-slate-600 text-sm leading-relaxed dark:text-zinc-400">
                     {lessonType.description}
                   </CardDescription>
                   {!lessonType.available && (
-                    <div className="mt-3 text-xs text-slate-500 bg-slate-100 rounded-full px-3 py-1">
+                    <div className="mt-3 text-xs text-slate-500 bg-slate-100 rounded-full px-3 py-1 dark:bg-zinc-800 dark:text-zinc-400">
                       قريباً
                     </div>
                   )}

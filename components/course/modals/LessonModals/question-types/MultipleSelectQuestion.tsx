@@ -107,7 +107,7 @@ export default function MultipleSelectQuestion({
 
           {showAdvanced && (
             <div className="border-t pt-4 space-y-4">
-              <h4 className="font-medium text-gray-900">إعدادات متقدمة</h4>
+              <h4 className="font-medium text-gray-900 dark:text-zinc-100">إعدادات متقدمة</h4>
 
               <div>
                 <Label htmlFor="explanation">الشرح العام</Label>

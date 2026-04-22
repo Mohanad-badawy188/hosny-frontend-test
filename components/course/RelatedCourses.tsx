@@ -27,9 +27,9 @@ export default function RelatedCourses({ courses }: RelatedCoursesProps) {
   };
 
   return (
-    <section className="mt-16">
-      <h2 className="text-3xl font-bold text-gray-900 mb-12 dark:text-zinc-100">دورات ذات صلة</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-16">
+    <section className="mt-12 sm:mt-16">
+      <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8 sm:mb-12 dark:text-zinc-100">دورات ذات صلة</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 sm:gap-y-16">
         {courses.map((course, index) => (
           <CourseCard
             key={course.id}

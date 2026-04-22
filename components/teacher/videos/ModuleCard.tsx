@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { Module, Lesson } from "@/types/course";
 import LessonItem from "./LessonItem";
 import QuizCard from "./QuizCard";
+import { useTheme } from "next-themes";
 
 interface Quiz {
   id: string;
@@ -50,17 +51,37 @@ export default function ModuleCard({
   onSelectLesson,
   onStartQuiz,
 }: ModuleCardProps) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   // Check if this module contains the current lesson
   const isSelectedModule = currentLesson 
     ? module.lessons.some((lesson) => lesson.id === currentLesson.id)
     : false;
 
-  const moduleBgColor = isSelectedModule ? '#e5e7eb' : 'white';
-  const moduleHoverBgColor = isSelectedModule ? '#d1d5db' : '#f5f5f5';
-  const numberBgColor = isSelectedModule ? '#f3f4f6' : '#f0f0f0';
+  const moduleBgColor = isDark
+    ? isSelectedModule
+      ? "#27272a"
+      : "#18181b"
+    : isSelectedModule
+    ? "#e5e7eb"
+    : "white";
+  const moduleHoverBgColor = isDark
+    ? isSelectedModule
+      ? "#3f3f46"
+      : "#27272a"
+    : isSelectedModule
+    ? "#d1d5db"
+    : "#f5f5f5";
+  const numberBgColor = isDark
+    ? isSelectedModule
+      ? "#3f3f46"
+      : "#27272a"
+    : isSelectedModule
+    ? "#f3f4f6"
+    : "#f0f0f0";
 
   return (
-    <div className="border border-gray-200 rounded-2xl overflow-hidden">
+    <div className="border border-gray-200 rounded-2xl overflow-hidden dark:border-border">
       {/* Module Header */}
       <div className="border-b" style={{ backgroundColor: moduleBgColor }}>
         <button
@@ -76,14 +97,14 @@ export default function ModuleCard({
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
-              <div className="w-6 h-6 me-3 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm font-bold text-black shadow-sm" style={{ backgroundColor: numberBgColor, display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: '1' }}>
-                <span style={{ display: 'block', textAlign: 'center' }}>{module.order}</span>
+              <div className="w-6 h-6 me-3 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm font-bold text-black shadow-sm dark:text-zinc-100 dark:bg-zinc-700" style={{ backgroundColor: numberBgColor, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: "1" }}>
+                <span style={{ display: "block", textAlign: "center" }}>{module.order}</span>
               </div>
               <div className="text-right">
-                <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1 dark:text-neutral-900">
+                <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1 dark:text-zinc-100">
                   {module.title}
                 </h4>
-                <p className="text-xs text-gray-600 mt-1 dark:text-neutral-700">
+                <p className="text-xs text-gray-600 mt-1 dark:text-zinc-400">
                   {module.lessons.length} درس
                   {module.quizzes && module.quizzes.length > 0 && (
                     <span className="mr-2">
@@ -96,9 +117,9 @@ export default function ModuleCard({
             </div>
             <div className="flex items-center space-x-1 sm:space-x-2 space-x-reverse">
               {module.isExpanded ? (
-                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4 text-[#6b7280] dark:text-neutral-600" />
+                <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4 text-[#6b7280] dark:text-zinc-400" />
               ) : (
-                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-[#6b7280] dark:text-neutral-600" />
+                <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-[#6b7280] dark:text-zinc-400" />
               )}
             </div>
           </div>

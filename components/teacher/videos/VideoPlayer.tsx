@@ -86,6 +86,14 @@ export default function VideoPlayer({
     { value: 1.5, label: "1.5x" },
     { value: 1.75, label: "1.75x" },
     { value: 2, label: "2x" },
+    { value: 2.25, label: "2.25x" },
+    { value: 2.5, label: "2.5x" },
+    { value: 2.75, label: "2.75x" },
+    { value: 3, label: "3x" },
+    { value: 3.25, label: "3.25x" },
+    { value: 3.5, label: "3.5x" },
+    { value: 3.75, label: "3.75x" },
+    { value: 4, label: "4x" },
   ];
 
   // Initialize HLS for .m3u8 streams
@@ -814,7 +822,10 @@ export default function VideoPlayer({
           </div>
 
           {/* Time Display */}
-          <div className="text-xs sm:text-sm font-mono">
+          <div
+            dir="ltr"
+            className="text-xs sm:text-sm font-mono"
+          >
             {formatTime(currentTime)} / {formatTime(duration)}
           </div>
 
@@ -868,25 +879,29 @@ export default function VideoPlayer({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-32"
+                className="w-36 min-w-[8.5rem] flex flex-col p-0"
                 align="center"
                 container={isFullscreen ? containerRef.current : undefined}
               >
-                <DropdownMenuLabel>سرعة التشغيل</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {speedOptions.map((option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleSpeedChange(option.value);
-                    }}
-                    className={playbackRate === option.value ? "bg-accent" : ""}
-                  >
-                    {option.label}
-                  </DropdownMenuItem>
-                ))}
+                <div className="px-2 py-1.5">
+                  <DropdownMenuLabel className="p-0">سرعة التشغيل</DropdownMenuLabel>
+                </div>
+                <DropdownMenuSeparator className="m-0" />
+                <div className="max-h-[min(45vh,240px)] overflow-y-auto overscroll-contain px-1 py-1">
+                  {speedOptions.map((option) => (
+                    <DropdownMenuItem
+                      key={String(option.value)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleSpeedChange(option.value);
+                      }}
+                      className={playbackRate === option.value ? "bg-accent" : ""}
+                    >
+                      {option.label}
+                    </DropdownMenuItem>
+                  ))}
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
 

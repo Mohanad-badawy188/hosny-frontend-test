@@ -99,7 +99,7 @@ export default function FillInTheBlankQuestion({
 
           {/* Correct Answer Input */}
           <div className="space-y-4">
-            <h4 className="font-medium text-gray-900">الإجابة الصحيحة</h4>
+            <h4 className="font-medium text-gray-900 dark:text-zinc-100">الإجابة الصحيحة</h4>
             <div>
               <Label htmlFor="correct-answer">النص الصحيح</Label>
               <Input
@@ -110,7 +110,7 @@ export default function FillInTheBlankQuestion({
                 dir="rtl"
                 className="border-2 border-gray-200 focus:border-[#c44c6b] mt-1"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-500 mt-1 dark:text-zinc-400">
                 هذا هو النص الذي سيُعتبر إجابة صحيحة للسؤال
               </p>
             </div>
@@ -118,7 +118,7 @@ export default function FillInTheBlankQuestion({
 
           {/* Fill in the blank specific settings */}
           <div className="space-y-4">
-            <h4 className="font-medium text-gray-900">
+            <h4 className="font-medium text-gray-900 dark:text-zinc-100">
               إعدادات الإجابة النصية
             </h4>
             <div className="flex items-center space-x-2 space-x-reverse">
@@ -143,7 +143,7 @@ export default function FillInTheBlankQuestion({
 
           {showAdvanced && (
             <div className="border-t pt-4 space-y-4">
-              <h4 className="font-medium text-gray-900">إعدادات متقدمة</h4>
+              <h4 className="font-medium text-gray-900 dark:text-zinc-100">إعدادات متقدمة</h4>
 
               <div>
                 <Label htmlFor="explanation">الشرح العام</Label>

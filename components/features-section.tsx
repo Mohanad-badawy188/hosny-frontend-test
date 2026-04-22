@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
+import FosolChaptersGraphic from "./FosolChaptersGraphic";
 
 export default function FeaturesSection() {
   const ref = useRef(null);
@@ -18,19 +19,14 @@ export default function FeaturesSection() {
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-16">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          {/* Right column in RTL: fosol.svg */}
+          {/* Right column in RTL: chapter cards (inline SVG, same as fosol.svg) */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6 }}
             className="relative flex justify-center lg:justify-end"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/fosol.svg"
-              alt=""
-              className="w-full max-w-sm object-contain object-center lg:max-w-md"
-            />
+            <FosolChaptersGraphic />
           </motion.div>
 
           {/* Left column in RTL: الفترة التجريبية — title + paragraph + button */}
@@ -50,7 +46,7 @@ export default function FeaturesSection() {
               className="mb-8 max-w-xl ml-auto text-[1.0625rem] leading-relaxed text-black dark:text-zinc-200 md:text-[1.125rem]"
               style={{ lineHeight: 1.85 }}
             >
-              تمنحك التجربة المجانية فرصة الاطلاع على جزء من محتوى المادة. وقد يشمل ذلك دروسًا مختارة والوصول حتى أول كويز، وفقًا لطبيعة كل مادة. صممت هذه المرحلة لتمنحك تصورًا واضحًا عن أسلوب الشرح وجودة المحتوى قبل اتخاذ قرار الاشتراك
+              تمنحك التجربة المجانية فرصة الاطلاع على جزء من محتوى المادة. وقد يشمل ذلك دروسًا مختارة والوصول حتى أول كويز، وفقًا لطبيعة كل مادة. صممت هذه المرحلة لتمنحك تصورًا واضحًا عن أسلوب الشرح وجودة المحتوى قبل اتخاذ قرار الاشتراك.
             </p>
             <motion.button
               type="button"

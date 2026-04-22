@@ -45,6 +45,7 @@ import CourseRequirements from "./CourseRequirements";
 import CourseFaqs from "./CourseFaqs";
 import CourseImageUpload from "./CourseImageUpload";
 import { Course } from "@/types/course";
+import { authFetchWithRefresh } from "@/lib/client-auth";
 
 // Form validation schema
 const editCourseSchema = z.object({
@@ -298,13 +299,16 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
         formData.append("video", file);
 
         // Upload directly to the videos endpoint
-        const response = await fetch(`${this.baseUrl}/teacher/videos/upload`, {
+        const response = await authFetchWithRefresh(
+          `${this.baseUrl}/teacher/videos/upload`,
+          {
           method: "POST",
           headers: {
             Authorization: `Bearer ${this.authToken}`,
           },
           body: formData,
-        });
+          }
+        );
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));

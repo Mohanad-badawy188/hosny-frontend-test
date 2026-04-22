@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, BookOpen, Users, DollarSign, TrendingUp, LogOut, CheckCircle, XCircle, Eye, Edit, Trash2, UserPlus, Mail, Phone, GraduationCap, Calendar } from "lucide-react";
 import { useRouter } from "next/navigation";
+import AnnouncementBarSettings from "@/components/admin/AnnouncementBarSettings";
 
 // Mock data for demonstration
 const mockCourses = [
@@ -282,6 +283,8 @@ export default function AdminDashboard() {
             </motion.div>
           ))}
         </motion.div>
+
+        <AnnouncementBarSettings />
 
         {/* Courses Section */}
         <Tabs defaultValue="all" value={tab} onValueChange={setTab} className="w-full" dir="rtl">

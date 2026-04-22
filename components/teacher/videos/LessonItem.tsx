@@ -18,6 +18,7 @@ import {
 } from "@/components/helpers/formatHours";
 import { getUser, User } from "@/server-actions/auth";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 
 interface LessonItemProps {
   lesson: Lesson;
@@ -30,6 +31,8 @@ export default function LessonItem({
   currentLesson,
   onSelectLesson,
 }: LessonItemProps) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
     const fetchUser = async () => {
@@ -87,19 +90,23 @@ export default function LessonItem({
           : ""
       }`}
       style={{
-        borderRightColor: currentLesson?.id === lesson.id ? '#fda04a' : 'transparent',
-        backgroundColor: currentLesson?.id === lesson.id ? '#e5e7eb' : 'transparent'
+        borderRightColor: currentLesson?.id === lesson.id ? "#fda04a" : "transparent",
+        backgroundColor: currentLesson?.id === lesson.id
+          ? isDark
+            ? "#27272a"
+            : "#e5e7eb"
+          : "transparent",
       }}
       onMouseEnter={(e) => {
         if (currentLesson?.id !== lesson.id) {
-          e.currentTarget.style.backgroundColor = '#e5e7eb';
+          e.currentTarget.style.backgroundColor = isDark ? "#27272a" : "#e5e7eb";
         }
       }}
       onMouseLeave={(e) => {
         if (currentLesson?.id !== lesson.id) {
-          e.currentTarget.style.backgroundColor = 'transparent';
+          e.currentTarget.style.backgroundColor = "transparent";
         } else {
-          e.currentTarget.style.backgroundColor = '#e5e7eb';
+          e.currentTarget.style.backgroundColor = isDark ? "#27272a" : "#e5e7eb";
         }
       }}
     >
@@ -143,7 +150,7 @@ export default function LessonItem({
           <h5
             className={`text-xs sm:text-sm font-medium line-clamp-1 ${
               currentLesson?.id === lesson.id
-                ? "text-gray-900 font-semibold dark:text-gray-900"
+                ? "text-gray-900 font-semibold dark:text-zinc-100"
                 : "text-gray-700 dark:text-zinc-100"
             }`}
           >
@@ -153,7 +160,7 @@ export default function LessonItem({
             <div
               className={`flex items-center space-x-1 space-x-reverse text-xs text-gray-500 ${
                 currentLesson?.id === lesson.id
-                  ? "dark:text-gray-700"
+                  ? "dark:text-zinc-300"
                   : "dark:text-zinc-300"
               }`}
             >
@@ -164,7 +171,7 @@ export default function LessonItem({
               <div
                 className={`text-xs text-gray-500 ${
                   currentLesson?.id === lesson.id
-                    ? "dark:text-gray-700"
+                    ? "dark:text-zinc-300"
                     : "dark:text-zinc-300"
                 }`}
               >

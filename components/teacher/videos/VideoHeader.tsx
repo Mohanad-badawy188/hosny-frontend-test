@@ -27,7 +27,7 @@ export default function VideoHeader({
   
   console.log(course);
   return (
-    <div className="bg-white shadow-sm border-b">
+    <div className="bg-white shadow-sm border-b dark:border-border dark:bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-6">
           <div className="flex items-center">
@@ -39,12 +39,12 @@ export default function VideoHeader({
               />
             </div>
             <div className="mr-4">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">
                 {course ? course.title : enrolledCourse?.course.title}
               </h1>
               {teacher && (
                 <div 
-                  className="text-sm text-gray-600 cursor-pointer hover:text-[#873b6f] transition-colors"
+                  className="text-sm text-gray-600 cursor-pointer hover:text-[#873b6f] transition-colors dark:text-zinc-400 dark:hover:text-[#d4a5cf]"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (teacherId) {
@@ -63,10 +63,10 @@ export default function VideoHeader({
             {enrolledCourse && (
               <>
                 <div className="text-center mr-4">
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="text-sm font-medium text-gray-900 dark:text-zinc-100">
                     {enrolledCourse?.progress || 0}%
                   </div>
-                  <div className="text-xs text-gray-600">مكتمل</div>
+                  <div className="text-xs text-gray-600 dark:text-zinc-400">مكتمل</div>
                 </div>
                 <Progress
                   value={enrolledCourse?.progress || 0}
@@ -78,7 +78,7 @@ export default function VideoHeader({
             )}
             <Button
               variant="outline"
-              className="text-gray-600 border-gray-600 hover:bg-gray-50"
+              className="text-gray-600 border-gray-600 hover:bg-gray-50 dark:border-zinc-600 dark:bg-card dark:text-zinc-100 dark:hover:bg-zinc-800"
               onClick={onBackToCourse}
             >
               <ArrowRight className="w-4 h-4 mr-2" />
@@ -86,7 +86,7 @@ export default function VideoHeader({
             </Button>
             <Button
               variant="outline"
-              className="text-red-600 border-red-600 hover:bg-red-50"
+              className="text-red-600 border-red-600 hover:bg-red-50 dark:border-red-500/60 dark:text-red-400 dark:hover:bg-red-900/20"
               onClick={onLogout}
             >
               <LogOut className="w-4 h-4 mr-2" />

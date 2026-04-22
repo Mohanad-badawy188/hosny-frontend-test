@@ -38,7 +38,7 @@ export default function HeroSection() {
   return (
     <section
       dir="rtl"
-      className="relative flex min-h-[calc(100vh-80px)] w-full flex-col overflow-hidden bg-white pt-16 dark:bg-background lg:pt-0"
+      className="relative flex min-h-[calc(100vh-80px)] w-full flex-col overflow-hidden bg-white pt-[calc(4rem+var(--announcement-banner-height,0px))] dark:bg-background lg:pt-[var(--announcement-banner-height,0px)]"
     >
       {/* Soft pink radial gradient blob — right side (light) */}
       <div

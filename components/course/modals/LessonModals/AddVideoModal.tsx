@@ -18,6 +18,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { getVideoUrl } from "@/server-actions/teacher";
 import VideoPlayer from "../../../teacher/videos/VideoPlayer";
+import { authFetchWithRefresh } from "@/lib/client-auth";
 
 import { Lesson } from "@/types/course";
 
@@ -49,7 +50,7 @@ class DirectBunnyStreamUploader {
       // Step 1: Get signed URL from backend
       this.onProgress?.(0, "uploading");
 
-      const signedUrlResponse = await fetch(
+      const signedUrlResponse = await authFetchWithRefresh(
         `${this.baseUrl}/teacher/videos/signed-url`,
         {
           method: "POST",
@@ -436,7 +437,7 @@ export default function AddVideoModal({
       },
     };
     console.log(payload);
-    const lessonResponse = await fetch(
+    const lessonResponse = await authFetchWithRefresh(
       `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
         method: "POST",
@@ -504,7 +505,7 @@ export default function AddVideoModal({
       };
     }
 
-    const lessonResponse = await fetch(
+    const lessonResponse = await authFetchWithRefresh(
       `${process.env.NEXT_PUBLIC_API_URL}/teacher/lessons/${lessonId}`,
       {
         method: "PATCH",
@@ -608,18 +609,18 @@ export default function AddVideoModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div
-        className="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto dark:bg-card dark:border dark:border-border"
         dir="rtl"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold text-gray-800">
+          <h3 className="text-2xl font-bold text-gray-800 dark:text-zinc-100">
             {editLesson ? "تعديل الفيديو" : "إضافة فيديو جديد"}
           </h3>
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-500 hover:text-gray-700 dark:text-zinc-400 dark:hover:text-zinc-200"
             disabled={isUploading}
           >
             <X className="w-5 h-5" />
@@ -647,7 +648,7 @@ export default function AddVideoModal({
             <div>
               <Label
                 htmlFor="video-title"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 عنوان الفيديو *
               </Label>
@@ -662,7 +663,7 @@ export default function AddVideoModal({
             <div>
               <Label
                 htmlFor="video-description"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 وصف الفيديو
               </Label>
@@ -677,7 +678,7 @@ export default function AddVideoModal({
             <div>
               <Label
                 htmlFor="video-number"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 رقم الفيديو
               </Label>
@@ -708,7 +709,7 @@ export default function AddVideoModal({
             <div>
               <Label
                 htmlFor="video-notes"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 ملاحظات إضافية
               </Label>
@@ -749,7 +750,7 @@ export default function AddVideoModal({
             <div>
               <Label
                 htmlFor="video-duration"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 مدة الفيديو (بالدقائق) *
               </Label>
@@ -776,7 +777,7 @@ export default function AddVideoModal({
                   </div>
                 )}
                 {durationValue && !isDetectingDuration && (
-                  <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                  <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded dark:bg-zinc-800 dark:text-zinc-300">
                     {formatDuration(durationValue)}
                   </div>
                 )}
@@ -786,14 +787,14 @@ export default function AddVideoModal({
                   {errors.duration.message as string}
                 </p>
               )}
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-500 mt-1 dark:text-zinc-400">
                 سيتم اكتشاف المدة تلقائياً عند رفع الفيديو
               </p>
             </div>
           </div>
 
           <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
+            <Label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300">
               {existingVideoUrl ? "استبدال الفيديو (اختياري)" : "رفع الفيديو *"}
             </Label>
             <div
@@ -850,12 +851,12 @@ export default function AddVideoModal({
                 </div>
               ) : existingVideoUrl ? (
                 <div className="space-y-4">
-                  <div className="bg-gray-100 rounded-lg p-4">
+                  <div className="bg-gray-100 rounded-lg p-4 dark:bg-zinc-800">
                     {isLoadingVideo ? (
                       <div className="flex items-center justify-center h-32">
                         <div className="text-center">
                           <Loader2 className="w-6 h-6 animate-spin text-gray-500 mx-auto mb-2" />
-                          <p className="text-gray-600 text-xs">
+                          <p className="text-gray-600 text-xs dark:text-zinc-400">
                             جاري تحميل الفيديو...
                           </p>
                         </div>
@@ -870,7 +871,7 @@ export default function AddVideoModal({
                           videoUrl={existingVideoUrl}
                           isLoading={false}
                         />
-                        <p className="text-xs text-gray-500 text-center">
+                        <p className="text-xs text-gray-500 text-center dark:text-zinc-400">
                           هذا هو الفيديو الحالي. اسحب وأفلت فيديو جديد
                           لاستبداله.
                         </p>
@@ -882,10 +883,10 @@ export default function AddVideoModal({
                       <Play className="w-8 h-8 text-white" />
                     </div>
                     <div>
-                      <p className="text-lg font-semibold text-gray-900 mb-2">
+                      <p className="text-lg font-semibold text-gray-900 mb-2 dark:text-zinc-100">
                         اسحب وأفلت الفيديو هنا
                       </p>
-                      <p className="text-gray-600 mb-4">
+                      <p className="text-gray-600 mb-4 dark:text-zinc-400">
                         أو انقر لاختيار ملف من جهازك
                       </p>
                       <Button
@@ -894,7 +895,7 @@ export default function AddVideoModal({
                           document.getElementById("video-upload")?.click()
                         }
                         variant="outline"
-                        className="bg-white hover:bg-gray-50"
+                        className="bg-white hover:bg-gray-50 dark:bg-card dark:hover:bg-zinc-800"
                         disabled={isUploading}
                       >
                         <Upload className="w-4 h-4 ml-2" />
@@ -909,14 +910,14 @@ export default function AddVideoModal({
                     <Play className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <p className="text-lg font-semibold text-gray-900 mb-2">
+                    <p className="text-lg font-semibold text-gray-900 mb-2 dark:text-zinc-100">
                       اسحب وأفلت الفيديو هنا
                     </p>
-                    <p className="text-gray-600 mb-2">
+                    <p className="text-gray-600 mb-2 dark:text-zinc-400">
                       أو انقر لاختيار ملف من جهازك
                     </p>
                     <p className="text-sm text-gray-500 mb-2"></p>
-                    <p className="text-xs text-gray-400 mb-4">
+                    <p className="text-xs text-gray-400 mb-4 dark:text-zinc-500">
                       الصيغ المدعومة: MP4, AVI, MOV, WMV, FLV, WebM
                     </p>
                     <Button
@@ -925,7 +926,7 @@ export default function AddVideoModal({
                         document.getElementById("video-upload")?.click()
                       }
                       variant="outline"
-                      className="bg-white hover:bg-gray-50"
+                      className="bg-white hover:bg-gray-50 dark:bg-card dark:hover:bg-zinc-800"
                       disabled={isUploading}
                     >
                       <Upload className="w-4 h-4 ml-2" />
@@ -948,7 +949,7 @@ export default function AddVideoModal({
           {/* Upload Progress */}
           {isUploading && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm text-gray-600">
+              <div className="flex items-center justify-between text-sm text-gray-600 dark:text-zinc-300">
                 <span>{getStageText(uploadStage, uploadProgress)}</span>
                 <span>{uploadProgress.toFixed(0)}%</span>
               </div>
@@ -962,7 +963,7 @@ export default function AddVideoModal({
               </div>
 
               {/* Stage indicator */}
-              <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
+              <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500 dark:text-zinc-400">
                 <div
                   className={`w-2 h-2 rounded-full ${
                     uploadStage === "uploading" ||

@@ -154,16 +154,16 @@ export default function CardBasedQuestionTypeSelector({
     <div className="space-y-8" dir="rtl">
       {/* Header */}
       <div className="text-center">
-        <h3 className="text-2xl font-bold text-gray-900 mb-2">
+        <h3 className="text-2xl font-bold text-gray-900 mb-2 dark:text-zinc-100">
           اختر نوع السؤال
         </h3>
-        <p className="text-gray-600">اختر النوع المناسب من الأسئلة لاختبارك</p>
+        <p className="text-gray-600 dark:text-zinc-400">اختر النوع المناسب من الأسئلة لاختبارك</p>
       </div>
 
       {/* Popular Types */}
       <div>
         <div className="flex items-center gap-2 mb-4">
-          <h4 className="text-lg font-semibold text-gray-900">
+          <h4 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">
             الأسئلة المتاحة
           </h4>
           <Badge
@@ -193,7 +193,7 @@ export default function CardBasedQuestionTypeSelector({
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-center pt-0">
-                <p className="text-sm text-gray-600 leading-relaxed">
+                <p className="text-sm text-gray-600 leading-relaxed dark:text-zinc-400">
                   {questionType.description}
                 </p>
               </CardContent>
@@ -204,7 +204,7 @@ export default function CardBasedQuestionTypeSelector({
 
       {/* Other Types */}
       <div>
-        <h4 className="text-lg font-semibold text-gray-900 mb-4">
+        <h4 className="text-lg font-semibold text-gray-900 mb-4 dark:text-zinc-100">
           أنواع إضافية قريباً
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -225,7 +225,7 @@ export default function CardBasedQuestionTypeSelector({
                 >
                   {questionType.title}
                 </h5>
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-gray-600 dark:text-zinc-400">
                   {questionType.description}
                 </p>
               </CardContent>

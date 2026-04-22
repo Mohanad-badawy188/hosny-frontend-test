@@ -9,7 +9,7 @@ interface CourseHeaderProps {
 export default function CourseHeader({ course }: CourseHeaderProps) {
 
   return (
-    <header className="bg-white shadow-sm border-b">
+    <header className="bg-white shadow-sm border-b dark:border-border dark:bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-6">
           <div className="flex items-center">
@@ -21,7 +21,7 @@ export default function CourseHeader({ course }: CourseHeaderProps) {
               />
             </div>
             <div className="mr-4">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">
                 {course.title}
               </h1>
             </div>

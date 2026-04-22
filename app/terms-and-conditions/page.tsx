@@ -16,6 +16,7 @@ import {
   Home,
 } from "lucide-react";
 import Footer from "@/components/footer";
+import Navbar from "@/components/navbar";
 import Link from "next/link";
 
 export default function TermsAndConditions() {
@@ -227,11 +228,14 @@ export default function TermsAndConditions() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-background dark:text-foreground"
+      className="min-h-screen w-full bg-white text-foreground dark:bg-background"
       dir="rtl"
     >
+      <Navbar />
+
+      <div className="pt-24">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="border-b border-border bg-card shadow-sm">
         <div className="container mx-auto px-4 py-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -242,21 +246,23 @@ export default function TermsAndConditions() {
             <div className="flex items-center justify-between mb-4">
               <Link
                 href="/"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg border-2 transition-all duration-300 hover:shadow-md group"
-                style={{ borderColor: "#c44c6b", color: "#c44c6b" }}
+                className="group flex items-center gap-2 rounded-lg border-2 border-[#873B6F] px-4 py-2 text-[#873B6F] transition-all duration-300 hover:bg-[#873B6F]/5 hover:shadow-md dark:border-[#d4a5cf] dark:text-[#d4a5cf] dark:hover:bg-white/5"
               >
                 <Home className="w-5 h-5" strokeWidth={1.5} />
                 <span className="font-medium">العودة للرئيسية</span>
               </Link>
               <div className="flex items-center">
-                <FileText className="w-8 h-8 mr-4" style={{ color: "#c44c6b" }} strokeWidth={1.5} />
-                <h1 className="text-4xl font-bold text-gray-900">
+                <FileText
+                  className="mr-4 h-8 w-8 text-[#873B6F] dark:text-[#d4a5cf]"
+                  strokeWidth={1.5}
+                />
+                <h1 className="text-4xl font-bold text-foreground">
                   الشروط والأحكام
                 </h1>
               </div>
               <div className="w-32"></div>
             </div>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+            <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
               تنظم هذه الاتفاقية العلاقة التعاقدية بين منصة حسن وجميع مستخدميها
             </p>
           </motion.div>
@@ -271,32 +277,32 @@ export default function TermsAndConditions() {
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6 }}
-            className="bg-white rounded-xl shadow-sm border p-6 mb-8"
+            className="mb-8 rounded-xl border border-border bg-card p-6 shadow-sm"
           >
             <div className="flex justify-center">
-              <div className="bg-gray-100 rounded-lg p-1 flex">
+              <div className="flex rounded-lg bg-muted p-1">
                 <button
                   onClick={() => setActiveTab("student")}
-                  className={`px-6 py-3 rounded-md font-medium transition-all duration-300 flex items-center ${
+                  type="button"
+                  className={`flex items-center rounded-md px-6 py-3 font-medium transition-all duration-300 ${
                     activeTab === "student"
-                      ? "text-white shadow-md"
-                      : "text-gray-600 hover:text-[#c44c6b]"
+                      ? "bg-[#873B6F] text-white shadow-md dark:bg-primary dark:text-primary-foreground"
+                      : "text-muted-foreground hover:text-[#873B6F] dark:hover:text-[#d4a5cf]"
                   }`}
-                  style={activeTab === "student" ? { backgroundColor: "#c44c6b" } : {}}
                 >
-                  <GraduationCap className="w-5 h-5 ml-2" />
+                  <GraduationCap className="ml-2 h-5 w-5" />
                   للطالب
                 </button>
                 <button
                   onClick={() => setActiveTab("teacher")}
-                  className={`px-6 py-3 rounded-md font-medium transition-all duration-300 flex items-center ${
+                  type="button"
+                  className={`flex items-center rounded-md px-6 py-3 font-medium transition-all duration-300 ${
                     activeTab === "teacher"
-                      ? "text-white shadow-md"
-                      : "text-gray-600 hover:text-[#c44c6b]"
+                      ? "bg-[#873B6F] text-white shadow-md dark:bg-primary dark:text-primary-foreground"
+                      : "text-muted-foreground hover:text-[#873B6F] dark:hover:text-[#d4a5cf]"
                   }`}
-                  style={activeTab === "teacher" ? { backgroundColor: "#c44c6b" } : {}}
                 >
-                  <BookOpen className="w-5 h-5 ml-2" />
+                  <BookOpen className="ml-2 h-5 w-5" />
                   للمعلم
                 </button>
               </div>
@@ -311,31 +317,34 @@ export default function TermsAndConditions() {
                 initial={{ opacity: 0, x: -30 }}
                 animate={isInView ? { opacity: 1, x: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.3 }}
-                className="bg-white rounded-xl shadow-sm border p-6 sticky top-8"
+                className="sticky top-24 rounded-xl border border-border bg-card p-6 shadow-sm lg:top-28"
               >
-                <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                  <Eye className="w-5 h-5 ml-2" style={{ color: "#c44c6b" }} />
+                <h2 className="mb-6 flex items-center text-xl font-bold text-foreground">
+                  <Eye className="ml-2 h-5 w-5 text-[#873B6F] dark:text-[#d4a5cf]" />
                   محتويات الاتفاقية
                 </h2>
                        <div className="space-y-2">
                          {currentSections.map((section, index) => (
                            <motion.button
                              key={section.id}
+                             type="button"
                              onClick={() => handleSectionClick(section.id, index)}
                              initial={{ opacity: 0, x: -20 }}
                              animate={isInView ? { opacity: 1, x: 0 } : {}}
                              transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
-                             className={`flex items-center p-3 rounded-lg transition-all duration-300 group w-full text-right ${
+                             className={`group flex w-full items-center rounded-lg p-3 text-right transition-all duration-300 ${
                                index === activeSection
-                                 ? "text-white"
-                                 : "text-gray-600 hover:bg-pink-50 hover:text-[#c44c6b]"
+                                 ? "bg-[#873B6F] text-white dark:bg-primary dark:text-primary-foreground"
+                                 : "text-muted-foreground hover:bg-[#873B6F]/10 hover:text-[#873B6F] dark:hover:bg-white/5 dark:hover:text-[#d4a5cf]"
                              }`}
-                             style={index === activeSection ? { backgroundColor: "#c44c6b" } : {}}
                            >
-                             <section.icon className={`w-5 h-5 ml-3 ${
-                               index === activeSection ? "text-white" : ""
-                             }`}
-                             style={index !== activeSection ? { color: "#c44c6b" } : {}} />
+                             <section.icon
+                               className={`ml-3 h-5 w-5 ${
+                                 index === activeSection
+                                   ? "text-white dark:text-primary-foreground"
+                                   : "text-[#873B6F] dark:text-[#d4a5cf]"
+                               }`}
+                             />
                              <span className="text-sm font-medium">
                                {section.title}
                              </span>
@@ -355,11 +364,11 @@ export default function TermsAndConditions() {
                   initial={{ opacity: 0, y: 50 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ duration: 0.8, delay: sectionIndex * 0.2 }}
-                  className="bg-white rounded-xl shadow-sm border mb-8 overflow-hidden"
+                  className="mb-8 overflow-hidden rounded-xl border border-border bg-card shadow-sm"
                 >
-                  <div className="p-6" style={{ background: "linear-gradient(to right, #c44c6b, #c44c6b)" }}>
-                    <h2 className="text-2xl font-bold text-white flex items-center">
-                      <section.icon className="w-8 h-8 ml-3" />
+                  <div className="bg-[#873B6F] p-6 text-primary-foreground dark:bg-primary">
+                    <h2 className="flex items-center text-2xl font-bold">
+                      <section.icon className="ml-3 h-8 w-8" />
                       {section.title}
                     </h2>
                   </div>
@@ -374,7 +383,7 @@ export default function TermsAndConditions() {
                             duration: 0.6,
                             delay: sectionIndex * 0.2 + paragraphIndex * 0.1,
                           }}
-                          className="text-gray-700 leading-relaxed text-lg"
+                          className="text-lg leading-relaxed text-foreground"
                         >
                           {paragraph}
                         </motion.p>
@@ -388,7 +397,8 @@ export default function TermsAndConditions() {
           </div>
         </div>
       </div>
-      
+      </div>
+
       {/* Footer */}
       <Footer />
     </div>

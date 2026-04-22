@@ -138,16 +138,16 @@ export default function CoursePreviewCard({
 
           <CardContent className="p-4 sm:p-6">
             {/* Course Name and Price Row */}
-            <div className="flex items-start justify-between mb-4">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               {/* Course Name, Teacher, and Reviews - Left side */}
-              <div className="flex-1 text-right -mr-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 dark:text-zinc-100">
+              <div className="flex-1 text-right sm:-mr-2">
+                <h2 className="mb-2 text-lg sm:text-2xl font-bold text-gray-800 dark:text-zinc-100">
                   {course.title}
                 </h2>
                 {/* Teacher Name */}
                 {course.teacher && (
                   <div
-                    className="flex items-center gap-2 text-base text-gray-600 mb-2 cursor-pointer hover:text-[#c44c6b] transition-colors dark:text-zinc-300"
+                    className="mb-2 flex items-center gap-2 text-sm sm:text-base text-gray-600 cursor-pointer hover:text-[#c44c6b] transition-colors dark:text-zinc-300"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (course.teacher?.id) {
@@ -207,13 +207,13 @@ export default function CoursePreviewCard({
 
               {/* Price - Right side, stacked */}
               {!isOwner && !isEnrolled && (
-                <div className="flex flex-col items-end">
+                <div className="flex flex-col items-end self-end sm:self-auto">
                   {course.discountPercentage && course.price ? (
                     <>
                       {/* Discounted price - above */}
                       <div className="flex items-center gap-1 mb-1">
                         <span
-                          className="text-2xl font-black"
+                          className="text-xl sm:text-2xl font-black"
                           style={{ color: "#fbbf24" }}
                         >
                           {
@@ -223,7 +223,7 @@ export default function CoursePreviewCard({
                             ).currentPrice
                           }
                         </span>
-                        <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
+                        <img src="/SAR.svg" alt="SAR" className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
                       {/* Original price (crossed out) - below */}
                       <div className="flex items-center gap-1">
@@ -240,12 +240,12 @@ export default function CoursePreviewCard({
                   ) : (
                     <div className="flex items-center gap-1">
                       <span
-                        className="text-2xl font-black"
+                        className="text-xl sm:text-2xl font-black"
                         style={{ color: "#fbbf24" }}
                       >
                         {formatMoney(course.price)}
                       </span>
-                      <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
+                      <img src="/SAR.svg" alt="SAR" className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
                   )}
                 </div>

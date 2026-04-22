@@ -101,19 +101,19 @@ export default function CourseTabs({ course }: CourseTabsProps) {
         >
           <TabsTrigger
             value="overview"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
+            className="px-1.5 sm:px-3 text-xs sm:text-sm whitespace-normal leading-tight data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
           >
             نظرة عامة
           </TabsTrigger>
           <TabsTrigger
             value="outcomes"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
+            className="px-1.5 sm:px-3 text-xs sm:text-sm whitespace-normal leading-tight data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
           >
             مخرجات التعلم
           </TabsTrigger>
           <TabsTrigger
             value="faq"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
+            className="px-1.5 sm:px-3 text-xs sm:text-sm whitespace-normal leading-tight data-[state=active]:bg-white data-[state=active]:shadow-sm text-right text-[#873b6f] data-[state=active]:text-[#873b6f] dark:text-[#d4a5cf] dark:data-[state=active]:bg-card dark:data-[state=active]:text-[#e891a8]"
           >
             الأسئلة
           </TabsTrigger>
@@ -184,7 +184,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                       className="p-3 bg-gradient-to-br from-[#dbe1e3]/35 via-[#dbe1e3]/30 to-[#dbe1e3]/35 backdrop-blur-2xl border-b border-white/30 dark:from-zinc-800/80 dark:via-zinc-800/70 dark:to-zinc-800/80 dark:border-b dark:border-white/10"
                       dir="rtl"
                     >
-                      <div className="flex items-center justify-between gap-24">
+                      <div className="flex items-center justify-between gap-2 sm:gap-4 lg:gap-24">
                         <div
                           className="flex items-center space-x-2 space-x-reverse flex-1 cursor-pointer"
                           onClick={() => toggleModule(module.id)}
@@ -194,12 +194,12 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                             {index + 1}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-semibold text-gray-900 text-base leading-tight dark:text-zinc-100">
+                            <h4 className="font-semibold text-gray-900 text-sm sm:text-base leading-tight dark:text-zinc-100">
                               {module.title}
                             </h4>
                           </div>
                           {hasFreePreview && (
-                            <span className="text-sm text-green-600 font-semibold flex-shrink-0">
+                            <span className="text-xs sm:text-sm text-green-600 font-semibold flex-shrink-0">
                               تجربة مجانية
                             </span>
                           )}
@@ -305,7 +305,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center space-x-1.5 space-x-reverse">
-                                      <h5 className="font-medium text-gray-900 text-base leading-tight truncate dark:text-zinc-100">
+                                      <h5 className="font-medium text-gray-900 text-sm sm:text-base leading-tight truncate dark:text-zinc-100">
                                         {lesson.title}
                                       </h5>
                                       {isClickable && (

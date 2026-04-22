@@ -153,23 +153,23 @@ export default function LessonItem({
 
   return (
     <>
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
+      <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors dark:bg-zinc-900 dark:hover:bg-zinc-800">
         <div className="flex items-center space-x-2.5 space-x-reverse">
           <div className="flex items-center space-x-2 space-x-reverse">
             {dragHandleProps && (
               <div
                 {...dragHandleProps.attributes}
                 {...dragHandleProps.listeners}
-                className="flex items-center cursor-grab active:cursor-grabbing hover:bg-slate-200 p-1.5 rounded transition-colors"
+                className="flex items-center cursor-grab active:cursor-grabbing hover:bg-slate-200 p-1.5 rounded transition-colors dark:hover:bg-zinc-700"
               >
-                <GripVertical className="w-4 h-4 text-slate-400" />
+                <GripVertical className="w-4 h-4 text-slate-400 dark:text-zinc-500" />
               </div>
             )}
-            <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold text-sm">
+            <div className="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold text-sm dark:bg-zinc-700 dark:text-zinc-200">
               {lesson.order}
             </div>
             <div
-              className={`w-12 h-12 bg-slate-200 rounded-lg flex items-center justify-center relative overflow-hidden cursor-pointer hover:opacity-80 transition-opacity ${getLessonIconColor(
+              className={`w-12 h-12 bg-slate-200 rounded-lg flex items-center justify-center relative overflow-hidden cursor-pointer hover:opacity-80 transition-opacity dark:bg-zinc-700 ${getLessonIconColor(
                 lesson.type || "VIDEO"
               )}`}
               onClick={handleLessonClick}
@@ -192,7 +192,7 @@ export default function LessonItem({
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-0.5">
-              <h4 className="font-semibold text-slate-900">{lesson.title}</h4>
+              <h4 className="font-semibold text-slate-900 dark:text-zinc-100">{lesson.title}</h4>
               <Badge
                 variant="outline"
                 className={`text-xs ${getLessonBadgeColor(
@@ -210,19 +210,19 @@ export default function LessonItem({
                 </Badge>
               )}
             </div>
-            <p className="text-sm text-slate-600">{lesson.description}</p>
+            <p className="text-sm text-slate-600 dark:text-zinc-400">{lesson.description}</p>
             <div className="flex items-center gap-3 mt-1">
-              <div className="flex items-center gap-1 text-xs text-slate-500">
+              <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-zinc-400">
                 <Clock className="w-3 h-3" />
                 {lesson.duration} دقيقة
               </div>
               {lesson.type === "QUIZ" && lesson.quiz && (
-                <div className="flex items-center gap-1 text-xs text-slate-500">
+                <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-zinc-400">
                   <Award className="w-3 h-3" />
                   {lesson.quiz.questions?.length || 0} سؤال
                 </div>
               )}
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 {formatDate(lesson.createdAt)}
               </p>
             </div>

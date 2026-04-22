@@ -51,7 +51,7 @@ export default function QuestionRenderer({
             <img
               src={content}
               alt={alt}
-              className="w-full h-auto rounded-lg border border-gray-200"
+              className="w-full h-auto rounded-lg border border-gray-200 dark:border-zinc-700"
             />
           </div>
         );
@@ -69,7 +69,7 @@ export default function QuestionRenderer({
           <div className="w-full max-w-md mx-auto">
             <video
               controls
-              className="w-full rounded-lg border border-gray-200"
+              className="w-full rounded-lg border border-gray-200 dark:border-zinc-700"
               crossOrigin="anonymous"
             >
               <source src={getVideoSourceUrl(content)} type="video/mp4" />
@@ -105,7 +105,7 @@ export default function QuestionRenderer({
         {/* Question Content */}
         <div className="space-y-4">
           {question.questionText && (
-            <p className="text-gray-900 font-medium">{question.questionText}</p>
+            <p className="text-gray-900 font-medium dark:text-zinc-100">{question.questionText}</p>
           )}
 
           {question.questionImage &&
@@ -150,7 +150,7 @@ export default function QuestionRenderer({
               );
 
               // Determine the styling based on review mode
-              let optionStyle = "border-gray-200";
+              let optionStyle = "border-gray-200 dark:border-zinc-700";
               if (reviewMode) {
                 if (isCorrect) {
                   optionStyle = "bg-green-50 border-green-200";
@@ -176,7 +176,7 @@ export default function QuestionRenderer({
                   <Label htmlFor={option.id} className="flex-1 cursor-pointer">
                     <div className="space-y-2">
                       {option.optionText && (
-                        <p className="text-gray-900">{option.optionText}</p>
+                        <p className="text-gray-900 dark:text-zinc-100">{option.optionText}</p>
                       )}
                       {option.optionImage &&
                         renderMediaContent("IMAGE", option.optionImage, "خيار")}
@@ -226,7 +226,7 @@ export default function QuestionRenderer({
               const isCorrect = option.isCorrect;
 
               // Determine the styling based on review mode
-              let optionStyle = "border-gray-200";
+              let optionStyle = "border-gray-200 dark:border-zinc-700";
               if (reviewMode) {
                 if (isCorrect) {
                   optionStyle = "bg-green-50 border-green-200";
@@ -265,7 +265,7 @@ export default function QuestionRenderer({
                   <Label htmlFor={option.id} className="flex-1 cursor-pointer">
                     <div className="space-y-2">
                       {option.optionText && (
-                        <p className="text-gray-900">{option.optionText}</p>
+                        <p className="text-gray-900 dark:text-zinc-100">{option.optionText}</p>
                       )}
                       {option.optionImage &&
                         renderMediaContent("IMAGE", option.optionImage, "خيار")}
@@ -343,7 +343,7 @@ export default function QuestionRenderer({
                   (isFalseOption && currentAnswer?.answerBoolean === false);
 
               // Determine styling
-              let optionStyle = "border-gray-200";
+              let optionStyle = "border-gray-200 dark:border-zinc-700";
               if (reviewMode) {
                 if (isCorrectOption) {
                   optionStyle = "bg-green-50 border-green-200";
@@ -415,7 +415,7 @@ export default function QuestionRenderer({
                         إجابتك:
                       </span>
                     </div>
-                    <div className="bg-white border border-blue-200 rounded p-2">
+                    <div className="bg-white border border-blue-200 rounded p-2 dark:bg-zinc-800 dark:border-blue-800/50">
                       <span className="text-sm text-blue-700">
                         {userAnswer.answerText}
                       </span>
@@ -431,7 +431,7 @@ export default function QuestionRenderer({
                       الإجابة الصحيحة:
                     </span>
                   </div>
-                  <div className="bg-white border border-green-200 rounded p-2">
+                  <div className="bg-white border border-green-200 rounded p-2 dark:bg-zinc-800 dark:border-green-800/50">
                     <span className="text-sm text-green-700">
                       <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{question.options.find((opt) => opt.isCorrect)
                         ?.optionText || "لا توجد إجابة صحيحة محددة"}</span>
@@ -515,7 +515,7 @@ export default function QuestionRenderer({
                     إجابتك:
                   </span>
                 </div>
-                <div className="bg-white border border-blue-200 rounded p-2">
+                <div className="bg-white border border-blue-200 rounded p-2 dark:bg-zinc-800 dark:border-blue-800/50">
                   <span className="text-sm text-blue-700">
                     <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{userAnswer?.answerText || "لا توجد إجابة"}</span>
                   </span>
@@ -544,7 +544,7 @@ export default function QuestionRenderer({
                     إجابتك:
                   </span>
                 </div>
-                <div className="bg-white border border-blue-200 rounded p-2 max-h-40 overflow-y-auto">
+                <div className="bg-white border border-blue-200 rounded p-2 max-h-40 overflow-y-auto dark:bg-zinc-800 dark:border-blue-800/50">
                   <span className="text-sm text-blue-700 whitespace-pre-wrap">
                     <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{userAnswer?.answerText || "لا توجد إجابة"}</span>
                   </span>
@@ -582,7 +582,7 @@ export default function QuestionRenderer({
                           إجابتك:
                         </span>
                       </div>
-                      <div className="bg-white border border-blue-200 rounded p-2">
+                      <div className="bg-white border border-blue-200 rounded p-2 dark:bg-zinc-800 dark:border-blue-800/50">
                         <span className="text-sm text-blue-700">
                           {userAnswer.answerNumber}
                         </span>
@@ -598,7 +598,7 @@ export default function QuestionRenderer({
                       الإجابة الصحيحة:
                     </span>
                   </div>
-                  <div className="bg-white border border-green-200 rounded p-2">
+                  <div className="bg-white border border-green-200 rounded p-2 dark:bg-zinc-800 dark:border-green-800/50">
                     <span className="text-sm text-green-700">
                       <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>{question.options.find((opt) => opt.isCorrect)
                         ?.optionText || "لا توجد إجابة صحيحة محددة"}</span>

@@ -201,19 +201,19 @@ export default function CourseCard({
 
         <CardContent className="p-3 flex-1 flex flex-col gap-1.5">
           {/* Course Title and Price */}
-          <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <motion.h3
-              className="flex-1 text-lg font-bold text-gray-800 transition-colors group-hover:text-gray-900 dark:text-zinc-100 dark:group-hover:text-white"
+              className="flex-1 text-base sm:text-lg font-bold text-gray-800 transition-colors group-hover:text-gray-900 dark:text-zinc-100 dark:group-hover:text-white"
               whileHover={{ scale: 1.02 }}
             >
               {course.title}
             </motion.h3>
-            <div className="flex flex-col items-end ml-1 mt-0 relative">
+            <div className="relative ml-0 sm:ml-1 mt-0 flex flex-col items-end self-end sm:self-auto">
               {course.discountPercentage && course.price ? (
                 <>
                   <div className="flex items-center gap-1">
                     <span
-                      className="text-2xl font-bold"
+                      className="text-xl sm:text-2xl font-bold"
                       style={{ color: "#fda04a" }}
                     >
                       {
@@ -223,7 +223,7 @@ export default function CourseCard({
                         ).currentPrice
                       }
                     </span>
-                    <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
+                    <img src="/SAR.svg" alt="SAR" className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="text-sm text-gray-500 line-through dark:text-zinc-400">
@@ -244,19 +244,19 @@ export default function CourseCard({
               ) : (
                 <div className="flex items-center gap-1">
                   <span
-                    className="text-2xl font-bold"
+                    className="text-xl sm:text-2xl font-bold"
                     style={{ color: "#fda04a" }}
                   >
                     {formatMoney(course.price)}
                   </span>
-                  <img src="/SAR.svg" alt="SAR" className="w-6 h-6" />
+                  <img src="/SAR.svg" alt="SAR" className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
               )}
               {resolvedUniversityImage && (
                 <img
                   src={resolvedUniversityImage}
                   alt={course.university?.name || "University logo"}
-                  className="h-[124px] w-auto object-contain absolute right-0 top-[65%] pointer-events-none"
+                  className="hidden sm:block h-[124px] w-auto object-contain absolute right-0 top-[65%] pointer-events-none"
                 />
               )}
             </div>

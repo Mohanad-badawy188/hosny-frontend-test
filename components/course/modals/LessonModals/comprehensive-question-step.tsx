@@ -106,7 +106,7 @@ function SortableQuestionItem({
     <Card
       ref={setNodeRef}
       style={style}
-      className={`border-2 border-gray-200 hover:border-[#c44c6b] transition-colors ${
+      className={`border-2 border-gray-200 hover:border-[#c44c6b] transition-colors dark:border-border dark:bg-card ${
         isDragging ? "shadow-lg z-50" : ""
       }`}
     >
@@ -132,13 +132,13 @@ function SortableQuestionItem({
                   {questionTypeLabels[question.type]}
                 </Badge>
               </div>
-              <h4 className="font-medium text-gray-900 leading-relaxed text-right flex items-start">
+              <h4 className="font-medium text-gray-900 leading-relaxed text-right flex items-start dark:text-zinc-100">
                 {question.questionText || question.questionImage
                   ? question.questionText || "سؤال بالصورة"
                   : "سؤال بدون نص"}
               </h4>
               {question.explanation && (
-                <p className="text-sm text-gray-600 mt-1 text-right">
+                <p className="text-sm text-gray-600 mt-1 text-right dark:text-zinc-400">
                   {question.explanation}
                 </p>
               )}
@@ -186,7 +186,7 @@ function SortableQuestionItem({
                     : "bg-gray-50 border border-gray-200 text-gray-700"
                 }`}
               >
-                <div className="w-6 h-6 rounded-full bg-white border-2 border-current flex items-center justify-center text-xs font-bold">
+                <div className="w-6 h-6 rounded-full bg-white border-2 border-current flex items-center justify-center text-xs font-bold dark:bg-zinc-800">
                   {optIndex + 1}
                 </div>
                 <span className="flex-1 text-right">
@@ -391,14 +391,14 @@ export default function ComprehensiveQuestionStep({
   return (
     <div className="space-y-6">
       {/* Header with stats and actions */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4">
+      <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4 dark:border-blue-800/40 dark:from-blue-950/20 dark:to-purple-950/20">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 dark:text-zinc-100">
               <FileQuestion className="w-5 h-5 text-blue-600" />
               إدارة الأسئلة
             </h3>
-            <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
+            <div className="flex items-center gap-4 mt-2 text-sm text-gray-600 dark:text-zinc-400">
               <span className="flex items-center gap-1">
                 سؤال
                 <Badge variant="outline" className="bg-blue-100 text-blue-800">
@@ -440,7 +440,7 @@ export default function ComprehensiveQuestionStep({
 
       {/* Search and Filter */}
       {quizData.questions.length > 0 && (
-        <Card className="border-2 border-gray-200">
+        <Card className="border-2 border-gray-200 dark:border-border dark:bg-card">
           <CardContent className="p-4">
             <div className="flex items-center gap-4">
               <div className="flex-1 relative">
@@ -484,15 +484,15 @@ export default function ComprehensiveQuestionStep({
 
       {/* Questions List */}
       {filteredQuestions.length === 0 ? (
-        <Card className="border-2 border-dashed border-gray-300">
+        <Card className="border-2 border-dashed border-gray-300 dark:border-zinc-700 dark:bg-card">
           <CardContent className="text-center py-12">
             <FileQuestion className="w-16 h-16 mx-auto text-gray-400 mb-4" />
             {quizData.questions.length === 0 ? (
               <>
-                <h4 className="text-lg font-medium text-gray-900 mb-2">
+                <h4 className="text-lg font-medium text-gray-900 mb-2 dark:text-zinc-100">
                   ابدأ بإضافة الأسئلة
                 </h4>
-                <p className="text-gray-600 mb-4">
+                <p className="text-gray-600 mb-4 dark:text-zinc-400">
                   قم بإنشاء أسئلة متنوعة لاختبار معارف طلابك
                 </p>
                 <Button
@@ -505,10 +505,10 @@ export default function ComprehensiveQuestionStep({
               </>
             ) : (
               <>
-                <h4 className="text-lg font-medium text-gray-900 mb-2">
+                <h4 className="text-lg font-medium text-gray-900 mb-2 dark:text-zinc-100">
                   لا توجد أسئلة تطابق البحث
                 </h4>
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-zinc-400">
                   حاول تعديل كلمات البحث أو الفلتر
                 </p>
               </>

@@ -228,9 +228,9 @@ export default function TeacherVideoPage() {
                   currentLesson?.textLesson?.content ??
                   "";
                 return (
-                  <div className="w-full min-h-[200px] bg-white rounded-xl border border-gray-200 p-6 overflow-y-auto">
+                  <div className="w-full min-h-[200px] bg-white rounded-xl border border-gray-200 p-6 overflow-y-auto dark:border-border dark:bg-card">
                     <div
-                      className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700"
+                      className="prose prose-slate max-w-none whitespace-pre-wrap text-gray-700 dark:prose-invert dark:text-zinc-200"
                       dir="rtl"
                     >
                       {textContent || "لا يوجد محتوى."}
@@ -239,8 +239,8 @@ export default function TeacherVideoPage() {
                 );
               })()
             ) : (
-              <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                <p className="text-gray-500">نوع المحتوى غير مدعوم</p>
+              <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center dark:bg-zinc-900">
+                <p className="text-gray-500 dark:text-zinc-400">نوع المحتوى غير مدعوم</p>
               </div>
             )}
           </div>

@@ -115,6 +115,13 @@ const config: Config = {
   			'marquee-rtl': {
   				'0%': { transform: 'translateX(0)' },
   				'100%': { transform: 'translateX(50%)' }
+  			},
+  			'bell-shake': {
+  				'0%, 100%': { transform: 'rotate(0deg)' },
+  				'20%': { transform: 'rotate(14deg)' },
+  				'40%': { transform: 'rotate(-12deg)' },
+  				'60%': { transform: 'rotate(10deg)' },
+  				'80%': { transform: 'rotate(-8deg)' }
   			}
   		},
   		animation: {
@@ -122,7 +129,8 @@ const config: Config = {
   			'accordion-up': 'accordion-up 0.2s ease-out',
   			'spin-slow': 'spin-slow 9s linear infinite',
   			'pendulum': 'pendulum 12s cubic-bezier(0.4, 0, 0.2, 1) infinite',
-  			'marquee-rtl': 'marquee-rtl 40s linear infinite'
+  			'marquee-rtl': 'marquee-rtl 40s linear infinite',
+  			'bell-shake': 'bell-shake 0.45s ease-in-out infinite'
   		}
   	}
   },

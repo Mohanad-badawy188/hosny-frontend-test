@@ -20,20 +20,20 @@ export default function SimplifiedQuizInfoStep({
   return (
     <div className="space-y-6" dir="rtl">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-6">
+      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-6 dark:border-purple-800/40 dark:from-purple-950/30 dark:to-pink-950/20">
         <div className="flex items-center justify-center gap-3 mb-3">
           <FileQuestion className="w-8 h-8 text-purple-600" />
-          <h3 className="text-2xl font-bold text-purple-900">إعداد الاختبار</h3>
+          <h3 className="text-2xl font-bold text-purple-900 dark:text-purple-200">إعداد الاختبار</h3>
         </div>
-        <p className="text-purple-700 text-center">
+        <p className="text-purple-700 text-center dark:text-purple-300">
           أدخل المعلومات الأساسية للاختبار الخاص بك
         </p>
       </div>
 
       {/* Quiz Basic Info */}
-      <Card className="border-2 border-gray-200">
+      <Card className="border-2 border-gray-200 dark:border-border dark:bg-card">
         <CardHeader>
-          <CardTitle className="text-lg text-gray-900 flex items-center gap-2">
+          <CardTitle className="text-lg text-gray-900 flex items-center gap-2 dark:text-zinc-100">
             <FileQuestion className="w-5 h-5 text-purple-600" />
             معلومات الاختبار
           </CardTitle>
@@ -147,8 +147,8 @@ export default function SimplifiedQuizInfoStep({
       </Card> */}
 
       {/* Next Step Hint */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-blue-800 text-center">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 dark:border-blue-800/50 dark:bg-blue-950/30">
+        <p className="text-blue-800 text-center dark:text-blue-200">
           <strong>الخطوة التالية:</strong> إضافة الأسئلة والخيارات
         </p>
       </div>

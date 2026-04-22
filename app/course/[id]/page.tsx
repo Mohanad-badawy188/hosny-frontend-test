@@ -254,7 +254,7 @@ export default function CourseOverviewPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-8 items-start">
           {/* Sticky Course Card Column */}
-          <div className="lg:col-span-1 order-1 lg:order-1 mt-8">
+          <div className="lg:col-span-1 order-1 lg:order-1 mt-4 sm:mt-8">
             <div
               ref={cardRef}
               className={isSticky ? "lg:sticky lg:top-8" : "lg:relative"}
@@ -274,7 +274,7 @@ export default function CourseOverviewPage() {
             <CourseOverview course={course} />
 
             {/* Course Tabs - Directly under overview */}
-            <div className="-mt-4">
+            <div className="mt-0 sm:-mt-4">
               <CourseTabs course={course} />
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function CourseOverviewPage() {
 
         {/* Related Courses */}
         {relatedCourses.length > 0 && (
-          <div ref={relatedCoursesRef} className="mt-12">
+          <div ref={relatedCoursesRef} className="mt-10 sm:mt-12">
             <RelatedCourses courses={relatedCourses} />
           </div>
         )}

@@ -1,7 +1,14 @@
 "use server";
 
 import { api } from "@/lib/api";
+import {
+  parseColorKey,
+  parseIconKey,
+} from "@/lib/notification-appearance";
 import { Category, EnrolledCourse as EnrolledCourseType } from "@/types/course";
+import type { StudentNotification } from "@/types/notification";
+
+export type { StudentNotification } from "@/types/notification";
 
 // Types for student statistics
 export interface StudentStats {
@@ -476,18 +483,60 @@ export async function updateStudentProfile(
   }
 }
 
-// Notification Types
-export interface StudentNotification {
-  id: string;
-  courseId: string;
-  header: string;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-  course?: {
-    id: string;
-    title: string;
+function normalizeStudentNotification(raw: unknown): StudentNotification {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Invalid notification payload");
+  }
+  const r = raw as Record<string, unknown>;
+
+  const scheduledRaw = r.scheduledDate ?? r.scheduled_date;
+  const scheduledDate =
+    typeof scheduledRaw === "string" && scheduledRaw.trim()
+      ? scheduledRaw.trim().slice(0, 10)
+      : null;
+
+  const readRaw = r.readAt ?? r.read_at;
+  const readAt =
+    readRaw === null
+      ? null
+      : typeof readRaw === "string"
+        ? readRaw
+        : undefined;
+
+  const courseRaw = r.course;
+  let course: StudentNotification["course"];
+  if (courseRaw && typeof courseRaw === "object") {
+    const c = courseRaw as Record<string, unknown>;
+    if (typeof c.id === "string" && typeof c.title === "string") {
+      course = { id: c.id, title: c.title };
+    }
+  }
+
+  return {
+    id: String(r.id ?? ""),
+    courseId: String(r.courseId ?? r.course_id ?? ""),
+    header: typeof r.header === "string" ? r.header : "",
+    description: typeof r.description === "string" ? r.description : "",
+    createdAt: String(r.createdAt ?? r.created_at ?? ""),
+    updatedAt: String(r.updatedAt ?? r.updated_at ?? ""),
+    scheduledDate,
+    colorKey: parseColorKey(r.colorKey ?? r.color_key) ?? undefined,
+    iconKey: parseIconKey(r.iconKey ?? r.icon_key) ?? undefined,
+    course,
+    readAt,
   };
+}
+
+function normalizeStudentNotificationsList(raw: unknown): StudentNotification[] {
+  let list: unknown[] = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (raw && typeof raw === "object") {
+    const o = raw as Record<string, unknown>;
+    if (Array.isArray(o.notifications)) list = o.notifications as unknown[];
+    else if (Array.isArray(o.data)) list = o.data as unknown[];
+  }
+  return list.map((item) => normalizeStudentNotification(item));
 }
 
 /** Result returned to the client (avoids Next.js stripping thrown messages in production). */
@@ -563,23 +612,44 @@ export async function getStudentNotifications(): Promise<
   StudentNotification[]
 > {
   try {
-    const response = await api.get<StudentNotification[]>(
-      "/student/notifications"
-    );
+    const response = await api.get("/student/notifications");
     console.log("response", response);
-    // Handle different response formats
-    if (Array.isArray(response)) {
-      return response;
-    } else if (response && Array.isArray((response as any).notifications)) {
-      return (response as any).notifications;
-    } else if (response && Array.isArray((response as any).data)) {
-      return (response as any).data;
-    } else {
-      console.error("Unexpected notifications response format:", response);
-      return [];
-    }
+    return normalizeStudentNotificationsList(response);
   } catch (error: any) {
     console.error("Error fetching student notifications:", error);
     throw new Error(error.message || "Failed to fetch student notifications");
+  }
+}
+
+/**
+ * Mark a notification as read for the current student (idempotent).
+ */
+export async function markStudentNotificationRead(
+  notificationId: string
+): Promise<StudentNotification> {
+  try {
+    const response = await api.put(
+      `/student/notifications/${notificationId}/read`,
+      {}
+    );
+    const rawPayload =
+      response &&
+      typeof response === "object" &&
+      "notification" in response &&
+      (response as Record<string, unknown>).notification
+        ? (response as Record<string, unknown>).notification
+        : response;
+    const merged =
+      rawPayload && typeof rawPayload === "object"
+        ? {
+            ...(rawPayload as Record<string, unknown>),
+            id:
+              (rawPayload as Record<string, unknown>).id ?? notificationId,
+          }
+        : { id: notificationId, readAt: new Date().toISOString() };
+    return normalizeStudentNotification(merged);
+  } catch (error: any) {
+    console.error("Error marking notification read:", error);
+    throw new Error(error.message || "Failed to mark notification as read");
   }
 }

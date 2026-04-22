@@ -1,15 +1,13 @@
 "use client";
 
 import { getCurrentUser, User } from "@/server-actions/auth";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
+  Bell,
   ChevronLeft,
   ChevronRight,
   User as UserIcon,
   UserCircle,
-  BookOpen,
-  FileText,
-  ClipboardList,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -28,9 +26,16 @@ import {
   updateStudentProfile,
   University,
   getStudentNotifications,
+  markStudentNotificationRead,
   StudentNotification,
+  getEnrolledCourses,
 } from "@/server-actions/student";
-import { getEnrolledCourses } from "@/server-actions/student";
+import {
+  NOTIFICATION_CALENDAR_TINT_BG,
+  NOTIFICATION_COLOR_HEX,
+  getNotificationLucideIcon,
+  type NotificationColorKey,
+} from "@/lib/notification-appearance";
 
 export default function StudentSidebar() {
   const [user, setUser] = useState<User | null>(null);
@@ -52,6 +57,8 @@ export default function StudentSidebar() {
   const [allNotifications, setAllNotifications] = useState<
     StudentNotification[]
   >([]);
+  /** Brief scale-up on the bell wrapper; avoids clashing transform with `animate-bell-shake` on the icon */
+  const [bellEnlargeActive, setBellEnlargeActive] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -166,7 +173,6 @@ export default function StudentSidebar() {
 
   const currentMonth = monthNames[currentDate.getMonth()];
   const currentYear = currentDate.getFullYear();
-  const today = currentDate.getDate();
 
   const daysInMonth = new Date(
     currentDate.getFullYear(),
@@ -230,37 +236,50 @@ export default function StudentSidebar() {
     return `${day} ${month} ${year}`;
   };
 
-  // Helper function to get icon for notification type
-  const getNotificationIcon = (header: string) => {
-    if (
-      header.includes("درس") ||
-      header.includes("lesson") ||
-      header.includes("Lesson")
-    ) {
-      return BookOpen;
-    } else if (
-      header.includes("اختبار") ||
-      header.includes("quiz") ||
-      header.includes("Quiz") ||
-      header.includes("exam") ||
-      header.includes("Exam")
-    ) {
-      return ClipboardList;
-    } else if (
-      header.includes("واجب") ||
-      header.includes("assignment") ||
-      header.includes("Assignment") ||
-      header.includes("homework") ||
-      header.includes("Homework")
-    ) {
-      return FileText;
-    }
-    return BookOpen; // Default icon
+  const notificationCalendarDateString = (
+    notification: StudentNotification
+  ): string => {
+    const raw = notification.scheduledDate?.trim();
+    if (raw) return raw.slice(0, 10);
+    return getDateString(new Date(notification.createdAt));
   };
 
-  // Helper function to get icon color for notification type
-  const getNotificationIconColor = (header: string) => {
-    return "text-yellow-600";
+  const hasUnreadNotifications = allNotifications.some(
+    (n) => n.readAt == null || n.readAt === ""
+  );
+
+  /** Slight enlarge for 2s when unread exists; re-triggers when unread goes false→true again */
+  useEffect(() => {
+    if (!hasUnreadNotifications) {
+      setBellEnlargeActive(false);
+      return;
+    }
+    setBellEnlargeActive(true);
+    const shrink = window.setTimeout(() => setBellEnlargeActive(false), 2000);
+    return () => window.clearTimeout(shrink);
+  }, [hasUnreadNotifications]);
+
+  const handleNotificationOpen = async (notification: StudentNotification) => {
+    if (notification.readAt) return;
+    try {
+      const updated = await markStudentNotificationRead(notification.id);
+      const readAt =
+        updated.readAt ?? new Date().toISOString();
+      setAllNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notification.id ? { ...n, readAt } : n
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      setAllNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notification.id
+            ? { ...n, readAt: new Date().toISOString() }
+            : n
+        )
+      );
+    }
   };
 
   // Helper function to format time from ISO date string
@@ -294,10 +313,8 @@ export default function StudentSidebar() {
     // Filter notifications that match the selected date (ignoring time)
     // Note: new Date(notification.createdAt) automatically converts UTC to local timezone
     const filtered = allNotifications.filter((notification) => {
-      const notificationDate = new Date(notification.createdAt);
-      // Convert UTC date to local date string for comparison
-      const notificationDateString = getDateString(notificationDate);
-
+      const notificationDateString =
+        notificationCalendarDateString(notification);
       return notificationDateString === selectedDateString;
     });
     return filtered;
@@ -544,19 +561,37 @@ export default function StudentSidebar() {
         <Card className="border border-gray-200 shadow-sm mb-6 rounded-xl dark:border-border dark:bg-card/80">
           <CardContent className="p-3">
             {/* Calendar Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-3 gap-2">
               <button
+                type="button"
                 onClick={() => navigateMonth("prev")}
-                className="p-1 rounded-lg hover:bg-gray-100 transition-colors dark:hover:bg-zinc-800"
+                className="p-1 rounded-lg hover:bg-gray-100 transition-colors dark:hover:bg-zinc-800 shrink-0"
               >
                 <ChevronRight className="w-3.5 h-3.5 text-gray-600 dark:text-zinc-400" />
               </button>
-              <h4 className="text-xs font-semibold text-gray-900 dark:text-zinc-100">
-                {currentMonth} {currentYear}
-              </h4>
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
+                <span
+                  className={`inline-flex origin-center shrink-0 transition-transform duration-300 ease-out will-change-transform ${
+                    bellEnlargeActive ? "scale-[1.14]" : "scale-100"
+                  }`}
+                >
+                  <Bell
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      hasUnreadNotifications
+                        ? "animate-bell-shake text-[#873b6f]"
+                        : "text-gray-400 dark:text-zinc-500"
+                    }`}
+                    aria-hidden
+                  />
+                </span>
+                <h4 className="text-xs font-semibold text-gray-900 dark:text-zinc-100 truncate text-center">
+                  {currentMonth} {currentYear}
+                </h4>
+              </div>
               <button
+                type="button"
                 onClick={() => navigateMonth("next")}
-                className="p-1 rounded-lg hover:bg-gray-100 transition-colors dark:hover:bg-zinc-800"
+                className="p-1 rounded-lg hover:bg-gray-100 transition-colors dark:hover:bg-zinc-800 shrink-0"
               >
                 <ChevronLeft className="w-3.5 h-3.5 text-gray-600 dark:text-zinc-400" />
               </button>
@@ -584,7 +619,6 @@ export default function StudentSidebar() {
                   selectedDate.getMonth() === currentDate.getMonth() &&
                   selectedDate.getFullYear() === currentDate.getFullYear();
 
-                // Check if this day has notifications
                 const dayDate =
                   day !== null
                     ? new Date(
@@ -593,15 +627,48 @@ export default function StudentSidebar() {
                         day
                       )
                     : null;
-                const hasNotifications = dayDate
-                  ? allNotifications.some((notification) => {
-                      const notificationDate = new Date(notification.createdAt);
-                      const notificationDateString =
-                        getDateString(notificationDate);
-                      const dayDateString = getDateString(dayDate);
-                      return notificationDateString === dayDateString;
-                    })
-                  : false;
+                const dayDateString = dayDate ? getDateString(dayDate) : "";
+
+                const realNow = new Date();
+                const isTodayCell =
+                  day !== null &&
+                  realNow.getDate() === day &&
+                  realNow.getMonth() === currentDate.getMonth() &&
+                  realNow.getFullYear() === currentDate.getFullYear();
+
+                const dayNotifications =
+                  dayDate && dayDateString
+                    ? allNotifications.filter(
+                        (n) =>
+                          notificationCalendarDateString(n) === dayDateString
+                      )
+                    : [];
+
+                const hasDayNotifications = dayNotifications.length > 0;
+                const primaryColor =
+                  (dayNotifications[0]?.colorKey ??
+                    "purple") as NotificationColorKey;
+
+                let cellBackground: CSSProperties | undefined;
+                if (isSelected || isTodayCell) {
+                  cellBackground = { backgroundColor: "#fda04a" };
+                } else if (dayNotifications.length === 1) {
+                  cellBackground = {
+                    backgroundColor:
+                      NOTIFICATION_CALENDAR_TINT_BG[primaryColor],
+                  };
+                } else if (dayNotifications.length > 1) {
+                  cellBackground = {
+                    backgroundColor: "rgba(243, 244, 246, 0.95)",
+                  };
+                }
+
+                const showMultiDots =
+                  hasDayNotifications &&
+                  day !== null &&
+                  !isSelected &&
+                  !isTodayCell &&
+                  dayNotifications.length > 1;
 
                 return (
                   <div
@@ -610,25 +677,32 @@ export default function StudentSidebar() {
                     className={`aspect-square flex flex-col items-center justify-center text-[9px] rounded-md transition-all font-bold relative ${
                       day === null
                         ? "bg-transparent"
-                        : isSelected || day === today
-                        ? "text-white"
-                        : "bg-gray-50 hover:bg-gray-100 text-gray-700 cursor-pointer dark:bg-zinc-800/50 dark:hover:bg-zinc-800 dark:text-zinc-200"
+                        : isSelected || isTodayCell
+                          ? "text-white"
+                          : hasDayNotifications
+                            ? "cursor-pointer text-gray-800 dark:text-zinc-100"
+                            : "cursor-pointer bg-gray-50 text-gray-700 hover:bg-gray-100 dark:bg-zinc-800/50 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     }`}
-                    style={
-                      isSelected || day === today
-                        ? {
-                            backgroundColor: "#fda04a",
-                          }
-                        : undefined
-                    }
+                    style={cellBackground}
                   >
                     {day}
-                    {hasNotifications &&
-                      day !== null &&
-                      !isSelected &&
-                      day !== today && (
-                        <div className="absolute bottom-1 w-1 h-1 bg-blue-500 rounded-full" />
-                      )}
+                    {showMultiDots && (
+                      <div className="absolute bottom-0.5 flex max-w-[95%] flex-wrap justify-center gap-0.5 px-0.5">
+                        {dayNotifications.map((n) => (
+                          <span
+                            key={n.id}
+                            className="h-1 w-1 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor:
+                                NOTIFICATION_COLOR_HEX[
+                                  (n.colorKey ??
+                                    "purple") as NotificationColorKey
+                                ],
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -648,22 +722,34 @@ export default function StudentSidebar() {
               <div className="space-y-3">
                 {notifications.length > 0 ? (
                   notifications.map((notification) => {
-                    const IconComponent = getNotificationIcon(
-                      notification.header
+                    const IconComponent = getNotificationLucideIcon(
+                      notification.iconKey
                     );
-                    const iconColor = getNotificationIconColor(
-                      notification.header
-                    );
+                    const hex =
+                      NOTIFICATION_COLOR_HEX[
+                        (notification.colorKey ??
+                          "purple") as NotificationColorKey
+                      ];
                     return (
                       <Card
                         key={notification.id}
-                        className="border border-gray-200 shadow-sm rounded-xl dark:border-border dark:bg-muted/30"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => handleNotificationOpen(notification)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleNotificationOpen(notification);
+                          }
+                        }}
+                        className="border border-gray-200 shadow-sm rounded-xl cursor-pointer transition-colors hover:bg-gray-50 dark:border-border dark:bg-muted/30 dark:hover:bg-zinc-800/60"
                       >
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3 flex-1">
                               <IconComponent
-                                className={`w-5 h-5 ${iconColor} flex-shrink-0`}
+                                className="w-5 h-5 flex-shrink-0"
+                                style={{ color: hex }}
                               />
                               <div className="flex-1 min-w-0">
                                 <h4 className="text-sm font-semibold text-gray-900 truncate dark:text-zinc-100">

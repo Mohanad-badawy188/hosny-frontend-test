@@ -293,13 +293,13 @@ function AllCoursesContent() {
 
 
 
-      <div className="max-w-7xl mx-auto px-6 py-8 pt-24 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-6 sm:pb-8 pt-20 sm:pt-24 relative z-10">
         {/* University and Field Filters */}
         {universities.length > 0 && (
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2 dark:text-zinc-100">
+          <div className="mb-10 sm:mb-16">
+            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2 leading-relaxed pt-1 dark:text-zinc-100">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
-              <span className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>تصفح حسب الجامعة والتخصص</span>
+              <span className="font-medium">تصفح حسب الجامعة والتخصص</span>
             </h3>
 
             <div className="relative mb-6 group max-w-2xl">
@@ -323,9 +323,11 @@ function AllCoursesContent() {
             {(selectedUniversityName || selectedFieldName) && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {selectedUniversityName && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                  <span className="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20 break-words" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     <Building2 className="w-4 h-4" />
-                    {selectedUniversityName}
+                    <span className="max-w-[10rem] truncate sm:max-w-none sm:whitespace-normal">
+                      {selectedUniversityName}
+                    </span>
                     <button
                       onClick={() => {
                         setSelectedUniversityId(null);
@@ -338,9 +340,11 @@ function AllCoursesContent() {
                   </span>
                 )}
                 {selectedFieldName && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                  <span className="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20 break-words" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
                     <GraduationCap className="w-4 h-4" />
-                    {selectedFieldName}
+                    <span className="max-w-[10rem] truncate sm:max-w-none sm:whitespace-normal">
+                      {selectedFieldName}
+                    </span>
                     <button
                       onClick={() => setSelectedFieldId(null)}
                       className="mr-1 hover:bg-[#873b6f]/20 rounded-full p-0.5"

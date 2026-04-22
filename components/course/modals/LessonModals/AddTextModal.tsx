@@ -84,9 +84,9 @@ export default function AddTextModal({
 
   return (
     <Dialog open={show} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto dark:border-border dark:bg-card" dir="rtl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-center text-slate-900">
+          <DialogTitle className="text-2xl font-bold text-center text-slate-900 dark:text-zinc-100">
             إضافة درس نصي
           </DialogTitle>
         </DialogHeader>

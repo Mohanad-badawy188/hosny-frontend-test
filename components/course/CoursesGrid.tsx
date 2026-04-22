@@ -71,7 +71,7 @@ export default function CoursesGrid({
       <div
         className={`${
           viewMode === "grid"
-            ? "grid md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-16"
+            ? "grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 sm:gap-y-16"
             : "space-y-16"
         }`}
       >

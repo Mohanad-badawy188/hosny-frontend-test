@@ -236,14 +236,14 @@ export default function VideoDiscussion({
   if (!currentLesson) return null;
 
   return (
-    <Card className="border-gray-200 shadow-lg">
+    <Card className="border-gray-200 shadow-lg dark:border-border dark:bg-card">
       <CardContent className="p-6">
         {/* Add new comment */}
         <div className="mb-6">
           <Textarea
             placeholder="اكتب تعليقك أو سؤالك..."
             rows={3}
-            className="border-gray-300 text-right"
+            className="border-gray-300 text-right dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             disabled={submitting}
@@ -272,12 +272,12 @@ export default function VideoDiscussion({
         {/* Comments list */}
         <div className="space-y-4">
           {loading ? (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-gray-500 dark:text-zinc-400">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#c44c6b] mx-auto mb-4"></div>
               <p className="font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>جاري تحميل التعليقات...</p>
             </div>
           ) : comments.length === 0 ? (
-            <div className="text-center py-4 text-gray-500">
+            <div className="text-center py-4 text-gray-500 dark:text-zinc-400">
               <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-50" />
               <p className="text-sm font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد تعليقات بعد</p>
               <p className="text-xs mt-1 font-medium" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>كن أول من يعلق على هذا الدرس</p>
@@ -286,7 +286,7 @@ export default function VideoDiscussion({
             comments.map((comment) => (
               <div key={comment.id} className="space-y-3">
                 {/* Main comment */}
-                <div className="p-4 bg-gray-50 rounded-lg">
+                <div className="p-4 bg-gray-50 rounded-lg dark:bg-zinc-900">
                   <div className="flex items-start space-x-3 space-x-reverse">
                     <div className="w-8 h-8 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full flex-shrink-0 flex items-center justify-center text-white text-sm font-semibold">
                       {comment.user.firstName.charAt(0)}
@@ -294,10 +294,10 @@ export default function VideoDiscussion({
                     <div className="flex-1 text-right">
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center space-x-2 space-x-reverse">
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-gray-600 dark:text-zinc-400">
                             {formatDate(comment.createdAt)}
                           </span>
-                          <span className="font-semibold text-gray-900">
+                          <span className="font-semibold text-gray-900 dark:text-zinc-100">
                             {comment.user.firstName} {comment.user.lastName}
                           </span>
                         </div>
@@ -326,7 +326,7 @@ export default function VideoDiscussion({
                           <Textarea
                             value={editText}
                             onChange={(e) => setEditText(e.target.value)}
-                            className="border-gray-300 text-right"
+                            className="border-gray-300 text-right dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                             rows={2}
                           />
                           <div className="flex justify-end space-x-2 space-x-reverse">
@@ -360,7 +360,7 @@ export default function VideoDiscussion({
                           </div>
                         </div>
                       ) : (
-                        <p className="text-gray-700">{comment.content}</p>
+                        <p className="text-gray-700 dark:text-zinc-200">{comment.content}</p>
                       )}
 
                       <div className="flex justify-end mt-2">
@@ -389,11 +389,11 @@ export default function VideoDiscussion({
 
                 {/* Reply input */}
                 {replyingTo === comment.id && (
-                  <div className="mr-8 p-3 bg-white border border-gray-200 rounded-lg">
+                  <div className="mr-8 p-3 bg-white border border-gray-200 rounded-lg dark:bg-zinc-900 dark:border-zinc-700">
                     <Textarea
                       placeholder="اكتب ردك..."
                       rows={2}
-                      className="border-gray-300 text-right mb-2"
+                      className="border-gray-300 text-right mb-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       disabled={submitting}
@@ -436,7 +436,7 @@ export default function VideoDiscussion({
                 {comment.childrenComment?.map((reply) => (
                   <div
                     key={reply.id}
-                    className="mr-8 p-3 bg-white border border-gray-200 rounded-lg"
+                    className="mr-8 p-3 bg-white border border-gray-200 rounded-lg dark:bg-zinc-900 dark:border-zinc-700"
                   >
                     <div className="flex items-start space-x-3 space-x-reverse">
                       <div className="w-6 h-6 bg-gradient-to-r from-[#c44c6b] to-[#ad445f] rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-semibold">
@@ -445,10 +445,10 @@ export default function VideoDiscussion({
                       <div className="flex-1 text-right">
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center space-x-2 space-x-reverse">
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-gray-600 dark:text-zinc-400">
                               {formatDate(reply.createdAt)}
                             </span>
-                            <span className="font-semibold text-gray-900">
+                            <span className="font-semibold text-gray-900 dark:text-zinc-100">
                               {reply.user.firstName} {reply.user.lastName}
                             </span>
                           </div>
@@ -477,7 +477,7 @@ export default function VideoDiscussion({
                             <Textarea
                               value={editText}
                               onChange={(e) => setEditText(e.target.value)}
-                              className="border-gray-300 text-right"
+                              className="border-gray-300 text-right dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                               rows={2}
                             />
                             <div className="flex justify-end space-x-2 space-x-reverse">
@@ -511,7 +511,7 @@ export default function VideoDiscussion({
                             </div>
                           </div>
                         ) : (
-                          <p className="text-gray-700">{reply.content}</p>
+                          <p className="text-gray-700 dark:text-zinc-200">{reply.content}</p>
                         )}
                       </div>
                     </div>

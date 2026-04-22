@@ -148,11 +148,11 @@ export default function CourseContentSection({
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-slate-900">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-zinc-100">
           المستويات والمحتوى
         </h2>
         <div className="flex items-center space-x-4 space-x-reverse">
-          <div className="flex items-center space-x-4 space-x-reverse text-slate-600">
+          <div className="flex items-center space-x-4 space-x-reverse text-slate-600 dark:text-zinc-400">
             {isUpdating && (
               <Loader2 className="w-4 h-4 animate-spin text-[#c44c6b]" />
             )}

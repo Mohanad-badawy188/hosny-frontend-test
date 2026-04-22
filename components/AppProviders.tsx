@@ -6,6 +6,7 @@ import {
   HomePageThemeProvider,
   useHomePageTheme,
 } from "@/contexts/HomePageThemeContext";
+import AuthSessionBootstrap from "@/components/AuthSessionBootstrap";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -49,6 +50,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <HomePageThemeProvider>
       <HusniThemeRoot>
+        <AuthSessionBootstrap />
         <ToastWithTheme>{children}</ToastWithTheme>
       </HusniThemeRoot>
     </HomePageThemeProvider>

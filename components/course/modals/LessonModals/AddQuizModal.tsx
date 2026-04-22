@@ -28,6 +28,7 @@ import {
   createGenericLesson,
   updateGenericLesson,
 } from "@/server-actions/teacher";
+import { authFetchWithRefresh } from "@/lib/client-auth";
 
 // Extended interfaces for editor with file support
 interface QuizQuestionWithFiles extends QuizQuestion {
@@ -56,7 +57,7 @@ class QuizImageUploader {
       formData.append("image", file);
 
       // Upload directly to the quiz-images endpoint
-      const response = await fetch(
+      const response = await authFetchWithRefresh(
         `${this.baseUrl}/teacher/quiz-images/upload`,
         {
           method: "POST",
@@ -548,10 +549,10 @@ export default function AddQuizModal({
 
   return (
     <Dialog open={show} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-6xl h-[95vh] max-h-[1000px] overflow-hidden p-0 bg-white border border-gray-200 shadow-lg flex flex-col">
-        <DialogHeader className="px-4 sm:px-6 lg:px-8 py-2 sm:py-3 bg-white border-b border-gray-200 flex-shrink-0">
+      <DialogContent className="w-[95vw] max-w-6xl h-[95vh] max-h-[1000px] overflow-hidden p-0 bg-white border border-gray-200 shadow-lg flex flex-col dark:border-border dark:bg-card">
+        <DialogHeader className="px-4 sm:px-6 lg:px-8 py-2 sm:py-3 bg-white border-b border-gray-200 flex-shrink-0 dark:border-border dark:bg-card">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-xl font-bold text-gray-900">
+            <DialogTitle className="text-xl font-bold text-gray-900 dark:text-zinc-100">
               {editLesson ? "تعديل اختبار الدرس" : "إضافة اختبار جديد"}
             </DialogTitle>
           </div>
@@ -567,7 +568,7 @@ export default function AddQuizModal({
                 variant="ghost"
                 onClick={handleBack}
                 disabled={isLoading}
-                className="mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-gray-700 hover:bg-gray-100 font-medium text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-gray-700 hover:bg-gray-100 font-medium text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                 رجوع
@@ -575,10 +576,10 @@ export default function AddQuizModal({
             )}
 
             {isLoading && (
-              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg dark:border-blue-800/50 dark:bg-blue-950/30">
                 <div className="flex items-center gap-3">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                  <p className="text-blue-800 font-medium">{loadingMessage}</p>
+                  <p className="text-blue-800 font-medium dark:text-blue-200">{loadingMessage}</p>
                 </div>
               </div>
             )}
@@ -607,12 +608,12 @@ export default function AddQuizModal({
           </div>
         </div>
 
-        <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4 flex-shrink-0">
+        <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4 flex-shrink-0 dark:border-border dark:bg-muted/30">
           <Button
             variant="outline"
             onClick={handleClose}
             disabled={isLoading}
-            className="w-full sm:w-auto border border-gray-300 text-gray-700 hover:bg-gray-100 font-medium px-6 sm:px-8 py-2 sm:py-3 rounded-lg bg-white text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto border border-gray-300 text-gray-700 hover:bg-gray-100 font-medium px-6 sm:px-8 py-2 sm:py-3 rounded-lg bg-white text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed dark:border-zinc-600 dark:bg-card dark:text-zinc-100 dark:hover:bg-zinc-800"
           >
             إلغاء
           </Button>

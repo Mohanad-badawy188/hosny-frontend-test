@@ -21,6 +21,7 @@ import { CartIcon } from "@/components/cart";
 import { useHomePageTheme } from "@/contexts/HomePageThemeContext";
 import { cn } from "@/lib/utils";
 import { getUser, logout, User } from "@/server-actions/auth";
+import AnnouncementBar from "@/components/AnnouncementBar";
 
 const NAV_LINKS = [
   { label: "الرئيسية", href: "/", scrollTo: "" },
@@ -115,10 +116,12 @@ export default function Navbar() {
 
   return (
     <>
-      <nav
-        className="fixed left-0 right-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)] dark:border-b dark:border-white/10 dark:bg-zinc-950/95 dark:shadow-[0_1px_20px_rgba(0,0,0,0.45)]"
-        dir="rtl"
-      >
+      <div className="fixed left-0 right-0 top-0 z-50 flex flex-col">
+        <AnnouncementBar />
+        <nav
+          className="bg-white shadow-[0_1px_12px_rgba(0,0,0,0.08)] dark:border-b dark:border-white/10 dark:bg-zinc-950/95 dark:shadow-[0_1px_20px_rgba(0,0,0,0.45)]"
+          dir="rtl"
+        >
         <div className="mx-auto max-w-7xl px-6 pt-0 pb-0 -mb-2 lg:px-16 lg:pt-1 lg:pb-0 lg:mb-0">
           <div className="flex items-center justify-between">
 
@@ -258,6 +261,7 @@ export default function Navbar() {
 
         </div>
       </nav>
+      </div>
 
       {/* ── Mobile full-screen overlay menu ── */}
       <AnimatePresence>

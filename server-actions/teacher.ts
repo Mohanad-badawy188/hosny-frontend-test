@@ -9,10 +9,47 @@ import { tryRefreshSession } from "@/lib/api";
 import { clearAuthSessionCookies } from "@/lib/auth-session";
 import { Voucher, CreateVoucherData, UpdateVoucherData } from "@/types/voucher";
 import {
+  parseColorKey,
+  parseIconKey,
+} from "@/lib/notification-appearance";
+import {
   Notification,
   CreateNotificationData,
   UpdateNotificationData,
 } from "@/types/notification";
+import { validateOwnedVideoLessonDeletion } from "@/lib/teacher-lesson-deletion";
+
+function normalizeTeacherNotification(raw: unknown): Notification {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Invalid notification payload");
+  }
+  const r = raw as Record<string, unknown>;
+  const sched = r.scheduledDate ?? r.scheduled_date;
+  const scheduledDate =
+    typeof sched === "string" && sched.trim() ? sched.trim().slice(0, 10) : null;
+
+  const courseRaw = r.course;
+  let course: Notification["course"];
+  if (courseRaw && typeof courseRaw === "object") {
+    const c = courseRaw as Record<string, unknown>;
+    if (typeof c.id === "string" && typeof c.title === "string") {
+      course = { id: c.id, title: c.title };
+    }
+  }
+
+  return {
+    id: String(r.id ?? ""),
+    courseId: String(r.courseId ?? r.course_id ?? ""),
+    header: typeof r.header === "string" ? r.header : "",
+    description: typeof r.description === "string" ? r.description : "",
+    createdAt: String(r.createdAt ?? r.created_at ?? ""),
+    updatedAt: String(r.updatedAt ?? r.updated_at ?? ""),
+    scheduledDate,
+    colorKey: parseColorKey(r.colorKey ?? r.color_key) ?? null,
+    iconKey: parseIconKey(r.iconKey ?? r.icon_key) ?? null,
+    course,
+  };
+}
 
 export interface DashboardStats {
   totalCourses: number;
@@ -205,6 +242,7 @@ async function makeRequest(
         Authorization: `Bearer ${token}`,
         ...options.headers,
       },
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -252,7 +290,8 @@ async function makeRequest(
 async function makeMultipartRequest(
   endpoint: string,
   data: FormData,
-  method: string = "POST"
+  method: string = "POST",
+  canRetry = true
 ): Promise<any> {
   const token = await getAuthToken();
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -263,9 +302,19 @@ async function makeMultipartRequest(
       Authorization: `Bearer ${token}`,
     },
     body: data,
+    credentials: "include",
   });
 
   if (!response.ok) {
+    if (response.status === 401 && canRetry) {
+      const refreshed = await tryRefreshSession();
+      if (refreshed) {
+        return makeMultipartRequest(endpoint, data, method, false);
+      }
+      await clearAuthSessionCookies();
+      redirect("/login");
+    }
+
     const error = await response
       .json()
       .catch(() => ({ message: "Unknown error" }));
@@ -563,6 +612,21 @@ export async function updateLesson(
 }
 
 export async function deleteLesson(lessonId: string): Promise<void> {
+  await makeRequest(`/teacher/lessons/${lessonId}`, { method: "DELETE" });
+  revalidatePath("/teacher/course/[id]");
+}
+
+export async function deleteVideoLessonFromCourse(
+  courseId: string,
+  lessonId: string
+): Promise<void> {
+  const { modules } = await getCourseWithModules(courseId);
+  validateOwnedVideoLessonDeletion(modules, lessonId);
+
+  // Prime metadata lookup to fail early when backend cannot access lesson assets.
+  // This keeps delete behavior predictable when storage metadata is unavailable.
+  await getVideoMetadata(lessonId).catch(() => null);
+
   await makeRequest(`/teacher/lessons/${lessonId}`, { method: "DELETE" });
   revalidatePath("/teacher/course/[id]");
 }
@@ -987,23 +1051,24 @@ export async function createNotification(
   );
 
   revalidatePath("/teacher/notifications");
-  return notification;
+  return normalizeTeacherNotification(notification);
 }
 
 export async function getMyNotifications(): Promise<Notification[]> {
   const response = await makeRequest("/teacher/notifications");
   // Handle different response formats
+  let list: unknown[] = [];
   if (Array.isArray(response)) {
-    return response;
-  } else if (response && Array.isArray(response.notifications)) {
-    return response.notifications;
-  } else if (response && Array.isArray(response.data)) {
-    return response.data;
+    list = response;
+  } else if (response && Array.isArray((response as { notifications?: unknown[] }).notifications)) {
+    list = (response as { notifications: unknown[] }).notifications;
+  } else if (response && Array.isArray((response as { data?: unknown[] }).data)) {
+    list = (response as { data: unknown[] }).data;
   } else {
-    // Return empty array if response is not in expected format
     console.error("Unexpected notifications response format:", response);
     return [];
   }
+  return list.map((item) => normalizeTeacherNotification(item));
 }
 
 export async function updateNotification(
@@ -1022,7 +1087,7 @@ export async function updateNotification(
   );
 
   revalidatePath("/teacher/notifications");
-  return notification;
+  return normalizeTeacherNotification(notification);
 }
 
 export async function deleteNotification(

@@ -181,7 +181,7 @@ export default function ModuleCard({
     }
   };
   return (
-    <div className="shadow-md hover:shadow-lg transition-shadow border-0 rounded-xl bg-white">
+    <div className="shadow-md hover:shadow-lg transition-shadow border-0 rounded-xl bg-white dark:bg-card dark:border dark:border-border">
       <div className="pb-4 px-6 pt-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3 space-x-reverse">
@@ -189,19 +189,19 @@ export default function ModuleCard({
               <div
                 {...dragHandleProps.attributes}
                 {...dragHandleProps.listeners}
-                className="flex items-center cursor-grab active:cursor-grabbing hover:bg-slate-100 p-2 rounded transition-colors"
+                className="flex items-center cursor-grab active:cursor-grabbing hover:bg-slate-100 p-2 rounded transition-colors dark:hover:bg-zinc-800"
               >
-                <GripVertical className="w-5 h-5 text-slate-400" />
+                <GripVertical className="w-5 h-5 text-slate-400 dark:text-zinc-500" />
               </div>
             )}
             <div className="w-10 h-10 bg-gradient-to-r from-[#c44c6b] to-[#c44c6b] rounded-full flex items-center justify-center text-white font-bold text-sm">
               {module.order}
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100">
                 {module.title}
               </h3>
-              <p className="text-slate-600 text-sm">{module.description}</p>
+              <p className="text-slate-600 text-sm dark:text-zinc-400">{module.description}</p>
             </div>
           </div>
           <div className="flex items-center space-x-2 space-x-reverse">
@@ -218,7 +218,7 @@ export default function ModuleCard({
               onClick={() => setIsExpanded(!isExpanded)}
               variant="ghost"
               size="sm"
-              className="hover:bg-slate-100"
+              className="hover:bg-slate-100 dark:hover:bg-zinc-800 dark:text-zinc-200"
             >
               {isExpanded ? (
                 <ChevronUp className="w-4 h-4" />

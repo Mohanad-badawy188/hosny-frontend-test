@@ -158,7 +158,7 @@ export default function CoursePage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center dark:bg-none dark:bg-background dark:text-foreground">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-800">Course not found</h1>
+          <h1 className="text-4xl font-bold text-gray-800 dark:text-zinc-100">Course not found</h1>
         </div>
       </div>
     );

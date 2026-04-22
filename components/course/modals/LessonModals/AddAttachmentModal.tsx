@@ -21,6 +21,7 @@ import {
 import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import { authFetchWithRefresh } from "@/lib/client-auth";
 // JSZip will be imported dynamically
 
 import { Lesson } from "@/types/course";
@@ -57,13 +58,16 @@ class DirectS3Uploader {
     formData.append("file", file as any, file.name || "attachment.zip");
 
     // Upload directly to the new endpoint
-    const response = await fetch(`${this.baseUrl}/teacher/attachments/upload`, {
+    const response = await authFetchWithRefresh(
+      `${this.baseUrl}/teacher/attachments/upload`,
+      {
       method: "POST",
       headers: {
         Authorization: `Bearer ${this.authToken}`,
       },
       body: formData,
-    });
+      }
+    );
     console.log(response);
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -260,7 +264,7 @@ export default function AddAttachmentModal({
 
     console.log("إنشاء الدرس بالمرفق:", payload);
 
-    const lessonResponse = await fetch(
+    const lessonResponse = await authFetchWithRefresh(
       `${baseUrl}/teacher/modules/${moduleId}/lessons`,
       {
         method: "POST",
@@ -343,16 +347,16 @@ export default function AddAttachmentModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div
-        className="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto dark:bg-card dark:border dark:border-border"
         dir="rtl"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold text-gray-800">إضافة مرفق جديد</h3>
+          <h3 className="text-2xl font-bold text-gray-800 dark:text-zinc-100">إضافة مرفق جديد</h3>
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-500 hover:text-gray-700 dark:text-zinc-400 dark:hover:text-zinc-200"
             disabled={isUploading}
           >
             <X className="w-5 h-5" />
@@ -380,7 +384,7 @@ export default function AddAttachmentModal({
             <div>
               <Label
                 htmlFor="attachment-title"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 عنوان المرفق *
               </Label>
@@ -399,7 +403,7 @@ export default function AddAttachmentModal({
             <div>
               <Label
                 htmlFor="attachment-description"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 وصف المرفق
               </Label>
@@ -414,7 +418,7 @@ export default function AddAttachmentModal({
             <div>
               <Label
                 htmlFor="attachment-number"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 الترتيب
               </Label>
@@ -445,7 +449,7 @@ export default function AddAttachmentModal({
             <div>
               <Label
                 htmlFor="attachment-notes"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
               >
                 ملاحظات إضافية
               </Label>
@@ -485,7 +489,7 @@ export default function AddAttachmentModal({
           </div>
 
           <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
+            <Label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300">
               رفع المرفقات * (متعدد)
             </Label>
             <div
@@ -521,14 +525,14 @@ export default function AddAttachmentModal({
                       return (
                         <div
                           key={index}
-                          className="flex items-center justify-between bg-white p-2 rounded border"
+                          className="flex items-center justify-between bg-white p-2 rounded border dark:bg-zinc-800 dark:border-zinc-700"
                         >
                           <div className="flex items-center space-x-2 space-x-reverse">
-                            <FileIcon className="w-4 h-4 text-gray-500" />
-                            <span className="text-xs text-gray-700 truncate max-w-48">
+                            <FileIcon className="w-4 h-4 text-gray-500 dark:text-zinc-400" />
+                            <span className="text-xs text-gray-700 truncate max-w-48 dark:text-zinc-200">
                               {file.name}
                             </span>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-gray-500 dark:text-zinc-400">
                               ({formatFileSize(file.size)})
                             </span>
                           </div>
@@ -586,13 +590,13 @@ export default function AddAttachmentModal({
                     <File className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <p className="text-lg font-semibold text-gray-900 mb-2">
+                    <p className="text-lg font-semibold text-gray-900 mb-2 dark:text-zinc-100">
                       اسحب وأفلت الملفات هنا
                     </p>
-                    <p className="text-gray-600 mb-2">
+                    <p className="text-gray-600 mb-2 dark:text-zinc-400">
                       أو انقر لاختيار ملفات من جهازك
                     </p>
-                    <p className="text-xs text-gray-400 mb-4">
+                    <p className="text-xs text-gray-400 mb-4 dark:text-zinc-500">
                       يمكن اختيار ملفات متعددة - سيتم ضغطها في ملف ZIP
                     </p>
                     <Button
@@ -601,7 +605,7 @@ export default function AddAttachmentModal({
                         document.getElementById("attachment-upload")?.click()
                       }
                       variant="outline"
-                      className="bg-white hover:bg-gray-50"
+                      className="bg-white hover:bg-gray-50 dark:bg-card dark:hover:bg-zinc-800"
                       disabled={isUploading}
                     >
                       <Upload className="w-4 h-4 ml-2" />
@@ -624,7 +628,7 @@ export default function AddAttachmentModal({
           {/* Upload Progress */}
           {isUploading && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm text-gray-600">
+              <div className="flex items-center justify-between text-sm text-gray-600 dark:text-zinc-300">
                 <span>{getStageText(uploadStage)}</span>
                 <span>{uploadProgress.toFixed(1)}%</span>
               </div>
@@ -643,7 +647,7 @@ export default function AddAttachmentModal({
               </div>
 
               {/* Stage indicator */}
-              <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500">
+              <div className="flex items-center justify-center space-x-2 space-x-reverse text-xs text-gray-500 dark:text-zinc-400">
                 <div
                   className={`w-2 h-2 rounded-full ${
                     uploadStage === "creating-zip"
