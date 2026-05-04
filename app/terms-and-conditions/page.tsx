@@ -233,7 +233,7 @@ export default function TermsAndConditions() {
     >
       <Navbar />
 
-      <div className="pt-24">
+      <div className="pt-[var(--header-offset-24)]">
       {/* Header */}
       <div className="border-b border-border bg-card shadow-sm">
         <div className="container mx-auto px-4 py-8">

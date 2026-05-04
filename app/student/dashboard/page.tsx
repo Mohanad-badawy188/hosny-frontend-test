@@ -46,7 +46,7 @@ export default function StudentDashboard() {
       {/* Main Content - Adjusted for sidebar */}
       <div className="mr-80 max-lg:mr-0 transition-all duration-300">
         {/* Spacing to prevent overlap */}
-        <div className="pt-20"></div>
+        <div className="pt-[var(--header-offset-20)]"></div>
 
         <div className="max-w-7xl mx-auto px-6 py-8 max-lg:px-4">
           {/* Welcome Section with integrated stats cards */}

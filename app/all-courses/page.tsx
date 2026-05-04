@@ -293,7 +293,7 @@ function AllCoursesContent() {
 
 
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-6 sm:pb-8 pt-20 sm:pt-24 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-6 sm:pb-8 pt-[var(--header-offset-20)] sm:pt-[var(--header-offset-24)] relative z-10">
         {/* University and Field Filters */}
         {universities.length > 0 && (
           <div className="mb-10 sm:mb-16">

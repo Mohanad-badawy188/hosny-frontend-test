@@ -118,6 +118,7 @@ export default function CartPage() {
   const [paymentMethod, setPaymentMethod] = useState<
     "moyasar" | "tabby" | "tamara"
   >("moyasar");
+  const [moyasarOption, setMoyasarOption] = useState<"apple" | "card">("apple");
 
   // Sync applied voucher from cart when cart has voucher; don't clear when cart was refetched without voucher but still has discount (e.g. after Tabby eligibility refetch)
   useEffect(() => {
@@ -580,7 +581,7 @@ export default function CartPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
-        <div className="pt-20 flex items-center justify-center min-h-[60vh]">
+        <div className="pt-[var(--header-offset-20)] flex items-center justify-center min-h-[60vh]">
           <div className="w-12 h-12 border-4 border-[#873b6f] border-t-transparent rounded-full animate-spin" />
         </div>
         <Footer />
@@ -592,7 +593,7 @@ export default function CartPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
-        <div className="pt-20 flex items-center justify-center min-h-[60vh]">
+        <div className="pt-[var(--header-offset-20)] flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <ShoppingCart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-600 mb-2">
@@ -632,7 +633,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
       <Navbar />
-      <div className="pt-28 pb-8">
+      <div className="pt-[var(--header-offset-28)] pb-8">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
@@ -1105,41 +1106,22 @@ export default function CartPage() {
                 ) : (
                   <div className="space-y-4">
                     {/* Payment method selector */}
-                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-4">
                       <button
                         type="button"
-                        onClick={() => setPaymentMethod("moyasar")}
+                        onClick={() => {
+                          setPaymentMethod("moyasar");
+                          setMoyasarOption("apple");
+                        }}
                         className={`min-w-0 w-full overflow-hidden rounded-xl border px-2.5 py-2.5 text-right transition sm:px-3 sm:py-3 ${
-                          paymentMethod === "moyasar"
+                          paymentMethod === "moyasar" && moyasarOption === "apple"
                             ? "border-black bg-black shadow-md ring-2 ring-black/20 dark:ring-white/25"
                             : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                         }`}
                       >
-                        {paymentMethod === "moyasar" ? (
-                          <div className="flex min-w-0 flex-col items-stretch gap-1">
-                            <div className="flex min-w-0 justify-center px-0.5 py-0.5 text-base text-white sm:text-lg">
-                              <ApplePayMark className="max-w-full scale-[0.92] sm:scale-100" />
-                            </div>
-                            <div className="text-xs font-semibold leading-snug text-white/90 break-words">
-                              بطاقة / Apple Pay
-                            </div>
-                            <div className="text-[0.6875rem] leading-snug text-white/70 break-words sm:text-xs">
-                              دفع فوري وآمن
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="flex min-w-0 flex-col items-stretch gap-1.5">
-                            <div className="flex min-w-0 justify-center rounded-md bg-black px-1.5 py-1.5 text-white">
-                              <ApplePayMark className="max-w-full scale-[0.88] text-xs sm:scale-100 sm:text-sm" />
-                            </div>
-                            <div className="text-sm font-semibold leading-snug text-gray-800 break-words dark:text-zinc-100">
-                              بطاقة / Apple Pay
-                            </div>
-                            <div className="text-xs leading-snug text-gray-600 break-words dark:text-zinc-400">
-                              دفع فوري وآمن
-                            </div>
-                          </div>
-                        )}
+                        <div className="flex min-w-0 items-center justify-center rounded-md bg-black px-1.5 py-2 text-white">
+                          <ApplePayMark className="max-w-full scale-[0.88] text-xs sm:scale-100 sm:text-sm" />
+                        </div>
                       </button>
 
                       <button
@@ -1151,18 +1133,12 @@ export default function CartPage() {
                             : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                         }`}
                       >
-                        <div className="flex min-w-0 items-center justify-between gap-2">
-                          <div className="min-w-0 flex-1 text-sm font-semibold leading-snug text-gray-800 break-words dark:text-zinc-100">
-                            تابي
-                          </div>
+                        <div className="flex min-w-0 items-center justify-center">
                           <img
-                            src="/tabby.svg"
+                            src="/tabby.png"
                             alt="Tabby"
-                            className="h-9 max-h-9 w-auto max-w-[42%] shrink-0 origin-right scale-[1.26] object-contain object-right sm:h-10 sm:max-h-10 sm:max-w-[45%] sm:scale-[1.2]"
+                            className="h-10 w-full object-contain"
                           />
-                        </div>
-                        <div className="mt-1 text-xs leading-snug text-gray-600 break-words dark:text-zinc-400">
-                          ادفع لاحقًا عبر تابي
                         </div>
                       </button>
 
@@ -1175,54 +1151,118 @@ export default function CartPage() {
                             : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                         }`}
                       >
-                        <div className="flex min-w-0 items-center justify-between gap-2">
-                          <div className="min-w-0 flex-1 text-sm font-semibold leading-snug text-gray-800 break-words dark:text-zinc-100">
-                            تمارا
-                          </div>
+                        <div className="flex min-w-0 items-center justify-center">
                           <img
-                            src="/tamara.svg"
+                            src="/tamara english.jpeg"
                             alt="Tamara"
-                            className="h-9 max-h-9 w-auto max-w-[42%] shrink-0 origin-right scale-[1.26] object-contain object-right sm:h-10 sm:max-h-10 sm:max-w-[45%] sm:scale-[1.2]"
+                            className="h-10 w-full object-contain"
                           />
                         </div>
-                        <div className="mt-1 text-xs leading-snug text-gray-600 break-words dark:text-zinc-400">
-                          3 دفعات بدون فوائد
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPaymentMethod("moyasar");
+                          setMoyasarOption("card");
+                        }}
+                        className={`min-w-0 w-full overflow-hidden rounded-xl border px-2.5 py-2.5 text-right transition sm:px-3 sm:py-3 ${
+                          paymentMethod === "moyasar" && moyasarOption === "card"
+                            ? "border-black bg-black/5 shadow-md ring-2 ring-black/20 dark:ring-white/25 dark:border-zinc-400 dark:bg-zinc-800/50"
+                            : "border-gray-200 bg-white hover:bg-gray-50 dark:border-zinc-600 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center justify-center gap-1">
+                          <img
+                            src="/f2.png"
+                            alt="Visa"
+                            className="h-3 w-auto object-contain sm:h-3.5"
+                          />
+                          <img
+                            src="/f6.png"
+                            alt="Mastercard"
+                            className="h-3 w-auto object-contain sm:h-3.5"
+                          />
+                          <img
+                            src="/mada.png"
+                            alt="Mada"
+                            className="h-3 w-auto object-contain sm:h-3.5"
+                          />
                         </div>
                       </button>
                     </div>
 
                     {/* Selected method details */}
                     {paymentMethod === "moyasar" ? (
-                      <Button
-                        onClick={handleCheckout}
-                        disabled={isProcessing || loading}
-                        className="w-full rounded-lg border-0 bg-black py-3 text-lg font-semibold text-white hover:bg-black/90 focus-visible:ring-white/40"
-                      >
-                        {isProcessing ? (
-                          <>
-                            <div className="h-5 w-5 shrink-0 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                            جاري المعالجة...
-                          </>
+                      <div className="space-y-2">
+                        {moyasarOption === "apple" ? (
+                          <Button
+                            onClick={handleCheckout}
+                            disabled={isProcessing || loading}
+                            className="w-full rounded-lg border-0 bg-black py-3 text-lg font-semibold text-white hover:bg-black/90 focus-visible:ring-white/40"
+                          >
+                            {isProcessing ? (
+                              <>
+                                <div className="h-5 w-5 shrink-0 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                                جاري المعالجة...
+                              </>
+                            ) : (
+                              <span className="inline-flex items-center gap-2 text-white">
+                                <ApplePayMark
+                                  compactIcon
+                                  className="text-[1.125rem] sm:text-[1.2rem]"
+                                />
+                              </span>
+                            )}
+                          </Button>
                         ) : (
-                          <span className="inline-flex items-center gap-2 text-white">
-                            <ApplePayMark
-                              compactIcon
-                              className="text-[1.125rem] sm:text-[1.2rem]"
-                            />
-                          </span>
+                          <Button
+                            onClick={handleCheckout}
+                            disabled={isProcessing || loading}
+                            variant="outline"
+                            className="w-full rounded-lg py-3 text-sm font-semibold border-gray-300 hover:bg-gray-50 dark:border-zinc-600 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                          >
+                            {isProcessing ? (
+                              <>
+                                <div className="h-5 w-5 shrink-0 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                                جاري المعالجة...
+                              </>
+                            ) : (
+                              <span className="inline-flex items-center gap-2">
+                                <span>الدفع بالبطاقة</span>
+                                <span className="inline-flex items-center gap-0.5">
+                                  <img
+                                    src="/f2.png"
+                                    alt="Visa"
+                                    className="h-3 w-auto object-contain sm:h-3.5"
+                                  />
+                                  <img
+                                    src="/f6.png"
+                                    alt="Mastercard"
+                                    className="h-3 w-auto object-contain sm:h-3.5"
+                                  />
+                                  <img
+                                    src="/mada.png"
+                                    alt="Mada"
+                                    className="h-3 w-auto object-contain sm:h-3.5"
+                                  />
+                                </span>
+                              </span>
+                            )}
+                          </Button>
                         )}
-                      </Button>
+                      </div>
                     ) : paymentMethod === "tabby" ? (
                       <Card className="border-[#00D9B7]/40 bg-[#00D9B7]/5 dark:border-[#00D9B7]/50 dark:bg-[#00D9B7]/10">
                         <CardHeader className="pb-2 pt-4 px-4">
                           <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800 dark:text-zinc-100">
                             <span className="min-w-0 font-semibold">
-                              ادفع لاحقًا عبر تابي
+                              ادفع لاحقًا
                             </span>
                             <img
-                              src="/tabby.svg"
+                              src="/tabby.png"
                               alt="Tabby"
-                              className="h-11 w-auto shrink-0 object-contain"
+                              className="h-11 w-full max-w-[9rem] shrink-0 object-contain"
                             />
                           </CardTitle>
                           <p className="text-xs text-gray-600 mt-0.5 dark:text-zinc-400">
@@ -1252,16 +1292,16 @@ export default function CartPage() {
                                 {isTabbyProcessing ? (
                                   <>
                                     <Loader2 className="w-5 h-5 ml-2 animate-spin" />
-                                    جاري التوجيه إلى تابي...
+                                    جاري التوجيه...
                                   </>
                                 ) : (
                                   <>
                                     <img
-                                      src="/tabby.svg"
+                                      src="/tabby.png"
                                       alt="Tabby"
-                                      className="ml-2 h-11 w-auto shrink-0 object-contain"
+                                      className="ml-2 h-9 w-full max-w-[7.5rem] shrink-0 object-contain"
                                     />
-                                    متابعة الدفع عبر تابي
+                                    متابعة الدفع
                                   </>
                                 )}
                               </Button>
@@ -1293,12 +1333,12 @@ export default function CartPage() {
                         <CardHeader className="pb-2 pt-4 px-4">
                           <CardTitle className="text-base flex items-center justify-between gap-2 text-gray-800 dark:text-zinc-100">
                             <span className="min-w-0 font-semibold">
-                              ادفع على أقساط عبر تمارا
+                              ادفع على أقساط
                             </span>
                             <img
-                              src="/tamara.svg"
+                              src="/tamara english.jpeg"
                               alt="Tamara"
-                              className="h-10 w-auto shrink-0 object-contain"
+                              className="h-10 w-full max-w-[9rem] shrink-0 object-contain"
                             />
                           </CardTitle>
                           <p className="text-xs text-gray-600 mt-0.5 dark:text-zinc-400">
@@ -1320,16 +1360,16 @@ export default function CartPage() {
                             {isTamaraProcessing ? (
                               <>
                                 <Loader2 className="w-5 h-5 ml-2 animate-spin" />
-                                جاري التوجيه إلى تمارا...
+                                جاري التوجيه...
                               </>
                             ) : (
                               <>
                                 <img
-                                  src="/tamara.svg"
+                                  src="/tamara english.jpeg"
                                   alt="Tamara"
-                                  className="ml-2 h-10 w-auto shrink-0 object-contain"
+                                  className="ml-2 h-8 w-full max-w-[7.5rem] shrink-0 object-contain"
                                 />
-                                متابعة الدفع عبر تمارا
+                                متابعة الدفع
                               </>
                             )}
                           </Button>

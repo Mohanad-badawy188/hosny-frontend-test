@@ -165,7 +165,7 @@ export default function CourseOverviewPage() {
     return (
       <div className={pageShell} dir="rtl">
         <Navbar />
-        <div className="pt-20 flex items-center justify-center min-h-screen">
+        <div className="pt-[var(--header-offset-20)] flex items-center justify-center min-h-screen">
           <div className="text-center">
             <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#c44c6b] mx-auto"></div>
             <p
@@ -195,7 +195,7 @@ export default function CourseOverviewPage() {
     return (
       <div className={pageShell} dir="rtl">
         <Navbar />
-        <div className="pt-20 flex items-center justify-center min-h-screen">
+        <div className="pt-[var(--header-offset-20)] flex items-center justify-center min-h-screen">
           <div className="text-center">
             <h2
               className="text-2xl font-bold text-gray-900 mb-4 font-medium dark:text-zinc-100"
@@ -248,7 +248,7 @@ export default function CourseOverviewPage() {
       <Navbar />
 
       {/* Spacing to prevent overlap */}
-      <div className="pt-20"></div>
+      <div className="pt-[var(--header-offset-20)]"></div>
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">

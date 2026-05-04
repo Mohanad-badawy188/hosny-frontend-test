@@ -145,7 +145,7 @@ export default function NotificationsPage() {
       <Navbar />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-24 min-h-[calc(100vh-295px)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-[var(--header-offset-24)] min-h-[calc(100vh-295px)]">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>

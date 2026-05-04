@@ -242,7 +242,7 @@ export default function StudentCoursePage() {
       <Navbar />
       
       {/* Spacing to prevent overlap with fixed navbar */}
-      <div className="pt-20"></div>
+      <div className="pt-[var(--header-offset-20)]"></div>
 
       <div className="flex flex-col lg:flex-row relative">
         <VideoSidebar

@@ -26,7 +26,7 @@ function TabbyReturnContent() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
-        <div className="pt-28 pb-8 min-h-[60vh] flex items-center justify-center px-4">
+        <div className="pt-[var(--header-offset-28)] pb-8 min-h-[60vh] flex items-center justify-center px-4">
           <Card className="w-full max-w-md border-amber-200 bg-amber-50/30">
             <CardHeader>
               <div className="flex flex-col items-center text-center">
@@ -64,7 +64,7 @@ function TabbyReturnContent() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
         <Navbar />
-        <div className="pt-28 pb-8 min-h-[60vh] flex items-center justify-center px-4">
+        <div className="pt-[var(--header-offset-28)] pb-8 min-h-[60vh] flex items-center justify-center px-4">
           <Card className="w-full max-w-md border-red-200 bg-red-50/30">
             <CardHeader>
               <div className="flex flex-col items-center text-center">
@@ -103,7 +103,7 @@ function TabbyReturnContent() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-background dark:text-foreground" dir="rtl">
       <Navbar />
-      <div className="pt-28 pb-8 min-h-[60vh] flex items-center justify-center px-4">
+      <div className="pt-[var(--header-offset-28)] pb-8 min-h-[60vh] flex items-center justify-center px-4">
         <Card className="w-full max-w-md border-green-200 bg-green-50/30">
           <CardHeader>
             <div className="flex flex-col items-center text-center">

@@ -238,6 +238,11 @@
 
 @layer base {
   :root {
+    --announcement-banner-height: 0px;
+    --header-offset-20: calc(5rem + var(--announcement-banner-height));
+    --header-offset-24: calc(6rem + var(--announcement-banner-height));
+    --header-offset-28: calc(7rem + var(--announcement-banner-height));
+
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 
