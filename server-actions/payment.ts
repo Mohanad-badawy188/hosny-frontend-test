@@ -60,13 +60,16 @@ export async function handleCartCheckout(courseIds: string[]) {
   }
 }
 
-/** Tabby eligibility for a single course */
-export async function checkTabbyEligibility(courseId: string): Promise<{
+/** Tabby eligibility for a single course. Pass voucherCode when the price includes a voucher discount. */
+export async function checkTabbyEligibility(
+  courseId: string,
+  voucherCode?: string
+): Promise<{
   eligible: boolean;
   reason?: string;
 }> {
   try {
-    const res = await tabbyPreScore(courseId);
+    const res = await tabbyPreScore(courseId, voucherCode);
     return { eligible: res.eligible, reason: res.message };
   } catch (error) {
     return { eligible: false, reason: "تعذر التحقق من الأهلية" };

@@ -147,7 +147,7 @@ export default function CartPage() {
       cart?.voucher?.code || appliedVoucher?.code || undefined;
     const check =
       cart.items.length === 1
-        ? tabbyPreScore(cart.items[0].courseId)
+        ? tabbyPreScore(cart.items[0].courseId, voucherForEligibility)
         : tabbyPreScoreCart(voucherForEligibility);
     check
       .then((res) => {
@@ -186,9 +186,7 @@ export default function CartPage() {
     try {
       setIsApplyingVoucher(true);
       // Use context method which updates the cart state directly
-      const updatedCart = await applyVoucherContext(
-        voucherCode.trim().toUpperCase(),
-      );
+      const updatedCart = await applyVoucherContext(voucherCode.trim());
 
       console.log("Updated cart after applying voucher:", updatedCart);
       console.log("Cart summary:", updatedCart.summary);
@@ -212,7 +210,10 @@ export default function CartPage() {
           updatedCart?.voucher?.code || undefined;
         const check =
           updatedCart.items.length === 1
-            ? tabbyPreScore(updatedCart.items[0].courseId)
+            ? tabbyPreScore(
+                updatedCart.items[0].courseId,
+                voucherForEligibilityAfterApply,
+              )
             : tabbyPreScoreCart(voucherForEligibilityAfterApply);
         check
           .then((res) => {

@@ -25,11 +25,14 @@ export interface TabbyCheckoutResponse {
  * Check if the user is eligible for Tabby (Buy Now, Pay Later).
  * Call before showing Tabby as a payment option.
  */
-export async function tabbyPreScore(courseId: string): Promise<TabbyPreScoreResponse> {
+export async function tabbyPreScore(
+  courseId: string,
+  voucherCode?: string
+): Promise<TabbyPreScoreResponse> {
   try {
-    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score", {
-      courseId,
-    });
+    const body: { courseId: string; voucherCode?: string } = { courseId };
+    if (voucherCode) body.voucherCode = voucherCode;
+    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score", body);
     return response;
   } catch (error: unknown) {
     const err = error as { message?: string; data?: { message?: string } };

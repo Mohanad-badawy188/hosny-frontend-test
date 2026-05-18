@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useRef } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Cart, CartContextType } from "@/types/cart";
 import { toast } from "@/hooks/use-toast";
@@ -14,6 +21,9 @@ import {
 } from "@/server-actions/cart";
 import { getUser } from "@/server-actions/auth";
 
+/** Persists applied voucher code across reloads; backend does not store it on the cart. */
+const CART_ACTIVE_VOUCHER_SESSION_KEY = "cartActiveVoucherCode";
+
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
@@ -25,20 +35,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [loadingCourses, setLoadingCourses] = useState<Set<string>>(new Set());
   // Track pending requests to prevent duplicate API calls (debouncing)
   const pendingRequests = useRef<Map<string, Promise<Cart>>>(new Map());
+  /** Same string sent to apply-voucher / GET ?voucherCode= — not stored on server */
+  const activeVoucherCodeRef = useRef<string | null>(null);
 
-  // Fetch cart on mount g
-  useEffect(() => {
-    refreshCart();
-  }, []);
+  const persistActiveVoucher = (code: string | null) => {
+    const v = code?.trim() || null;
+    activeVoucherCodeRef.current = v;
+    if (typeof window !== "undefined") {
+      if (v) sessionStorage.setItem(CART_ACTIVE_VOUCHER_SESSION_KEY, v);
+      else sessionStorage.removeItem(CART_ACTIVE_VOUCHER_SESSION_KEY);
+    }
+  };
 
-  const refreshCart = async () => {
+  const refreshCart = useCallback(async () => {
     try {
       const user = await getUser();
       const isTeacher = user?.role === "TEACHER";
       if (isTeacher || !user) return;
       setLoading(true);
       setError(null);
-      const cartData = await getCart();
+      const voucherParam = activeVoucherCodeRef.current ?? undefined;
+      const cartData = await getCart(voucherParam);
       setCart(cartData);
     } catch (err: any) {
       // Don't catch NEXT_REDIRECT - let it propagate
@@ -63,15 +80,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Hydrate voucher ref from sessionStorage, then fetch cart (with preview query if stored)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = sessionStorage.getItem(CART_ACTIVE_VOUCHER_SESSION_KEY);
+      if (stored?.trim()) activeVoucherCodeRef.current = stored.trim();
+    }
+    void refreshCart();
+  }, [refreshCart]);
 
   const addToCart = async (courseId: string) => {
     // Check if already loading this course (debouncing)
     if (loadingCourses.has(courseId)) {
-      // If there's a pending request, return it
+      // If there's a pending request, wait for it (dedupe)
       const pendingRequest = pendingRequests.current.get(courseId);
       if (pendingRequest) {
-        return pendingRequest;
+        await pendingRequest;
+        return;
       }
       return;
     }
@@ -122,10 +149,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
 
       const updatedCart = await apiCall;
-      
+
       // Update cart with server response
       setCart(updatedCart);
-      
+      if (activeVoucherCodeRef.current && updatedCart.items.length > 0) {
+        try {
+          const priced = await getCart(activeVoucherCodeRef.current);
+          setCart(priced);
+        } catch (repriceErr: any) {
+          if (
+            repriceErr?.message === "NEXT_REDIRECT" ||
+            repriceErr?.digest?.includes("NEXT_REDIRECT")
+          ) {
+            throw repriceErr;
+          }
+          console.error("Error refetching cart with voucher:", repriceErr);
+        }
+      }
+
       // Clear pending request
       pendingRequests.current.delete(courseId);
       
@@ -166,7 +207,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Revert optimistic update if cart was updated
       // Refresh cart to get accurate state
       try {
-        const refreshedCart = await getCart();
+        const refreshedCart = await getCart(
+          activeVoucherCodeRef.current ?? undefined,
+        );
         setCart(refreshedCart);
       } catch (refreshErr: any) {
         // Don't catch NEXT_REDIRECT on refresh either
@@ -210,7 +253,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setLoading(true);
       setError(null);
       const updatedCart = await removeFromCartAPI(courseId);
-      setCart(updatedCart);
+      if (updatedCart.items.length === 0) {
+        persistActiveVoucher(null);
+        setCart(updatedCart);
+      } else {
+        setCart(updatedCart);
+        if (activeVoucherCodeRef.current) {
+          try {
+            const priced = await getCart(activeVoucherCodeRef.current);
+            setCart(priced);
+          } catch (repriceErr: any) {
+            if (
+              repriceErr?.message === "NEXT_REDIRECT" ||
+              repriceErr?.digest?.includes("NEXT_REDIRECT")
+            ) {
+              throw repriceErr;
+            }
+            console.error("Error refetching cart with voucher:", repriceErr);
+          }
+        }
+      }
       toast({
         title: "تم إزالة الدورة من السلة",
         description: "تم إزالة الدورة بنجاح",
@@ -235,6 +297,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       setLoading(true);
       setError(null);
+      persistActiveVoucher(null);
       const updatedCart = await clearCartAPI();
       setCart(updatedCart);
       toast({
@@ -270,7 +333,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       setLoading(true);
       setError(null);
-      const updatedCart = await applyVoucherAPI(voucherCode);
+      const trimmed = voucherCode.trim();
+      const updatedCart = await applyVoucherAPI(trimmed);
+      persistActiveVoucher(trimmed);
       setCart(updatedCart);
       return updatedCart;
     } catch (err: any) {
@@ -283,7 +348,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeVoucher = () => {
-    // Remove voucher client-side only (no API call)
+    persistActiveVoucher(null);
     if (cart) {
       const updatedCart: Cart = {
         ...cart,
@@ -296,6 +361,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       };
       setCart(updatedCart);
     }
+    void (async () => {
+      try {
+        const plain = await getCart();
+        setCart(plain);
+      } catch (err: any) {
+        if (
+          err?.message === "NEXT_REDIRECT" ||
+          err?.digest?.includes("NEXT_REDIRECT")
+        ) {
+          throw err;
+        }
+        console.error("Error refetching cart after removing voucher:", err);
+      }
+    })();
   };
 
   return (

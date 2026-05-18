@@ -3,11 +3,15 @@ import { api } from "@/lib/api";
 import { Cart } from "@/types/cart";
 
 /**
- * Get the current user's cart with all items
+ * Get the current user's cart with all items.
+ * Pass voucherCode to preview pricing (GET /cart?voucherCode=...) — apply-voucher does not persist on the server.
  */
-export async function getCart(): Promise<Cart> {
+export async function getCart(voucherCode?: string): Promise<Cart> {
   try {
-    const response = await api.get(`/cart`);
+    const path = voucherCode
+      ? `/cart?voucherCode=${encodeURIComponent(voucherCode)}`
+      : `/cart`;
+    const response = await api.get(path);
     return response;
   } catch (error: any) {
     // Don't re-throw NEXT_REDIRECT errors - let them propagate
@@ -92,10 +96,12 @@ export async function clearCart(): Promise<Cart> {
  */
 export async function applyVoucher(voucherCode: string): Promise<Cart> {
   try {
-    const response = await api.post(`/cart/apply-voucher`, {
+    await api.post(`/cart/apply-voucher`, {
       voucherCode,
     });
-    return response;
+    // GET with same code — voucher is not persisted; plain GET /cart would drop discount/voucher.
+    // Avoid returning POST body (can break React Flight serialization on large nested graphs).
+    return await getCart(voucherCode);
   } catch (error: any) {
     // Don't re-throw NEXT_REDIRECT errors - let them propagate
     if (error.message === 'NEXT_REDIRECT' || error.digest?.includes('NEXT_REDIRECT')) {
