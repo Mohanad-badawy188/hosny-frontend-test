@@ -31,6 +31,15 @@ const nextConfig = {
       bodySizeLimit: "500mb",
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/demo",
+        destination: "/",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

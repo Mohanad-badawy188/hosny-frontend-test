@@ -1,5 +1,5 @@
-import DemoLinks from "../demo-links"
+import { redirect } from "next/navigation";
 
 export default function DemoPage() {
-  return <DemoLinks />
+  redirect("/");
 }

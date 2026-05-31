@@ -4,14 +4,11 @@
  */
 import type { Metadata } from "next";
 import "./globals.css";
-import StructuredData from "@/components/StructuredData";
 import { AppProviders } from "@/components/AppProviders";
 import { CartProvider } from "@/contexts/CartContext";
 
 export const metadata: Metadata = {
-  title: "منصة حسني - منصة تعليمية رائدة",
-  description: "منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب",
-  keywords: "تعليم, منصة تعليمية, حسني, طلاب, مهارات, تعلم",
+  metadataBase: new URL("https://husniacademy.com"),
   authors: [{ name: "منصة حسني" }],
   creator: "منصة حسني",
   publisher: "منصة حسني",
@@ -20,23 +17,6 @@ export const metadata: Metadata = {
     email: false,
     address: false,
     telephone: false,
-  },
-  metadataBase: new URL("https://husniacademy.com"),
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "منصة حسني - منصة تعليمية رائدة",
-    description: "منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب",
-    url: "https://husniacademy.com",
-    siteName: "منصة حسني",
-    locale: "ar_SA",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "منصة حسني - منصة تعليمية رائدة",
-    description: "منصة تعليمية رائدة تهدف إلى تطوير مهارات الطلاب",
   },
   robots: {
     index: true,
@@ -65,7 +45,6 @@ export default function RootLayout({
     <html lang="ar">
       <head>
         <meta charSet="UTF-8" />
-        <StructuredData />
       </head>
       <body className="overflow-x-hidden min-h-screen">
         <AppProviders>
