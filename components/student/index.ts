@@ -6,3 +6,4 @@ export { default as EmptyEnrolledCourses } from "./EmptyEnrolledCourses";
 export { default as RecommendedCourses } from "./RecommendedCourses";
 export { default as ProfileSettingsModal } from "./ProfileSettingsModal";
 export { default as StudentSidebar } from "./StudentSidebar";
+export { default as SurveyWizard } from "./SurveyWizard";

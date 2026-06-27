@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { logServerActionError } from "@/lib/error-logger";
 import { clearAuthSessionCookies, setAuthSessionCookies } from "@/lib/auth-session";
+import type { SurveyGender } from "@/types/survey";
 
 // Types
 export interface RegisterDto {
@@ -36,6 +37,12 @@ export interface User {
   name: string;
   phoneNumber: string | null;
   gender?: "MALE" | "FEMALE" | "OTHER" | null;
+  surveyCompleted?: boolean;
+  surveyCharacterImageUrl?: string | null;
+  surveyGender?: SurveyGender;
+  surveyUniversity?: { id: string; name: string };
+  surveyFaculty?: { id: string; name: string };
+  surveyDepartment?: { id: string; name: string };
 }
 
 export interface LoginResponse {
@@ -507,4 +514,26 @@ export async function getCurrentUser(): Promise<User | null> {
     }
     throw new Error(error.message || "Failed to fetch current user");
   }
+}
+
+/**
+ * Re-fetch /auth/me and sync the user cookie so getUser() stays up to date.
+ */
+export async function refreshAuthUser(): Promise<User | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("token")?.value;
+  const refreshToken = cookieStore.get("refresh_token")?.value;
+
+  if (accessToken) {
+    await setAuthSessionCookies({
+      accessToken,
+      refreshToken,
+      user,
+    });
+  }
+
+  return user;
 }
