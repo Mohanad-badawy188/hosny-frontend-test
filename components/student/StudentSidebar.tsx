@@ -20,7 +20,6 @@ import {
   getEnrolledCourses,
 } from "@/server-actions/student";
 import SurveyWizard from "@/components/student/SurveyWizard";
-import { cn } from "@/lib/utils";
 import {
   NOTIFICATION_CALENDAR_TINT_BG,
   NOTIFICATION_COLOR_HEX,
@@ -276,12 +275,7 @@ export default function StudentSidebar() {
 
   return (
     <div
-      className={cn(
-        "fixed bg-white border border-gray-200 shadow-xl overflow-y-auto rounded-3xl dark:border-border dark:bg-card [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]",
-        showSelection
-          ? "inset-0 z-50 w-full max-lg:block lg:right-1 lg:top-24 lg:bottom-1 lg:w-80 lg:z-30"
-          : "hidden lg:block right-1 top-24 bottom-1 w-80 z-30"
-      )}
+      className="hidden lg:block fixed right-1 top-24 bottom-1 w-80 bg-white border border-gray-200 shadow-xl z-30 overflow-y-auto rounded-3xl dark:border-border dark:bg-card [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       dir="rtl"
     >
       <div className="pt-6 px-6 pb-6">
@@ -351,8 +345,7 @@ export default function StudentSidebar() {
           </Card>
         )}
 
-        {!showSelection && (
-          <Card className="border border-gray-200 shadow-sm mb-6 rounded-xl dark:border-border dark:bg-card/80">
+        <Card className="border border-gray-200 shadow-sm mb-6 rounded-xl dark:border-border dark:bg-card/80">
             <CardContent className="p-3">
               <div className="flex items-center justify-between mb-3 gap-2">
                 <button
@@ -573,7 +566,6 @@ export default function StudentSidebar() {
               )}
             </CardContent>
           </Card>
-        )}
       </div>
     </div>
   );

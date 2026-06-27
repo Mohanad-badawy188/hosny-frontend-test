@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { User as UserIcon, UserCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   getSurveyUniversities,
   getSurveyFaculties,
@@ -37,6 +37,19 @@ interface SurveyWizardProps {
 
 const STEP_LABELS = ["النوع", "الجامعة", "الكلية", "القسم"] as const;
 
+const stepTransition = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -12 },
+  transition: { duration: 0.35, ease: [0.22, 0.61, 0.36, 1] as const },
+};
+
+const listItemTransition = (index: number) => ({
+  initial: { opacity: 0, x: 12 },
+  animate: { opacity: 1, x: 0 },
+  transition: { delay: index * 0.05, duration: 0.3, ease: [0.22, 0.61, 0.36, 1] as const },
+});
+
 export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
   const [selectionStep, setSelectionStep] = useState(1);
   const [wizard, setWizard] = useState<SurveyWizardState>({
@@ -56,6 +69,19 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
   const [isLoadingFaculties, setIsLoadingFaculties] = useState(false);
   const [isLoadingDepartments, setIsLoadingDepartments] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successPulse, setSuccessPulse] = useState(false);
+
+  const isBusy =
+    isSubmitting ||
+    isLoadingFaculties ||
+    isLoadingDepartments ||
+    isLoadingUniversities;
+
+  const finishSurvey = async () => {
+    setSuccessPulse(true);
+    await new Promise((resolve) => setTimeout(resolve, 550));
+    await onComplete();
+  };
 
   useEffect(() => {
     const loadUniversities = async () => {
@@ -93,7 +119,9 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     setSelectionStep(2);
   };
 
-  const handleUniversitySelect = (university: SurveyUniversityOption) => {
+  const handleUniversitySelect = async (university: SurveyUniversityOption) => {
+    if (isBusy) return;
+
     setWizard((prev) => ({
       ...prev,
       university,
@@ -102,27 +130,10 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     }));
     setFaculties([]);
     setDepartments([]);
-  };
-
-  const handleFacultySelect = (faculty: SurveyFacultyOption) => {
-    setWizard((prev) => ({
-      ...prev,
-      faculty,
-      department: null,
-    }));
-    setDepartments([]);
-  };
-
-  const handleDepartmentSelect = (department: SurveyDepartmentOption) => {
-    setWizard((prev) => ({ ...prev, department }));
-  };
-
-  const handleUniversityNext = async () => {
-    if (!wizard.university) return;
 
     setIsLoadingFaculties(true);
     try {
-      const data = await getSurveyFaculties(wizard.university.id);
+      const data = await getSurveyFaculties(university.id);
       setFaculties(data.faculties);
       if (data.faculties.length === 0) {
         toast.info("لا توجد كليات متاحة لهذه الجامعة.");
@@ -139,12 +150,19 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     }
   };
 
-  const handleFacultyNext = async () => {
-    if (!wizard.faculty) return;
+  const handleFacultySelect = async (faculty: SurveyFacultyOption) => {
+    if (isBusy) return;
+
+    setWizard((prev) => ({
+      ...prev,
+      faculty,
+      department: null,
+    }));
+    setDepartments([]);
 
     setIsLoadingDepartments(true);
     try {
-      const data = await getSurveyDepartments(wizard.faculty.id);
+      const data = await getSurveyDepartments(faculty.id);
       setDepartments(data.departments);
       if (data.departments.length === 0) {
         toast.info("لا توجد أقسام متاحة لهذه الكلية.");
@@ -161,26 +179,27 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     }
   };
 
-  const handleSubmit = async () => {
-    if (!wizard.gender || !wizard.faculty || !wizard.department) return;
+  const handleDepartmentSelect = async (department: SurveyDepartmentOption) => {
+    if (isBusy || !wizard.gender || !wizard.faculty) return;
 
+    setWizard((prev) => ({ ...prev, department }));
     setIsSubmitting(true);
     try {
       const result = await submitStudentSurvey({
         gender: wizard.gender,
         surveyFacultyId: wizard.faculty.id,
-        surveyDepartmentId: wizard.department.id,
+        surveyDepartmentId: department.id,
       });
 
       if (result.success) {
-        await onComplete();
         toast.success("تم حفظ الاستبيان بنجاح");
+        await finishSurvey();
         return;
       }
 
       if (result.status === 409) {
-        await onComplete();
         toast.info("تم إكمال الاستبيان مسبقاً");
+        await finishSurvey();
         return;
       }
 
@@ -193,29 +212,6 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     }
   };
 
-  const handleBack = () => {
-    if (selectionStep === 4) {
-      setSelectionStep(3);
-      setWizard((prev) => ({ ...prev, department: null }));
-      setDepartments([]);
-    } else if (selectionStep === 3) {
-      setSelectionStep(2);
-      setWizard((prev) => ({ ...prev, faculty: null, department: null }));
-      setFaculties([]);
-      setDepartments([]);
-    } else if (selectionStep === 2) {
-      setSelectionStep(1);
-      setWizard((prev) => ({
-        ...prev,
-        university: null,
-        faculty: null,
-        department: null,
-      }));
-      setFaculties([]);
-      setDepartments([]);
-    }
-  };
-
   const renderGenderIcon = (
     gender: SurveyGender | null,
     className: string
@@ -225,318 +221,362 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     return null;
   };
 
-  const isBusy =
-    isSubmitting ||
-    isLoadingFaculties ||
-    isLoadingDepartments ||
-    isLoadingUniversities;
+  const visibleStepCount = Math.max(2, selectionStep);
 
-  return (
-    <Card
-      className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl"
-      style={{
-        background:
-          "linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)",
-      }}
-    >
-      <CardContent className="p-6">
-        {/* Progress Bar */}
-        <div className="mb-6">
-          <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden mb-3">
-            <div
-              className="h-full bg-white rounded-full transition-all duration-500 ease-out"
-              style={{ width: `${(selectionStep / 4) * 100}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between mt-3 gap-0.5">
-            {STEP_LABELS.map((label, index) => {
-              const stepNum = index + 1;
-              const isActive = selectionStep >= stepNum;
-              const isDone = selectionStep > stepNum;
-              return (
-                <div key={label} className="flex items-center gap-0.5 min-w-0">
-                  {index > 0 && (
-                    <div className="hidden sm:block flex-1 h-0.5 mx-0.5 bg-white/20 min-w-[4px]" />
-                  )}
-                  <div
-                    className={cn(
-                      "w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold transition-all shrink-0",
-                      isActive
-                        ? "bg-white text-[#4b154c]"
-                        : "bg-white/20 text-white/60"
-                    )}
-                  >
-                    {isDone ? "✓" : stepNum}
-                  </div>
-                  <span
-                    className={cn(
-                      "text-[8px] sm:text-[10px] font-medium transition-all truncate",
-                      isActive ? "text-white" : "text-white/60"
-                    )}
-                  >
-                    {label}
-                  </span>
-                </div>
-              );
-            })}
+  const renderStepContent = () => {
+    if (selectionStep === 1) {
+      return (
+        <div className="text-center">
+          <h3 className="text-xl font-bold text-white mb-6">اختار النوع</h3>
+          <div className="flex gap-4 justify-center">
+            {(
+              [
+                { gender: "MALE" as const, label: "ذكر", Icon: UserIcon, delay: 0.1 },
+                { gender: "FEMALE" as const, label: "أنثى", Icon: UserCircle, delay: 0.2 },
+              ] as const
+            ).map(({ gender, label, Icon, delay }) => (
+              <motion.button
+                key={gender}
+                type="button"
+                onClick={() => handleGenderSelect(gender)}
+                disabled={isBusy}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay, duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
+                whileHover={{ scale: 1.04, y: -4 }}
+                whileTap={{ scale: 0.97 }}
+                className="relative flex flex-col items-center gap-3 p-6 bg-white/10 hover:bg-white/20 rounded-xl border-2 border-transparent hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+              >
+                <span className="pointer-events-none absolute inset-0 bg-white/10 blur-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <Icon className="relative w-12 h-12 text-white" />
+                <span className="relative text-white font-medium">{label}</span>
+              </motion.button>
+            ))}
           </div>
         </div>
+      );
+    }
 
-        {/* Step 1: Gender */}
-        {selectionStep === 1 && (
-          <div className="text-center">
-            <h3 className="text-xl font-bold text-white mb-6">اختار النوع</h3>
-            <div className="flex gap-4 justify-center">
-              <button
-                type="button"
-                onClick={() => handleGenderSelect("MALE")}
-                disabled={isBusy}
-                className="flex flex-col items-center gap-3 p-6 bg-white/10 hover:bg-white/20 rounded-xl transition-all border-2 border-transparent hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <UserIcon className="w-12 h-12 text-white" />
-                <span className="text-white font-medium">ذكر</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleGenderSelect("FEMALE")}
-                disabled={isBusy}
-                className="flex flex-col items-center gap-3 p-6 bg-white/10 hover:bg-white/20 rounded-xl transition-all border-2 border-transparent hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <UserCircle className="w-12 h-12 text-white" />
-                <span className="text-white font-medium">أنثى</span>
-              </button>
+    if (selectionStep === 2 && wizard.gender) {
+      return (
+        <div className="space-y-4">
+          <h3 className="text-xl font-bold text-white mb-4 text-center">
+            اختار جامعتك
+          </h3>
+          {isLoadingUniversities ? (
+            <p className="text-center text-sm text-white/80">جاري التحميل...</p>
+          ) : universities.length === 0 ? (
+            <p className="text-center text-sm text-white/80">
+              لا توجد جامعات متاحة حالياً
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
+              {universities.map((uni, index) => {
+                const preview = universityPreviewImage(uni, wizard.gender!);
+                const isSelected = wizard.university?.id === uni.id;
+                return (
+                  <motion.button
+                    key={uni.id}
+                    type="button"
+                    layout
+                    onClick={() => handleUniversitySelect(uni)}
+                    disabled={isBusy}
+                    {...listItemTransition(index)}
+                    whileHover={{ scale: 1.01, y: -1 }}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-xl transition-colors text-right disabled:opacity-50",
+                      isSelected
+                        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
+                        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
+                    )}
+                  >
+                    <Avatar className="w-10 h-10 shrink-0">
+                      {preview ? (
+                        <AvatarImage
+                          src={preview}
+                          alt=""
+                          className="object-contain"
+                        />
+                      ) : null}
+                      <AvatarFallback
+                        className={cn(
+                          isSelected
+                            ? "bg-[#4b154c]/10 text-[#4b154c]"
+                            : "bg-white/20 text-white"
+                        )}
+                      >
+                        {renderGenderIcon(wizard.gender, "w-5 h-5")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium text-sm flex-1">{uni.name}</span>
+                  </motion.button>
+                );
+              })}
             </div>
-          </div>
-        )}
+          )}
+          {isLoadingFaculties && (
+            <p className="text-center text-sm text-white/80">جاري التحميل...</p>
+          )}
+        </div>
+      );
+    }
 
-        {/* Step 2: University */}
-        {selectionStep === 2 && wizard.gender && (
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white mb-4 text-center">
-              اختار جامعتك
-            </h3>
-            {isLoadingUniversities ? (
-              <p className="text-center text-sm text-white/80">
-                جاري التحميل...
-              </p>
-            ) : universities.length === 0 ? (
-              <p className="text-center text-sm text-white/80">
-                لا توجد جامعات متاحة حالياً
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
-                {universities.map((uni) => {
-                  const preview = universityPreviewImage(uni, wizard.gender!);
-                  const isSelected = wizard.university?.id === uni.id;
+    if (selectionStep === 3) {
+      return (
+        <div className="space-y-4">
+          <h3 className="text-xl font-bold text-white mb-4 text-center">
+            اختار الكلية
+          </h3>
+          {faculties.length === 0 ? (
+            <p className="text-center text-sm text-white/80">
+              لا توجد كليات متاحة
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
+              {faculties.map((faculty, index) => {
+                const isSelected = wizard.faculty?.id === faculty.id;
+                return (
+                  <motion.button
+                    key={faculty.id}
+                    type="button"
+                    layout
+                    onClick={() => handleFacultySelect(faculty)}
+                    disabled={isBusy}
+                    {...listItemTransition(index)}
+                    whileHover={{ scale: 1.01, y: -1 }}
+                    className={cn(
+                      "p-3 rounded-xl transition-colors text-right font-medium text-sm disabled:opacity-50",
+                      isSelected
+                        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
+                        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
+                    )}
+                  >
+                    {faculty.name}
+                  </motion.button>
+                );
+              })}
+            </div>
+          )}
+          {isLoadingDepartments && (
+            <p className="text-center text-sm text-white/80">جاري التحميل...</p>
+          )}
+        </div>
+      );
+    }
+
+    if (selectionStep === 4 && wizard.gender && wizard.university) {
+      return (
+        <div className="space-y-4">
+          <h3 className="text-xl font-bold text-white mb-4 text-center">
+            اختار القسم
+          </h3>
+          {departments.length === 0 ? (
+            <p className="text-center text-sm text-white/80">
+              لا توجد أقسام متاحة
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto">
+              {departments.map((dept, index) => {
+                const previewUrl = resolveSurveyCharacterImageUrl({
+                  gender: wizard.gender!,
+                  departmentImageUrl: dept.imageUrl,
+                  maleFallbackImageUrl:
+                    wizard.university!.maleFallbackImageUrl,
+                  femaleFallbackImageUrl:
+                    wizard.university!.femaleFallbackImageUrl,
+                });
+                const isSelected = wizard.department?.id === dept.id;
+                return (
+                  <motion.button
+                    key={dept.id}
+                    type="button"
+                    layout
+                    onClick={() => handleDepartmentSelect(dept)}
+                    disabled={isBusy}
+                    {...listItemTransition(index)}
+                    whileHover={{ scale: 1.01, y: -1 }}
+                    className={cn(
+                      "flex items-center gap-3 p-3 rounded-xl transition-colors text-right disabled:opacity-50",
+                      isSelected
+                        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
+                        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
+                    )}
+                  >
+                    <Avatar className="w-12 h-12 shrink-0 border border-white/20">
+                      {previewUrl ? (
+                        <AvatarImage
+                          src={previewUrl}
+                          alt=""
+                          className="object-contain"
+                        />
+                      ) : null}
+                      <AvatarFallback
+                        className={cn(
+                          isSelected
+                            ? "bg-[#4b154c]/10 text-[#4b154c]"
+                            : "bg-white/20 text-white"
+                        )}
+                      >
+                        {renderGenderIcon(wizard.gender, "w-6 h-6")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium text-sm flex-1">{dept.name}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          )}
+          {isSubmitting && (
+            <p className="text-center text-sm text-white/80">جاري الحفظ...</p>
+          )}
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <>
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @keyframes survey-shimmer {
+              0% { transform: translateX(-120%) skewX(-12deg); }
+              100% { transform: translateX(220%) skewX(-12deg); }
+            }
+            .survey-shimmer-bar {
+              animation: survey-shimmer 3.5s ease-in-out infinite;
+            }
+          `,
+        }}
+      />
+      <motion.div
+        animate={
+          successPulse
+            ? { scale: [1, 1.02, 1] }
+            : { scale: 1 }
+        }
+        transition={{ duration: 0.55, ease: [0.22, 0.61, 0.36, 1] }}
+      >
+        <Card
+          className="border-0 shadow-lg mb-6 overflow-hidden rounded-2xl relative"
+          style={{
+            background:
+              "linear-gradient(90deg, #4b154c 0%, #7a2056 45%, #a82f5e 100%)",
+          }}
+        >
+          {/* Floating orbs */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+            <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-white/10 blur-2xl animate-pulse" />
+            <div className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-[#fda04a]/20 blur-2xl animate-pulse [animation-delay:1s]" />
+            <div className="absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/5 blur-3xl animate-pulse [animation-delay:0.5s]" />
+          </div>
+
+          {/* Shimmer sweep */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+            <div className="survey-shimmer-bar absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          </div>
+
+          <CardContent className="relative p-6">
+            {/* Progress Bar */}
+            <div className="mb-6">
+              <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden mb-3">
+                <motion.div
+                  className="h-full bg-white rounded-full"
+                  initial={false}
+                  animate={{ width: `${(selectionStep / 4) * 100}%` }}
+                  transition={{ type: "spring", stiffness: 120, damping: 20 }}
+                />
+              </div>
+              <div className="flex items-start w-full mt-3">
+                {STEP_LABELS.slice(0, visibleStepCount).map((label, index) => {
+                  const stepNum = index + 1;
+                  const isDone = selectionStep > stepNum;
+                  const isCurrent = selectionStep === stepNum;
+                  const isActive = selectionStep >= stepNum;
+                  const connectorFilled = selectionStep >= stepNum;
+
                   return (
-                    <button
-                      key={uni.id}
-                      type="button"
-                      onClick={() => handleUniversitySelect(uni)}
-                      disabled={isBusy}
-                      className={cn(
-                        "flex items-center gap-3 p-3 rounded-xl transition-all text-right disabled:opacity-50",
-                        isSelected
-                          ? "bg-white text-[#4b154c] border-2 border-white"
-                          : "bg-white/10 hover:bg-white/20 text-white border-2 border-transparent"
+                    <Fragment key={label}>
+                      {index > 0 && (
+                        <div className="flex flex-1 items-center pt-3.5 px-0.5 min-w-[10px]">
+                          <div className="relative h-0.5 w-full rounded-full bg-white/20 overflow-hidden">
+                            <motion.div
+                              className="absolute inset-y-0 left-0 rounded-full bg-white"
+                              initial={false}
+                              animate={{ width: connectorFilled ? "100%" : "0%" }}
+                              transition={{
+                                type: "spring",
+                                stiffness: 120,
+                                damping: 20,
+                              }}
+                            />
+                          </div>
+                        </div>
                       )}
-                    >
-                      <Avatar className="w-10 h-10 shrink-0">
-                        {preview ? (
-                          <AvatarImage
-                            src={preview}
-                            alt=""
-                            className="object-contain"
-                          />
-                        ) : null}
-                        <AvatarFallback
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.6 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 260,
+                          damping: 22,
+                        }}
+                        className="flex w-[3.25rem] shrink-0 flex-col items-center gap-1 text-center"
+                      >
+                        <motion.div
+                          initial={false}
+                          animate={
+                            isDone
+                              ? { scale: [1, 1.12, 1] }
+                              : isCurrent
+                                ? { scale: [1, 1.06, 1] }
+                                : { scale: 1 }
+                          }
+                          transition={
+                            isCurrent
+                              ? {
+                                  duration: 2,
+                                  repeat: Infinity,
+                                  ease: "easeInOut",
+                                }
+                              : { duration: 0.3 }
+                          }
                           className={cn(
-                            isSelected
-                              ? "bg-[#4b154c]/10 text-[#4b154c]"
-                              : "bg-white/20 text-white"
+                            "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors",
+                            isActive
+                              ? "bg-white text-[#4b154c]"
+                              : "bg-white/20 text-white/60",
+                            isCurrent &&
+                              "ring-2 ring-white/80 shadow-[0_0_12px_rgba(255,255,255,0.5)]"
                           )}
                         >
-                          {renderGenderIcon(wizard.gender, "w-5 h-5")}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium text-sm flex-1">
-                        {uni.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleBack}
-                disabled={isBusy}
-                className="flex-1 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white"
-              >
-                رجوع
-              </Button>
-              <Button
-                type="button"
-                onClick={handleUniversityNext}
-                disabled={
-                  !wizard.university ||
-                  isLoadingFaculties ||
-                  isBusy ||
-                  universities.length === 0
-                }
-                className="flex-1 bg-white text-[#4b154c] hover:bg-white/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoadingFaculties ? "جاري التحميل..." : "التالي"}
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Faculty */}
-        {selectionStep === 3 && (
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white mb-4 text-center">
-              اختار الكلية
-            </h3>
-            {faculties.length === 0 ? (
-              <p className="text-center text-sm text-white/80">
-                لا توجد كليات متاحة
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
-                {faculties.map((faculty) => {
-                  const isSelected = wizard.faculty?.id === faculty.id;
-                  return (
-                    <button
-                      key={faculty.id}
-                      type="button"
-                      onClick={() => handleFacultySelect(faculty)}
-                      disabled={isBusy}
-                      className={cn(
-                        "p-3 rounded-xl transition-all text-right font-medium text-sm disabled:opacity-50",
-                        isSelected
-                          ? "bg-white text-[#4b154c] border-2 border-white"
-                          : "bg-white/10 hover:bg-white/20 text-white border-2 border-transparent"
-                      )}
-                    >
-                      {faculty.name}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleBack}
-                disabled={isBusy}
-                className="flex-1 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white"
-              >
-                رجوع
-              </Button>
-              <Button
-                type="button"
-                onClick={handleFacultyNext}
-                disabled={
-                  !wizard.faculty ||
-                  isLoadingDepartments ||
-                  isBusy ||
-                  faculties.length === 0
-                }
-                className="flex-1 bg-white text-[#4b154c] hover:bg-white/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoadingDepartments ? "جاري التحميل..." : "التالي"}
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 4: Department with character preview */}
-        {selectionStep === 4 && wizard.gender && wizard.university && (
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-white mb-4 text-center">
-              اختار القسم
-            </h3>
-            {departments.length === 0 ? (
-              <p className="text-center text-sm text-white/80">
-                لا توجد أقسام متاحة
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto">
-                {departments.map((dept) => {
-                  const previewUrl = resolveSurveyCharacterImageUrl({
-                    gender: wizard.gender!,
-                    departmentImageUrl: dept.imageUrl,
-                    maleFallbackImageUrl:
-                      wizard.university!.maleFallbackImageUrl,
-                    femaleFallbackImageUrl:
-                      wizard.university!.femaleFallbackImageUrl,
-                  });
-                  const isSelected = wizard.department?.id === dept.id;
-                  return (
-                    <button
-                      key={dept.id}
-                      type="button"
-                      onClick={() => handleDepartmentSelect(dept)}
-                      disabled={isBusy}
-                      className={cn(
-                        "flex items-center gap-3 p-3 rounded-xl transition-all text-right disabled:opacity-50",
-                        isSelected
-                          ? "bg-white text-[#4b154c] border-2 border-white"
-                          : "bg-white/10 hover:bg-white/20 text-white border-2 border-transparent"
-                      )}
-                    >
-                      <Avatar className="w-12 h-12 shrink-0 border border-white/20">
-                        {previewUrl ? (
-                          <AvatarImage
-                            src={previewUrl}
-                            alt=""
-                            className="object-contain"
-                          />
-                        ) : null}
-                        <AvatarFallback
+                          {isDone ? "✓" : stepNum}
+                        </motion.div>
+                        <span
                           className={cn(
-                            isSelected
-                              ? "bg-[#4b154c]/10 text-[#4b154c]"
-                              : "bg-white/20 text-white"
+                            "text-[10px] font-medium leading-tight",
+                            isActive ? "text-white" : "text-white/60"
                           )}
                         >
-                          {renderGenderIcon(wizard.gender, "w-6 h-6")}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium text-sm flex-1">
-                        {dept.name}
-                      </span>
-                    </button>
+                          {label}
+                        </span>
+                      </motion.div>
+                    </Fragment>
                   );
                 })}
               </div>
-            )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleBack}
-                disabled={isBusy}
-                className="flex-1 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white"
-              >
-                رجوع
-              </Button>
-              <Button
-                type="button"
-                onClick={handleSubmit}
-                disabled={!wizard.department || isSubmitting}
-                className="flex-1 bg-white text-[#4b154c] hover:bg-white/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? "جاري الحفظ..." : "إتمام"}
-              </Button>
             </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+
+            <AnimatePresence mode="wait">
+              <motion.div key={selectionStep} {...stepTransition}>
+                {renderStepContent()}
+              </motion.div>
+            </AnimatePresence>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </>
   );
 }

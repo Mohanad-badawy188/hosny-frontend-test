@@ -1,0 +1,10 @@
+---
+description: Do not start the local dev server unless the user explicitly asks
+alwaysApply: true
+---
+
+# No auto dev server
+
+Never run `npm run dev`, `next dev`, or start any local server on localhost unless the user explicitly asks you to start it.
+
+Do not restart the dev server after killing it, after errors, or because it "stopped again". If the user wants it running, they will say so.
