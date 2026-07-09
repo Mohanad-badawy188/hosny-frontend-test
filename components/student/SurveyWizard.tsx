@@ -379,7 +379,8 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
               {departments.map((dept, index) => {
                 const previewUrl = resolveSurveyCharacterImageUrl({
                   gender: wizard.gender!,
-                  departmentImageUrl: dept.imageUrl,
+                  departmentMaleImageUrl: dept.maleImageUrl,
+                  departmentFemaleImageUrl: dept.femaleImageUrl,
                   maleFallbackImageUrl:
                     wizard.university!.maleFallbackImageUrl,
                   femaleFallbackImageUrl:

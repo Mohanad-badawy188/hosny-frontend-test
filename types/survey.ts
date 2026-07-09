@@ -16,7 +16,8 @@ export interface SurveyFacultyOption {
 export interface SurveyDepartmentOption {
   id: string;
   name: string;
-  imageUrl: string | null;
+  maleImageUrl: string | null;
+  femaleImageUrl: string | null;
   surveyFacultyId: string;
 }
 
