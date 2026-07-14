@@ -494,6 +494,16 @@
     [dir="rtl"] .faq-support-card .faq-support-subtitle {
       text-align: center !important;
     }
+    /* Keep explicit LTR islands (e.g. video player) as LTR on iPad Safari */
+    [dir="rtl"] [dir="ltr"],
+    [dir="rtl"] [dir="ltr"] p,
+    [dir="rtl"] [dir="ltr"] span,
+    [dir="rtl"] [dir="ltr"] div,
+    [dir="rtl"] [dir="ltr"] button,
+    [dir="rtl"] [dir="ltr"] label {
+      direction: ltr !important;
+      text-align: left !important;
+    }
   }
   
   /* Fix for select and option elements specifically */

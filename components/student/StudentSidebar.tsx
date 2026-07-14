@@ -323,7 +323,7 @@ export default function StudentSidebar() {
                       <AvatarImage
                         src={avatarSrc}
                         alt={user?.name || "User"}
-                        className="object-contain scale-[1.75]"
+                        className="object-contain"
                       />
                       <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
                         {renderGenderIcon(

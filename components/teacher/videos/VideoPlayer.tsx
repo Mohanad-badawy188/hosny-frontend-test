@@ -317,13 +317,7 @@ export default function VideoPlayer({
         case "f":
           e.preventDefault();
           e.stopPropagation();
-          if (containerRef.current) {
-            if (!document.fullscreenElement) {
-              containerRef.current.requestFullscreen();
-            } else {
-              document.exitFullscreen();
-            }
-          }
+          toggleFullscreen();
           break;
         case "j":
           e.preventDefault();
@@ -351,15 +345,26 @@ export default function VideoPlayer({
     return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, []);
 
-  // Fullscreen change listener
+  // Fullscreen change listener (standard + WebKit for iPad Safari)
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+      };
+      setIsFullscreen(
+        !!(document.fullscreenElement || doc.webkitFullscreenElement)
+      );
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () =>
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange
+      );
+    };
   }, []);
 
   // Prevent right-click and keyboard shortcuts
@@ -592,12 +597,29 @@ export default function VideoPlayer({
   };
 
   const toggleFullscreen = () => {
-    if (containerRef.current) {
-      if (!document.fullscreenElement) {
-        containerRef.current.requestFullscreen();
-      } else {
-        document.exitFullscreen();
+    const container = containerRef.current;
+    if (!container) return;
+
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const el = container as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+
+    const isFs = !!(document.fullscreenElement || doc.webkitFullscreenElement);
+
+    if (!isFs) {
+      if (el.requestFullscreen) {
+        el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
       }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (doc.webkitExitFullscreen) {
+      doc.webkitExitFullscreen();
     }
   };
 
@@ -640,6 +662,8 @@ export default function VideoPlayer({
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onEnded={() => setIsPlaying(false)}
+            playsInline
+            webkit-playsinline=""
             controlsList="nodownload nofullscreen noremoteplaybook"
             disablePictureInPicture
             preload="metadata"

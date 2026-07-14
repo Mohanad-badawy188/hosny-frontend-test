@@ -223,6 +223,15 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
 
   const visibleStepCount = Math.max(2, selectionStep);
 
+  const genderPreviewImages = {
+    MALE:
+      universities.find((uni) => uni.maleFallbackImageUrl)?.maleFallbackImageUrl ??
+      null,
+    FEMALE:
+      universities.find((uni) => uni.femaleFallbackImageUrl)
+        ?.femaleFallbackImageUrl ?? null,
+  };
+
   const renderStepContent = () => {
     if (selectionStep === 1) {
       return (
@@ -231,27 +240,38 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
           <div className="flex gap-4 justify-center">
             {(
               [
-                { gender: "MALE" as const, label: "ذكر", Icon: UserIcon, delay: 0.1 },
-                { gender: "FEMALE" as const, label: "أنثى", Icon: UserCircle, delay: 0.2 },
+                { gender: "MALE" as const, Icon: UserIcon, delay: 0.1 },
+                { gender: "FEMALE" as const, Icon: UserCircle, delay: 0.2 },
               ] as const
-            ).map(({ gender, label, Icon, delay }) => (
-              <motion.button
-                key={gender}
-                type="button"
-                onClick={() => handleGenderSelect(gender)}
-                disabled={isBusy}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay, duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
-                whileHover={{ scale: 1.04, y: -4 }}
-                whileTap={{ scale: 0.97 }}
-                className="relative flex flex-col items-center gap-3 p-6 bg-white/10 hover:bg-white/20 rounded-xl border-2 border-transparent hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
-              >
-                <span className="pointer-events-none absolute inset-0 bg-white/10 blur-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <Icon className="relative w-12 h-12 text-white" />
-                <span className="relative text-white font-medium">{label}</span>
-              </motion.button>
-            ))}
+            ).map(({ gender, Icon, delay }) => {
+              const imageUrl = genderPreviewImages[gender];
+              return (
+                <motion.button
+                  key={gender}
+                  type="button"
+                  onClick={() => handleGenderSelect(gender)}
+                  disabled={isBusy}
+                  aria-label={gender === "MALE" ? "ذكر" : "أنثى"}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay, duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
+                  whileHover={{ scale: 1.04, y: -4 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="relative flex h-40 w-32 items-center justify-center bg-white/10 hover:bg-white/20 rounded-xl border-2 border-transparent hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden p-2"
+                >
+                  <span className="pointer-events-none absolute inset-0 bg-white/10 blur-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt=""
+                      className="relative h-full w-full object-contain"
+                    />
+                  ) : (
+                    <Icon className="relative w-12 h-12 text-white" />
+                  )}
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       );
@@ -295,7 +315,7 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                         <AvatarImage
                           src={preview}
                           alt=""
-                          className="object-contain"
+                          className="h-full w-full object-contain"
                         />
                       ) : null}
                       <AvatarFallback
@@ -408,7 +428,7 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                         <AvatarImage
                           src={previewUrl}
                           alt=""
-                          className="object-contain"
+                          className="h-full w-full object-contain"
                         />
                       ) : null}
                       <AvatarFallback
