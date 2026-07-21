@@ -4,6 +4,10 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { Course, Lesson } from "@/types/course";
 import { Module } from "@/types/course";
+import {
+  isCourseSlugConflict,
+  type CourseSlugConflict,
+} from "@/lib/course-url";
 import { redirect } from "next/navigation";
 import { tryRefreshSession } from "@/lib/api";
 import { clearAuthSessionCookies } from "@/lib/auth-session";
@@ -64,6 +68,7 @@ export interface DashboardStats {
 export interface CreateCourseData {
   level: string;
   title: string;
+  slug: string;
   description: string;
   price: number;
   categories: string[];
@@ -82,9 +87,22 @@ export interface CreateCourseData {
   enrollmentDurationDays?: number | null;
 }
 
+function toCourseSlugConflict(error: unknown): CourseSlugConflict | null {
+  const status = (error as { status?: number })?.status;
+  if (status !== 409) return null;
+  return {
+    success: false,
+    status: 409,
+    message:
+      (error as Error)?.message ||
+      "A course with this slug already exists. Please choose a different slug.",
+  };
+}
+
 export interface UpdateCourseData {
   level?: string;
   title?: string;
+  slug?: string;
   description?: string;
   price?: number;
   categories?: string[];
@@ -266,7 +284,9 @@ async function makeRequest(
         console.error("Failed to parse error response:", parseError);
       }
 
-      throw new Error(errorMessage);
+      const httpError = new Error(errorMessage) as Error & { status?: number };
+      httpError.status = response.status;
+      throw httpError;
     }
 
     return response.json();
@@ -336,17 +356,25 @@ export async function uploadThumbnail(
 }
 
 // Course Management
-export async function createCourse(data: CreateCourseData): Promise<Course> {
-  const course = await makeRequest("/teacher/courses", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+export async function createCourse(
+  data: CreateCourseData
+): Promise<Course | CourseSlugConflict> {
+  try {
+    const course = await makeRequest("/teacher/courses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
 
-  revalidatePath("/teacher/dashboard");
-  return course;
+    revalidatePath("/teacher/dashboard");
+    return course;
+  } catch (error) {
+    const conflict = toCourseSlugConflict(error);
+    if (conflict) return conflict;
+    throw error;
+  }
 }
 
 export async function getMyCourses(params: CourseSearchParams = {}): Promise<{
@@ -450,18 +478,24 @@ export async function getTeacherProfile(
 export async function updateCourse(
   courseId: string,
   data: UpdateCourseData
-): Promise<Course> {
-  const course = await makeRequest(`/teacher/courses/${courseId}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+): Promise<Course | CourseSlugConflict> {
+  try {
+    const course = await makeRequest(`/teacher/courses/${courseId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
 
-  revalidatePath("/teacher/dashboard");
-  revalidatePath(`/teacher/course/${courseId}`);
-  return course;
+    revalidatePath("/teacher/dashboard");
+    revalidatePath(`/teacher/course/${courseId}`);
+    return course;
+  } catch (error) {
+    const conflict = toCourseSlugConflict(error);
+    if (conflict) return conflict;
+    throw error;
+  }
 }
 
 export async function deleteCourse(courseId: string): Promise<void> {
@@ -685,15 +719,21 @@ export async function getCourseRatingStats(courseId: string): Promise<any> {
 
 // Course Status Management
 export async function submitCourseForReview(courseId: string): Promise<Course> {
-  return updateCourse(courseId, { status: "PENDING_REVIEW" });
+  const result = await updateCourse(courseId, { status: "PENDING_REVIEW" });
+  if (isCourseSlugConflict(result)) throw new Error(result.message);
+  return result;
 }
 
 export async function publishCourse(courseId: string): Promise<Course> {
-  return updateCourse(courseId, { status: "PUBLISHED" });
+  const result = await updateCourse(courseId, { status: "PUBLISHED" });
+  if (isCourseSlugConflict(result)) throw new Error(result.message);
+  return result;
 }
 
 export async function unpublishCourse(courseId: string): Promise<Course> {
-  return updateCourse(courseId, { status: "DRAFT" });
+  const result = await updateCourse(courseId, { status: "DRAFT" });
+  if (isCourseSlugConflict(result)) throw new Error(result.message);
+  return result;
 }
 
 // Error handling wrapper

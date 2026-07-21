@@ -70,6 +70,7 @@ interface PaymentResponse {
     updatedAt: string;
     course: {
       id: string;
+      slug?: string;
       title: string;
       thumbnail: string;
     };
@@ -935,7 +936,11 @@ function PaymentCallbackContent() {
             paymentData.charge.status === "DECLINED" ? (
             <>
               <Button
-                onClick={() => router.push(`/course/${order.courseId}`)}
+                onClick={() =>
+                  router.push(
+                    `/course/${order.course?.slug || order.courseId}`
+                  )
+                }
                 className="flex-1 sm:flex-none"
               >
                 Try Again

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CourseCard, BundleCard } from "./index";
+import { CourseCard, BundleCard, SuggestCourseCard } from "./index";
 import { Course, Category } from "@/types/course";
 import { Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -59,8 +59,11 @@ export default function CoursesGrid({
 
   if (courses.length === 0 && !loading) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-600 text-lg font-medium dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات متاحة</p>
+      <div className="flex flex-col items-center py-12">
+        <p className="text-gray-600 text-lg font-medium mb-8 dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>لا توجد دورات متاحة</p>
+        <div className="w-full max-w-sm">
+          <SuggestCourseCard />
+        </div>
       </div>
     );
   }
@@ -89,8 +92,14 @@ export default function CoursesGrid({
             isInView={true}
             onAddToCartClick={handleAddToCart}
             isHomePage={true}
+            fastEntrance={true}
           />
         ))}
+
+        {/* Suggest a Course Card - shown once all courses are loaded */}
+        {!hasMore && !loading && (
+          <SuggestCourseCard index={courses.length} />
+        )}
       </div>
 
       {/* Loading indicator for infinite scroll */}

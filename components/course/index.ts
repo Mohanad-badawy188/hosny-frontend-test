@@ -8,6 +8,7 @@ export { default as CourseContentSection } from "./CourseContentSection";
 export { default as CourseFilters } from "./CourseFilters";
 export { default as CategoryFilter } from "./CategoryFilter";
 export { default as CoursesGrid } from "./CoursesGrid";
+export { default as SuggestCourseCard } from "./SuggestCourseCard";
 export { default as AllCoursesHeader } from "./AllCoursesHeader";
 export { default as ModuleCard } from "./ModuleCard";
 export { default as LessonItem } from "./LessonItem";

@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Course, Category } from "@/types/course";
+import { coursePublicPath } from "@/lib/course-url";
 import Image from "next/image";
 import { formatHours } from "../helpers/formatHours";
 import {
@@ -55,6 +56,7 @@ interface CourseCardWithModalProps extends CourseCardProps {
   onAddToCartClick?: (courseId: string) => void;
   isHomePage?: boolean;
   imageClassName?: string;
+  fastEntrance?: boolean;
 }
 
 export default function CourseCard({
@@ -66,6 +68,7 @@ export default function CourseCard({
   onAddToCartClick,
   isHomePage = false,
   imageClassName,
+  fastEntrance = false,
 }: CourseCardWithModalProps) {
   const { addToCart, isInCart, isCourseLoading } = useCart();
   const router = useRouter();
@@ -137,8 +140,8 @@ export default function CourseCard({
           : {}
       }
       transition={{
-        duration: 0.8,
-        delay: index * 0.2,
+        duration: fastEntrance ? 0.35 : 0.8,
+        delay: fastEntrance ? Math.min(index, 5) * 0.04 : index * 0.2,
         type: "spring",
         stiffness: 100,
       }}
@@ -148,7 +151,7 @@ export default function CourseCard({
         boxShadow: "0 25px 50px rgba(0,0,0,0.15)",
       }}
       className="group cursor-pointer perspective-1000 h-full"
-      onClick={() => router.push(`/course/${course.id}`)}
+      onClick={() => router.push(coursePublicPath(course))}
     >
       <Card className="flex h-full transform-gpu flex-col overflow-visible rounded-2xl border-2 border-[#dbe1e3] bg-white/80 backdrop-blur-sm shadow-xl transition-all duration-500 hover:shadow-2xl dark:border-zinc-600 dark:bg-card/90">
         <CardHeader className="p-3 pb-0 relative">
@@ -183,7 +186,11 @@ export default function CourseCard({
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ delay: index * 0.2 + 0.7 }}
+                transition={{
+                  delay: fastEntrance
+                    ? Math.min(index, 5) * 0.04 + 0.25
+                    : index * 0.2 + 0.7,
+                }}
                 className="absolute bottom-4 left-4"
               >
                 <Badge className="bg-[#dbe1e3] text-xs font-bold text-gray-900 dark:bg-zinc-700 dark:text-zinc-100">
@@ -372,7 +379,7 @@ export default function CourseCard({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  router.push(`/course/${course.id}`);
+                  router.push(coursePublicPath(course));
                 }}
               >
                 <Play className="w-4 h-4 ml-2" />
@@ -396,7 +403,7 @@ export default function CourseCard({
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/course/${course.id}`);
+                    router.push(coursePublicPath(course));
                   }}
                 >
                   <Play className="w-4 h-4 ml-2" />

@@ -11,11 +11,24 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Upload, X, Plus } from "lucide-react";
 import { createCourse, CreateCourseData } from "@/server-actions/teacher";
+import {
+  COURSE_SLUG_MAX_LENGTH,
+  COURSE_SLUG_REGEX,
+  isCourseSlugConflict,
+} from "@/lib/course-url";
 import { toast } from "react-toastify";
 
 // Form validation schema
 const createCourseSchema = z.object({
   title: z.string().min(3, "عنوان الدورة يجب أن يكون 3 أحرف على الأقل"),
+  slug: z
+    .string()
+    .min(1, "رابط الدورة مطلوب")
+    .max(COURSE_SLUG_MAX_LENGTH, `رابط الدورة يجب ألا يتجاوز ${COURSE_SLUG_MAX_LENGTH} حرفًا`)
+    .regex(
+      COURSE_SLUG_REGEX,
+      "استخدم أحرفًا إنجليزية صغيرة وأرقامًا وشرطات فقط (مثال: intro-to-calculus)"
+    ),
   description: z.string().min(10, "وصف الدورة يجب أن يكون 10 أحرف على الأقل"),
   price: z.string().min(1, "السعر مطلوب"),
   duration: z.string().min(1, "مدة الدورة مطلوبة"),
@@ -52,6 +65,7 @@ export default function CreateCourseModal({
     resolver: zodResolver(createCourseSchema),
     defaultValues: {
       title: "",
+      slug: "",
       description: "",
       price: "",
       duration: "",
@@ -136,16 +150,21 @@ export default function CreateCourseModal({
       // Prepare course data for the server action
       const courseData: CreateCourseData = {
         title: data.title,
+        slug: data.slug.trim(),
         description: data.description,
         categories: categories, // Use the categories array
         price: parseFloat(data.price),
         level: data.level,
         thumbnail: courseImage?.name || undefined,
       };
-      console.log(courseData);
       // Call the server action
       const newCourse = await createCourse(courseData);
-      console.log(newCourse);
+
+      // Duplicate slug: keep form values and let the teacher pick another slug
+      if (isCourseSlugConflict(newCourse)) {
+        toast.error("هذا الرابط مستخدم بالفعل. يرجى اختيار رابط آخر.");
+        return;
+      }
 
       // Show success message
       toast.success("تم إنشاء الدورة بنجاح! الدورة الآن في حالة المسودة");
@@ -217,6 +236,28 @@ export default function CreateCourseModal({
               <p className="text-red-500 text-sm mt-1">
                 {errors.title.message}
               </p>
+            )}
+          </div>
+
+          <div>
+            <Label
+              htmlFor="slug"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              رابط الدورة *
+            </Label>
+            <Input
+              id="slug"
+              dir="ltr"
+              {...register("slug")}
+              placeholder="intro-to-calculus"
+              className={errors.slug ? "border-red-500" : ""}
+            />
+            <p className="text-gray-500 text-sm mt-1">
+              يُستخدم في رابط الدورة: /course/your-slug
+            </p>
+            {errors.slug && (
+              <p className="text-red-500 text-sm mt-1">{errors.slug.message}</p>
             )}
           </div>
 

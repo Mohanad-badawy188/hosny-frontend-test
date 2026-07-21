@@ -34,6 +34,13 @@ import {
   TeacherUniversity,
   TeacherField,
 } from "@/server-actions/teacher";
+import {
+  COURSE_SLUG_MAX_LENGTH,
+  COURSE_SLUG_REGEX,
+  coursePublicPath,
+  isCourseSlugConflict,
+  suggestSlugFromTitle,
+} from "@/lib/course-url";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import CourseLanguage from "./CourseLanguage";
@@ -49,6 +56,14 @@ import { authFetchWithRefresh } from "@/lib/client-auth";
 // Form validation schema
 const createCourseSchema = z.object({
   title: z.string().min(3, "عنوان الدورة يجب أن يكون 3 أحرف على الأقل"),
+  slug: z
+    .string()
+    .min(1, "رابط الدورة مطلوب")
+    .max(COURSE_SLUG_MAX_LENGTH, `رابط الدورة يجب ألا يتجاوز ${COURSE_SLUG_MAX_LENGTH} حرفًا`)
+    .regex(
+      COURSE_SLUG_REGEX,
+      "استخدم أحرفًا إنجليزية صغيرة وأرقامًا وشرطات فقط (مثال: intro-to-calculus)"
+    ),
   description: z.string().min(10, "وصف الدورة يجب أن يكون 10 أحرف على الأقل"),
   price: z.string().min(1, "السعر مطلوب"),
   level: z.enum(["مبتدئ", "متوسط", "متقدم"]),
@@ -126,22 +141,38 @@ export default function CreateCourseForm() {
     }
   }, [selectedUniversityId, universities]);
 
+  const [slugEdited, setSlugEdited] = useState(false);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
     watch,
+    setValue,
   } = useForm<CreateCourseFormData>({
     resolver: zodResolver(createCourseSchema),
     defaultValues: {
       title: "",
+      slug: "",
       description: "",
       price: "",
       level: "مبتدئ",
       language: "",
     },
   });
+
+  const watchedTitle = watch("title");
+
+  // Auto-suggest a Latin kebab slug from the title until the teacher edits it.
+  // Arabic-only titles yield "", so the teacher must type their own slug.
+  useEffect(() => {
+    if (slugEdited) return;
+    const suggestion = suggestSlugFromTitle(watchedTitle || "");
+    if (suggestion) {
+      setValue("slug", suggestion, { shouldValidate: false });
+    }
+  }, [watchedTitle, slugEdited, setValue]);
 
   const watchedOriginalPrice = watch("price");
   const originalNum = parseFloat(watchedOriginalPrice || "0");
@@ -411,6 +442,7 @@ export default function CreateCourseForm() {
       // Prepare course data for the server action
       const courseData: CreateCourseData = {
         title: data.title,
+        slug: data.slug.trim(),
         description: data.description,
         categories: selectedCategories,
         price: originalPrice,
@@ -435,8 +467,19 @@ export default function CreateCourseForm() {
       // Call the server action
       const newCourse = await createCourse(courseData);
 
-      // Show success message
+      // Duplicate slug: keep form values and let the teacher pick another slug
+      if (isCourseSlugConflict(newCourse)) {
+        toast.error("هذا الرابط مستخدم بالفعل. يرجى اختيار رابط آخر.");
+        return;
+      }
+
+      // Show success message with a copyable public link
+      const publicUrl = `${window.location.origin}${coursePublicPath(newCourse)}`;
       toast.success("تم إنشاء الدورة بنجاح! الدورة الآن في حالة المسودة");
+      void navigator.clipboard
+        ?.writeText(publicUrl)
+        .then(() => toast.info(`تم نسخ رابط الدورة: ${publicUrl}`))
+        .catch(() => {});
 
       // Reset form
       reset();
@@ -531,6 +574,30 @@ export default function CreateCourseForm() {
               <p className="text-red-500 text-sm mt-1">
                 {errors.title.message}
               </p>
+            )}
+          </div>
+
+          <div>
+            <Label
+              htmlFor="slug"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              رابط الدورة *
+            </Label>
+            <Input
+              id="slug"
+              dir="ltr"
+              {...register("slug", {
+                onChange: () => setSlugEdited(true),
+              })}
+              placeholder="intro-to-calculus"
+              className={errors.slug ? "border-red-500" : ""}
+            />
+            <p className="text-gray-500 text-sm mt-1">
+              يُستخدم في رابط الدورة: /course/{watch("slug") || "your-slug"}
+            </p>
+            {errors.slug && (
+              <p className="text-red-500 text-sm mt-1">{errors.slug.message}</p>
             )}
           </div>
 

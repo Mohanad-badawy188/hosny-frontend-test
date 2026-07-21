@@ -14,6 +14,7 @@ import {
   enrollStudent,
 } from "@/server-actions/teacher";
 import { Course, EditCourseData } from "@/types/course";
+import { coursePublicPath } from "@/lib/course-url";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import EnrollStudentModal from "@/components/modals/EnrollStudentModal";
@@ -197,7 +198,13 @@ export default function CoursePage() {
             عرض الطلاب
           </button>
           <button
-            onClick={() => router.push(`/course/${courseId}`)}
+            onClick={() =>
+              router.push(
+                courseData
+                  ? coursePublicPath(courseData)
+                  : `/course/${courseId}`
+              )
+            }
             className="bg-[#c44c6b] text-white px-6 py-3 rounded-lg hover:bg-[#ad445f] transition-colors font-medium flex items-center gap-2"
           >
             <svg

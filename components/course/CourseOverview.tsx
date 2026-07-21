@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Award, TrendingUp } from "lucide-react";
 import { Course } from "@/types/course";
+import { coursePublicPath } from "@/lib/course-url";
 import { formatHours } from "../helpers/formatHours";
 import { getCourseIntroVideoUrl } from "@/server-actions/course";
 import { useState, useEffect } from "react";
@@ -52,7 +53,7 @@ export default function CourseOverview({ course }: CourseOverviewProps) {
   }, [course.id, course.introVideo]);
 
   const handleShare = async () => {
-    const courseUrl = `${window.location.origin}/course/${course.id}`;
+    const courseUrl = `${window.location.origin}${coursePublicPath(course)}`;
     const shareText = `تحقق من هذه الدورة الرائعة: ${course.title}`;
     
     const shareData = {

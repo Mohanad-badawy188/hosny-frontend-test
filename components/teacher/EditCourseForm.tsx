@@ -35,6 +35,11 @@ import {
   TeacherField,
 } from "@/server-actions/teacher";
 import { getCourseIntroVideoUrl } from "@/server-actions/course";
+import {
+  COURSE_SLUG_MAX_LENGTH,
+  COURSE_SLUG_REGEX,
+  isCourseSlugConflict,
+} from "@/lib/course-url";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import CourseLanguage from "./CourseLanguage";
@@ -50,6 +55,14 @@ import { authFetchWithRefresh } from "@/lib/client-auth";
 // Form validation schema
 const editCourseSchema = z.object({
   title: z.string().min(3, "عنوان الدورة يجب أن يكون 3 أحرف على الأقل"),
+  slug: z
+    .string()
+    .min(1, "رابط الدورة مطلوب")
+    .max(COURSE_SLUG_MAX_LENGTH, `رابط الدورة يجب ألا يتجاوز ${COURSE_SLUG_MAX_LENGTH} حرفًا`)
+    .regex(
+      COURSE_SLUG_REGEX,
+      "استخدم أحرفًا إنجليزية صغيرة وأرقامًا وشرطات فقط (مثال: intro-to-calculus)"
+    ),
   description: z.string().min(10, "وصف الدورة يجب أن يكون 10 أحرف على الأقل"),
   price: z.string().min(1, "السعر مطلوب"),
   level: z.enum(["مبتدئ", "متوسط", "متقدم"]),
@@ -113,6 +126,7 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
     resolver: zodResolver(editCourseSchema),
     defaultValues: {
       title: "",
+      slug: "",
       description: "",
       price: "",
       level: "مبتدئ",
@@ -384,6 +398,7 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
 
         // Populate form with existing data
         setValue("title", courseData.title);
+        setValue("slug", courseData.slug || "");
         setValue("description", courseData.description);
         setValue("price", courseData.price.toString());
         setValue("level", courseData.level as "مبتدئ" | "متوسط" | "متقدم");
@@ -526,8 +541,20 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
           : null,
       };
 
+      // Only send slug when the teacher actually changed it
+      const nextSlug = data.slug.trim();
+      if (nextSlug && nextSlug !== (course?.slug || "")) {
+        courseData.slug = nextSlug;
+      }
+
       // Call the server action
       const updatedCourse = await updateCourse(courseId, courseData);
+
+      // Duplicate slug: keep form values so the teacher can adjust it
+      if (isCourseSlugConflict(updatedCourse)) {
+        toast.error("هذا الرابط مستخدم بالفعل. يرجى اختيار رابط آخر.");
+        return;
+      }
 
       // Show success message
       toast.success("تم تحديث الدورة بنجاح!");
@@ -545,6 +572,7 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
   const resetForm = () => {
     if (course) {
       setValue("title", course.title);
+      setValue("slug", course.slug || "");
       setValue("description", course.description);
       setValue("price", course.price.toString());
       setValue("level", course.level as "مبتدئ" | "متوسط" | "متقدم");
@@ -637,6 +665,31 @@ export default function EditCourseForm({ courseId }: EditCourseFormProps) {
               <p className="text-red-500 text-sm mt-1">
                 {errors.title.message}
               </p>
+            )}
+          </div>
+
+          <div>
+            <Label
+              htmlFor="slug"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              رابط الدورة *
+            </Label>
+            <Input
+              id="slug"
+              dir="ltr"
+              {...register("slug")}
+              placeholder="intro-to-calculus"
+              className={errors.slug ? "border-red-500" : ""}
+            />
+            <p className="text-gray-500 text-sm mt-1">
+              يُستخدم في رابط الدورة: /course/{watch("slug") || "your-slug"}
+            </p>
+            <p className="text-amber-600 text-sm mt-1">
+              تغيير الرابط سيؤدي إلى تعطّل الروابط القديمة المحفوظة لهذه الدورة.
+            </p>
+            {errors.slug && (
+              <p className="text-red-500 text-sm mt-1">{errors.slug.message}</p>
             )}
           </div>
 

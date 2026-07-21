@@ -10,6 +10,7 @@ import {
 } from "@/components/course";
 import { getCourse, getCourses } from "@/server-actions/course";
 import { Course } from "@/types/course";
+import { coursePublicPath } from "@/lib/course-url";
 import { toast } from "sonner";
 import { UNAUTHORIZED_MESSAGE } from "@/lib/api-constants";
 import { handlePayment } from "@/server-actions/payment";
@@ -40,7 +41,11 @@ export default function CourseOverviewPage() {
         setIsLoading(true);
         const courseData = await getCourse(courseId);
         setCourse(courseData);
-        console.log(courseData);
+
+        // Clean up old UUID bookmarks by swapping the address bar to the slug
+        if (courseData.slug && courseId !== courseData.slug) {
+          router.replace(coursePublicPath(courseData));
+        }
 
         // Fetch related courses based on categories
         if (courseData.categories && courseData.categories.length > 0) {
@@ -54,7 +59,7 @@ export default function CourseOverviewPage() {
 
           // Filter out the current course and take only 3 courses
           const filteredRelatedCourses = relatedCoursesData.courses
-            .filter((c) => c.id !== courseId)
+            .filter((c) => c.id !== courseData.id)
             .slice(0, 3);
 
           setRelatedCourses(filteredRelatedCourses);
@@ -147,13 +152,15 @@ export default function CourseOverviewPage() {
       return;
     }
 
+    // The URL param may be a slug; payment and player APIs require the UUID id
+    if (!course) return;
+
     try {
-      const { transactionUrl } = await handlePayment(courseId);
-      console.log(transactionUrl);
+      const { transactionUrl } = await handlePayment(course.id);
       if (transactionUrl) {
         window.location.href = transactionUrl;
       } else {
-        router.push(`/student/course/${courseId}`);
+        router.push(`/student/course/${course.id}`);
       }
     } catch (err) {
       console.error("Error enrolling in course:", err);

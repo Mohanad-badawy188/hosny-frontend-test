@@ -35,7 +35,7 @@ interface SurveyWizardProps {
   onComplete: () => void | Promise<void>;
 }
 
-const STEP_LABELS = ["النوع", "الجامعة", "الكلية", "القسم"] as const;
+const STEP_LABELS = ["الجنس", "الجامعة", "الكلية", "القسم"] as const;
 
 const stepTransition = {
   initial: { opacity: 0, y: 16 },
@@ -235,13 +235,16 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
   const renderStepContent = () => {
     if (selectionStep === 1) {
       return (
-        <div className="text-center">
-          <h3 className="text-xl font-bold text-white mb-6">اختار النوع</h3>
-          <div className="flex gap-4 justify-center">
+        <div className="-mt-4">
+          <h3 className="mx-auto mb-5 block w-fit text-xl font-bold text-white">
+            اختار الجنس
+          </h3>
+          {/* dir=ltr: left = female, right = male (backend MALE/FEMALE) */}
+          <div className="flex w-full items-center justify-center gap-5" dir="ltr">
             {(
               [
-                { gender: "MALE" as const, Icon: UserIcon, delay: 0.1 },
-                { gender: "FEMALE" as const, Icon: UserCircle, delay: 0.2 },
+                { gender: "FEMALE" as const, Icon: UserCircle, delay: 0.1 },
+                { gender: "MALE" as const, Icon: UserIcon, delay: 0.2 },
               ] as const
             ).map(({ gender, Icon, delay }) => {
               const imageUrl = genderPreviewImages[gender];
@@ -255,19 +258,20 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay, duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
-                  whileHover={{ scale: 1.04, y: -4 }}
+                  whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.97 }}
-                  className="relative flex h-40 w-32 items-center justify-center bg-white/10 hover:bg-white/20 rounded-xl border-2 border-transparent hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden p-2"
+                  className="relative aspect-square w-[min(10rem,calc(50%-0.625rem))] shrink-0 rounded-full overflow-hidden bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span className="pointer-events-none absolute inset-0 bg-white/10 blur-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   {imageUrl ? (
                     <img
                       src={imageUrl}
                       alt=""
-                      className="relative h-full w-full object-contain"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                   ) : (
-                    <Icon className="relative w-12 h-12 text-white" />
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <Icon className="w-12 h-12 text-white" />
+                    </span>
                   )}
                 </motion.button>
               );
@@ -499,7 +503,7 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
             <div className="survey-shimmer-bar absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
           </div>
 
-          <CardContent className="relative p-6">
+          <CardContent className="relative px-3 py-6">
             {/* Progress Bar */}
             <div className="mb-6">
               <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden mb-3">

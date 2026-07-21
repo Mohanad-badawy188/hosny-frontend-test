@@ -103,6 +103,7 @@ export interface RecommendedCoursesParams {
 
 export interface RecommendedCourse {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   thumbnail?: string;

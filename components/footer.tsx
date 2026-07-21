@@ -4,14 +4,8 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import Link from "next/link";
-import {
-  Instagram,
-  Facebook,
-  Linkedin,
-  Mail,
-  Phone,
-  MapPin,
-} from "lucide-react";
+import { Instagram, Mail, Phone, MapPin } from "lucide-react";
+import { FaWhatsapp, FaTelegram, FaTiktok } from "react-icons/fa6";
 
 const FOOTER_BG = "#883b6f";
 const FOOTER_TITLE = "#d4a574"; /* orange-brownish for column titles */
@@ -26,10 +20,10 @@ export default function Footer({ variant = "default" }: FooterProps) {
   const isInView = useInView(ref, { once: true });
 
   const quickLinks = [
-    { label: "عن المنصة", href: "#" },
-    { label: "المواد الدراسية", href: "/all-courses" },
-    { label: "الأسعار والخطط", href: "#" },
-    { label: "الضمان الذهبي", href: "#" },
+    { label: "الصفحة الرئيسية", href: "/" },
+    { label: "من نحن", href: "#" },
+    { label: "المواد", href: "/all-courses" },
+    { label: "الضمان الذهبي", href: "/#guarantee-section" },
   ];
 
   const supportLinks = [
@@ -87,11 +81,13 @@ export default function Footer({ variant = "default" }: FooterProps) {
                   />
                 </a>
                 <a
-                  href="#"
+                  href="https://wa.me/966503617817"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-white transition-opacity hover:opacity-90"
-                  aria-label="Facebook"
+                  aria-label="WhatsApp"
                 >
-                  <Facebook
+                  <FaWhatsapp
                     className="h-4 w-4"
                     style={{ color: FOOTER_PURPLE_ICON }}
                   />
@@ -99,9 +95,19 @@ export default function Footer({ variant = "default" }: FooterProps) {
                 <a
                   href="#"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-white transition-opacity hover:opacity-90"
-                  aria-label="LinkedIn"
+                  aria-label="Telegram"
                 >
-                  <Linkedin
+                  <FaTelegram
+                    className="h-4 w-4"
+                    style={{ color: FOOTER_PURPLE_ICON }}
+                  />
+                </a>
+                <a
+                  href="#"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white transition-opacity hover:opacity-90"
+                  aria-label="TikTok"
+                >
+                  <FaTiktok
                     className="h-4 w-4"
                     style={{ color: FOOTER_PURPLE_ICON }}
                   />
@@ -178,7 +184,9 @@ export default function Footer({ variant = "default" }: FooterProps) {
               </h3>
               <div className="flex flex-col gap-2">
                 <a
-                  href="tel:+966503617817"
+                  href="https://wa.me/966503617817"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-white transition-opacity hover:opacity-90"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-white" />

@@ -3,7 +3,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { ChevronDown, Mail, MessageCircle } from "lucide-react";
+import { ChevronDown, Mail } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
 const FAQ_ICON_BG = "#FFD9B3";
 const EMAIL_BTN = "#883b6f";
@@ -139,6 +140,17 @@ export default function FAQSection() {
               <p className="faq-support-subtitle mb-6 text-base text-gray-500 dark:text-zinc-400">
                 فريق الدعم متواجد لمساعدتك على مدار الساعة
               </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <span className="rounded-full border border-[#6F3F6F]/20 bg-transparent px-3 py-1 text-sm font-medium text-[#6F3F6F] transition-colors duration-200 hover:border-[#883b6f] hover:bg-[#883b6f] hover:text-white dark:border-[#d4a5cf]/25 dark:text-[#d4a5cf] dark:hover:border-[#883b6f] dark:hover:bg-[#883b6f] dark:hover:text-white">
+                  رد سريع
+                </span>
+                <span className="rounded-full border border-[#6F3F6F]/20 bg-transparent px-3 py-1 text-sm font-medium text-[#6F3F6F] transition-colors duration-200 hover:border-[#883b6f] hover:bg-[#883b6f] hover:text-white dark:border-[#d4a5cf]/25 dark:text-[#d4a5cf] dark:hover:border-[#883b6f] dark:hover:bg-[#883b6f] dark:hover:text-white">
+                  متاح 24/7
+                </span>
+                <span className="rounded-full border border-[#6F3F6F]/20 bg-transparent px-3 py-1 text-sm font-medium text-[#6F3F6F] transition-colors duration-200 hover:border-[#883b6f] hover:bg-[#883b6f] hover:text-white dark:border-[#d4a5cf]/25 dark:text-[#d4a5cf] dark:hover:border-[#883b6f] dark:hover:bg-[#883b6f] dark:hover:text-white">
+                  دعم مباشر
+                </span>
+              </div>
               <div className="mt-8 flex flex-col gap-4">
                 <a
                   href="mailto:info@husniacademy.com"
@@ -156,7 +168,7 @@ export default function FAQSection() {
                   style={{ backgroundColor: WHATSAPP_BTN }}
                 >
                   <span>واتساب ابدأ محادثة</span>
-                  <MessageCircle className="h-5 w-5 shrink-0" />
+                  <FaWhatsapp className="h-5 w-5 shrink-0" />
                 </a>
               </div>
             </div>

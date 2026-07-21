@@ -297,12 +297,12 @@ function AllCoursesContent() {
         {/* University and Field Filters */}
         {universities.length > 0 && (
           <div className="mb-10 sm:mb-16">
-            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2 leading-relaxed pt-1 dark:text-zinc-100">
+            <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 leading-relaxed pt-1 dark:text-zinc-100">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
-              <span className="font-medium">تصفح حسب الجامعة والتخصص</span>
+              <span className="font-extrabold">تصفح حسب الجامعة والتخصص</span>
             </h3>
 
-            <div className="relative mb-6 group max-w-2xl">
+            <div className="relative mb-6 group max-w-2xl mx-auto">
               <Search
                 className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none group-focus-within:text-[#873b6f] transition-colors"
                 aria-hidden
@@ -395,7 +395,7 @@ function AllCoursesContent() {
                       ? "اختر الجامعة أولاً" 
                       : availableFields.length === 0 
                         ? "لا توجد تخصصات" 
-                        : "جميع التخصصات"
+                        : "جميع التصنيفات"
                     }
                   </option>
                   {availableFields.map((field) => (

@@ -2,6 +2,7 @@ import { User } from "./user";
 
 export interface Course {
   id: string;
+  slug: string;
   title: string;
   isEnrolled?: boolean;
   isOwner?: boolean;

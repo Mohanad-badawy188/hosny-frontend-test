@@ -90,6 +90,7 @@ export function VerificationManager({
             email={email}
             onSuccess={handleEmailVerificationSuccess}
             onBack={handleBackToSignup}
+            userType={userType}
           />
         </div>
         <Footer />
