@@ -181,7 +181,7 @@ export default function LoginForm() {
   return (
     <div className="min-h-screen flex relative dark:bg-background dark:text-foreground" dir="rtl">
       {/* Left Side - Login Form Section (40-45% width) */}
-      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white dark:bg-background flex items-center justify-center p-8">
+      <div className="w-full lg:w-[45%] xl:w-[40%] bg-white dark:bg-background flex items-center justify-center p-8 relative">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
@@ -269,6 +269,18 @@ export default function LoginForm() {
             </div>
           </form>
         </div>
+        <div className="absolute bottom-0 left-0 right-0 flex justify-center p-4">
+          <a
+            href="https://gadaou.ai"
+            target="_blank"
+            rel="noopener noreferrer"
+            dir="ltr"
+            className="inline-block text-xs font-medium leading-snug tracking-wide text-black/85 antialiased transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:text-gray-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100"
+          >
+            Powered by{" "}
+            <span className="font-semibold text-[#873b6f]">Gadaou.Ai</span>
+          </a>
+        </div>
       </div>
 
       {/* Right Side - Background Image Section (55-60% width) */}
@@ -335,16 +347,6 @@ export default function LoginForm() {
             ))}
           </div>
         </div>
-      </div>
-      <div className="absolute bottom-0 right-0 p-4">
-        <a
-          href="https://gadaou.ai"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block text-xs font-medium leading-snug tracking-wide text-black/85 antialiased transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:text-gray-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100"
-        >
-          Developed By Gadaou.Ai
-        </a>
       </div>
     </div>
   );

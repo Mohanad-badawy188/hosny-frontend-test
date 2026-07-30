@@ -90,10 +90,13 @@ export default function StudentSidebar() {
     setShowSelection(false);
   };
 
+  // Prefer survey character from /auth/me; fall back to /car.png (previous default)
+  // so the greeting card never shows an empty avatar circle.
   const avatarSrc =
-    user?.surveyCompleted === true && user.surveyCharacterImageUrl
-      ? user.surveyCharacterImageUrl
-      : undefined;
+    (user?.surveyCompleted === true && user.surveyCharacterImageUrl) ||
+    "/car.png";
+  const usingSurveyCharacter =
+    user?.surveyCompleted === true && !!user.surveyCharacterImageUrl;
 
   const genderForIcon = user?.surveyGender ?? user?.gender;
 
@@ -323,7 +326,11 @@ export default function StudentSidebar() {
                       <AvatarImage
                         src={avatarSrc}
                         alt={user?.name || "User"}
-                        className="object-contain"
+                        className={
+                          usingSurveyCharacter
+                            ? "object-contain"
+                            : "object-contain scale-[1.75]"
+                        }
                       />
                       <AvatarFallback className="bg-white text-[#5C2D80] text-lg font-bold">
                         {renderGenderIcon(

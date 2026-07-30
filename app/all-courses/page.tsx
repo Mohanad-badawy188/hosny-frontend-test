@@ -299,7 +299,7 @@ function AllCoursesContent() {
           <div className="mb-10 sm:mb-16">
             <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 leading-relaxed pt-1 dark:text-zinc-100">
               <Building2 className="w-6 h-6 text-[#873b6f]" />
-              <span className="font-extrabold">تصفح حسب الجامعة والتخصص</span>
+              <span className="font-extrabold">تصفح حسب الجامعة والتصنيف</span>
             </h3>
 
             <div className="relative mb-6 group max-w-2xl mx-auto">
@@ -381,7 +381,7 @@ function AllCoursesContent() {
               {/* Field Filter */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
-                  التخصص
+                  التصنيف
                 </label>
                 <select
                   value={selectedFieldId || ""}
@@ -394,7 +394,7 @@ function AllCoursesContent() {
                     {!selectedUniversityId 
                       ? "اختر الجامعة أولاً" 
                       : availableFields.length === 0 
-                        ? "لا توجد تخصصات" 
+                        ? "لا توجد تصنيفات" 
                         : "جميع التصنيفات"
                     }
                   </option>

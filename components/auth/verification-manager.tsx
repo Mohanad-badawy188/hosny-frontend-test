@@ -38,10 +38,10 @@ export function VerificationManager({
 
     // Show appropriate success message based on user type
     if (userType === "student") {
-      toast.success("تم إنشاء حسابك بنجاح! جاري توجيهك إلى لوحة التحكم...");
-      // Redirect to student dashboard
+      toast.success("تم إنشاء حسابك بنجاح! جاري توجيهك إلى صفحة المواد...");
+      // Redirect to all courses
       setTimeout(() => {
-        router.push("/student/dashboard");
+        router.push("/all-courses");
       }, 2000);
     } else {
       toast.success("تم إنشاء حسابك بنجاح! سيتم تفعيل حسابك من قبل الإدارة.");
@@ -57,10 +57,10 @@ export function VerificationManager({
 
     // Show appropriate success message based on user type
     if (userType === "student") {
-      toast.success("تم إنشاء حسابك بنجاح! جاري توجيهك إلى لوحة التحكم...");
-      // Redirect to student dashboard
+      toast.success("تم إنشاء حسابك بنجاح! جاري توجيهك إلى صفحة المواد...");
+      // Redirect to all courses
       setTimeout(() => {
-        router.push("/student/dashboard");
+        router.push("/all-courses");
       }, 2000);
     } else {
       toast.success("تم إنشاء حسابك بنجاح! سيتم تفعيل حسابك من قبل الإدارة.");

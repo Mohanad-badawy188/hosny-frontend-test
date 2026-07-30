@@ -5,17 +5,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { User as UserIcon, UserCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   getSurveyUniversities,
   getSurveyFaculties,
   getSurveyDepartments,
   submitStudentSurvey,
 } from "@/server-actions/survey";
-import {
-  resolveSurveyCharacterImageUrl,
-  universityPreviewImage,
-} from "@/lib/survey-character";
 import { cn } from "@/lib/utils";
 import type {
   SurveyDepartmentOption,
@@ -35,7 +30,10 @@ interface SurveyWizardProps {
   onComplete: () => void | Promise<void>;
 }
 
-const STEP_LABELS = ["الجنس", "الجامعة", "الكلية", "القسم"] as const;
+const STEP_LABELS = ["الجنس", "الجامعة", "الكلية", "التخصص"] as const;
+
+const SCROLL_LIST_CLASS =
+  "grid grid-cols-1 gap-2 overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]";
 
 const stepTransition = {
   initial: { opacity: 0, y: 16 },
@@ -165,14 +163,14 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
       const data = await getSurveyDepartments(faculty.id);
       setDepartments(data.departments);
       if (data.departments.length === 0) {
-        toast.info("لا توجد أقسام متاحة لهذه الكلية.");
+        toast.info("لا توجد تخصصات متاحة لهذه الكلية.");
         return;
       }
       setSelectionStep(4);
     } catch (error) {
       console.error("Error fetching survey departments:", error);
       toast.error(
-        error instanceof Error ? error.message : "حدث خطأ أثناء جلب الأقسام"
+        error instanceof Error ? error.message : "حدث خطأ أثناء جلب التخصصات"
       );
     } finally {
       setIsLoadingDepartments(false);
@@ -212,13 +210,33 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
     }
   };
 
-  const renderGenderIcon = (
-    gender: SurveyGender | null,
-    className: string
-  ) => {
-    if (gender === "MALE") return <UserIcon className={className} />;
-    if (gender === "FEMALE") return <UserCircle className={className} />;
-    return null;
+  const handleBackStep = () => {
+    if (isBusy || selectionStep <= 1 || successPulse) return;
+
+    if (selectionStep === 4) {
+      setWizard((prev) => ({ ...prev, department: null }));
+      setSelectionStep(3);
+      return;
+    }
+
+    if (selectionStep === 3) {
+      setWizard((prev) => ({ ...prev, faculty: null, department: null }));
+      setDepartments([]);
+      setSelectionStep(2);
+      return;
+    }
+
+    if (selectionStep === 2) {
+      setWizard((prev) => ({
+        ...prev,
+        university: null,
+        faculty: null,
+        department: null,
+      }));
+      setFaculties([]);
+      setDepartments([]);
+      setSelectionStep(1);
+    }
   };
 
   const visibleStepCount = Math.max(2, selectionStep);
@@ -231,6 +249,14 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
       universities.find((uni) => uni.femaleFallbackImageUrl)
         ?.femaleFallbackImageUrl ?? null,
   };
+
+  const optionButtonClass = (isSelected: boolean) =>
+    cn(
+      "p-3 rounded-xl transition-colors text-right font-medium text-sm disabled:opacity-50",
+      isSelected
+        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
+        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
+    );
 
   const renderStepContent = () => {
     if (selectionStep === 1) {
@@ -294,9 +320,8 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
               لا توجد جامعات متاحة حالياً
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
+            <div className={cn(SCROLL_LIST_CLASS, "max-h-48")}>
               {universities.map((uni, index) => {
-                const preview = universityPreviewImage(uni, wizard.gender!);
                 const isSelected = wizard.university?.id === uni.id;
                 return (
                   <motion.button
@@ -307,32 +332,9 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                     disabled={isBusy}
                     {...listItemTransition(index)}
                     whileHover={{ scale: 1.01, y: -1 }}
-                    className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl transition-colors text-right disabled:opacity-50",
-                      isSelected
-                        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
-                        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
-                    )}
+                    className={optionButtonClass(isSelected)}
                   >
-                    <Avatar className="w-10 h-10 shrink-0">
-                      {preview ? (
-                        <AvatarImage
-                          src={preview}
-                          alt=""
-                          className="h-full w-full object-contain"
-                        />
-                      ) : null}
-                      <AvatarFallback
-                        className={cn(
-                          isSelected
-                            ? "bg-[#4b154c]/10 text-[#4b154c]"
-                            : "bg-white/20 text-white"
-                        )}
-                      >
-                        {renderGenderIcon(wizard.gender, "w-5 h-5")}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="font-medium text-sm flex-1">{uni.name}</span>
+                    {uni.name}
                   </motion.button>
                 );
               })}
@@ -356,7 +358,7 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
               لا توجد كليات متاحة
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
+            <div className={cn(SCROLL_LIST_CLASS, "max-h-48")}>
               {faculties.map((faculty, index) => {
                 const isSelected = wizard.faculty?.id === faculty.id;
                 return (
@@ -368,12 +370,7 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                     disabled={isBusy}
                     {...listItemTransition(index)}
                     whileHover={{ scale: 1.01, y: -1 }}
-                    className={cn(
-                      "p-3 rounded-xl transition-colors text-right font-medium text-sm disabled:opacity-50",
-                      isSelected
-                        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
-                        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
-                    )}
+                    className={optionButtonClass(isSelected)}
                   >
                     {faculty.name}
                   </motion.button>
@@ -392,24 +389,15 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
       return (
         <div className="space-y-4">
           <h3 className="text-xl font-bold text-white mb-4 text-center">
-            اختار القسم
+            اختار التخصص
           </h3>
           {departments.length === 0 ? (
             <p className="text-center text-sm text-white/80">
-              لا توجد أقسام متاحة
+              لا توجد تخصصات متاحة
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto">
+            <div className={cn(SCROLL_LIST_CLASS, "max-h-56")}>
               {departments.map((dept, index) => {
-                const previewUrl = resolveSurveyCharacterImageUrl({
-                  gender: wizard.gender!,
-                  departmentMaleImageUrl: dept.maleImageUrl,
-                  departmentFemaleImageUrl: dept.femaleImageUrl,
-                  maleFallbackImageUrl:
-                    wizard.university!.maleFallbackImageUrl,
-                  femaleFallbackImageUrl:
-                    wizard.university!.femaleFallbackImageUrl,
-                });
                 const isSelected = wizard.department?.id === dept.id;
                 return (
                   <motion.button
@@ -420,32 +408,9 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                     disabled={isBusy}
                     {...listItemTransition(index)}
                     whileHover={{ scale: 1.01, y: -1 }}
-                    className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl transition-colors text-right disabled:opacity-50",
-                      isSelected
-                        ? "bg-white text-[#4b154c] border-2 border-white shadow-[0_0_16px_rgba(255,255,255,0.35)] scale-[1.02]"
-                        : "bg-white/10 hover:bg-white/25 text-white border-2 border-transparent"
-                    )}
+                    className={optionButtonClass(isSelected)}
                   >
-                    <Avatar className="w-12 h-12 shrink-0 border border-white/20">
-                      {previewUrl ? (
-                        <AvatarImage
-                          src={previewUrl}
-                          alt=""
-                          className="h-full w-full object-contain"
-                        />
-                      ) : null}
-                      <AvatarFallback
-                        className={cn(
-                          isSelected
-                            ? "bg-[#4b154c]/10 text-[#4b154c]"
-                            : "bg-white/20 text-white"
-                        )}
-                      >
-                        {renderGenderIcon(wizard.gender, "w-6 h-6")}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="font-medium text-sm flex-1">{dept.name}</span>
+                    {dept.name}
                   </motion.button>
                 );
               })}
@@ -599,6 +564,19 @@ export default function SurveyWizard({ onComplete }: SurveyWizardProps) {
                 {renderStepContent()}
               </motion.div>
             </AnimatePresence>
+
+            {selectionStep > 1 && !successPulse && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleBackStep}
+                  disabled={isBusy}
+                  className="text-sm font-medium text-white/85 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  رجوع
+                </button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </motion.div>

@@ -23,16 +23,25 @@ export async function submitCourseSuggestion(
 ): Promise<SubmitCourseSuggestionResult> {
   const courseName = data.courseName?.trim();
   const university = data.university?.trim();
+  const studentName = data.studentName?.trim();
+  const studentNumber = data.studentNumber?.trim();
+  const courseCode = data.courseCode?.trim();
 
-  if (!courseName || !university) {
+  if (!courseName || !university || !studentName || !studentNumber || !courseCode) {
     return {
       success: false,
-      error: "يرجى إدخال اسم المادة والجامعة",
+      error: "يرجى إدخال جميع الحقول المطلوبة",
       status: 400,
     };
   }
 
-  if (courseName.length > MAX_FIELD_LENGTH || university.length > MAX_FIELD_LENGTH) {
+  if (
+    courseName.length > MAX_FIELD_LENGTH ||
+    university.length > MAX_FIELD_LENGTH ||
+    studentName.length > MAX_FIELD_LENGTH ||
+    studentNumber.length > MAX_FIELD_LENGTH ||
+    courseCode.length > MAX_FIELD_LENGTH
+  ) {
     return {
       success: false,
       error: `يجب ألا يتجاوز كل حقل ${MAX_FIELD_LENGTH} حرفاً`,
@@ -43,7 +52,7 @@ export async function submitCourseSuggestion(
   try {
     const response = await api.post<CourseSuggestionResponse>(
       "/courses/suggestions",
-      { courseName, university }
+      { courseName, university, studentName, studentNumber, courseCode }
     );
 
     return {

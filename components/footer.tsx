@@ -213,26 +213,42 @@ export default function Footer({ variant = "default" }: FooterProps) {
 
       {/* White strip: full-width, no rounding, below the card */}
       <div className="flex flex-col items-center justify-between gap-4 bg-white px-6 py-5 dark:bg-background md:flex-row md:px-12 lg:px-20">
-        <p className="text-sm text-gray-700 dark:text-zinc-300">
-          كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp;
-          <br className="md:hidden" />
-          تم التطوير بواسطه{" "}
-          <a
-            href="https://gadaou.ai"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[#883b6f] hover:underline dark:text-[#d4a5cf]"
-          >
-            Gadaou.Ai
-          </a>
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          {["f1", "f2", "f3", "f4", "f5", "f6"].map((name) => (
+        <div className="flex items-center gap-3">
+          <div className="overflow-hidden rounded-md">
             <img
-              key={name}
-              src={`/${name}.png`}
+              src="/segl.png"
+              alt="وزارة التجارة - 7053417262"
+              className="block h-14 w-auto -my-2 object-cover md:h-16 md:-my-2.5"
+            />
+          </div>
+          <p className="text-sm text-gray-700 dark:text-zinc-300">
+            كل الحقوق محفوظة لي منصة حسني &nbsp;·&nbsp;
+            <br className="md:hidden" />
+            تم التطوير بواسطه{" "}
+            <a
+              href="https://gadaou.ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#883b6f] hover:underline dark:text-[#d4a5cf]"
+            >
+              Gadaou.Ai
+            </a>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
+          {[
+            { src: "/footer/images.png", className: "h-6" },
+            { src: "/footer/images (1).png", className: "h-6" },
+            { src: "/footer/master.png", className: "h-6" },
+            { src: "/footer/Mada_Logo.svg.webp", className: "h-6" },
+            { src: "/footer/tamara.png", className: "h-4" },
+            { src: "/footer/tabby.png", className: "h-6" },
+          ].map(({ src, className }) => (
+            <img
+              key={src}
+              src={src}
               alt=""
-              className="h-5 w-auto object-contain"
+              className={`${className} w-auto object-contain`}
             />
           ))}
         </div>

@@ -53,10 +53,10 @@ Section: "اقتراحات المواد"
 ├── Header row: title + total count
 ├── Toolbar
 │   ├── Status tabs: الكل | قيد الانتظار | تمت المراجعة | تم التنفيذ | مرفوض
-│   └── Search input (course name / university)
+│   └── Search input (course name / university / student / code)
 ├── Table
 │   ├── الصفوف (rows):
-│   │   المادة | الجامعة | الطالب/الزائر | الحالة | التاريخ | إجراءات
+│   │   المادة | رمز المادة | الجامعة | اسم الطالب | رقم الطالب | الحساب | الحالة | التاريخ | إجراءات
 │   └── Empty state: "لا توجد اقتراحات"
 ├── Pagination (السابق / التالي + page info)
 └── Manage dialog (per row): change status + admin note
@@ -66,8 +66,11 @@ Section: "اقتراحات المواد"
 | Column (Arabic) | Field |
 |-----------------|-------|
 | المادة | `courseName` |
+| رمز المادة | `courseCode` |
 | الجامعة | `university` |
-| الطالب | `user.name` / `user.email`, or "زائر" when `userId` is null |
+| اسم الطالب | `studentName` |
+| رقم الطالب | `studentNumber` |
+| الحساب | `user.name` / `user.email`, or "زائر" when `userId` is null |
 | الحالة | `status` badge |
 | التاريخ | `createdAt` (formatted) |
 | إجراءات | open manage dialog |
@@ -128,7 +131,7 @@ Types can be imported from [`types/course-suggestion.ts`](../types/course-sugges
         <TabsTrigger value="REJECTED">مرفوض</TabsTrigger>
       </TabsList>
     </Tabs>
-    <Input placeholder="ابحث باسم المادة أو الجامعة" value={search}
+    <Input placeholder="ابحث باسم المادة أو الرمز أو الطالب أو الجامعة" value={search}
            onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
   </div>
 
@@ -137,8 +140,11 @@ Types can be imported from [`types/course-suggestion.ts`](../types/course-sugges
       <TableHeader className="bg-gradient-to-r from-[#c44c6b] to-[#ad445f]">
         <TableRow>
           <TableCell>المادة</TableCell>
+          <TableCell>رمز المادة</TableCell>
           <TableCell>الجامعة</TableCell>
-          <TableCell>الطالب</TableCell>
+          <TableCell>اسم الطالب</TableCell>
+          <TableCell>رقم الطالب</TableCell>
+          <TableCell>الحساب</TableCell>
           <TableCell>الحالة</TableCell>
           <TableCell>التاريخ</TableCell>
           <TableCell>إجراءات</TableCell>
@@ -148,7 +154,10 @@ Types can be imported from [`types/course-suggestion.ts`](../types/course-sugges
         {rows.map((s) => (
           <TableRow key={s.id}>
             <TableCell>{s.courseName}</TableCell>
+            <TableCell>{s.courseCode}</TableCell>
             <TableCell>{s.university}</TableCell>
+            <TableCell>{s.studentName}</TableCell>
+            <TableCell>{s.studentNumber}</TableCell>
             <TableCell>{s.user?.name ?? "زائر"}</TableCell>
             <TableCell><StatusBadge status={s.status} /></TableCell>
             <TableCell>{formatDate(s.createdAt)}</TableCell>
@@ -168,8 +177,8 @@ Types can be imported from [`types/course-suggestion.ts`](../types/course-sugges
 ## 7. Acceptance checklist
 
 - [ ] "اقتراحات المواد" section/route added and reachable by an ADMIN
-- [ ] Table shows course name, university, submitter (or "زائر"), status, date
-- [ ] Status tabs filter the list; search matches course name / university
+- [ ] Table shows course name, course code, university, student name, student number, account (or "زائر"), status, date
+- [ ] Status tabs filter the list; search matches course name / code / university / student name / student number
 - [ ] Pagination works (page + limit) and reflects `total`
 - [ ] Manage dialog updates `status` and `adminNote` via `PATCH /admin/course-suggestions/:id`
 - [ ] Success/error toasts; loading and empty states handled
@@ -179,4 +188,4 @@ Types can be imported from [`types/course-suggestion.ts`](../types/course-sugges
 
 ## 8. Copy-paste agent prompt
 
-> Implement a "اقتراحات المواد" (Course Suggestions) admin view for the Hosny platform following `docs/ADMIN_COURSE_SUGGESTIONS_HANDOFF.md`. Add it as a new section in `app/admin/dashboard/page.tsx`. Create `server-actions/admin-course-suggestions.ts` with `getCourseSuggestions` (`GET /admin/course-suggestions` with `status`, `search`, `page`, `limit`) and `updateCourseSuggestion` (`PATCH /admin/course-suggestions/:id` with `status` / `adminNote`) using the shared `api` helper, reusing types from `types/course-suggestion.ts`. Build an RTL table with `components/ui/table.tsx` styled like the students table, add status tabs, a debounced search input, pagination, status badges, and a manage dialog to change status and add a note. Use `react-toastify` for feedback and handle loading/empty states.
+> Implement a "اقتراحات المواد" (Course Suggestions) admin view for the Hosny platform following `docs/ADMIN_COURSE_SUGGESTIONS_HANDOFF.md`. Add it as a new section in `app/admin/dashboard/page.tsx`. Create `server-actions/admin-course-suggestions.ts` with `getCourseSuggestions` (`GET /admin/course-suggestions` with `status`, `search`, `page`, `limit`) and `updateCourseSuggestion` (`PATCH /admin/course-suggestions/:id` with `status` / `adminNote`) using the shared `api` helper, reusing types from `types/course-suggestion.ts`. Build an RTL table with `components/ui/table.tsx` styled like the students table, showing courseName, courseCode, university, studentName, studentNumber, account user, status, and date. Add status tabs, a debounced search input, pagination, status badges, and a manage dialog to change status and add a note. Use `react-toastify` for feedback and handle loading/empty states.

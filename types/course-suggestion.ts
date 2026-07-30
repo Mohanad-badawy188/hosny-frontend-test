@@ -7,12 +7,18 @@ export type CourseSuggestionStatus =
 export interface CourseSuggestionDto {
   courseName: string;
   university: string;
+  studentName: string;
+  studentNumber: string;
+  courseCode: string;
 }
 
 export interface CourseSuggestion {
   id: string;
   courseName: string;
   university: string;
+  studentName: string;
+  studentNumber: string;
+  courseCode: string;
   userId?: string | null;
   status: CourseSuggestionStatus;
   adminNote?: string | null;
