@@ -24,10 +24,19 @@ import { getUser, logout, User } from "@/server-actions/auth";
 import AnnouncementBar from "@/components/AnnouncementBar";
 
 const NAV_LINKS = [
-  { label: "الرئيسية", href: "/", scrollTo: "" },
-  { label: "المواد", href: "/all-courses", scrollTo: "" },
-  { label: "من نحن", href: "#features-section", scrollTo: "features-section" },
+  { label: "الرئيسية", href: "/", scrollTo: "" as string },
+  { label: "المواد", href: "/all-courses", scrollTo: "" as string },
+  {
+    label: "من نحن",
+    href: "/#features-section",
+    scrollTo: "features-section",
+  },
 ];
+
+const NAV_LINK_CLASS =
+  "text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F] dark:text-zinc-200 dark:hover:text-[#d4a5cf]";
+const NAV_LINK_MOBILE_CLASS =
+  "text-2xl font-medium text-white transition-opacity duration-150 hover:opacity-75";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -139,32 +148,42 @@ export default function Navbar() {
 
             {/* ── Center: Nav links (desktop) ── */}
             <div className="hidden items-center gap-8 lg:flex">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.label}
-                  onClick={() =>
-                    link.scrollTo && isHomePage
-                      ? handleScrollToSection(link.scrollTo)
-                      : (window.location.href = link.href)
-                  }
-                  className="text-sm font-medium text-gray-700 transition-colors duration-200 hover:text-[#873B6F] dark:text-zinc-200 dark:hover:text-[#d4a5cf]"
-                >
-                  {link.label}
-                </button>
-              ))}
+              {NAV_LINKS.map((link) =>
+                link.scrollTo ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className={NAV_LINK_CLASS}
+                    onClick={(e) => {
+                      if (isHomePage) {
+                        e.preventDefault();
+                        handleScrollToSection(link.scrollTo);
+                      }
+                    }}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link key={link.label} href={link.href} className={NAV_LINK_CLASS}>
+                    {link.label}
+                  </Link>
+                ),
+              )}
 
               {/* الضمان الذهبي — with badge icon */}
-              <button
-                onClick={() =>
-                  isHomePage
-                    ? handleScrollToSection("guarantee-section")
-                    : (window.location.href = "/#guarantee-section")
-                }
+              <a
+                href="/#guarantee-section"
                 className="flex items-center gap-1.5 text-sm font-medium text-[#873B6F] transition-opacity duration-200 hover:opacity-80 dark:text-[#d4a5cf]"
+                onClick={(e) => {
+                  if (isHomePage) {
+                    e.preventDefault();
+                    handleScrollToSection("guarantee-section");
+                  }
+                }}
               >
                 <BadgeCheck className="size-4 text-[#FDA04A]" />
                 الضمان الذهبي
-              </button>
+              </a>
             </div>
 
             {/* ── Left: Auth / user actions (desktop) ── */}
@@ -298,30 +317,49 @@ export default function Navbar() {
 
             {/* Nav links — centered */}
             <div className="flex flex-1 flex-col items-center justify-center gap-8">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.label}
-                  onClick={() =>
-                    link.scrollTo && isHomePage
-                      ? handleScrollToSection(link.scrollTo)
-                      : (window.location.href = link.href)
-                  }
-                  className="text-2xl font-medium text-white transition-opacity duration-150 hover:opacity-75"
-                >
-                  {link.label}
-                </button>
-              ))}
-              <button
-                onClick={() =>
-                  isHomePage
-                    ? handleScrollToSection("guarantee-section")
-                    : (window.location.href = "/#guarantee-section")
-                }
+              {NAV_LINKS.map((link) =>
+                link.scrollTo ? (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className={NAV_LINK_MOBILE_CLASS}
+                    onClick={(e) => {
+                      if (isHomePage) {
+                        e.preventDefault();
+                        handleScrollToSection(link.scrollTo);
+                      } else {
+                        setIsMenuOpen(false);
+                      }
+                    }}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className={NAV_LINK_MOBILE_CLASS}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                ),
+              )}
+              <a
+                href="/#guarantee-section"
                 className="flex items-center gap-2 text-2xl font-medium text-[#FDA04A] transition-opacity duration-150 hover:opacity-75"
+                onClick={(e) => {
+                  if (isHomePage) {
+                    e.preventDefault();
+                    handleScrollToSection("guarantee-section");
+                  } else {
+                    setIsMenuOpen(false);
+                  }
+                }}
               >
                 <BadgeCheck className="size-6 text-[#FDA04A]" />
                 الضمان الذهبي
-              </button>
+              </a>
             </div>
 
             {/* CTA buttons */}

@@ -25,6 +25,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
 import jsPDF from "jspdf";
+import { brand } from "@/lib/brand";
 
 interface PaymentResponse {
   charge: {
@@ -206,7 +207,7 @@ function PaymentCallbackContent() {
     // Company/Platform Info
     doc.setFontSize(12);
     doc.setFont("helvetica", "normal");
-    yPosition = addText("Hosny Learning Platform", margin, yPosition, {
+    yPosition = addText(brand.nameEn, margin, yPosition, {
       align: "center",
     });
     yPosition = addText("Educational Excellence", margin, yPosition, {

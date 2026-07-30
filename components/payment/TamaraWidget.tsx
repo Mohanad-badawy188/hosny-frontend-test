@@ -94,7 +94,6 @@ export function TamaraWidget({
 }
 
 declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
     interface IntrinsicElements {
       "tamara-widget": React.DetailedHTMLProps<

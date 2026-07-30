@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Globe, Building2, GraduationCap, Search } from "lucide-react";
 import OrbitingSystem from "@/components/orbiting-system";
 import { getPublicUniversities, PublicUniversity } from "@/server-actions/course";
+import { siteConfig } from "@/lib/site-config";
 
 export default function HeroSection() {
   const [country, setCountry] = useState("sa");
@@ -74,7 +75,7 @@ export default function HeroSection() {
                 className="text-5xl font-bold text-[#6f2c6f] dark:text-[#d4a5cf] lg:text-6xl"
                 style={{ lineHeight: "1.35" }}
               >
-                <span className="block">منصة حسني</span>
+                <span className="block">{siteConfig.siteNameArabic}</span>
                 <span className="mt-2 block whitespace-nowrap">بوابتك للتفوق الجامعي</span>
               </h1>
 

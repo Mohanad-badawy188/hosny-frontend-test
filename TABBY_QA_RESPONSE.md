@@ -1,4 +1,4 @@
-# Tabby QA Response – Hosny Learning Platform
+# Tabby QA Response – Husni Academy
 
 **Prepared for:** Egor Bernikov, Tabby Integrations Team
 
@@ -45,7 +45,7 @@ These labels are used on the cart page and course page.
 
 ### 1. Does the website only sell online courses?
 
-**Yes.** The platform (Hosny Learning Platform) is an e-learning marketplace for online courses only.
+**Yes.** The platform (Husni Academy) is an e-learning marketplace for online courses only.
 
 ### 2. Is the website Arabic only?
 

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
+import { noIndexRobots } from "@/lib/robots-metadata";
 
 export const metadata: Metadata = {
-  robots: {
-    index: false,
-    follow: true,
-  },
+  robots: noIndexRobots,
 };
 
 export default function CartLayout({

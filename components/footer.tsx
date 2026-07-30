@@ -21,13 +21,13 @@ export default function Footer({ variant = "default" }: FooterProps) {
 
   const quickLinks = [
     { label: "الصفحة الرئيسية", href: "/" },
-    { label: "من نحن", href: "#" },
+    { label: "من نحن", href: "/#features-section" },
     { label: "المواد", href: "/all-courses" },
     { label: "الضمان الذهبي", href: "/#guarantee-section" },
   ];
 
   const supportLinks = [
-    { label: "الأسئلة الشائعة", href: "#faq-section" },
+    { label: "الأسئلة الشائعة", href: "/#faq-section" },
     { label: "تواصل معنا", href: "#" },
     { label: "سياسة الخصوصية", href: "#" },
     { label: "الشروط والأحكام", href: "/terms-and-conditions" },

@@ -2,39 +2,13 @@
 /**
  * Root layout - applies to the entire application
  */
-import type { Metadata } from "next";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
 import { CartProvider } from "@/contexts/CartContext";
+import { siteConfig } from "@/lib/site-config";
+import { rootMetadata } from "@/lib/root-metadata";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://husniacademy.com"),
-  authors: [{ name: "منصة حسني" }],
-  creator: "منصة حسني",
-  publisher: "منصة حسني",
-  generator: "Gadaou.AI",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  icons: {
-    icon: "/13-02.png",
-    shortcut: "/13-02.png",
-    apple: "/13-02.png",
-  },
-};
+export const metadata = rootMetadata;
 
 export default function RootLayout({
   children,
@@ -42,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar">
+    <html lang={siteConfig.language}>
       <head>
         <meta charSet="UTF-8" />
       </head>

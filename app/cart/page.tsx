@@ -34,6 +34,7 @@ import Image from "next/image";
 import Navbar from "@/components/navbar";
 import { TabbyPromo, TabbyCard, TamaraWidget } from "@/components/payment";
 import Footer from "@/components/footer";
+import { brand } from "@/lib/brand";
 
 /** Response from POST /checkout/cart when using Moyasar (no url/transactionUrl) */
 interface MoyasarCheckoutConfig {
@@ -284,7 +285,7 @@ export default function CartPage() {
           language: "ar",
           apple_pay: {
             country: "SA",
-            label: "Hosny Learning Platform",
+            label: brand.nameEn,
             validate_merchant_url:
               "https://api.moyasar.com/v1/applepay/initiate",
           },

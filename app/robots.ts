@@ -1,12 +1,23 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/lib/site-config";
 
+/** Public crawler policy — private data also protected by auth + noindex layouts. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/teacher/", "/student/", "/demo"],
+      disallow: [
+        "/admin/",
+        "/teacher/",
+        "/student/",
+        "/demo",
+        "/login",
+        "/signup",
+        "/cart",
+        "/payment",
+      ],
     },
-    sitemap: "https://husniacademy.com/sitemap.xml",
+    sitemap: `${siteConfig.productionUrl}/sitemap.xml`,
   };
 }

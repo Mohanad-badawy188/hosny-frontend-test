@@ -1,0 +1,16 @@
+name: Brand guard
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  check-forbidden-brands:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check forbidden branding
+        run: node scripts/check-forbidden-brands.mjs

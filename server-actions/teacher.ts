@@ -466,12 +466,14 @@ export async function getTeacherProfile(
     return payload;
   } catch (error: any) {
     console.error("Error fetching teacher profile:", error);
-    throw new Error(
+    const err = new Error(
       error?.response?.data?.message ||
         error?.data?.message ||
         error?.message ||
         "Failed to fetch teacher profile"
-    );
+    ) as Error & { status?: number };
+    err.status = error?.status ?? error?.response?.status;
+    throw err;
   }
 }
 
