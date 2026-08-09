@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Video, File, Target, FileText, Radio, Type } from "lucide-react";
+import { Clock, Video, File, FileText, Radio, Type } from "lucide-react";
 import { Lesson, Module } from "@/types/course";
 import { formatLessonDuration } from "@/components/helpers/formatHours";
 
@@ -46,9 +46,6 @@ export default function VideoContent({ currentLesson, modules = [] }: VideoConte
                   {currentLesson.type === "ATTACHMENT" && (
                     <File className="w-3 h-3 sm:w-4 sm:h-4" />
                   )}
-                  {currentLesson.type === "QUIZ" && (
-                    <Target className="w-3 h-3 sm:w-4 sm:h-4" />
-                  )}
                   {currentLesson.type === "DOCUMENT" && (
                     <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
                   )}
@@ -60,7 +57,6 @@ export default function VideoContent({ currentLesson, modules = [] }: VideoConte
                   )}
                   <span>
                     {currentLesson.type === "ATTACHMENT" && "ملف مرفق"}
-                    {currentLesson.type === "QUIZ" && "اختبار تفاعلي"}
                     {currentLesson.type === "DOCUMENT" && "مستند"}
                     {currentLesson.type === "TEXT" && "نص فقط"}
                     {currentLesson.type === "LIVE_SESSION" && "جلسة مباشرة"}

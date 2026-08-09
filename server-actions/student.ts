@@ -352,11 +352,6 @@ export async function getVideoUrl(lessonId: string): Promise<{
   return response;
 }
 
-export async function getQuiz(lessonId: string): Promise<any> {
-  const response = await api.get<any>(`/student/lessons/${lessonId}/quiz`);
-  return response;
-}
-
 /**
  * Update lesson progress
  * Updates the progress for a specific lesson. Progress is a percentage (0-100)

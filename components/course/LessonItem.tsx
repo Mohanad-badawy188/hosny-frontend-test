@@ -5,13 +5,11 @@ import {
   Play,
   Edit3,
   Trash2,
-  FileQuestion,
   Download,
   FileText,
   Radio,
   Type,
   Clock,
-  Award,
   GripVertical,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -70,8 +68,6 @@ export default function LessonItem({
     switch (type) {
       case "VIDEO":
         return "الفيديو";
-      case "QUIZ":
-        return "الاختبار";
       case "ATTACHMENT":
         return "المرفق";
       case "DOCUMENT":
@@ -89,8 +85,6 @@ export default function LessonItem({
     switch (type) {
       case "VIDEO":
         return Play;
-      case "QUIZ":
-        return FileQuestion;
       case "ATTACHMENT":
         return Download;
       case "DOCUMENT":
@@ -108,8 +102,6 @@ export default function LessonItem({
     switch (type) {
       case "VIDEO":
         return "text-blue-600";
-      case "QUIZ":
-        return "text-purple-600";
       case "ATTACHMENT":
         return "text-green-600";
       case "DOCUMENT":
@@ -127,8 +119,6 @@ export default function LessonItem({
     switch (type) {
       case "VIDEO":
         return "bg-blue-50 text-blue-700 border-blue-200";
-      case "QUIZ":
-        return "bg-purple-50 text-purple-700 border-purple-200";
       case "ATTACHMENT":
         return "bg-green-50 text-green-700 border-green-200";
       case "DOCUMENT":
@@ -216,12 +206,6 @@ export default function LessonItem({
                 <Clock className="w-3 h-3" />
                 {lesson.duration} دقيقة
               </div>
-              {lesson.type === "QUIZ" && lesson.quiz && (
-                <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-zinc-400">
-                  <Award className="w-3 h-3" />
-                  {lesson.quiz.questions?.length || 0} سؤال
-                </div>
-              )}
               <p className="text-xs text-slate-500 dark:text-zinc-400">
                 {formatDate(lesson.createdAt)}
               </p>

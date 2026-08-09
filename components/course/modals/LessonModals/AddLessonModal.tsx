@@ -15,9 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Play, FileQuestion, Download, FileText } from "lucide-react";
+import { Play, Download, FileText } from "lucide-react";
 import AddVideoModal from "./AddVideoModal";
-import AddQuizModal from "./AddQuizModal";
 import AddAttachmentModal from "./AddAttachmentModal";
 import AddTextModal from "./AddTextModal";
 
@@ -28,7 +27,7 @@ interface AddLessonModalProps {
   refetchCourse: () => void;
 }
 
-type LessonType = "VIDEO" | "QUIZ" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION" | "TEXT";
+type LessonType = "VIDEO" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION" | "TEXT";
 
 const lessonTypes = [
   {
@@ -37,14 +36,6 @@ const lessonTypes = [
     description: "درس فيديو تفاعلي مع إمكانية التحكم في السرعة والجودة",
     icon: Play,
     color: "from-blue-500 to-blue-600",
-    available: true,
-  },
-  {
-    type: "QUIZ" as LessonType,
-    title: "اختبار تفاعلي",
-    description: "اختبار شامل مع أنواع مختلفة من الأسئلة والتقييم الفوري",
-    icon: FileQuestion,
-    color: "from-purple-500 to-purple-600",
     available: true,
   },
   {
@@ -73,7 +64,6 @@ export default function AddLessonModal({
 }: AddLessonModalProps) {
   const [selectedType, setSelectedType] = useState<LessonType | null>(null);
   const [showVideoModal, setShowVideoModal] = useState(false);
-  const [showQuizModal, setShowQuizModal] = useState(false);
   const [showAttachmentModal, setShowAttachmentModal] = useState(false);
   const [showTextModal, setShowTextModal] = useState(false);
 
@@ -83,10 +73,6 @@ export default function AddLessonModal({
     switch (type) {
       case "VIDEO":
         setShowVideoModal(true);
-        onClose();
-        break;
-      case "QUIZ":
-        setShowQuizModal(true);
         onClose();
         break;
       case "ATTACHMENT":
@@ -104,7 +90,6 @@ export default function AddLessonModal({
 
   const handleCloseSubModal = () => {
     setShowVideoModal(false);
-    setShowQuizModal(false);
     setShowAttachmentModal(false);
     setShowTextModal(false);
     setSelectedType(null);
@@ -170,14 +155,6 @@ export default function AddLessonModal({
         refetchCourse={refetchCourse}
         moduleId={moduleId}
         show={showVideoModal}
-        onClose={handleCloseSubModal}
-      />
-
-      {/* Quiz Modal */}
-      <AddQuizModal
-        refetchCourse={refetchCourse}
-        moduleId={moduleId}
-        show={showQuizModal}
         onClose={handleCloseSubModal}
       />
 

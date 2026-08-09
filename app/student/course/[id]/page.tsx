@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { toast } from "react-toastify";
-import { Course, EnrolledCourse, Lesson, Module } from "@/types/course";
+import { Course, Lesson, Module } from "@/types/course";
 
 import {
   getVideoUrl,
@@ -12,9 +12,7 @@ import {
   getAttachmentUrl,
   getTelegramInvite,
 } from "@/server-actions/student";
-import { QuizTakingInterface } from "@/components/student/quiz-taking-interface";
 import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
-import QuizViewer from "@/components/teacher/videos/QuizViewer";
 import Navbar from "@/components/navbar";
 import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
 import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
@@ -62,8 +60,6 @@ export default function StudentCoursePage() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [userProgress, setUserProgress] = useState<number | null>(null);
-  const [currentQuiz, setCurrentQuiz] = useState<any>(null);
-  const [takingQuiz, setTakingQuiz] = useState(false);
 
   useEffect(() => {
     const fetchCourseData = async () => {
@@ -123,11 +119,6 @@ export default function StudentCoursePage() {
             const { attachmentUrl } = await getAttachmentUrl(selectedLesson.id);
             setCurrentAttachmentUrl(attachmentUrl);
             setCurrentVideoUrl(null);
-          } else if (selectedLesson.type === "QUIZ") {
-            // Handle quiz lessons
-            setCurrentQuiz(selectedLesson.quiz);
-            setCurrentVideoUrl(null);
-            setCurrentAttachmentUrl(null);
           } else {
             setCurrentVideoUrl(null);
             setCurrentAttachmentUrl(null);
@@ -149,7 +140,6 @@ export default function StudentCoursePage() {
   const selectLesson = (lesson: Lesson) => {
     setCurrentLesson(lesson);
     setSelectedLesson(lesson);
-    setCurrentQuiz(null); // Reset quiz when selecting a lesson
   };
 
   const toggleModule = (moduleId: string) => {
@@ -201,29 +191,6 @@ export default function StudentCoursePage() {
     if (prev) selectLesson(prev);
   };
 
-  const handleStartQuiz = (quiz: any) => {
-    setCurrentQuiz(quiz);
-    setTakingQuiz(true);
-  };
-
-  const handleQuizComplete = () => {
-    setTakingQuiz(false);
-    setCurrentQuiz(null);
-    // Refresh quiz data
-  };
-
-  if (takingQuiz && currentQuiz) {
-    return (
-      <div className={pageShell} dir="rtl">
-        <QuizTakingInterface
-          quiz={currentQuiz}
-          onComplete={handleQuizComplete}
-          onExit={handleQuizComplete}
-        />
-      </div>
-    );
-  }
-
   if (!course || isLoading)
     return (
       <div
@@ -248,9 +215,7 @@ export default function StudentCoursePage() {
         <VideoSidebar
           modules={modules}
           currentLesson={currentLesson}
-          currentQuiz={currentQuiz}
           onSelectLesson={selectLesson}
-          onStartQuiz={handleStartQuiz}
           onToggleModule={toggleModule}
           courseId={courseId}
           onGetTelegramInvite={getTelegramInvite}
@@ -273,8 +238,6 @@ export default function StudentCoursePage() {
                   lesson={currentLesson}
                   attachmentUrl={currentAttachmentUrl}
                 />
-              ) : currentLesson?.type === "QUIZ" ? (
-                <QuizViewer lesson={currentLesson} />
               ) : currentLesson?.type === "TEXT" ? (
                 (() => {
                   const lessonFromModules = currentLesson?.id

@@ -3,52 +3,21 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Module, Lesson } from "@/types/course";
 import LessonItem from "./LessonItem";
-import QuizCard from "./QuizCard";
-
-interface Quiz {
-  id: string;
-  title: string;
-  description: string;
-  timeLimit?: number;
-  maxAttempts: number;
-  passingScore?: number;
-  totalQuestions: number;
-  totalPoints: number;
-  isPublished: boolean;
-  attempts: QuizAttempt[];
-}
-
-interface QuizAttempt {
-  id: string;
-  attemptNumber: number;
-  score?: number;
-  maxScore?: number;
-  percentage?: number;
-  isPassed?: boolean;
-  status: "in_progress" | "completed" | "abandoned" | "timed_out";
-  startedAt: string;
-  completedAt?: string;
-  timeSpent?: number;
-}
 
 interface ModuleCardProps {
-  module: Module & { quizzes?: Quiz[] };
+  module: Module;
   moduleIndex: number;
   currentLesson: Lesson | null;
-  currentQuiz?: Quiz | null;
   onToggleModule: (moduleId: string) => void;
   onSelectLesson: (lesson: Lesson) => void;
-  onStartQuiz: (quiz: Quiz) => void;
 }
 
 export default function ModuleCard({
   module,
   moduleIndex,
   currentLesson,
-  currentQuiz,
   onToggleModule,
   onSelectLesson,
-  onStartQuiz,
 }: ModuleCardProps) {
   // Check if this module contains the current lesson
   const isSelectedModule = currentLesson 
@@ -91,12 +60,6 @@ export default function ModuleCard({
                 </h4>
                 <p className="text-xs text-gray-600 mt-1 dark:text-zinc-300">
                   {module.lessons.length} درس
-                  {module.quizzes && module.quizzes.length > 0 && (
-                    <span className="mr-2">
-                      {" "}
-                      • {module.quizzes.length} اختبار
-                    </span>
-                  )}
                 </p>
               </div>
             </div>
@@ -111,7 +74,7 @@ export default function ModuleCard({
         </button>
       </div>
 
-      {/* Lessons and Quizzes List */}
+      {/* Lessons List */}
       {module.isExpanded && (
         <div className="bg-white dark:bg-zinc-900">
           {module.lessons.map((lesson, lessonIndex) => (
@@ -121,12 +84,8 @@ export default function ModuleCard({
                 currentLesson={currentLesson}
                 onSelectLesson={onSelectLesson}
               />
-
-              {/* Add quiz after lesson if it exists */}
             </div>
           ))}
-
-          {/* Add quizzes at the end of module if they don't have specific lesson order */}
         </div>
       )}
     </div>

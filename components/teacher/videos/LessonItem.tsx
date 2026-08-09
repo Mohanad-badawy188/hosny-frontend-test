@@ -6,7 +6,6 @@ import {
   Play,
   Video,
   File,
-  Target,
   FileText,
   Radio,
   Type,
@@ -46,8 +45,6 @@ export default function LessonItem({
         return <Video className="w-3 h-3" />;
       case "ATTACHMENT":
         return <File className="w-3 h-3" />;
-      case "QUIZ":
-        return <Target className="w-3 h-3" />;
       case "DOCUMENT":
         return <FileText className="w-3 h-3" />;
       case "TEXT":
@@ -65,8 +62,6 @@ export default function LessonItem({
         return "فيديو";
       case "ATTACHMENT":
         return "ملف مرفق";
-      case "QUIZ":
-        return "اختبار";
       case "DOCUMENT":
         return "مستند";
       case "TEXT":
@@ -97,8 +92,6 @@ export default function LessonItem({
           ) : currentLesson?.id === lesson.id ? (
             lesson.type === "VIDEO" ? (
               <Play className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
-            ) : lesson.type === "QUIZ" ? (
-              <Target className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "ATTACHMENT" ? (
               <File className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#fda04a' }} />
             ) : lesson.type === "DOCUMENT" ? (
@@ -112,8 +105,6 @@ export default function LessonItem({
             )
           ) : lesson.type === "VIDEO" ? (
             <Video className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
-          ) : lesson.type === "QUIZ" ? (
-            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "ATTACHMENT" ? (
             <File className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 dark:text-zinc-400" />
           ) : lesson.type === "DOCUMENT" ? (

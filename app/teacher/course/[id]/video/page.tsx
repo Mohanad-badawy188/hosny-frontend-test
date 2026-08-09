@@ -11,7 +11,6 @@ import { toast } from "react-toastify";
 import { Course, Lesson, Module } from "@/types/course";
 
 import AttachmentViewer from "@/components/teacher/videos/AttachmentViewer";
-import QuizViewer from "@/components/teacher/videos/QuizViewer";
 import VideoHeader from "@/components/teacher/videos/VideoHeader";
 import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
 import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
@@ -35,7 +34,6 @@ export default function TeacherVideoPage() {
   >(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentQuiz, setCurrentQuiz] = useState<any>(null);
 
   // Discussion state - comments per video
 
@@ -116,12 +114,6 @@ export default function TeacherVideoPage() {
   const selectLesson = (lesson: Lesson) => {
     setCurrentLesson(lesson);
     setSelectedLesson(lesson);
-    setCurrentQuiz(null); // Reset quiz when selecting a lesson
-  };
-
-  const handleStartQuiz = (quiz: any) => {
-    setCurrentQuiz(quiz);
-    // You can add navigation logic here if needed
   };
 
   const toggleModule = (moduleId: string) => {
@@ -190,9 +182,7 @@ export default function TeacherVideoPage() {
         <VideoSidebar
           modules={modules}
           currentLesson={currentLesson}
-          currentQuiz={currentQuiz}
           onSelectLesson={selectLesson}
-          onStartQuiz={handleStartQuiz}
           onToggleModule={toggleModule}
         />
 
@@ -213,8 +203,6 @@ export default function TeacherVideoPage() {
                 lesson={currentLesson}
                 attachmentUrl={currentAttachmentUrl}
               />
-            ) : currentLesson?.type === "QUIZ" ? (
-              <QuizViewer lesson={currentLesson} />
             ) : currentLesson?.type === "TEXT" ? (
               (() => {
                 // Use lesson from modules so we always have textLesson from API

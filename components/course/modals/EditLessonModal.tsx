@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { Lesson } from "@/types/course";
 import AddVideoModal from "./LessonModals/AddVideoModal";
-import AddQuizModal from "./LessonModals/AddQuizModal";
 import AddAttachmentModal from "./LessonModals/AddAttachmentModal";
 
 interface EditLessonModalProps {
@@ -13,7 +12,7 @@ interface EditLessonModalProps {
   refetchCourse: () => void;
 }
 
-type LessonType = "VIDEO" | "QUIZ" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION";
+type LessonType = "VIDEO" | "ATTACHMENT" | "DOCUMENT" | "LIVE_SESSION";
 
 export default function EditLessonModal({
   show,
@@ -22,7 +21,6 @@ export default function EditLessonModal({
   refetchCourse,
 }: EditLessonModalProps) {
   const [showVideoModal, setShowVideoModal] = useState(false);
-  const [showQuizModal, setShowQuizModal] = useState(false);
   const [showAttachmentModal, setShowAttachmentModal] = useState(false);
 
   useEffect(() => {
@@ -31,9 +29,6 @@ export default function EditLessonModal({
       switch (lesson.type) {
         case "VIDEO":
           setShowVideoModal(true);
-          break;
-        case "QUIZ":
-          setShowQuizModal(true);
           break;
         case "ATTACHMENT":
           setShowAttachmentModal(true);
@@ -48,7 +43,6 @@ export default function EditLessonModal({
 
   const handleCloseSubModal = () => {
     setShowVideoModal(false);
-    setShowQuizModal(false);
     setShowAttachmentModal(false);
     onClose();
   };
@@ -62,15 +56,6 @@ export default function EditLessonModal({
         show={showVideoModal}
         onClose={handleCloseSubModal}
         editLesson={lesson.type === "VIDEO" ? lesson : undefined}
-      />
-
-      {/* Quiz Modal */}
-      <AddQuizModal
-        refetchCourse={refetchCourse}
-        moduleId={lesson.moduleId}
-        show={showQuizModal}
-        onClose={handleCloseSubModal}
-        editLesson={lesson.type === "QUIZ" ? lesson : undefined}
       />
 
       {/* Attachment Modal */}

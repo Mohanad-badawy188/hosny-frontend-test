@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import { Course, Lesson } from "@/types/course";
 import VideoPreviewModal from "./modals/VideoPreviewModal";
-import QuizPreviewModal from "./modals/QuizPreviewModal";
 import AttachmentPreviewModal from "./modals/AttachmentPreviewModal";
 import { formatLessonDuration } from "../helpers/formatHours";
 
@@ -44,7 +43,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
   const [previewModal, setPreviewModal] = useState<{
     show: boolean;
     lesson: Lesson | null;
-    type: "video" | "quiz" | "attachment" | null;
+    type: "video" | "attachment" | null;
   }>({ show: false, lesson: null, type: null });
 
   const toggleModule = (moduleId: string) => {
@@ -68,14 +67,11 @@ export default function CourseTabs({ course }: CourseTabsProps) {
 
   const handlePreviewClick = (lesson: Lesson) => {
     if (lesson.isPreview) {
-      let modalType: "video" | "quiz" | "attachment" | null = null;
+      let modalType: "video" | "attachment" | null = null;
 
       switch (lesson.type) {
         case "VIDEO":
           modalType = "video";
-          break;
-        case "QUIZ":
-          modalType = "quiz";
           break;
         case "ATTACHMENT":
           modalType = "attachment";
@@ -245,7 +241,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                 lesson.type === "ATTACHMENT");
 
                             const getLessonIcon = () => {
-                              if (isPreview && lesson.type !== "QUIZ") {
+                              if (isPreview) {
                                 switch (lesson.type) {
                                   case "VIDEO":
                                     return (
@@ -284,11 +280,7 @@ export default function CourseTabs({ course }: CourseTabsProps) {
                                     : "bg-white border-gray-200/50 hover:border-gray-300 dark:bg-card dark:border-zinc-600/50 dark:hover:border-zinc-500"
                                 }`}
                                 dir="rtl"
-                                onClick={() => {
-                                  if (lesson.type !== "QUIZ") {
-                                    handlePreviewClick(lesson);
-                                  }
-                                }}
+                                onClick={() => handlePreviewClick(lesson)}
                               >
                                 <div className="flex items-center space-x-2.5 space-x-reverse flex-1 min-w-0">
                                   <div
@@ -508,14 +500,6 @@ export default function CourseTabs({ course }: CourseTabsProps) {
       {/* Preview Modals */}
       {previewModal.type === "video" && (
         <VideoPreviewModal
-          show={previewModal.show}
-          onClose={closePreviewModal}
-          lesson={previewModal.lesson}
-        />
-      )}
-
-      {previewModal.type === "quiz" && (
-        <QuizPreviewModal
           show={previewModal.show}
           onClose={closePreviewModal}
           lesson={previewModal.lesson}

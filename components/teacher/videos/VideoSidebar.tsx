@@ -8,38 +8,10 @@ import { toast } from "react-toastify";
 import ModuleCard from "./ModuleCard";
 import type { TelegramInviteResult } from "@/server-actions/student";
 
-interface Quiz {
-  id: string;
-  title: string;
-  description: string;
-  timeLimit?: number;
-  maxAttempts: number;
-  passingScore?: number;
-  totalQuestions: number;
-  totalPoints: number;
-  isPublished: boolean;
-  attempts: QuizAttempt[];
-}
-
-interface QuizAttempt {
-  id: string;
-  attemptNumber: number;
-  score?: number;
-  maxScore?: number;
-  percentage?: number;
-  isPassed?: boolean;
-  status: "in_progress" | "completed" | "abandoned" | "timed_out";
-  startedAt: string;
-  completedAt?: string;
-  timeSpent?: number;
-}
-
 interface VideoSidebarProps {
-  modules: (Module & { quizzes?: Quiz[] })[];
+  modules: Module[];
   currentLesson: Lesson | null;
-  currentQuiz?: Quiz | null;
   onSelectLesson: (lesson: Lesson) => void;
-  onStartQuiz: (quiz: Quiz) => void;
   onToggleModule: (moduleId: string) => void;
   courseId?: string;
   onGetTelegramInvite?: (courseId: string) => Promise<TelegramInviteResult>;
@@ -48,9 +20,7 @@ interface VideoSidebarProps {
 export default function VideoSidebar({
   modules,
   currentLesson,
-  currentQuiz,
   onSelectLesson,
-  onStartQuiz,
   onToggleModule,
   courseId,
   onGetTelegramInvite,
@@ -60,6 +30,9 @@ export default function VideoSidebar({
     new Set(),
   );
   const [isTelegramLoading, setIsTelegramLoading] = useState(false);
+  const [telegramFallbackLink, setTelegramFallbackLink] = useState<
+    string | null
+  >(null);
 
   // Initialize expanded modules when modules change or when currentLesson changes
   useEffect(() => {
@@ -79,6 +52,43 @@ export default function VideoSidebar({
       setExpandedModules(new Set([moduleToExpand]));
     }
   }, [modules, currentLesson]);
+
+  const openTelegramInvite = async () => {
+    if (!courseId || !onGetTelegramInvite) return;
+    try {
+      setIsTelegramLoading(true);
+      setTelegramFallbackLink(null);
+      const result = await onGetTelegramInvite(courseId);
+      if (!result.ok || !result.inviteLink) {
+        toast.error(
+          !result.ok
+            ? result.message
+            : "فشل في الحصول على رابط التليجرام",
+        );
+        return;
+      }
+
+      const opened = window.open(
+        result.inviteLink,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      if (!opened) {
+        setTelegramFallbackLink(result.inviteLink);
+        toast.info(
+          "تم حظر النافذة المنبثقة — استخدم الرابط الظاهر أسفل الزر للانضمام.",
+        );
+      }
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message?.trim()
+          ? err.message
+          : "فشل في الحصول على رابط التليجرام";
+      toast.error(msg);
+    } finally {
+      setIsTelegramLoading(false);
+    }
+  };
 
   const onToggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);
@@ -137,51 +147,9 @@ export default function VideoSidebar({
 
       {/* Telegram Group Button */}
       {!sidebarCollapsed && courseId && onGetTelegramInvite && (
-        <div className="px-2 sm:px-3 py-2 border-b border-gray-200 dark:border-zinc-700">
+        <div className="px-2 sm:px-3 py-2 border-b border-gray-200 dark:border-zinc-700 space-y-2">
           <Button
-            onClick={async () => {
-              // Open the new tab synchronously (within the user gesture)
-              // so Safari/WebKit doesn't block it as a popup.
-              const newWindow = window.open("about:blank", "_blank");
-              try {
-                if (!onGetTelegramInvite) {
-                  newWindow?.close();
-                  toast.error("رابط التليجرام غير متاح حاليا. حاول مرة اخرى.");
-                  return;
-                }
-                setIsTelegramLoading(true);
-                const result = await onGetTelegramInvite(courseId);
-                if (!result.ok || !result.inviteLink) {
-                  newWindow?.close();
-                  toast.error(
-                    !result.ok
-                      ? result.message
-                      : "فشل في الحصول على رابط التليجرام",
-                  );
-                  return;
-                }
-                if (result.isUsed) {
-                  newWindow?.close();
-                  toast.info("تم استخدام رابط التليجرام مسبقا لهذه الدورة");
-                  return;
-                }
-
-                if (newWindow) {
-                  newWindow.location.href = result.inviteLink;
-                } else {
-                  window.location.href = result.inviteLink;
-                }
-              } catch (err: unknown) {
-                newWindow?.close();
-                const msg =
-                  err instanceof Error && err.message?.trim()
-                    ? err.message
-                    : "فشل في الحصول على رابط التليجرام";
-                toast.error(msg);
-              } finally {
-                setIsTelegramLoading(false);
-              }
-            }}
+            onClick={openTelegramInvite}
             disabled={isTelegramLoading}
             className="w-full bg-[#0088cc] hover:bg-[#006da3] text-white text-xs sm:text-sm py-2"
           >
@@ -192,6 +160,16 @@ export default function VideoSidebar({
             )}
             انضم لقروب التليجرام
           </Button>
+          {telegramFallbackLink && (
+            <a
+              href={telegramFallbackLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-center text-xs sm:text-sm text-[#0088cc] underline break-all"
+            >
+              اضغط هنا لفتح رابط التليجرام
+            </a>
+          )}
         </div>
       )}
 
@@ -205,10 +183,8 @@ export default function VideoSidebar({
                 module={module}
                 moduleIndex={moduleIndex}
                 currentLesson={currentLesson}
-                currentQuiz={currentQuiz}
                 onToggleModule={handleToggleModule}
                 onSelectLesson={onSelectLesson}
-                onStartQuiz={onStartQuiz}
               />
             ))}
           </div>

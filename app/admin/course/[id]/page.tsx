@@ -45,7 +45,7 @@ interface Lesson {
   title: string;
   description: string;
   duration: string;
-  type: "video" | "text" | "quiz";
+  type: "video" | "text";
   completed: boolean;
   videoUrl?: string;
   thumbnail: string;
