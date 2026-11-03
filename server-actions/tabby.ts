@@ -27,12 +27,15 @@ export interface TabbyCheckoutResponse {
  */
 export async function tabbyPreScore(
   courseId: string,
-  voucherCode?: string
+  voucherCode?: string,
 ): Promise<TabbyPreScoreResponse> {
   try {
     const body: { courseId: string; voucherCode?: string } = { courseId };
     if (voucherCode) body.voucherCode = voucherCode;
-    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score", body);
+    const response = await api.post<TabbyPreScoreResponse>(
+      "/tabby/pre-score",
+      body,
+    );
     return response;
   } catch (error: unknown) {
     const err = error as { message?: string; data?: { message?: string } };
@@ -51,11 +54,14 @@ export async function tabbyPreScore(
  */
 export async function tabbyCheckout(
   courseId: string,
-  voucherCode?: string
+  voucherCode?: string,
 ): Promise<TabbyCheckoutResponse> {
   const body: { courseId: string; voucherCode?: string } = { courseId };
   if (voucherCode) body.voucherCode = voucherCode;
-  const response = await api.post<TabbyCheckoutResponse>("/tabby/checkout", body);
+  const response = await api.post<TabbyCheckoutResponse>(
+    "/tabby/checkout",
+    body,
+  );
   return response;
 }
 
@@ -64,11 +70,15 @@ export async function tabbyCheckout(
  * POST /tabby/pre-score/cart with optional voucherCode so backend uses discounted amount.
  */
 export async function tabbyPreScoreCart(
-  voucherCode?: string
+  voucherCode?: string,
 ): Promise<TabbyPreScoreResponse> {
   try {
     const body = voucherCode ? { voucherCode } : {};
-    const response = await api.post<TabbyPreScoreResponse>("/tabby/pre-score/cart", body);
+
+    const response = await api.post<TabbyPreScoreResponse>(
+      "/tabby/pre-score/cart",
+      body,
+    );
     return response;
   } catch (error: unknown) {
     const err = error as { message?: string; data?: { message?: string } };
@@ -85,9 +95,12 @@ export async function tabbyPreScoreCart(
  * POST /tabby/checkout/cart with optional voucherCode.
  */
 export async function tabbyCheckoutCart(
-  voucherCode?: string
+  voucherCode?: string,
 ): Promise<TabbyCheckoutResponse> {
   const body = voucherCode ? { voucherCode } : {};
-  const response = await api.post<TabbyCheckoutResponse>("/tabby/checkout/cart", body);
+  const response = await api.post<TabbyCheckoutResponse>(
+    "/tabby/checkout/cart",
+    body,
+  );
   return response;
 }

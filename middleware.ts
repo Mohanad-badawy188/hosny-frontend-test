@@ -90,11 +90,14 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // If user has valid token and tries to access login/signup, redirect to appropriate dashboard
+  // If user has valid token and tries to access login/signup, redirect to appropriate dashboard.
+  // A `returnTo` means another app (e.g. the quiz system) sent them here on
+  // purpose, so let the login page run and honour the return trip.
   if (
     token &&
     userCookie &&
-    (pathname === "/login" || pathname === "/signup")
+    (pathname === "/login" || pathname === "/signup") &&
+    !request.nextUrl.searchParams.has("returnTo")
   ) {
     try {
       const user: User = JSON.parse(userCookie);

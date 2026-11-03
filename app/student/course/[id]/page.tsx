@@ -18,6 +18,7 @@ import VideoSidebar from "@/components/teacher/videos/VideoSidebar";
 import VideoPlayer from "@/components/teacher/videos/VideoPlayer";
 import VideoContent from "@/components/teacher/videos/VideoContent";
 import VideoNavigation from "@/components/teacher/videos/VideoNavigation";
+import { QuizLessonButton } from "@/components/quiz/quiz-lesson-button";
 import { cn } from "@/lib/utils";
 
 const pageShell = "min-h-screen w-full";
@@ -272,6 +273,12 @@ export default function StudentCoursePage() {
             <div className="min-h-0 mt-4">
               <VideoContent currentLesson={currentLesson} modules={modules} />
             </div>
+
+            {currentLesson?.id ? (
+              <div className="px-2 sm:px-4 lg:px-6 mt-4">
+                <QuizLessonButton lessonId={currentLesson.id} />
+              </div>
+            ) : null}
 
             <div className="px-2 sm:px-4 lg:px-6 pb-1 mt-4">
               <VideoNavigation

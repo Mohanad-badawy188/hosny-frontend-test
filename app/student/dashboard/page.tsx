@@ -13,6 +13,7 @@ import { EnrolledCourse, getEnrolledCourses } from "@/server-actions/student";
 import { toast } from "react-toastify";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import { QuizAppBanner } from "@/components/quiz/quiz-app-banner";
 
 export default function StudentDashboard() {
   const [isGettingEnrolledCourses, setIsGettingEnrolledCourses] =
@@ -51,6 +52,9 @@ export default function StudentDashboard() {
         <div className="max-w-7xl mx-auto px-6 py-8 max-lg:px-4">
           {/* Welcome Section with integrated stats cards */}
           <WelcomeSection />
+
+          {/* Quiz system (separate app, shared session) */}
+          <QuizAppBanner />
 
           {/* My Courses */}
           {isGettingEnrolledCourses ? (

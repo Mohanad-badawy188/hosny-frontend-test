@@ -10,6 +10,7 @@ import CoursesSection from "@/components/teacher/CoursesSection";
 import CreateCourseModal from "@/components/teacher/CreateCourseModal";
 import EditCourseModal from "@/components/teacher/EditCourseModal";
 import DeleteConfirmDialog from "@/components/teacher/DeleteConfirmDialog";
+import { QuizAppButton } from "@/components/quiz/quiz-app-button";
 import {
   getMyCourses,
   updateCourse,
@@ -125,7 +126,7 @@ export default function TeacherDashboard() {
         lastCourseRef.current = node;
       }
     },
-    [isLoadingMore, hasMore]
+    [isLoadingMore, hasMore],
   );
 
   const handleCreateCourse = () => {
@@ -151,7 +152,7 @@ export default function TeacherDashboard() {
 
       // Remove the course from state
       setTeacherCourses((prevCourses) =>
-        prevCourses.filter((c) => c.id !== deleteCourseId)
+        prevCourses.filter((c) => c.id !== deleteCourseId),
       );
 
       setShowDeleteConfirm(false);
@@ -184,16 +185,17 @@ export default function TeacherDashboard() {
 
         {/* Quick Actions */}
         <div className="mb-6 flex items-center justify-end gap-4">
+          <QuizAppButton path="/" label="بنك الأسئلة" />
           <Button
             onClick={() => router.push("/teacher/notifications")}
             variant="outline"
             className="flex items-center gap-2"
-            style={{ borderColor: '#873b6f', color: '#873b6f' }}
+            style={{ borderColor: "#873b6f", color: "#873b6f" }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(135, 59, 111, 0.1)';
+              e.currentTarget.style.backgroundColor = "rgba(135, 59, 111, 0.1)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '';
+              e.currentTarget.style.backgroundColor = "";
             }}
           >
             <FileText className="w-4 h-4" />

@@ -10,7 +10,8 @@ import Image from "next/image";
 import { toast } from "react-toastify";
 import { loginVerify, loginRequest } from "@/server-actions/auth";
 import { logError } from "@/lib/error-logger";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { isExternalReturnTo, safeReturnTo } from "@/lib/return-to";
 import { SpamFolderTip } from "../spam-folder-tip";
 
 interface LoginOtpVerificationProps {
@@ -29,6 +30,7 @@ export function LoginOtpVerification({
   onBack,
 }: LoginOtpVerificationProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [otp, setOtp] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
@@ -71,15 +73,25 @@ export function LoginOtpVerification({
 
         toast.success("تم تسجيل الدخول بنجاح");
 
-        // Navigate based on user role
-        const userRole = result.data?.user?.role;
-        if (userRole === "TEACHER") {
-          router.push("/teacher/dashboard");
-        } else if (userRole === "STUDENT") {
-          router.push("/student/dashboard");
+        // Return the user to wherever they came from, e.g. the quiz app.
+        const returnTo = safeReturnTo(searchParams.get("returnTo"));
+        if (returnTo) {
+          if (isExternalReturnTo(returnTo)) {
+            window.location.assign(returnTo);
+          } else {
+            router.push(returnTo);
+          }
         } else {
-          // Fallback for other roles or default
-          router.push("/admin/dashboard");
+          // Navigate based on user role
+          const userRole = result.data?.user?.role;
+          if (userRole === "TEACHER") {
+            router.push("/teacher/dashboard");
+          } else if (userRole === "STUDENT") {
+            router.push("/student/dashboard");
+          } else {
+            // Fallback for other roles or default
+            router.push("/admin/dashboard");
+          }
         }
 
         if (onSuccess) {

@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback, Suspense, lazy } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  Suspense,
+  lazy,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -34,7 +41,7 @@ const SectionLoader = () => (
 
 function AllCoursesContent() {
   const searchParams = useSearchParams();
-  
+
   const [searchQuery, setSearchQuery] = useState("");
   /** Local value for search field; debounced into `searchQuery` for API calls */
   const [searchInput, setSearchInput] = useState("");
@@ -45,7 +52,9 @@ function AllCoursesContent() {
 
   // University and Field filter states
   const [universities, setUniversities] = useState<PublicUniversity[]>([]);
-  const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+  const [selectedUniversityId, setSelectedUniversityId] = useState<
+    string | null
+  >(null);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [universitiesLoading, setUniversitiesLoading] = useState(false);
 
@@ -67,7 +76,7 @@ function AllCoursesContent() {
   useEffect(() => {
     const universityIdFromUrl = searchParams.get("universityId");
     const fieldIdFromUrl = searchParams.get("fieldId");
-    
+
     if (universityIdFromUrl) {
       setSelectedUniversityId(universityIdFromUrl);
     }
@@ -105,21 +114,25 @@ function AllCoursesContent() {
   // Get available fields based on selected university
   const availableFields = useMemo(() => {
     if (!selectedUniversityId) return [];
-    const university = universities.find(u => u.id === selectedUniversityId);
+    const university = universities.find((u) => u.id === selectedUniversityId);
     return university?.fields || [];
   }, [selectedUniversityId, universities]);
 
   // Get selected university name for display
   const selectedUniversityName = useMemo(() => {
     if (!selectedUniversityId) return null;
-    return universities.find(u => u.id === selectedUniversityId)?.name || null;
+    return (
+      universities.find((u) => u.id === selectedUniversityId)?.name || null
+    );
   }, [selectedUniversityId, universities]);
 
   // Get selected field name for display
   const selectedFieldName = useMemo(() => {
     if (!selectedFieldId || !selectedUniversityId) return null;
-    const university = universities.find(u => u.id === selectedUniversityId);
-    return university?.fields.find(f => f.id === selectedFieldId)?.name || null;
+    const university = universities.find((u) => u.id === selectedUniversityId);
+    return (
+      university?.fields.find((f) => f.id === selectedFieldId)?.name || null
+    );
   }, [selectedFieldId, selectedUniversityId, universities]);
 
   // Fetch categories on component mount
@@ -146,7 +159,14 @@ function AllCoursesContent() {
     setCurrentPage(1);
     setCourses([]);
     setHasMore(true);
-  }, [searchQuery, selectedCategory, selectedLevel, sortBy, selectedUniversityId, selectedFieldId]);
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedLevel,
+    sortBy,
+    selectedUniversityId,
+    selectedFieldId,
+  ]);
 
   // Reset field when university changes
   useEffect(() => {
@@ -230,7 +250,14 @@ function AllCoursesContent() {
         setCoursesLoading(false);
       }
     },
-    [searchQuery, selectedCategory, selectedLevel, sortBy, selectedUniversityId, selectedFieldId]
+    [
+      searchQuery,
+      selectedCategory,
+      selectedLevel,
+      sortBy,
+      selectedUniversityId,
+      selectedFieldId,
+    ],
   );
 
   // Initial courses fetch
@@ -291,8 +318,6 @@ function AllCoursesContent() {
       {/* Navbar */}
       <Navbar />
 
-
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-6 sm:pb-8 pt-[var(--header-offset-20)] sm:pt-[var(--header-offset-24)] relative z-10">
         {/* University and Field Filters */}
         {universities.length > 0 && (
@@ -313,17 +338,40 @@ function AllCoursesContent() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="pr-12 h-12 w-full border-gray-300 bg-white dark:border-border dark:bg-card dark:text-zinc-100 focus-visible:ring-[#873b6f]/30 focus-visible:border-[#873b6f]"
-                style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
+                style={{
+                  fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                  fontWeight: 500,
+                  lineHeight: "1.6",
+                  wordBreak: "keep-all",
+                  overflowWrap: "break-word",
+                  WebkitFontSmoothing: "antialiased",
+                  textRendering: "optimizeLegibility",
+                  unicodeBidi: "embed",
+                  fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                }}
                 autoComplete="off"
                 aria-label="البحث عن دورة بالاسم"
               />
             </div>
-            
+
             {/* Active Filters Display */}
             {(selectedUniversityName || selectedFieldName) && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {selectedUniversityName && (
-                  <span className="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20 break-words" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                  <span
+                    className="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20 break-words"
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
+                  >
                     <Building2 className="w-4 h-4" />
                     <span className="max-w-[10rem] truncate sm:max-w-none sm:whitespace-normal">
                       {selectedUniversityName}
@@ -340,7 +388,20 @@ function AllCoursesContent() {
                   </span>
                 )}
                 {selectedFieldName && (
-                  <span className="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20 break-words" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                  <span
+                    className="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#873b6f]/10 text-[#873b6f] border border-[#873b6f]/20 break-words"
+                    style={{
+                      fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                      fontWeight: 500,
+                      lineHeight: "1.6",
+                      wordBreak: "keep-all",
+                      overflowWrap: "break-word",
+                      WebkitFontSmoothing: "antialiased",
+                      textRendering: "optimizeLegibility",
+                      unicodeBidi: "embed",
+                      fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                    }}
+                  >
                     <GraduationCap className="w-4 h-4" />
                     <span className="max-w-[10rem] truncate sm:max-w-none sm:whitespace-normal">
                       {selectedFieldName}
@@ -359,14 +420,39 @@ function AllCoursesContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* University Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <label
+                  className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
+                  style={{
+                    fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                    fontWeight: 500,
+                    lineHeight: "1.6",
+                    wordBreak: "keep-all",
+                    overflowWrap: "break-word",
+                    WebkitFontSmoothing: "antialiased",
+                    textRendering: "optimizeLegibility",
+                    unicodeBidi: "embed",
+                    fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                  }}
+                >
                   الجامعة
                 </label>
                 <select
                   value={selectedUniversityId || ""}
-                  onChange={(e) => setSelectedUniversityId(e.target.value || null)}
+                  onChange={(e) =>
+                    setSelectedUniversityId(e.target.value || null)
+                  }
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all font-medium dark:border-border dark:bg-card dark:text-zinc-100"
-                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
+                  style={{
+                    fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                    fontWeight: 500,
+                    lineHeight: "1.6",
+                    wordBreak: "keep-all",
+                    overflowWrap: "break-word",
+                    WebkitFontSmoothing: "antialiased",
+                    textRendering: "optimizeLegibility",
+                    unicodeBidi: "embed",
+                    fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                  }}
                   disabled={universitiesLoading}
                 >
                   <option value="">جميع الجامعات</option>
@@ -380,23 +466,47 @@ function AllCoursesContent() {
 
               {/* Field Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300" style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}>
+                <label
+                  className="block text-sm font-medium text-gray-700 mb-2 dark:text-zinc-300"
+                  style={{
+                    fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                    fontWeight: 500,
+                    lineHeight: "1.6",
+                    wordBreak: "keep-all",
+                    overflowWrap: "break-word",
+                    WebkitFontSmoothing: "antialiased",
+                    textRendering: "optimizeLegibility",
+                    unicodeBidi: "embed",
+                    fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                  }}
+                >
                   التصنيف
                 </label>
                 <select
                   value={selectedFieldId || ""}
                   onChange={(e) => setSelectedFieldId(e.target.value || null)}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#873b6f] focus:border-[#873b6f] bg-white transition-all disabled:bg-gray-100 disabled:cursor-not-allowed font-medium dark:border-border dark:bg-card dark:text-zinc-100 dark:disabled:bg-muted"
-                  style={{fontFamily: 'Makdessi, Arial, Helvetica, sans-serif', fontWeight: 500, lineHeight: '1.6', wordBreak: 'keep-all', overflowWrap: 'break-word', WebkitFontSmoothing: 'antialiased', textRendering: 'optimizeLegibility', unicodeBidi: 'embed', fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1'}}
-                  disabled={!selectedUniversityId || availableFields.length === 0}
+                  style={{
+                    fontFamily: "Makdessi, Arial, Helvetica, sans-serif",
+                    fontWeight: 500,
+                    lineHeight: "1.6",
+                    wordBreak: "keep-all",
+                    overflowWrap: "break-word",
+                    WebkitFontSmoothing: "antialiased",
+                    textRendering: "optimizeLegibility",
+                    unicodeBidi: "embed",
+                    fontFeatureSettings: '"liga" 1, "kern" 1, "calt" 1',
+                  }}
+                  disabled={
+                    !selectedUniversityId || availableFields.length === 0
+                  }
                 >
                   <option value="">
-                    {!selectedUniversityId 
-                      ? "اختر الجامعة أولاً" 
-                      : availableFields.length === 0 
-                        ? "لا توجد تصنيفات" 
-                        : "جميع التصنيفات"
-                    }
+                    {!selectedUniversityId
+                      ? "اختر الجامعة أولاً"
+                      : availableFields.length === 0
+                        ? "لا توجد تصنيفات"
+                        : "جميع التصنيفات"}
                   </option>
                   {availableFields.map((field) => (
                     <option key={field.id} value={field.id}>
@@ -412,14 +522,14 @@ function AllCoursesContent() {
         {/* Courses Grid - Separate loading state */}
         <div className="mt-8">
           <CoursesGrid
-          courses={sortedCourses}
-          categories={categories}
-          viewMode={viewMode}
-          loading={coursesLoading}
-          error={coursesError}
-          hasMore={hasMore}
-          onLoadMore={loadMoreCourses}
-        />
+            courses={sortedCourses}
+            categories={categories}
+            viewMode={viewMode}
+            loading={coursesLoading}
+            error={coursesError}
+            hasMore={hasMore}
+            onLoadMore={loadMoreCourses}
+          />
         </div>
       </div>
 

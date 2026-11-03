@@ -2,11 +2,19 @@ import { cookies } from "next/headers";
 
 const THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30;
 
+/**
+ * Parent domain shared with the quiz app, e.g. `.husniacademy.com`.
+ * Unset on localhost: cookies are not port-scoped, so :3001 and :3002 already
+ * share them. Both apps must use the same value.
+ */
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
+
 const BASE_COOKIE_OPTIONS = {
   maxAge: THIRTY_DAYS_IN_SECONDS,
   path: "/",
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
+  domain: COOKIE_DOMAIN,
 };
 
 export const TOKEN_COOKIE_OPTIONS = {
@@ -38,13 +46,17 @@ export async function setAuthSessionCookies(payload: AuthSessionPayload) {
     cookieStore.set("user", JSON.stringify(payload.user), USER_COOKIE_OPTIONS);
   }
   if (payload.refreshToken) {
-    cookieStore.set("refresh_token", payload.refreshToken, REFRESH_COOKIE_OPTIONS);
+    cookieStore.set(
+      "refresh_token",
+      payload.refreshToken,
+      REFRESH_COOKIE_OPTIONS,
+    );
   }
 }
 
 export async function clearAuthSessionCookies() {
   const cookieStore = await cookies();
-  cookieStore.delete("token");
-  cookieStore.delete("user");
-  cookieStore.delete("refresh_token");
+  for (const name of ["token", "user", "refresh_token"]) {
+    cookieStore.delete({ name, path: "/", domain: COOKIE_DOMAIN });
+  }
 }
