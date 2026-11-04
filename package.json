@@ -36,7 +36,6 @@
     "clsx": "^2.1.1",
     "framer-motion": "latest",
     "hls.js": "^1.6.13",
-    "hosney-monorepo": "file:../..",
     "jspdf": "^3.0.2",
     "jszip": "^3.10.1",
     "lucide-react": "^0.454.0",
