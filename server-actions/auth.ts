@@ -4,7 +4,10 @@ import { api } from "@/lib/api";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { logServerActionError } from "@/lib/error-logger";
-import { clearAuthSessionCookies, setAuthSessionCookies } from "@/lib/auth-session";
+import {
+  clearAuthSessionCookies,
+  setAuthSessionCookies,
+} from "@/lib/auth-session";
 import type { SurveyGender } from "@/types/survey";
 
 // Types
@@ -72,10 +75,13 @@ export interface VerificationUserData {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-function extractRefreshTokenFromSetCookieHeader(response: Response): string | undefined {
+function extractRefreshTokenFromSetCookieHeader(
+  response: Response,
+): string | undefined {
   const setCookieValues =
-    (response.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie?.() ||
-    [];
+    (
+      response.headers as unknown as { getSetCookie?: () => string[] }
+    ).getSetCookie?.() || [];
 
   for (const cookieValue of setCookieValues) {
     const match = cookieValue.match(/(?:^|;\s*)refresh_token=([^;]+)/);
@@ -90,7 +96,10 @@ function extractRefreshTokenFromSetCookieHeader(response: Response): string | un
   return fallbackMatch?.[1] ? decodeURIComponent(fallbackMatch[1]) : undefined;
 }
 
-async function postAuthJson<T>(endpoint: string, body: unknown): Promise<{
+async function postAuthJson<T>(
+  endpoint: string,
+  body: unknown,
+): Promise<{
   data: T;
   refreshToken?: string;
 }> {
@@ -105,11 +114,15 @@ async function postAuthJson<T>(endpoint: string, body: unknown): Promise<{
   try {
     data = await response.json();
   } catch {
-    data = { message: `Server returned ${response.status} ${response.statusText}` };
+    data = {
+      message: `Server returned ${response.status} ${response.statusText}`,
+    };
   }
 
   if (!response.ok) {
-    const error = new Error(data?.message || `HTTP error! status: ${response.status}`);
+    const error = new Error(
+      data?.message || `HTTP error! status: ${response.status}`,
+    );
     (error as any).response = { data, status: response.status };
     (error as any).data = data;
     (error as any).status = response.status;
@@ -126,11 +139,11 @@ async function postAuthJson<T>(endpoint: string, body: unknown): Promise<{
 
 function assertRefreshTokenPresent(
   refreshToken: string | undefined,
-  flow: string
+  flow: string,
 ): string {
   if (!refreshToken) {
     throw new Error(
-      `Session persistence setup failed (${flow}): refresh token was not returned by backend response/cookies`
+      `Session persistence setup failed (${flow}): refresh token was not returned by backend response/cookies`,
     );
   }
   return refreshToken;
@@ -141,7 +154,7 @@ export async function registerStudent(data: RegisterDto) {
   try {
     const response = await api.post<{ message: string }>(
       "/auth/register/student",
-      data
+      data,
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -156,7 +169,7 @@ export async function registerTeacher(data: RegisterDto) {
   try {
     const response = await api.post<{ message: string }>(
       "/auth/register/teacher",
-      data
+      data,
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -172,9 +185,12 @@ export async function login(data: LoginDto) {
   try {
     const { data: response, refreshToken } = await postAuthJson<LoginResponse>(
       "/auth/login",
-      data
+      data,
     );
-    const requiredRefreshToken = assertRefreshTokenPresent(refreshToken, "login");
+    const requiredRefreshToken = assertRefreshTokenPresent(
+      refreshToken,
+      "login",
+    );
     if (response) {
       await setAuthSessionCookies({
         accessToken: response.access_token,
@@ -201,7 +217,7 @@ export async function loginRequest(data: LoginRequestDto) {
   try {
     const response = await api.post<{ message: string }>(
       "/auth/login/request",
-      data
+      data,
     );
     return { success: true, message: response.message, data: response };
   } catch (error: any) {
@@ -236,11 +252,11 @@ export async function loginVerify(data: LoginVerifyDto) {
   try {
     const { data: response, refreshToken } = await postAuthJson<LoginResponse>(
       "/auth/login/verify",
-      data
+      data,
     );
     const requiredRefreshToken = assertRefreshTokenPresent(
       refreshToken,
-      "loginVerify"
+      "loginVerify",
     );
     if (response) {
       await setAuthSessionCookies({
@@ -249,7 +265,13 @@ export async function loginVerify(data: LoginVerifyDto) {
         user: response.user,
       });
     }
-    return { success: true, data: response };
+    // refreshToken is returned for the TEMPORARY cross-app handoff only
+    // (lib/cross-app-handoff.ts). Remove that field when handoff is deleted.
+    return {
+      success: true,
+      data: response,
+      refreshToken: requiredRefreshToken,
+    };
   } catch (error: any) {
     logServerActionError(error, "loginVerify", { email: data.email });
     return {
@@ -275,14 +297,14 @@ export async function verifyEmail(data: {
       {
         email: data.email,
         otp: data.otp,
-      }
+      },
     );
 
     // Set cookies for students (like phone verification did), teachers should login manually
     if (data.userType === "student") {
       const requiredRefreshToken = assertRefreshTokenPresent(
         refreshToken,
-        "verifyEmail"
+        "verifyEmail",
       );
       if (response) {
         await setAuthSessionCookies({
@@ -321,14 +343,14 @@ export async function verifyPhone(data: {
       {
         phoneNumber: data.phoneNumber,
         otp: data.otp,
-      }
+      },
     );
 
     // Only set cookies for students, teachers should login manually
     if (data.userType === "student") {
       const requiredRefreshToken = assertRefreshTokenPresent(
         refreshToken,
-        "verifyPhone"
+        "verifyPhone",
       );
       if (response) {
         await setAuthSessionCookies({
@@ -359,7 +381,7 @@ export async function forgotPassword(email: string) {
       "/auth/forgot-password",
       {
         email,
-      }
+      },
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -380,7 +402,7 @@ export async function resetPassword(token: string, newPassword: string) {
       {
         token,
         newPassword,
-      }
+      },
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -396,7 +418,7 @@ export async function resendEmailVerification(email: string) {
   try {
     const response = await api.post<{ message: string }>(
       "/auth/resend-email-verification",
-      { email }
+      { email },
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -415,7 +437,7 @@ export async function resendSmsVerification(phoneNumber: string) {
   try {
     const response = await api.post<{ message: string }>(
       "/auth/resend-sms-verification",
-      { phoneNumber }
+      { phoneNumber },
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -438,7 +460,7 @@ export async function resendVerification(email: string) {
 export async function getPendingTeachers(token: string) {
   try {
     const response = await api.get<{ teachers: Teacher[] }>(
-      "/auth/admin/pending-teachers"
+      "/auth/admin/pending-teachers",
     );
     return { success: true, data: response.data?.teachers || [] };
   } catch (error) {
@@ -456,7 +478,7 @@ export async function activateTeacher(teacherId: string, token: string) {
   try {
     const response = await api.put<{ message: string }>(
       `/auth/admin/activate-teacher/${teacherId}`,
-      {}
+      {},
     );
     return { success: true, message: response.message };
   } catch (error) {
@@ -472,7 +494,7 @@ export async function deactivateTeacher(teacherId: string, token: string) {
   try {
     const response = await api.put<{ message: string }>(
       `/auth/admin/deactivate-teacher/${teacherId}`,
-      {}
+      {},
     );
     return { success: true, message: response.message };
   } catch (error) {

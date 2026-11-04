@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import { loginVerify, loginRequest } from "@/server-actions/auth";
 import { logError } from "@/lib/error-logger";
 import { useRouter, useSearchParams } from "next/navigation";
+import { maybeBuildCrossAppHandoffUrl } from "@/lib/cross-app-handoff";
 import { isExternalReturnTo, safeReturnTo } from "@/lib/return-to";
 import { SpamFolderTip } from "../spam-folder-tip";
 
@@ -77,7 +78,14 @@ export function LoginOtpVerification({
         const returnTo = safeReturnTo(searchParams.get("returnTo"));
         if (returnTo) {
           if (isExternalReturnTo(returnTo)) {
-            window.location.assign(returnTo);
+            // TEMPORARY — remove in production once COOKIE_DOMAIN shares the
+            // session across a real parent domain. See lib/cross-app-handoff.ts.
+            const handoffUrl = maybeBuildCrossAppHandoffUrl(returnTo, {
+              accessToken: result.data?.access_token ?? "",
+              refreshToken: result.refreshToken,
+              user: result.data?.user,
+            });
+            window.location.assign(handoffUrl || returnTo);
           } else {
             router.push(returnTo);
           }
@@ -115,8 +123,8 @@ export function LoginOtpVerification({
         trimmedErrorMessage === "Invalid OTP"
           ? "رمز التحقق غير صحيح"
           : trimmedErrorMessage
-          ? trimmedErrorMessage
-          : "خطأ في التحقق من رمز التحقق";
+            ? trimmedErrorMessage
+            : "خطأ في التحقق من رمز التحقق";
 
       toast.error(errorMessage);
     } finally {
@@ -200,7 +208,7 @@ export function LoginOtpVerification({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="text-3xl font-bold"
-            style={{ color: '#873b6f' }}
+            style={{ color: "#873b6f" }}
           >
             {title}
           </motion.h1>
@@ -261,12 +269,12 @@ export function LoginOtpVerification({
                 type="submit"
                 disabled={isVerifying || !otp.trim()}
                 className="w-full h-12 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
-                style={{ backgroundColor: '#873b6f' }}
+                style={{ backgroundColor: "#873b6f" }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#6d2f5a';
+                  e.currentTarget.style.backgroundColor = "#6d2f5a";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#873b6f';
+                  e.currentTarget.style.backgroundColor = "#873b6f";
                 }}
               >
                 {isVerifying ? (
@@ -297,14 +305,14 @@ export function LoginOtpVerification({
                 className={`transition-opacity duration-300 ${
                   countdown > 0 ? "opacity-50 cursor-not-allowed" : ""
                 }`}
-                style={{ color: '#873b6f' }}
+                style={{ color: "#873b6f" }}
                 onMouseEnter={(e) => {
                   if (countdown === 0) {
-                    e.currentTarget.style.color = '#6d2f5a';
+                    e.currentTarget.style.color = "#6d2f5a";
                   }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.color = '#873b6f';
+                  e.currentTarget.style.color = "#873b6f";
                 }}
               >
                 {isResending ? (
