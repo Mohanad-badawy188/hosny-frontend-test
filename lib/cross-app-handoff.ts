@@ -2,11 +2,10 @@
  * TEMPORARY — remove in production.
  *
  * Cross-origin session handoff for deploys where the main site and quiz app
- * cannot share cookies (e.g. two different `*.vercel.app` hosts). Login stays
- * on the main site only; after OTP success we send the session to the quiz
- * `/auth/bridge` route via the URL hash (never query string).
+ * cannot share cookies (e.g. two different `*.vercel.app` hosts, or any two
+ * different origins without COOKIE_DOMAIN). Login stays on the main site only;
+ * we send the session to the quiz `/auth/bridge` route via the URL hash.
  *
- * Enable with NEXT_PUBLIC_CROSS_APP_HANDOFF=true.
  * Delete this module (and its call sites) once both apps use a real shared
  * parent domain and COOKIE_DOMAIN=.yourdomain.com.
  */
@@ -16,10 +15,6 @@ export type CrossAppHandoffSession = {
   refreshToken?: string;
   user: unknown;
 };
-
-function trimTrailingSlash(value: string) {
-  return value.replace(/\/+$/, "");
-}
 
 /** Base64url encode (browser + Node). */
 function encodePayload(value: unknown): string {
@@ -43,25 +38,46 @@ function encodePayload(value: unknown): string {
 
 /**
  * TEMPORARY — remove in production.
- * When enabled, rewrite an external quiz returnTo into the bridge URL + hash.
+ * True when returnTo is absolute http(s) on a different origin than main.
+ * Caller must already have allowlisted returnTo via safeReturnTo().
+ */
+export function needsCrossAppHandoff(returnTo: string): boolean {
+  try {
+    const target = new URL(returnTo);
+    if (target.protocol !== "http:" && target.protocol !== "https:") {
+      return false;
+    }
+
+    if (typeof window !== "undefined") {
+      return target.origin !== window.location.origin;
+    }
+
+    // Server: separate quiz app needs handoff unless shared COOKIE_DOMAIN is set.
+    return (
+      process.env.NEXT_PUBLIC_CROSS_APP_HANDOFF === "true" ||
+      !process.env.COOKIE_DOMAIN
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * TEMPORARY — remove in production.
+ * Rewrite an external quiz returnTo into the bridge URL + hash payload.
+ * Uses the returnTo origin (already allowlisted) as the bridge host.
  */
 export function maybeBuildCrossAppHandoffUrl(
   returnTo: string,
   session: CrossAppHandoffSession,
 ): string | null {
-  // TEMPORARY — remove in production (shared COOKIE_DOMAIN replaces this).
-  if (process.env.NEXT_PUBLIC_CROSS_APP_HANDOFF !== "true") return null;
   if (!session?.accessToken || session.user == null) return null;
+  if (!needsCrossAppHandoff(returnTo)) return null;
 
   try {
     const target = new URL(returnTo);
-    const quizOrigin = process.env.NEXT_PUBLIC_QUIZ_APP_URL
-      ? new URL(trimTrailingSlash(process.env.NEXT_PUBLIC_QUIZ_APP_URL)).origin
-      : null;
-    if (!quizOrigin || target.origin !== quizOrigin) return null;
-
     const nextPath = `${target.pathname}${target.search}${target.hash}` || "/";
-    const bridge = new URL("/auth/bridge", quizOrigin);
+    const bridge = new URL("/auth/bridge", target.origin);
     const payload = encodePayload({
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,

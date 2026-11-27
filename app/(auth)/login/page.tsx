@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import LoginForm from "@/components/auth/login/login-form";
+import { CrossAppHandoffContinue } from "@/components/auth/login/cross-app-handoff-continue";
 
 export default function LoginPage() {
   return (
@@ -11,7 +12,10 @@ export default function LoginPage() {
         </div>
       }
     >
-      <LoginForm />
+      {/* TEMPORARY — remove CrossAppHandoffContinue in production with shared COOKIE_DOMAIN */}
+      <CrossAppHandoffContinue>
+        <LoginForm />
+      </CrossAppHandoffContinue>
     </Suspense>
   );
 }
