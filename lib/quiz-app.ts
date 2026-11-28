@@ -1,6 +1,8 @@
 /**
- * Deep links into the quiz app. It shares this app's login session, so these
- * are plain links — no token is ever put in the URL.
+ * Deep-link helpers for the quiz app.
+ * On separate hosts (e.g. two Vercel apps), use launchQuizApp() / the quiz
+ * button components so access + refresh tokens are handed off via /auth/bridge.
+ * TEMPORARY — plain shared-cookie links are enough once COOKIE_DOMAIN is set.
  */
 
 export const QUIZ_APP_URL = (process.env.NEXT_PUBLIC_QUIZ_APP_URL ?? "").replace(

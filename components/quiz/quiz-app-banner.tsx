@@ -1,24 +1,41 @@
 "use client";
 
-import { ArrowLeft, GraduationCap } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, GraduationCap, Loader2 } from "lucide-react";
+import { launchQuizApp } from "@/lib/launch-quiz-app";
 import { quizAppUrl } from "@/lib/quiz-app";
 
 /**
- * Dashboard entry point into the quiz app. The session cookie is shared, so
- * the user is already signed in when they land there.
+ * Dashboard entry into the quiz app. Hands off access + refresh tokens so the
+ * user lands signed in without pressing login again.
+ * TEMPORARY handoff — remove when COOKIE_DOMAIN is shared.
  */
 /** Lands on quiz home (`/`) so students see points/stats first. */
 export function QuizAppBanner({ path = "/" }: { path?: string }) {
   const href = quizAppUrl(path);
+  const [pending, setPending] = useState(false);
   if (!href) return null;
 
   return (
-    <a
-      href={href}
-      className="group mb-8 flex items-center gap-4 rounded-2xl border border-[#873b6f]/20 bg-gradient-to-l from-[#873b6f]/10 to-transparent p-5 transition-colors hover:border-[#873b6f]/40 dark:border-[#873b6f]/30"
+    <button
+      type="button"
+      disabled={pending}
+      onClick={async () => {
+        setPending(true);
+        try {
+          await launchQuizApp(href);
+        } finally {
+          setPending(false);
+        }
+      }}
+      className="group mb-8 flex w-full items-center gap-4 rounded-2xl border border-[#873b6f]/20 bg-gradient-to-l from-[#873b6f]/10 to-transparent p-5 text-start transition-colors hover:border-[#873b6f]/40 dark:border-[#873b6f]/30"
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#873b6f] text-white">
-        <GraduationCap className="h-6 w-6" />
+        {pending ? (
+          <Loader2 className="h-6 w-6 animate-spin" />
+        ) : (
+          <GraduationCap className="h-6 w-6" />
+        )}
       </span>
 
       <div className="min-w-0 flex-1">
@@ -31,6 +48,6 @@ export function QuizAppBanner({ path = "/" }: { path?: string }) {
       </div>
 
       <ArrowLeft className="h-5 w-5 shrink-0 text-[#873b6f] transition-transform group-hover:-translate-x-1" />
-    </a>
+    </button>
   );
 }
