@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-const THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30;
+const FORTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 40;
 
 /**
  * Parent domain shared with the quiz app, e.g. `.husniacademy.com`.
@@ -10,7 +10,7 @@ const THIRTY_DAYS_IN_SECONDS = 60 * 60 * 24 * 30;
 const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
 
 const BASE_COOKIE_OPTIONS = {
-  maxAge: THIRTY_DAYS_IN_SECONDS,
+  maxAge: FORTY_DAYS_IN_SECONDS,
   path: "/",
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
